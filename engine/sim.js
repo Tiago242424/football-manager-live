@@ -479,7 +479,8 @@ function createMatch(seed, script, opts) {
       const adv = (r ? b.x / W : 1 - b.x / W), run = clamp((adv - 0.5) * 2, 0, 1), g = group(p.role);
       if (WIDE.test(p.role) && g === "ATT") fy = bfy < 0.5 ? Math.min(fy, 0.06 + 0.1 * (1 - [0.3, 0.7, 1][c.width])) : Math.max(fy, 0.94 - 0.1 * (1 - [0.3, 0.7, 1][c.width]));
       if (/^(LB|RB|LWB|RWB)$/.test(p.role) && c.mentality >= 0 && !c.counter) { fx += 0.07 * run + 0.03 * c.mentality; fy = bfy < 0.5 ? Math.min(fy, 0.08) : Math.max(fy, 0.92); }
-      if (/^(CM|AM)$/.test(p.role)) { fx += 0.08 * run * (1 + 0.5 * c.mentality); fy += (0.5 - fy) * 0.25 * run; }
+      if (/^(CM|AM)$/.test(p.role)) { fx += 0.12 * run * (1 + 0.5 * c.mentality); fy += (0.5 - fy) * 0.25 * run; }
+      if (WIDE.test(p.role) && g === "ATT" && adv > 0.7 && Math.abs(b.y / H - bfy) > 0.35) { fy = bfy < 0.5 ? 0.36 : 0.64; fx += 0.05; }   // ball on the far side: the winger comes in at the far post
       if (c.focus === 1 && g !== "DEF") fy += (fy < 0.5 ? -0.06 : 0.06); else if (c.focus === 2 && g !== "DEF") fy += (0.5 - fy) * 0.25;
     }
     let X = clamp(r ? fx : 1 - fx, 0.01, 0.99) * W;    // stay onside: nobody waits beyond the opponents' last line unless the ball is there
@@ -506,6 +507,7 @@ function createMatch(seed, script, opts) {
     const pairs = [];
     for (const p of mine) { const h = home(p); for (const o of opp) { const d = hyp(o.x - h.x, o.y - h.y) + (c.marking ? hyp(o.x - p.x, o.y - p.y) * 0.4 : 0); if (d < (c.marking ? 22 : 13)) pairs.push([d, p.id, o.id]); } }
     pairs.sort((a, e) => a[0] - e[0] || a[1] - e[1]); const out = {};
+    for (const o of opp) { if (o.role !== "ST") continue; let cb = null, cd = 1e9; for (const p of mine) { if (p.role !== "CB" || out[p.id] != null) continue; const d = dist(p, o); if (d < cd) { cd = d; cb = p; } } if (cb && cd < 30) { out[cb.id] = o.id; taken.add(o.id); } }   // a centre-back always has the centre-forward
     for (const [d, pid, oid] of pairs) { if (out[pid] != null || taken.has(oid)) continue; out[pid] = oid; taken.add(oid); }
     return out;
   }
@@ -515,7 +517,7 @@ function createMatch(seed, script, opts) {
       const B = s.blk ? s.blk[p.team] : null, own = goalX(1 - p.team), dd = right(p.team) ? 1 : -1;
       if (B && !B.inPoss && p.role !== "GK") {        // without the ball: mark goal-side, or screen the lane to the ball
         const oid = s.marks && s.marks[p.team] ? s.marks[p.team][p.id] : null, o = oid != null ? players[oid] : null;
-        if (o && !o.off) { const gs = Math.abs(o.x - own) < 24 ? 1.0 : 2.6, k = Math.abs(o.x - own) < 24 ? 0.95 : /B$/.test(p.role) ? 0.9 : 0.65;
+        if (o && !o.off) { const gs = Math.abs(o.x - own) < 24 || (o.role === "ST" && Math.abs(o.x - own) < 45) ? 1.0 : 2.6, k = Math.abs(o.x - own) < 24 || (o.role === "ST" && p.role === "CB") ? 0.95 : /B$/.test(p.role) ? 0.9 : 0.65;
           const mx = o.x - dd * gs + (b.x - o.x) * 0.12, my = o.y + (b.y - o.y) * 0.12 + (CY - o.y) * 0.08;
           t.x = t.x + (mx - t.x) * k; t.y = t.y + (my - t.y) * k; }
         if (/B$/.test(p.role) && !(o && Math.abs(o.x - own) < 25)) { const lx = (right(p.team) ? B.line : 1 - B.line) * W; t.x = t.x * 0.35 + lx * 0.65; }   // the back four stay in one line
@@ -648,7 +650,8 @@ function createMatch(seed, script, opts) {
         let block = 0; for (const o of on(1 - team)) { if (o.role === "GK") continue; const u = ((o.x - p.x) * (gx - p.x) + (o.y - p.y) * (CY - p.y)) / (dGoal * dGoal); if (u > 0 && u < 1 && hyp(p.x + (gx - p.x) * u - o.x, p.y + (CY - p.y) * u - o.y) < 1.7) block += 0.3; }
         const su = -(1 - xg) * keepVal(c) * 0.75 + xg * (1 - Math.min(0.7, block)) * (1 + 0.12 * c.mentality) * (p.role === "ST" ? 1.15 : grp === "DEF" ? 0.55 : 1) + (s.forceShot ? 0.05 : 0) + (mode === "freekick" ? (dGoal < 27 ? 0.02 : -1) : 0);
         if (s.dbg) s.dbg.push({ via: s.via, car: s.owner ? +s.owner.carried.toFixed(1) : -1, d: Math.round(dGoal), xg: +xg.toFixed(3), su: +su.toFixed(3), bu: best ? +best.u.toFixed(3) : null, n: opts.length, pr: +pressure.toFixed(1), mode: mode || "" });
-        const thr = (p.role === "ST" ? 0.075 : grp === "ATT" ? 0.09 : grp === "MID" ? 0.1 : 0.2) - 0.012 * c.mentality + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
+        const thr = (p.role === "ST" ? 0.21 : grp === "ATT" ? 0.085 : grp === "MID" ? 0.08 : 0.14) - 0.012 * c.mentality + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
+        if (!mode && best && grp !== "DEF" && p.role !== "ST" && dGoal > 11 && dGoal < 27 && pressure > 2.2 && block < 0.3 && s.owner && s.owner.id === p.id && s.owner.rs < 0.06 + 0.05 * F(p.e.sho)) return { kind: "shoot", u: su };   // a go from distance when given room
         if (!best || (xg * (1 - Math.min(0.7, block)) > thr && su > best.u * 0.8)) return { kind: "shoot", u: su };
       }
       const wideNow = Math.abs(p.y - CY) > 14 && Math.abs(p.x - gx) < 24;
@@ -680,7 +683,7 @@ function createMatch(seed, script, opts) {
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (q.e.hea - 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
       const dd = hyp(tx - p.x, ty - p.y); power = clamp(9 + dd * 0.5, 12, 24); loft = 5 + rand() * 1.6; noise = 0.22 * (1 - 0.35 * F(p.e.pas)); best = tgt; s.stats.crosses[team]++; P(p).cr++; }
-    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - 0.5 * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * 1.2; loft = rand() * (3.4 - F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.38) * (1 - 0.3 * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
+    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - 0.5 * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * 1.2; loft = rand() * (3.4 - F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.62) * (1 - 0.3 * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
     else if (o.kind === "clear" || !best) { tx = p.x + d * 32; ty = p.y + (p.y > CY ? 1 : -1) * (6 + rand() * 18); power = 21 + rand() * 6; loft = 6 + rand() * 3; noise = 0.6; best = null; }
     else { tx = o.tx; ty = o.ty; const L = o.L; noise *= o.lofted ? 0.6 : 0.35; if (mode === "throw") { power = clamp(6 + L * 0.5, 8, 13); loft = 2.5; } else if (o.lofted) { power = clamp(7 + L * 0.42, 11, 25); loft = clamp(3 + L * 0.1, 4, 8.5); } else power = o.speed; }
     const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * noise;
@@ -742,7 +745,7 @@ function createMatch(seed, script, opts) {
 
   function keeper(p) {                                // one save attempt per shot
     const b = s.ball, sh = s.shot; sh.live = false;
-    const speed = hyp(b.vx, b.vy), ps = clamp(1.56 - speed / 40 + 0.12 * F(p.e.kee), 0.45, 0.95);
+    const speed = hyp(b.vx, b.vy), ps = clamp(1.7 - speed / 40 + 0.12 * F(p.e.kee), 0.45, 0.95);
     if (rand() >= ps) { p.cool = 1.5; return; }       // beaten
     if (sh.onT) { s.stats.saves[p.team]++; P(p).sv++; log("save", p.team, p.num, p.name); }
     s.lastTouch = p.id; s.lastTeam = p.team; s.pending = null; s.offs = null;

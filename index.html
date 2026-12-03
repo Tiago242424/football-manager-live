@@ -493,6 +493,10 @@
   @media (max-width: 900px) { .cm em { display: none; } }
   .cm em { font-style: normal; }
   .ech { width: 100%; height: 190px; } .ech.pz { height: 300px; max-width: 360px; margin: 0 auto; }
+  .today { margin-bottom: 14px; } .tdl { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; } .tdi { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); min-height: 44px; } .tdi span { flex: 1; min-width: 0; }
+  .tdi i { font-style: normal; font-weight: 800; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); flex: none; } .tdi.hot i { background: #e8b04a; color: #1b1405; } .tdi.done i { background: #19c37d; color: #04210f; } .tdi.done span { opacity: .65; }
+  .front.fm .tdi button { min-height: 36px; height: auto; padding: 0 12px; border-radius: 9px; border: 0; background: rgba(255,255,255,.14); color: inherit; font: 700 13px Barlow, system-ui; cursor: pointer; white-space: nowrap; } .front.fm .tdi.hot button { background: #19c37d; color: #04210f; }
+  .front.fm .drill.prep { outline: 1px solid rgba(232,176,74,.5); }
 </style>
 </head>
 <body>
@@ -1021,7 +1025,8 @@ function createMatch(seed, script, opts) {
       const adv = (r ? b.x / W : 1 - b.x / W), run = clamp((adv - 0.5) * 2, 0, 1), g = group(p.role);
       if (WIDE.test(p.role) && g === "ATT") fy = bfy < 0.5 ? Math.min(fy, 0.06 + 0.1 * (1 - [0.3, 0.7, 1][c.width])) : Math.max(fy, 0.94 - 0.1 * (1 - [0.3, 0.7, 1][c.width]));
       if (/^(LB|RB|LWB|RWB)$/.test(p.role) && c.mentality >= 0 && !c.counter) { fx += 0.07 * run + 0.03 * c.mentality; fy = bfy < 0.5 ? Math.min(fy, 0.08) : Math.max(fy, 0.92); }
-      if (/^(CM|AM)$/.test(p.role)) { fx += 0.08 * run * (1 + 0.5 * c.mentality); fy += (0.5 - fy) * 0.25 * run; }
+      if (/^(CM|AM)$/.test(p.role)) { fx += 0.12 * run * (1 + 0.5 * c.mentality); fy += (0.5 - fy) * 0.25 * run; }
+      if (WIDE.test(p.role) && g === "ATT" && adv > 0.7 && Math.abs(b.y / H - bfy) > 0.35) { fy = bfy < 0.5 ? 0.36 : 0.64; fx += 0.05; }   // ball on the far side: the winger comes in at the far post
       if (c.focus === 1 && g !== "DEF") fy += (fy < 0.5 ? -0.06 : 0.06); else if (c.focus === 2 && g !== "DEF") fy += (0.5 - fy) * 0.25;
     }
     let X = clamp(r ? fx : 1 - fx, 0.01, 0.99) * W;    // stay onside: nobody waits beyond the opponents' last line unless the ball is there
@@ -1048,6 +1053,7 @@ function createMatch(seed, script, opts) {
     const pairs = [];
     for (const p of mine) { const h = home(p); for (const o of opp) { const d = hyp(o.x - h.x, o.y - h.y) + (c.marking ? hyp(o.x - p.x, o.y - p.y) * 0.4 : 0); if (d < (c.marking ? 22 : 13)) pairs.push([d, p.id, o.id]); } }
     pairs.sort((a, e) => a[0] - e[0] || a[1] - e[1]); const out = {};
+    for (const o of opp) { if (o.role !== "ST") continue; let cb = null, cd = 1e9; for (const p of mine) { if (p.role !== "CB" || out[p.id] != null) continue; const d = dist(p, o); if (d < cd) { cd = d; cb = p; } } if (cb && cd < 30) { out[cb.id] = o.id; taken.add(o.id); } }   // a centre-back always has the centre-forward
     for (const [d, pid, oid] of pairs) { if (out[pid] != null || taken.has(oid)) continue; out[pid] = oid; taken.add(oid); }
     return out;
   }
@@ -1057,7 +1063,7 @@ function createMatch(seed, script, opts) {
       const B = s.blk ? s.blk[p.team] : null, own = goalX(1 - p.team), dd = right(p.team) ? 1 : -1;
       if (B && !B.inPoss && p.role !== "GK") {        // without the ball: mark goal-side, or screen the lane to the ball
         const oid = s.marks && s.marks[p.team] ? s.marks[p.team][p.id] : null, o = oid != null ? players[oid] : null;
-        if (o && !o.off) { const gs = Math.abs(o.x - own) < 24 ? 1.0 : 2.6, k = Math.abs(o.x - own) < 24 ? 0.95 : /B$/.test(p.role) ? 0.9 : 0.65;
+        if (o && !o.off) { const gs = Math.abs(o.x - own) < 24 || (o.role === "ST" && Math.abs(o.x - own) < 45) ? 1.0 : 2.6, k = Math.abs(o.x - own) < 24 || (o.role === "ST" && p.role === "CB") ? 0.95 : /B$/.test(p.role) ? 0.9 : 0.65;
           const mx = o.x - dd * gs + (b.x - o.x) * 0.12, my = o.y + (b.y - o.y) * 0.12 + (CY - o.y) * 0.08;
           t.x = t.x + (mx - t.x) * k; t.y = t.y + (my - t.y) * k; }
         if (/B$/.test(p.role) && !(o && Math.abs(o.x - own) < 25)) { const lx = (right(p.team) ? B.line : 1 - B.line) * W; t.x = t.x * 0.35 + lx * 0.65; }   // the back four stay in one line
@@ -1190,7 +1196,8 @@ function createMatch(seed, script, opts) {
         let block = 0; for (const o of on(1 - team)) { if (o.role === "GK") continue; const u = ((o.x - p.x) * (gx - p.x) + (o.y - p.y) * (CY - p.y)) / (dGoal * dGoal); if (u > 0 && u < 1 && hyp(p.x + (gx - p.x) * u - o.x, p.y + (CY - p.y) * u - o.y) < 1.7) block += 0.3; }
         const su = -(1 - xg) * keepVal(c) * 0.75 + xg * (1 - Math.min(0.7, block)) * (1 + 0.12 * c.mentality) * (p.role === "ST" ? 1.15 : grp === "DEF" ? 0.55 : 1) + (s.forceShot ? 0.05 : 0) + (mode === "freekick" ? (dGoal < 27 ? 0.02 : -1) : 0);
         if (s.dbg) s.dbg.push({ via: s.via, car: s.owner ? +s.owner.carried.toFixed(1) : -1, d: Math.round(dGoal), xg: +xg.toFixed(3), su: +su.toFixed(3), bu: best ? +best.u.toFixed(3) : null, n: opts.length, pr: +pressure.toFixed(1), mode: mode || "" });
-        const thr = (p.role === "ST" ? 0.075 : grp === "ATT" ? 0.09 : grp === "MID" ? 0.1 : 0.2) - 0.012 * c.mentality + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
+        const thr = (p.role === "ST" ? 0.21 : grp === "ATT" ? 0.085 : grp === "MID" ? 0.08 : 0.14) - 0.012 * c.mentality + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
+        if (!mode && best && grp !== "DEF" && p.role !== "ST" && dGoal > 11 && dGoal < 27 && pressure > 2.2 && block < 0.3 && s.owner && s.owner.id === p.id && s.owner.rs < 0.06 + 0.05 * F(p.e.sho)) return { kind: "shoot", u: su };   // a go from distance when given room
         if (!best || (xg * (1 - Math.min(0.7, block)) > thr && su > best.u * 0.8)) return { kind: "shoot", u: su };
       }
       const wideNow = Math.abs(p.y - CY) > 14 && Math.abs(p.x - gx) < 24;
@@ -1222,7 +1229,7 @@ function createMatch(seed, script, opts) {
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (q.e.hea - 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
       const dd = hyp(tx - p.x, ty - p.y); power = clamp(9 + dd * 0.5, 12, 24); loft = 5 + rand() * 1.6; noise = 0.22 * (1 - 0.35 * F(p.e.pas)); best = tgt; s.stats.crosses[team]++; P(p).cr++; }
-    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - 0.5 * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * 1.2; loft = rand() * (3.4 - F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.38) * (1 - 0.3 * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
+    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - 0.5 * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * 1.2; loft = rand() * (3.4 - F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.62) * (1 - 0.3 * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
     else if (o.kind === "clear" || !best) { tx = p.x + d * 32; ty = p.y + (p.y > CY ? 1 : -1) * (6 + rand() * 18); power = 21 + rand() * 6; loft = 6 + rand() * 3; noise = 0.6; best = null; }
     else { tx = o.tx; ty = o.ty; const L = o.L; noise *= o.lofted ? 0.6 : 0.35; if (mode === "throw") { power = clamp(6 + L * 0.5, 8, 13); loft = 2.5; } else if (o.lofted) { power = clamp(7 + L * 0.42, 11, 25); loft = clamp(3 + L * 0.1, 4, 8.5); } else power = o.speed; }
     const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * noise;
@@ -1284,7 +1291,7 @@ function createMatch(seed, script, opts) {
 
   function keeper(p) {                                // one save attempt per shot
     const b = s.ball, sh = s.shot; sh.live = false;
-    const speed = hyp(b.vx, b.vy), ps = clamp(1.56 - speed / 40 + 0.12 * F(p.e.kee), 0.45, 0.95);
+    const speed = hyp(b.vx, b.vy), ps = clamp(1.7 - speed / 40 + 0.12 * F(p.e.kee), 0.45, 0.95);
     if (rand() >= ps) { p.cool = 1.5; return; }       // beaten
     if (sh.onT) { s.stats.saves[p.team]++; P(p).sv++; log("save", p.team, p.num, p.name); }
     s.lastTouch = p.id; s.lastTeam = p.team; s.pending = null; s.offs = null;
@@ -1927,7 +1934,8 @@ function createMatch(seed, script, opts) {
       const adv = (r ? b.x / W : 1 - b.x / W), run = clamp((adv - 0.5) * 2, 0, 1), g = group(p.role);
       if (WIDE.test(p.role) && g === "ATT") fy = bfy < 0.5 ? Math.min(fy, 0.06 + 0.1 * (1 - [0.3, 0.7, 1][c.width])) : Math.max(fy, 0.94 - 0.1 * (1 - [0.3, 0.7, 1][c.width]));
       if (/^(LB|RB|LWB|RWB)$/.test(p.role) && c.mentality >= 0 && !c.counter) { fx += 0.07 * run + 0.03 * c.mentality; fy = bfy < 0.5 ? Math.min(fy, 0.08) : Math.max(fy, 0.92); }
-      if (/^(CM|AM)$/.test(p.role)) { fx += 0.08 * run * (1 + 0.5 * c.mentality); fy += (0.5 - fy) * 0.25 * run; }
+      if (/^(CM|AM)$/.test(p.role)) { fx += 0.12 * run * (1 + 0.5 * c.mentality); fy += (0.5 - fy) * 0.25 * run; }
+      if (WIDE.test(p.role) && g === "ATT" && adv > 0.7 && Math.abs(b.y / H - bfy) > 0.35) { fy = bfy < 0.5 ? 0.36 : 0.64; fx += 0.05; }   // ball on the far side: the winger comes in at the far post
       if (c.focus === 1 && g !== "DEF") fy += (fy < 0.5 ? -0.06 : 0.06); else if (c.focus === 2 && g !== "DEF") fy += (0.5 - fy) * 0.25;
     }
     let X = clamp(r ? fx : 1 - fx, 0.01, 0.99) * W;    // stay onside: nobody waits beyond the opponents' last line unless the ball is there
@@ -1954,6 +1962,7 @@ function createMatch(seed, script, opts) {
     const pairs = [];
     for (const p of mine) { const h = home(p); for (const o of opp) { const d = hyp(o.x - h.x, o.y - h.y) + (c.marking ? hyp(o.x - p.x, o.y - p.y) * 0.4 : 0); if (d < (c.marking ? 22 : 13)) pairs.push([d, p.id, o.id]); } }
     pairs.sort((a, e) => a[0] - e[0] || a[1] - e[1]); const out = {};
+    for (const o of opp) { if (o.role !== "ST") continue; let cb = null, cd = 1e9; for (const p of mine) { if (p.role !== "CB" || out[p.id] != null) continue; const d = dist(p, o); if (d < cd) { cd = d; cb = p; } } if (cb && cd < 30) { out[cb.id] = o.id; taken.add(o.id); } }   // a centre-back always has the centre-forward
     for (const [d, pid, oid] of pairs) { if (out[pid] != null || taken.has(oid)) continue; out[pid] = oid; taken.add(oid); }
     return out;
   }
@@ -1963,7 +1972,7 @@ function createMatch(seed, script, opts) {
       const B = s.blk ? s.blk[p.team] : null, own = goalX(1 - p.team), dd = right(p.team) ? 1 : -1;
       if (B && !B.inPoss && p.role !== "GK") {        // without the ball: mark goal-side, or screen the lane to the ball
         const oid = s.marks && s.marks[p.team] ? s.marks[p.team][p.id] : null, o = oid != null ? players[oid] : null;
-        if (o && !o.off) { const gs = Math.abs(o.x - own) < 24 ? 1.0 : 2.6, k = Math.abs(o.x - own) < 24 ? 0.95 : /B$/.test(p.role) ? 0.9 : 0.65;
+        if (o && !o.off) { const gs = Math.abs(o.x - own) < 24 || (o.role === "ST" && Math.abs(o.x - own) < 45) ? 1.0 : 2.6, k = Math.abs(o.x - own) < 24 || (o.role === "ST" && p.role === "CB") ? 0.95 : /B$/.test(p.role) ? 0.9 : 0.65;
           const mx = o.x - dd * gs + (b.x - o.x) * 0.12, my = o.y + (b.y - o.y) * 0.12 + (CY - o.y) * 0.08;
           t.x = t.x + (mx - t.x) * k; t.y = t.y + (my - t.y) * k; }
         if (/B$/.test(p.role) && !(o && Math.abs(o.x - own) < 25)) { const lx = (right(p.team) ? B.line : 1 - B.line) * W; t.x = t.x * 0.35 + lx * 0.65; }   // the back four stay in one line
@@ -2096,7 +2105,8 @@ function createMatch(seed, script, opts) {
         let block = 0; for (const o of on(1 - team)) { if (o.role === "GK") continue; const u = ((o.x - p.x) * (gx - p.x) + (o.y - p.y) * (CY - p.y)) / (dGoal * dGoal); if (u > 0 && u < 1 && hyp(p.x + (gx - p.x) * u - o.x, p.y + (CY - p.y) * u - o.y) < 1.7) block += 0.3; }
         const su = -(1 - xg) * keepVal(c) * 0.75 + xg * (1 - Math.min(0.7, block)) * (1 + 0.12 * c.mentality) * (p.role === "ST" ? 1.15 : grp === "DEF" ? 0.55 : 1) + (s.forceShot ? 0.05 : 0) + (mode === "freekick" ? (dGoal < 27 ? 0.02 : -1) : 0);
         if (s.dbg) s.dbg.push({ via: s.via, car: s.owner ? +s.owner.carried.toFixed(1) : -1, d: Math.round(dGoal), xg: +xg.toFixed(3), su: +su.toFixed(3), bu: best ? +best.u.toFixed(3) : null, n: opts.length, pr: +pressure.toFixed(1), mode: mode || "" });
-        const thr = (p.role === "ST" ? 0.075 : grp === "ATT" ? 0.09 : grp === "MID" ? 0.1 : 0.2) - 0.012 * c.mentality + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
+        const thr = (p.role === "ST" ? 0.21 : grp === "ATT" ? 0.085 : grp === "MID" ? 0.08 : 0.14) - 0.012 * c.mentality + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
+        if (!mode && best && grp !== "DEF" && p.role !== "ST" && dGoal > 11 && dGoal < 27 && pressure > 2.2 && block < 0.3 && s.owner && s.owner.id === p.id && s.owner.rs < 0.06 + 0.05 * F(p.e.sho)) return { kind: "shoot", u: su };   // a go from distance when given room
         if (!best || (xg * (1 - Math.min(0.7, block)) > thr && su > best.u * 0.8)) return { kind: "shoot", u: su };
       }
       const wideNow = Math.abs(p.y - CY) > 14 && Math.abs(p.x - gx) < 24;
@@ -2128,7 +2138,7 @@ function createMatch(seed, script, opts) {
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (q.e.hea - 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
       const dd = hyp(tx - p.x, ty - p.y); power = clamp(9 + dd * 0.5, 12, 24); loft = 5 + rand() * 1.6; noise = 0.22 * (1 - 0.35 * F(p.e.pas)); best = tgt; s.stats.crosses[team]++; P(p).cr++; }
-    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - 0.5 * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * 1.2; loft = rand() * (3.4 - F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.38) * (1 - 0.3 * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
+    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - 0.5 * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * 1.2; loft = rand() * (3.4 - F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.62) * (1 - 0.3 * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
     else if (o.kind === "clear" || !best) { tx = p.x + d * 32; ty = p.y + (p.y > CY ? 1 : -1) * (6 + rand() * 18); power = 21 + rand() * 6; loft = 6 + rand() * 3; noise = 0.6; best = null; }
     else { tx = o.tx; ty = o.ty; const L = o.L; noise *= o.lofted ? 0.6 : 0.35; if (mode === "throw") { power = clamp(6 + L * 0.5, 8, 13); loft = 2.5; } else if (o.lofted) { power = clamp(7 + L * 0.42, 11, 25); loft = clamp(3 + L * 0.1, 4, 8.5); } else power = o.speed; }
     const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * noise;
@@ -2190,7 +2200,7 @@ function createMatch(seed, script, opts) {
 
   function keeper(p) {                                // one save attempt per shot
     const b = s.ball, sh = s.shot; sh.live = false;
-    const speed = hyp(b.vx, b.vy), ps = clamp(1.56 - speed / 40 + 0.12 * F(p.e.kee), 0.45, 0.95);
+    const speed = hyp(b.vx, b.vy), ps = clamp(1.7 - speed / 40 + 0.12 * F(p.e.kee), 0.45, 0.95);
     if (rand() >= ps) { p.cool = 1.5; return; }       // beaten
     if (sh.onT) { s.stats.saves[p.team]++; P(p).sv++; log("save", p.team, p.num, p.name); }
     s.lastTouch = p.id; s.lastTeam = p.team; s.pending = null; s.offs = null;
@@ -3687,7 +3697,11 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       { k: "fitness", name: "Endurance run", attrs: ["sta"], cost: -0.14, gk: null, ico: "♥", txt: "Stamina for the whole squad" },
       { k: "keeper", name: "Goalkeeping", attrs: ["kee"], cost: -0.06, gk: true, ico: "🧤", txt: "Keepers only" },
       { k: "recovery", name: "Recovery & massage", attrs: [], cost: 0.18, mor: 0.06, gk: null, ico: "☾", txt: "+18% condition, small morale lift" },
-      { k: "teamgame", name: "Small-sided game", attrs: ["pas", "dri"], cost: -0.07, mor: 0.1, gk: false, ico: "◎", txt: "Fun session: morale up" } ];
+      { k: "teamgame", name: "Small-sided game", attrs: ["pas", "dri"], cost: -0.07, mor: 0.1, gk: false, ico: "◎", txt: "Fun session: morale up" },
+      // match preparation: no lasting growth, but the whole team plays better in matches that kick off within 24 hours (two sessions of a kind at most count)
+      { k: "prepatt", name: "Attacking moves", attrs: [], prep: { sho: 0.45, dri: 0.35, pas: 0.25 }, cost: -0.06, gk: null, ico: "🎯", txt: "Match prep: sharper in attack next match" },
+      { k: "prepdef", name: "Defensive drills", attrs: [], prep: { tac: 0.45, hea: 0.4, kee: 0.35 }, cost: -0.06, gk: null, ico: "🧱", txt: "Match prep: harder to break down next match" },
+      { k: "preppos", name: "Possession rondos", attrs: [], prep: { pas: 0.45, dri: 0.2, pac: 0.2 }, cost: -0.05, gk: null, ico: "🔁", txt: "Match prep: keep the ball better next match" } ];
     const PACE = 9, LEAD = 250, CFG = window.FML_CONFIG || null;        // 90 game minutes in 20 real minutes; inputs land 5 game seconds ahead
     let uid = null, name = "", code = "", events = [], seen = new Set(), W0 = null, chan = null, sb = null, cur = null, timer = 0, screen = "", err = "";
     const store = CFG && !CFG.tabIdentity ? localStorage : sessionStorage;   // demo mode: each tab is its own manager, so two tabs can play each other
@@ -3775,7 +3789,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const key = Math.floor(t / 1000); if (ecache && ecache.n === events.length && ecache.t === key && ecache.code === code) return ecache.r;
       const Gw = world(), P = Object.assign({}, Gw.players), nC = Gw.clubs.length, t0 = S.t0 || 0, owner = {}, wage = {}, cend = {}, cash = Array(nC).fill(START_CASH), squads = Gw.clubs.map(c => c.squad.slice()), A = {}, log = [],
         skills = Gw.clubs.map(() => ({})), learning = Array(nC).fill(null), locks = Gw.clubs.map(() => new Set()), income = Array(nC).fill(0), lastTick = Array(nC).fill(0);
-      const cond = {}, mor = {}, ct = {}, sessions = {}, prog = {};   // Top Eleven-style condition, morale and training, all replayed from the log
+      const cond = {}, mor = {}, ct = {}, sessions = {}, prog = {}, prepLog = {};   // Top Eleven-style condition, morale and training, all replayed from the log
       const recov = c => (0.05 + 0.01 * ((skills[c] || {}).physio || 0)) / 3600e3, cAt = (pid, tt) => { if (cond[pid] == null) return [1, 0]; const dt = tt - ct[pid], c = owner[pid] >= 0 ? owner[pid] : 0; return [Math.min(1, cond[pid] + recov(c) * dt), mor[pid] * Math.exp(-dt / (36 * 3600e3))]; };
       const touch = (pid, tt, dc, dm) => { const [c0, m0] = cAt(pid, tt); cond[pid] = Math.max(0.3, Math.min(1, c0 + dc)); mor[pid] = Math.max(-1, Math.min(1, m0 + dm)); ct[pid] = tt; };
       for (const id in P) { owner[id] = P[id].club; wage[id] = CR.wage(P[id]); if (P[id].club >= 0) cend[id] = t0 + 28 * DAY; }
@@ -3838,7 +3852,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           if (okBid) { a.bids.push({ club: c, amount: amt, at: e.at }); a.first = a.first || e.at; a.last = e.at; if (fresh2) A[a.aid] = a; } }
         else if (e.type === "buynow") { const a = A[e.aid]; if (a && !a.done && a.kind === "transfer" && a.buy > 0 && c !== a.seller && cash[c] >= a.buy && squads[c].length < 25 && e.at < endA(a)) { a.bids.push({ club: c, amount: a.buy, at: e.at }); a.over = e.at; settle(a); } }
         else if (e.type === "lock") { if (owner[e.pid] === c) { if (e.on) { if (locks[c].size < LOCKS) locks[c].add(e.pid); } else locks[c].delete(e.pid); } }
-        else if (e.type === "train") { const d = DRILLS[e.drill | 0], day = Math.floor((e.at - (S.t0 || 0)) / DAY), key = c + ":" + day; if (!d || (sessions[key] || 0) >= 3) continue; sessions[key] = (sessions[key] || 0) + 1;
+        else if (e.type === "train") { const d = DRILLS[e.drill | 0], day = Math.floor((e.at - (S.t0 || 0)) / DAY), key = c + ":" + day; if (!d || (sessions[key] || 0) >= 3) continue; sessions[key] = (sessions[key] || 0) + 1; if (d.prep) (prepLog[c] = prepLog[c] || []).push([e.at, e.drill | 0]);
           for (const pid of squads[c]) { const p = P[pid]; if (d.gk === false && p.pos === "GK") continue; if (d.gk === true && p.pos !== "GK") continue; touch(pid, e.at, d.cost, d.mor || 0);
             if (!d.attrs.length) continue; const age = p.age <= 21 ? 1.5 : p.age <= 25 ? 1.1 : p.age <= 29 ? 0.8 : 0.45, cap = (p.pot || CR.ovr(p) + 0.5), gain = 0.02 * age * (1 + 0.1 * lvl(c, "coaching")) * (CR.ovr(p) < cap ? 1 : 0.15);
             prog[pid] = (prog[pid] || 0) + gain; const q = Object.assign({}, p, { a: Object.assign({}, p.a) }); for (const k of d.attrs) q.a[k] = Math.min(20, Math.round((q.a[k] + gain) * 100) / 100); P[pid] = q; } }
@@ -3846,12 +3860,12 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       }
       advance(t);
       for (const a of Object.values(A)) { a.ends = endA(a); a.min = minBid(a); }
-      const r = { form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, players: P, season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      const r = { prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, players: P, season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     const planFor = (M, t) => (S.plans[t ? M.a : M.h] || []).filter(p => p.at <= M.kickoff - 2000).pop();
     const orderOf = (Gw, club, plan, t) => { const ids = econ(t == null ? now() : t).squads[club], o2 = plan ? plan.order.filter(id => ids.includes(id)) : []; return o2.concat(ids.filter(id => !o2.includes(id))); };
-    const squadOf = (Gw, club, plan, t) => { const sk = econ(t).skills[club], up = a => { const r = {}; for (const k in a) r[k] = Math.min(20, a[k] + (k === "sta" ? 0.4 * (sk.physio || 0) : 0.1 * (sk.coaching || 0))); return r; };
+    const squadOf = (Gw, club, plan, t) => { const sk = econ(t).skills[club], pb = econ(t).prep(club), up = a => { const r = {}; for (const k in a) r[k] = Math.min(20, a[k] + (k === "sta" ? 0.4 * (sk.physio || 0) : 0.1 * (sk.coaching || 0)) + (pb[k] || 0)); return r; };
       const PP = econ(t).players, sq = orderOf(Gw, club, plan, t).map(id => PP[id]); const E = econ(t), fm = p => { const f = E.form(p.id); return { cond: Math.round(f[0] * 1000) / 1000, mor: Math.round(f[1] * 1000) / 1000 }; };
       return { players: sq.slice(0, 11).map(p => Object.assign({ num: p.num, name: p.name, a: up(p.a) }, fm(p))), bench: sq.slice(11, 16).map(p => Object.assign({ num: p.num, name: p.name, role: p.pos, a: up(p.a) }, fm(p))) }; };
     const ENG2 = Date.UTC(2026, 11, 4, 0, 0), ENG2F = Date.UTC(2026, 11, 3, 18, 0), NEWK = ["passing", "focus", "counter", "line", "marking", "tackling"];
@@ -4071,7 +4085,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const news = `<section class="news"><h4>${esc(C.name.toUpperCase())} NEWS ›</h4>${heads.length ? `<h5>${esc(heads[0][0])}</h5><small>${ago(heads[0][1])} · ${esc(CR.PAPER)}</small>${heads.slice(1, 3).map(h => `<p>${esc(h[0])} <small>${ago(h[1])}</small></p>`).join("")}` : `<h5>A new era begins at ${esc(C.name)}</h5><small>${esc(CR.PAPER)}</small>`}</section>`;
       ofront("overview", `<div class="fmsub"><span class="fmclub">${esc(C.name)} ⌃⌄</span>${Gw.clubs.map((x, i) => i === c ? "" : `<button data-o="club" data-c="${i}" class="cl">${esc(x.short)}</button>`).join("")}<span class="fill"></span><button data-o="stats" class="cl">Stats ›</button></div>
         ${seasonDone(n) ? `<section class="glassD p champ">${cup("#f6d77a", 26)}<b>${esc(Gw.clubs[T[0].i].name)} are champions</b><span>Season ${n + 1} is over. ${S.owner === uid ? "Start the next season from the League page." : "The commissioner starts the next season."}</span><button class="more" data-o="lobby">Table and fixtures ›</button></section>` : ""}
-        ${head}<div class="fmgrid">${tots}${league}${leaders}${stad}</div><div class="fmgrid2">${troph}${rivals}${legends}${trans}${news}</div>`, true);
+        ${c === myClub() ? todayCard(c, t, ec) : ""}${head}<div class="fmgrid">${tots}${league}${leaders}${stad}</div><div class="fmgrid2">${troph}${rivals}${legends}${trans}${news}</div>`, true);
       timer = setInterval(() => { if (screen !== "overview") return clearInterval(timer); settle(); const y = frontEl.scrollTop; overview(c); frontEl.scrollTop = y; }, 5000); }
     function stadiumArt(k) { return `<svg viewBox="0 0 300 180" aria-hidden="true"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc4e8"/><stop offset="1" stop-color="#e7f1f8"/></linearGradient></defs><rect width="300" height="180" fill="url(#sky2)"/>
       <path d="M0 40 Q150 -10 300 40 L300 180 L0 180Z" fill="#5d6770"/><path d="M0 40 Q150 -10 300 40 L300 52 Q150 6 0 52Z" fill="#e8edf0"/>${Array.from({ length: 9 }, (_, r) => `<path d="M${10 + r * 4} ${60 + r * 9} Q150 ${18 + r * 9} ${290 - r * 4} ${60 + r * 9}" stroke="${r % 3 === 1 ? k.a : "#3b4a74"}" stroke-width="7" fill="none" opacity=".9"/>`).join("")}
@@ -4220,15 +4234,27 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const n = sl.length, cx = 120, cy = 112, R = 78, arc = (i, r) => { const a0 = -Math.PI / 2 + i * 2 * Math.PI / n + 0.02, a1 = -Math.PI / 2 + (i + 1) * 2 * Math.PI / n - 0.02; return `M${cx} ${cy}L${(cx + Math.cos(a0) * r).toFixed(1)} ${(cy + Math.sin(a0) * r).toFixed(1)}A${r} ${r} 0 0 1 ${(cx + Math.cos(a1) * r).toFixed(1)} ${(cy + Math.sin(a1) * r).toFixed(1)}Z`; };
       return `<div class="ech pz" data-pz="${esc(JSON.stringify(sl.map(([l, v, c]) => [l, Math.round(v), c])))}"><svg viewBox="0 0 240 224" class="pizza" role="img" aria-label="Percentile chart against ${grp === "GK" ? "goalkeepers" : grp === "DEF" ? "defenders" : grp === "MID" ? "midfielders" : "forwards"} in the league">${[0.25, 0.5, 0.75, 1].map(k => `<circle cx="${cx}" cy="${cy}" r="${R * k}" fill="none" stroke="rgba(255,255,255,.12)"/>`).join("")}${sl.map(([l, v, c], i) => { const am = -Math.PI / 2 + (i + 0.5) * 2 * Math.PI / n, lx = cx + Math.cos(am) * (R + 16), ly = cy + Math.sin(am) * (R + 12);
         return `<path d="${arc(i, Math.max(6, R * v / 100))}" fill="${c}" opacity=".88"><title>${l}: better than ${Math.round(v)}% of his position</title></path><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="7.5" fill="currentColor" opacity=".8">${l}</text><text x="${(cx + Math.cos(am) * Math.max(16, R * v / 100 - 9)).toFixed(1)}" y="${(cy + Math.sin(am) * Math.max(16, R * v / 100 - 9) + 2.5).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">${Math.round(v)}</text>`; }).join("")}<circle cx="${cx}" cy="${cy}" r="5" fill="#0b0f14"/></svg></div><p class="mini" style="text-align:center">Percentile against ${grp === "GK" ? "goalkeepers" : grp === "DEF" ? "defenders" : grp === "MID" ? "midfielders" : "forwards"} in this league${fog ? " · scouted estimate" : ""}</p>`; }
+    function todayCard(c, t, ec) { const left = 3 - ec.trainedToday(c), plan = (S.plans[c] || []).slice(-1)[0], nx = Object.values(S.matches).filter(M => !M.result && (M.h === c || M.a === c)).sort((a, b) => a.kickoff - b.kickoff)[0], Gw = world();
+      const xi = plan ? orderOf(Gw, c, plan, t).slice(0, 11) : ec.squads[c].slice(0, 11), tired = xi.filter(id => ec.form(id)[0] < 0.6).length, low = xi.filter(id => ec.form(id)[1] < -0.3).length, un = unread(), prepd = Object.keys(nx ? econ(Math.min(nx.kickoff - 2000, t + DAY - 1)).prep(c) : {}).length;
+      const it = [];
+      if (nx) { const ph = phaseOf(nx, t), opp = esc(Gw.clubs[nx.h === c ? nx.a : nx.h].name); it.push(ph === "live" ? ["Your match against " + opp + " is live", "Watch now", "enter", nx.mid, true] : [(nx.round < 0 ? "Friendly" : "Round " + (nx.round + 1)) + " against " + opp + " in " + fmtT(nx.kickoff - t), "Calendar", "calendar"]); }
+      it.push(left > 0 ? [left + " training session" + (left > 1 ? "s" : "") + " left today", "Train", "training", "", true] : ["Training done for today", "", "", "", false, true]);
+      if (nx && !prepd && left > 0 && nx.kickoff - t < DAY) it.push(["No match preparation yet for the next game", "Prepare", "training", "", true]);
+      it.push(plan ? ["Team sheet and tactics are set", "Review", "sheet", "", false, true] : ["You have not saved a team sheet yet", "Pick your team", "sheet", "", true]);
+      if (tired) it.push([tired + " of your starters " + (tired > 1 ? "are" : "is") + " tired (below 60% condition)", "Rest or rotate", "training", "", true]);
+      if (low) it.push([low + " starter" + (low > 1 ? "s are" : " is") + " unhappy", "Dynamics", "dynamics"]);
+      if (un) it.push([un + " unread message" + (un > 1 ? "s" : ""), "Inbox", "inbox", "", true]);
+      const todo = it.filter(x => x[4]).length;
+      return `<section class="glassD p today"><h3>Today <span>›</span><em>${todo ? todo + " thing" + (todo > 1 ? "s" : "") + " to do" : "All done"}</em></h3><div class="tdl">${it.map(([txt, btn, o, mid, hot, done]) => `<div class="tdi${hot ? " hot" : ""}${done ? " done" : ""}"><i>${done ? "✓" : hot ? "!" : "·"}</i><span>${txt}</span>${btn ? `<button data-o="${o}"${mid ? ` data-mid="${mid}"` : ""}>${btn} ›</button>` : ""}</div>`).join("")}</div></section>`; }
     function training() { screen = "training"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby();
       const done = ec.trainedToday(club), left = 3 - done, dayEnd = (S.t0 || t) + (Math.floor((t - (S.t0 || t)) / DAY) + 1) * DAY;
       const sq = ec.squads[club].map(id => ec.players[id]).sort((a, b) => (POSO[a.pos] || 6) - (POSO[b.pos] || 6)), forms = sq.map(p => ec.form(p.id));
       const avgC = forms.reduce((s, f) => s + f[0], 0) / (forms.length || 1), avgM = forms.reduce((s, f) => s + f[1], 0) / (forms.length || 1), md = moodOf(avgM);
       const nx = Object.values(S.matches).filter(M => !M.result && (M.h === club || M.a === club) && M.kickoff > t).sort((a, b) => a.kickoff - b.kickoff)[0];
       ofront("training", `<div class="fmsub"><span class="fmclub">Training ground</span><b class="cl on">Sessions</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span><span class="cl">${left > 0 ? left + " of 3 sessions left today" : "All sessions used · new ones in " + fmtT(dayEnd - t)}</span></div>
-        <section class="glassD p tsum"><div class="kpis"><div><small>Squad condition</small><b style="color:${condCol(avgC)}">${Math.round(avgC * 100)}%</b></div><div><small>Team morale</small><b style="color:${md[2]}">${md[1]} ${md[0]}</b></div><div><small>Sessions today</small><b>${done}/3</b></div><div><small>Next match</small><b>${nx ? fmtT(nx.kickoff - t) : "–"}</b></div></div>
-          <p class="sub">Like Top Eleven: every session builds attributes but costs condition. Players recover about 5% an hour (more with Physio), and tired players play worse. Wins, good ratings and fun sessions lift morale; defeats and being left out drop it.</p></section>
-        <div class="drills">${DRILLS.map((d, i) => `<button class="drill glassD" data-o="train" data-i="${i}" ${left <= 0 ? "disabled" : ""}><span class="dico">${d.ico}</span><b>${d.name}</b><small>${d.txt}</small><span class="dcost ${d.cost > 0 ? "pos" : "neg"}">${d.cost > 0 ? "+" : "−"}${Math.round(Math.abs(d.cost) * 100)}% condition${d.mor ? " · morale up" : ""}</span></button>`).join("")}</div>
+        <section class="glassD p tsum"><div class="kpis"><div><small>Squad condition</small><b style="color:${condCol(avgC)}">${Math.round(avgC * 100)}%</b></div><div><small>Team morale</small><b style="color:${md[2]}">${md[1]} ${md[0]}</b></div><div><small>Sessions today</small><b>${done}/3</b></div><div><small>Next match</small><b>${nx ? fmtT(nx.kickoff - t) : "–"}</b></div><div><small>Match preparation</small><b>${(() => { const pb = nx ? econ(Math.min(nx.kickoff - 2000, t + DAY - 1)).prep(club) : {}, ks = Object.keys(pb); return ks.length ? ks.map(k => Sim.ATTR_NAMES[k].slice(0, 3) + " +" + Math.round(pb[k] * 5)).join(" ") : "None yet"; })()}</b></div></div>
+          <p class="sub">Like Top Eleven: every session builds attributes but costs condition. Match-preparation sessions build nothing lasting; instead the whole team gets a boost in any match that kicks off within 24 hours. Players recover about 5% an hour (more with Physio), and tired players play worse. Wins, good ratings and fun sessions lift morale; defeats and being left out drop it.</p></section>
+        <h3 class="tach">Development</h3><div class="drills">${DRILLS.map((d, i) => `${d.k === "prepatt" ? '</div><h3 class="tach">Match preparation · boosts your next match</h3><div class="drills">' : ""}<button class="drill glassD${d.prep ? " prep" : ""}" data-o="train" data-i="${i}" ${left <= 0 ? "disabled" : ""}><span class="dico">${d.ico}</span><b>${d.name}</b><small>${d.txt}</small><span class="dcost ${d.cost > 0 ? "pos" : "neg"}">${d.cost > 0 ? "+" : "−"}${Math.round(Math.abs(d.cost) * 100)}% condition${d.mor ? " · morale up" : ""}</span></button>`).join("")}</div>
         <section class="glassD p"><h3>Squad fitness <span>›</span><em>condition · morale · trained this season</em></h3><div class="fitlist">${sq.map((p, k) => { const [c, m] = forms[k], mo = moodOf(m), pr = ec.prog[p.id] || 0;
           return `<button class="fitrow" data-o="player" data-pid="${p.id}"><b class="posb g${Sim.group ? Sim.group(p.pos) : ""}">${p.pos}</b><span class="fn">${esc(p.name)}</span><span class="cbar" title="Condition ${Math.round(c * 100)}%"><i style="width:${Math.round(c * 100)}%;background:${condCol(c)}"></i></span><span class="cpc">${Math.round(c * 100)}%</span><span class="mo" title="Morale: ${mo[0]}">${mo[1]}</span><span class="pr">${pr >= 0.01 ? "+" + (pr * 5).toFixed(1) : ""}</span></button>`; }).join("")}</div></section>`, true); }
     // ================= FM-style squad dynamics: tiers of influence, cohesion, atmosphere, support, social groups =================
