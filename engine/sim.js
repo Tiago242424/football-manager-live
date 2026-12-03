@@ -436,7 +436,7 @@ function createMatch(seed, script, opts) {
   // skill effects are relative to the level of this match: two strong sides play the same football as two average ones, only differences between players count
   const BASE = (() => { let sum = 0, n = 0; for (const p of players) for (const k in p.a) { if (p.role === "GK" ? k !== "kee" : k === "kee") continue; sum += p.a[k]; n++; } return 10 + sum / n - M11; })(), F = v => (v - BASE) / 10;
   const paceOf = p => 6.3 + (p.e.pac - BASE + 10) * 0.07; players.forEach(p => { p.pace0 = paceOf(p); p.pace = p.pace0; });
-  const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
+  const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1, roles: null, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
     corner: JSON.parse(JSON.stringify(DEFAULT_CORNER)),
     bench: [["GK", 12], ["CB", 13], ["CM", 14], ["LW", 15], ["ST", 16]].map(([role, num], i) => { const g = given(t), src = g && g.bench && g.bench[i];
       return src ? { role: src.role || role, num: src.num || num, name: src.name || "", a: Object.assign({}, src.a), used: false } : { role, num, name: "", a: makeAttrs(rand, role, 10.5), used: false }; }) });
@@ -470,6 +470,7 @@ function createMatch(seed, script, opts) {
     else { line = clamp(bx - [0.36, 0.3, 0.24][c.press] - 0.02, lineMin, lineMax); len = Math.min([0.27, 0.31, 0.35][c.press] + 0.025 * c.mentality, 0.17 + bx * 0.28 + 0.02 * c.mentality); wid = [0.6, 0.66, 0.72][c.width]; slide = (by - 0.5) * 0.42; }
     return { line, len, wid, slide, inPoss };
   }
+  function roleOf(p) { const r = s.teams[p.team].roles; return r ? r[p.id % 11] || "" : ""; }   // individual role of the player in this slot ("" = the default for his position)
   function home(p) {                                // cached for 5 ticks: the block only moves when it is recomputed
     if (p._ht === s.tick || (s.phase === "play" && p._ht != null && s.tick - p._ht < 5 && p._hp === s.lastTeam)) return { x: p._hx, y: p._hy };
     const h = home0(p); p._ht = s.tick; p._hp = s.lastTeam; p._hx = h.x; p._hy = h.y; return h;
@@ -486,6 +487,10 @@ function createMatch(seed, script, opts) {
       if (/^(CM|AM)$/.test(p.role)) { fx += 0.12 * run * (1 + 0.5 * c.mentality); fy += (0.5 - fy) * 0.25 * run; }
       if (WIDE.test(p.role) && g === "ATT" && adv > 0.7) { if (Math.abs(b.y / H - bfy) > 0.35) { fy = bfy < 0.5 ? 0.38 : 0.62; fx += 0.06; } else if (Math.abs(b.y / H - bfy) > 0.15) { fy = bfy < 0.5 ? 0.27 : 0.73; fx += 0.04; } }   // in the final third the wingers come inside: far post when the ball is on the other flank, the channel when it is central
       if (p.role === "ST" && adv > 0.75 && Math.abs(b.y / H - 0.5) > 0.2) fy += (b.y / H < 0.5 ? -0.07 : 0.07);   // the centre-forward attacks the near post and leaves the middle for runners   // ball on the far side: the winger comes in at the far post
+      const rl = roleOf(p);
+      if (rl === "ob") { fx += 0.05 * run + 0.02; fy = bfy < 0.5 ? 0.06 : 0.94; } else if (rl === "ib") { fy = bfy < 0.5 ? 0.36 : 0.64; fx += 0.03 * run; } else if (rl === "db") fx -= 0.07 * run + Math.max(0, 0.03 * c.mentality);
+      else if (rl === "dlp") fx -= 0.1 * run * (1 + 0.5 * c.mentality) + 0.02; else if (rl === "aps") fx += 0.05 * run; else if (rl === "w") { if (adv > 0.7) fy = bfy < 0.5 ? 0.08 : 0.92; }
+      else if (rl === "tm") fx -= 0.03; else if (rl === "f9") fx -= 0.08; else if (rl === "poa") { fy += (0.5 - fy) * 0.6; fx += 0.02; }
       if (c.focus === 1 && g !== "DEF") fy += (fy < 0.5 ? -0.06 : 0.06); else if (c.focus === 2 && g !== "DEF") fy += (0.5 - fy) * 0.25;
     }
     let X = clamp(r ? fx : 1 - fx, 0.01, 0.99) * W;    // stay onside: nobody waits beyond the opponents' last line unless the ball is there
@@ -579,6 +584,7 @@ function createMatch(seed, script, opts) {
     else if (i.key === "mentality") c.mentality = clamp(i.value | 0, -2, 2);
     else if (["press", "tempo", "width", "passing", "line", "tackling"].includes(i.key)) c[i.key] = clamp(i.value | 0, 0, 2);
     else if (i.key === "focus") c.focus = clamp(i.value | 0, 0, 4);
+    else if (i.key === "roles") c.roles = Array.isArray(i.value) ? i.value.slice(0, 11).map(x => String(x || "").slice(0, 4)) : null;
     else if (i.key === "counter" || i.key === "marking") c[i.key] = i.value ? 1 : 0;
     else if (i.key === "corner") c.corner = { runs: i.value.runs.slice(0, 4).map(r => [clamp(+r[0], 1, 20), clamp(+r[1], -18, 18)]), aim: [clamp(+i.value.aim[0], 2, 18), clamp(+i.value.aim[1], -16, 16)] };
     else if (i.key === "sub") { c.queue.push({ out: i.value.out | 0, bench: i.value.bench | 0 }); if (s.phase === "dead") flushSubs(); }
@@ -615,7 +621,7 @@ function createMatch(seed, script, opts) {
   function options(p, mode) {                         // every ball the player could play now, each with a value: what we gain if it works minus what we risk if it doesn't
     const team = p.team, c = s.teams[team], d = right(team) ? 1 : -1, risk = [1.7, 1.5, 1.3, 1.12, 0.95][c.mentality + 2], out = [];
     const maxLen = mode === "goalkick" ? 62 : mode === "throw" ? 24 : [30, 40, 54][c.passing], here = threat(p.x, p.y, team);
-    const urg = urgency(team), myPr = pressureOn(p), K = keepVal(c), counter = c.counter && s.wonAt != null && s.time - s.wonAt < 6 && s.wonTeam === team;
+    const myRole = roleOf(p), fwdB = myRole === "bpd" || myRole === "dlp" ? 0.0006 : myRole === "nn" ? -0.0004 : 0, urg = urgency(team), myPr = pressureOn(p), K = keepVal(c), counter = c.counter && s.wonAt != null && s.time - s.wonAt < 6 && s.wonTeam === team;
     for (const q of on(team)) {
       if (q === p || (s.offs && false)) continue; const dd = dist(q, p); if (dd < 4.5 || dd > maxLen) continue;
       const fwd = (q.x - p.x) * d; if (mode === "kickoff" && fwd > 1) continue;
@@ -634,7 +640,7 @@ function createMatch(seed, script, opts) {
         let u = ps * (threat(tx, ty, team) * (through ? 1.12 : 1) + K) - (1 - ps) * (threat(tx, ty, 1 - team) + K) * risk;
         if (c.passing === 0) u += L < 17 ? 0.006 : L > 28 ? -0.012 : 0; else if (c.passing === 2) u += L > 24 ? 0.008 : 0;
         if (c.focus === 1) u += Math.abs(ty - CY) > 18 ? 0.006 : 0; else if (c.focus === 2) u += Math.abs(ty - CY) < 14 ? 0.006 : 0; else if (c.focus === 3) u += ty < CY ? 0.006 : 0; else if (c.focus === 4) u += ty > CY ? 0.006 : 0;
-        u += (tx - p.x) * d * (PROG * (1 + 0.15 * c.mentality) + 0.0025 * urg);                 // urgency: every metre forward counts a little
+        u += (tx - p.x) * d * (PROG * (1 + 0.15 * c.mentality) + 0.0025 * urg + fwdB);                 // urgency: every metre forward counts a little
         if (counter) u += Math.max(0, (tx - p.x) * d) * 0.0011;
         if (mode === "goalkick" && p.role === "GK") u += c.passing === 2 ? (L > 35 ? 0.02 : 0) : c.passing === 0 ? (L < 25 ? 0.02 : 0) : 0;
         out.push({ kind: through ? "through" : "pass", q, tx, ty, L, lofted, speed, ps, u });
@@ -655,13 +661,13 @@ function createMatch(seed, script, opts) {
         let block = 0; for (const o of on(1 - team)) { if (o.role === "GK") continue; const u = ((o.x - p.x) * (gx - p.x) + (o.y - p.y) * (CY - p.y)) / (dGoal * dGoal); if (u > 0 && u < 1 && hyp(p.x + (gx - p.x) * u - o.x, p.y + (CY - p.y) * u - o.y) < 1.7 + 0.4 * Math.max(0, -s.teams[1 - team].mentality)) block += 0.3; }
         const su = -(1 - xg) * keepVal(c) * 0.75 + xg * (1 - Math.min(0.7, block)) * (1 + 0.05 * c.mentality) * (p.role === "ST" ? 1.15 : grp === "DEF" ? 0.55 : 1) + (s.forceShot ? 0.05 : 0) + (mode === "freekick" ? (dGoal < 27 ? 0.02 : -1) : 0);
         if (s.dbg) s.dbg.push({ via: s.via, car: s.owner ? +s.owner.carried.toFixed(1) : -1, d: Math.round(dGoal), xg: +xg.toFixed(3), su: +su.toFixed(3), bu: best ? +best.u.toFixed(3) : null, n: opts.length, pr: +pressure.toFixed(1), mode: mode || "" });
-        const thr = (p.role === "ST" ? 0.11 : grp === "ATT" ? 0.085 : grp === "MID" ? 0.08 : 0.14) - 0.005 * c.mentality + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
+        const thr = (p.role === "ST" ? 0.11 : grp === "ATT" ? 0.085 : grp === "MID" ? 0.08 : 0.14) - 0.005 * c.mentality + ({ "if": -0.015, poa: -0.03, dlp: 0.03, f9: 0.02, w: 0.012, aps: -0.012, tm: 0.01 }[roleOf(p)] || 0) + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
         if (!mode && best && grp !== "DEF" && p.role !== "ST" && dGoal > 11 && dGoal < 27 && pressure > 2.2 && block < 0.3 && s.owner && s.owner.id === p.id && s.owner.rs < 0.06 + 0.05 * F(p.e.sho)) return { kind: "shoot", u: su };   // a go from distance when given room
         if (!best || (xg * (1 - Math.min(0.7, block)) > thr && su > best.u * 0.8)) return { kind: "shoot", u: su };
       }
       const wideNow = Math.abs(p.y - CY) > 14 && Math.abs(p.x - gx) < 24;
       if (!mode && wideNow) { let n = 0, hea = 0; for (const q of on(team)) if (q !== p && Math.abs(q.x - gx) < 16 && Math.abs(q.y - CY) < 14) { n++; hea = Math.max(hea, q.e.hea); }
-        const cu = Math.min(0.075, 0.019 * n) * (1 + 0.25 * F(hea)) * (1 + 0.3 * F(p.e.pas)) + (c.focus === 1 ? 0.01 : 0) + keepVal(c) * 0.3;
+        const cu = Math.min(0.075, 0.019 * n) * (1 + 0.25 * F(hea)) * (1 + 0.3 * F(p.e.pas)) + (c.focus === 1 ? 0.01 : 0) + (roleOf(p) === "w" || roleOf(p) === "ob" ? 0.02 : 0) + keepVal(c) * 0.3;
         if (n && (!best || cu > best.u)) return { kind: "cross", u: cu }; }
       if (!mode && Math.abs(p.x - goalX(1 - team)) < 22 && pressure < 2.6 && (!best || best.u < 0)) return { kind: "clear", u: 0 };
     }
@@ -767,7 +773,7 @@ function createMatch(seed, script, opts) {
     if (pr > 2.4 && L !== null && group(o.role) !== "GK") for (const q of mates) {                 // runs in behind the defence
       if (s.runs[q.id]) continue; const g = group(q.role); if (g === "DEF" && !(c.mentality >= 1 && /^(LB|RB|LWB|RWB)$/.test(q.role))) continue;
       const gap = L * d - q.x * d; if (gap < -0.5 || gap > 12 || (q.x - o.x) * d < -4) continue;
-      const pr2 = (g === "ATT" ? 0.09 : 0.035) * (1 + 0.15 * c.mentality) * (1 + 0.4 * F(q.e.pac)) * (c.passing === 2 ? 1.3 : 1) * (c.counter && s.wonAt != null && s.time - s.wonAt < 6 ? 1.8 : 1);
+      const pr2 = (g === "ATT" ? 0.09 : 0.035) * (1 + 0.15 * c.mentality) * (1 + 0.4 * F(q.e.pac)) * (c.passing === 2 ? 1.3 : 1) * ({ af: 1.4, poa: 1.2, f9: 0.4, tm: 0.5, aps: 1.5, dlp: 0.3 }[roleOf(q)] || 1) * (c.counter && s.wonAt != null && s.time - s.wonAt < 6 ? 1.8 : 1);
       if (rand() < pr2) s.runs[q.id] = { x: clamp(L + d * (10 + rand() * 6), 3, W - 3), y: clamp(q.y + (CY - q.y) * (WIDE.test(q.role) ? 0.15 : 0.35) + (rand() - 0.5) * 6, 4, H - 4), until: s.time + 3.2 }; }
     const near = mates.filter(q => !s.runs[q.id]).sort((a, e) => dist(a, o) - dist(e, o) || a.id - e.id).slice(0, 4); s.support = {};
     const st = mates.filter(q => !s.runs[q.id] && group(q.role) === "ATT" && !near.includes(q) && (q.x - o.x) * d > 26).sort((a, e) => Math.abs(a.y - o.y) - Math.abs(e.y - o.y) || a.id - e.id)[0];
@@ -784,7 +790,7 @@ function createMatch(seed, script, opts) {
   function pressPlan(team) {                          // who closes the ball down this tick, and whether they engage or just jockey
     const c = s.teams[team], b = s.ball, att = 1 - team, adv = right(att) ? b.x / W : 1 - b.x / W;   // how far up the pitch the attackers are
     const n = c.press === 2 || adv > 0.68 ? 2 : c.press === 1 && adv > 0.55 ? 2 : 1, touch = Math.abs(b.y - CY) > H * 0.36, engage = c.press === 2 ? true : c.press === 1 ? adv > 0.36 - 0.03 * c.mentality || touch : adv > 0.55 - 0.03 * c.mentality || (touch && adv > 0.4);   // the touchline is a trap: press there
-    const own = goalX(team), sc = p => dist(p, b) + (Math.abs(p.x - own) > Math.abs(b.x - own) + 0.5 ? 7 : 0);   // prefer men goal-side of the ball; a beaten man chasing from behind counts for less
+    const own = goalX(team), sc = p => dist(p, b) + (Math.abs(p.x - own) > Math.abs(b.x - own) + 0.5 ? 7 : 0) - (roleOf(p) === "bwm" ? 5 : 0);   // prefer men goal-side of the ball; a beaten man chasing from behind counts for less
     const cand = on(team).filter(p => p.role !== "GK").sort((a, e) => sc(a) - sc(e) || a.id - e.id);
     return { ids: cand.slice(0, n).map(p => p.id), engage };
   }
