@@ -123,6 +123,83 @@
   .ticket .stub { width: 104px; background: #1d2228; color: #fff; display: grid; place-items: center; align-content: center; padding: 10px; border-radius: 0 4px 4px 0; border-left: 3px dashed #e9e2d2; box-shadow: inset 4px 0 0 rgba(140,190,255,.5); }
   .ticket .stub b { font-family: "Barlow Condensed", system-ui; font-size: 44px; font-weight: 800; line-height: 1; }
   .champ { display: flex; gap: 12px; align-items: center; font-size: 15px; } .champ b { font-family: "Barlow Condensed", system-ui; font-size: 26px; } .champ .more { margin-left: auto; }
+
+  /* ---- squad, player profile, inbox, finances ---- */
+  .fm .plink { background: none; border: 0; padding: 0; min-height: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 3px; }
+  .fm .plink:hover { color: #9cc4ff; }
+  .phead { grid-template-columns: auto minmax(300px, 1fr) auto auto; } .ph-face svg { border-radius: 6px; border: 3px solid #efe9dc; box-shadow: 0 8px 18px rgba(0,0,0,.4); display: block; }
+  .ph-ovr { display: grid; justify-items: center; gap: 2px; padding: 10px 18px; background: rgba(0,0,0,.25); border-radius: 8px; } .ph-ovr small { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; opacity: .75; }
+  .ph-ovr b { font-family: "Barlow Condensed", system-ui; font-size: 56px; line-height: 1; } .ph-ovr b.pot { font-size: 32px; color: #f0d38a; }
+  .elite { color: #2ecc71; } .good { color: #a3d977; } .ok { color: #e8d36a; } .low { color: #e8a04c; }
+  .ph-card .pcard { width: 172px; pointer-events: none; padding: 12px 10px 12px; } .ph-card .pc-top { position: static; display: flex; gap: 6px; align-items: center; justify-content: space-between; width: 100%; } .ph-card .pc-ovr { font-size: 30px; }
+  .ph-card .pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; width: 100%; font-size: 12px; } .ph-card .pc-stats span { display: flex; justify-content: space-between; gap: 4px; } .ph-card .pc-stats i { font-style: normal; opacity: .75; }
+  .fm .tbl.lm td { display: table-cell; vertical-align: middle; } .fm .tbl.lm .lmn { display: flex; gap: 7px; align-items: center; } .pc-face svg { border-radius: 50%; display: block; margin: 2px auto; }
+  .pgrid { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 16px; align-items: start; } .fgrid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+  .attr2 { display: grid; grid-template-columns: 110px 1fr 52px; gap: 10px; align-items: center; padding: 4px 0; font-size: 15px; border-bottom: .5px solid rgba(255,255,255,.06); }
+  .attr2 i { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--v), rgba(255,255,255,.08) var(--v)); } .attr2 b { text-align: right; font-family: "Barlow Condensed", system-ui; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .radar { width: 100%; max-width: 260px; display: block; margin: 10px auto 0; } .radar text { fill: rgba(243,237,230,.7); font-size: 9px; font-weight: 700; font-family: Barlow, system-ui; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; } .kpis div { background: rgba(0,0,0,.25); border-radius: 6px; padding: 8px 10px; display: grid; }
+  .kpis small { font-size: 11px; opacity: .75; font-weight: 700; text-transform: uppercase; } .kpis b { font-family: "Barlow Condensed", system-ui; font-size: 32px; line-height: 1.1; } .kpis.sm b { font-size: 22px; }
+  .rt2 { display: inline-block; min-width: 38px; text-align: center; padding: 1px 6px; border-radius: 3px; color: #fff; font-size: 13px; }
+  .fm .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; margin: 10px 0 12px; font-size: 14.5px; } .fm .kv span { color: rgba(243,237,230,.72); } .fm .kv b { text-align: right; font-variant-numeric: tabular-nums; }
+  .fm .pos { color: #5fd38d; } .fm .neg { color: #ff8a7a; } .fm .bign.neg { color: #ff8a7a; }
+  .fm .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; } .fm .acts button { min-height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); font-weight: 700; cursor: pointer; }
+  .fm .acts button.go { background: #2f6fd6; border-color: #2f6fd6; } .fm .acts button:disabled { opacity: .45; cursor: default; }
+  .sq { overflow-x: auto; } .sqt { min-width: 1080px; } .fm .sqt th { padding: 0; opacity: 1; } .front.fm .srt { background: none; border: 0; border-radius: 0; box-shadow: none; height: auto; min-height: 34px; color: rgba(243,237,230,.85); padding: 0 6px; font: inherit; color: inherit; cursor: pointer; text-transform: uppercase; font-size: 12px; font-weight: 700; opacity: .85; width: 100%; text-align: left; }
+  .sqt tr.clk { cursor: pointer; } .sqt tr.clk:hover td, .sqt tr.clk:focus-visible td { background: rgba(80,130,200,.18); outline: none; }
+  .fm .sqt td { display: table-cell; vertical-align: middle; } .sqt td.nm span { display: flex; gap: 8px; align-items: center; font-weight: 600; } .sqt td.nm svg { border-radius: 3px; } .sqt td.warn { color: #f0a24c; font-weight: 700; } .sqt td:nth-child(n+4) { text-align: right; }
+  .selb { display: inline-block; min-width: 32px; text-align: center; font-size: 10.5px; font-weight: 800; border-radius: 3px; padding: 1px 4px; } .selb.xi { background: #2f6fd6; } .selb.sub { background: rgba(255,255,255,.14); }
+  .posb { display: inline-block; min-width: 36px; text-align: center; font-size: 12px; padding: 2px 5px; border-radius: 3px; background: #4b5563; } .posb.gGK { background: #b7791f; } .posb.gDEF { background: #2b6cb0; } .posb.gMID { background: #2f855a; } .posb.gATT { background: #c53030; }
+  .rt3 { font-family: "Barlow Condensed", system-ui; font-size: 18px; }
+  .ibx { display: grid; grid-template-columns: minmax(280px, 1fr) 1.6fr; gap: 16px; align-items: start; } .ilist { max-height: 70vh; overflow: auto; padding: 6px; }
+  .iitem { display: grid; width: 100%; text-align: left; background: none; border: 0; border-bottom: .5px solid rgba(255,255,255,.07); padding: 10px 10px; min-height: 0; cursor: pointer; color: inherit; border-radius: 4px; }
+  .iitem b { font-size: 15px; } .iitem small { font-size: 12px; opacity: .7; } .iitem.on, .iitem:hover { background: rgba(80,130,200,.22); } .iread h2 { font-family: "Barlow Condensed", system-ui; font-size: 32px; margin: 6px 0; text-transform: none; }
+  .plot.fin text { font-size: 11px; }
+  @media (max-width: 1100px) { .pgrid, .fgrid, .ibx { grid-template-columns: 1fr; } .phead { grid-template-columns: auto 1fr; } .ph-card { display: none; } }
+
+  /* ---- phone: Liquid Glass tab bar + "More" sheet (demograf-apple-design) ---- */
+  .tabbar, .moresheet { display: none; }
+  @media (max-width: 760px) {
+    .front.fm .fmtop { position: sticky; top: 0; height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0; gap: 10px; color: #fff;
+      background: rgba(22,26,32,.62); backdrop-filter: blur(24px) saturate(1.7); -webkit-backdrop-filter: blur(24px) saturate(1.7); box-shadow: inset 0 -.5px 0 rgba(255,255,255,.16); }
+    .front.fm .fmtop nav, .front.fm .fmtop .fmdate, .front.fm .fmtop .fmclock { display: none; }
+    .front.fm .fmtop .fmlogo { background: none; width: auto; height: auto; }
+    .front.fm .fmtop::after { content: attr(data-title); font: 700 17px/1 Barlow, system-ui; letter-spacing: -.01em; margin-right: auto; order: 1; }
+    .front.fm .fmtop .fmgo { order: 2; margin-left: auto; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 15px; background: #f2e05a; color: #1d1d1f; }
+    .front.fm .fmtop .fmgo::after { content: none; } .front.fm .fmtop .fmgo { font-size: 15px; }
+    .front.fm .fmsub { position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 2; margin: 0 -16px; padding: 8px 12px; gap: 6px; background: rgba(22,26,32,.5); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); border-bottom: .5px solid rgba(255,255,255,.1); }
+    .front.fm .fmsub .fmclub { display: none; } .front.fm .fmsub .fill { display: none; }
+    .front.fm .fmsub .cl { flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 14px; white-space: nowrap; }
+    .front.fm .fmsub .cl.on { background: rgba(255,255,255,.92); color: #111; }
+    .front.fm .fw { padding: 0 12px calc(96px + env(safe-area-inset-bottom)); gap: 12px; }
+    .front.fm .glassD { border-radius: 18px; background: linear-gradient(180deg, rgba(44,40,38,.72), rgba(28,26,25,.78)); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 12px 30px rgba(0,0,0,.35); }
+    .front.fm h3 { font-size: 19px; } .front.fm h3::after { top: 34px; }
+    .front.fm .fmticker { display: none; }
+    .tabbar { display: flex; position: fixed; z-index: 30; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 62px; padding: 6px; gap: 2px; border-radius: 31px;
+      background: rgba(30,32,38,.55); backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 .5px rgba(255,255,255,.12), 0 18px 40px rgba(0,0,0,.45); }
+    .front.fm .tabbar button { flex: 1; min-width: 0; height: auto; box-shadow: none; position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 50px; padding: 0; border: 0; border-radius: 25px; background: none; color: rgba(255,255,255,.72); font: 600 10.5px/1 Barlow, system-ui; letter-spacing: .01em; cursor: pointer; transition: background .2s cubic-bezier(.23,1,.32,1), color .2s; }
+    .front.fm .tabbar button svg { width: 23px; height: 23px; } .front.fm .tabbar button span { font-size: 10px; white-space: nowrap; } .front.fm .tabbar button.on { color: #fff; background: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+    .front.fm .tabbar button:active { transform: scale(.96); } .front.fm .tabbar button:disabled { opacity: .35; }
+    .badge { position: absolute; top: 3px; right: calc(50% - 22px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ff453a; color: #fff; font: 700 11px/18px Barlow, system-ui; font-style: normal; }
+    .moresheet { display: block; position: fixed; z-index: 31; left: 8px; right: 8px; bottom: calc(80px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 28px;
+      background: rgba(32,34,40,.72); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 24px 60px rgba(0,0,0,.55);
+      transform-origin: 90% 100%; transform: scale(.96) translateY(12px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .32s cubic-bezier(.32,.72,0,1), opacity .2s, visibility 0s .32s; }
+    .moresheet.open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition: transform .32s cubic-bezier(.32,.72,0,1), opacity .2s, visibility 0s; }
+    .moresheet .grab { width: 36px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); margin: 0 auto 8px; } .moresheet h4 { margin: 0 4px 10px; font: 700 20px/1 Barlow, system-ui; color: #fff; }
+    .mgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .front.fm .mgrid button { height: auto; box-shadow: none; position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 12px; border: 0; border-radius: 16px; background: rgba(255,255,255,.08); color: #fff; font: 600 15px/1 Barlow, system-ui; text-align: left; cursor: pointer; }
+    .mgrid button.on { background: rgba(255,255,255,.2); } .mgrid .mi { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #2f6fd6; } .mgrid .mi svg { width: 20px; height: 20px; }
+    .mgrid .badge { position: static; margin-left: auto; }
+    .front.fm .mclose { height: auto; box-shadow: none; display: block; width: 100%; margin-top: 10px; min-height: 48px; border: 0; border-radius: 16px; background: rgba(255,255,255,.12); color: #fff; font: 700 16px Barlow, system-ui; cursor: pointer; }
+    .fmhead { padding: 14px; gap: 12px; } .fmcrestbox { width: 84px; height: 84px; } .fmid h1 { font-size: 34px; } .fmmgr { flex-wrap: wrap; } .ticket { transform: none; min-height: 0; } .ticket .tk p { font-size: 20px; } .ticket .stub { width: 84px; } .ticket .stub b { font-size: 30px; }
+    .fmpos b { font-size: 38px; } .leaders { grid-template-columns: repeat(2, 1fr); } .tots .pitch { aspect-ratio: .9; }
+    .kpis { grid-template-columns: repeat(2, 1fr); } .attr2 { grid-template-columns: 96px 1fr 44px; }
+    .sq { padding: 8px 6px; } .sqt { min-width: 760px; }
+  }
+  @media (max-width: 760px) and (prefers-reduced-transparency: reduce) { .tabbar, .moresheet, .front.fm .fmtop, .front.fm .fmsub { backdrop-filter: none; -webkit-backdrop-filter: none; background: #1f2228; } }
+  @media (prefers-reduced-motion: reduce) { .moresheet { transition: opacity .15s; transform: none; } }
+  .fm .bign { display: block; font-family: "Barlow Condensed", system-ui; font-size: 46px; font-weight: 700; line-height: 1.1; }
   .fm .fmticker { position: sticky; bottom: 0; margin: 8px -16px 0; z-index: 3; }
   .fmgrid { display: grid; grid-template-columns: minmax(300px, 1.05fr) minmax(460px, 1.7fr) 112px minmax(380px, 1.4fr); gap: 16px; align-items: start; }
   .fmgrid2 { display: grid; grid-template-columns: 1fr 1fr 1.05fr 1fr 1.05fr; gap: 16px; align-items: start; }
@@ -2262,7 +2339,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function market() { screen = "market"; clearInterval(timer); const Gw = world(), club = myClub(), t = now(), ec = econ(t), money = CR.fmt, P = id => ec.players[id], sc = ec.skills[club].scouting || 0, fog = 10 - 2 * sc;
       const rate = p => { const o2 = CR.R(CR.ovr(p)); if (ec.owner[p.id] === club || !fog) return o2; const lo = Math.max(1, o2 - fog + (p.id * 7) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); };
       const open = Object.values(ec.auctions).filter(A => !A.done).sort((a, b) => a.ends - b.ends), done = Object.values(ec.auctions).filter(A => A.done).sort((a, b) => b.end - a.end).slice(0, 6);
-      const prow = (p, right, btn) => `<div class="orow"><span>${esc(p.name)} <b style="opacity:.8">${rate(p)}</b><small>${p.pos} · ${p.age} yrs · wants ${money(ec.wage[p.id])}/day</small></span><b>${right}</b>${btn || "<i></i>"}</div>`;
+      const prow = (p, right, btn) => `<div class="orow"><span><button class="plink" data-o="player" data-pid="${p.id}">${esc(p.name)}</button> <b style="opacity:.8">${rate(p)}</b><small>${p.pos} · ${p.age} yrs · wants ${money(ec.wage[p.id])}/day</small></span><b>${right}</b>${btn || "<i></i>"}</div>`;
       const KIND = { wage: "Free agent · wage auction", contract: "Contract ending · wage auction", transfer: "Transfer auction" };
       let body = "";
       if (mtab === "auctions") body = (open.length ? open.map(A => { const tb = A.bids[A.bids.length - 1], p = P(A.pid), fee = feeOf(p), w = A.kind !== "transfer", lead = tb && tb.club === club, can = w ? ec.cash[club] >= fee + 10 * A.min : ec.cash[club] >= A.min;
@@ -2300,17 +2377,30 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const ago = t => { const s = Math.max(0, now() - t) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + "m ago" : s < 86400 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; };
     const fmFull = 1;
     function fmNav(active) { const Gw = world(), mine = myClub(), nx = Object.values(S.matches).filter(M => !M.result && (M.h === mine || M.a === mine)).sort((a, b) => a.kickoff - b.kickoff)[0], d = new Date(now());
-      const tabs = [["overview", "Portal"], ["sheet", "Squad"], ["market", "Recruitment"], ["skills", "Training"], ["stats", "Stats"], ["lobby", "League"]];
-      return `<header class="fmtop" role="navigation"><span class="fmlogo">${mine >= 0 ? crest(mine, 34) : ""}</span><nav>${tabs.map(([k, l]) => `<button data-o="${k}" class="${active === k ? "on" : ""}" ${mine < 0 && k !== "lobby" ? "disabled" : ""}>${l}</button>`).join("")}</nav>
+      const tabs = [["overview", "Portal"], ["inbox", "Inbox" + (mine >= 0 && unread() ? " " + unread() : "")], ["squad", "Squad"], ["sheet", "Tactics"], ["market", "Recruitment"], ["skills", "Training"], ["club", "Club"], ["stats", "Stats"], ["lobby", "League"]];
+      const TT = { overview: Gw.clubs[mine] ? Gw.clubs[mine].name : "Portal", inbox: "Inbox", squad: "Squad", sheet: "Tactics", market: "Transfers", skills: "Training", club: "Club", stats: "Stats", lobby: "League" };
+      return `<header class="fmtop" role="navigation" data-title="${esc(TT[active] || "")}"><span class="fmlogo">${mine >= 0 ? crest(mine, 34) : ""}</span><nav>${tabs.map(([k, l]) => `<button data-o="${k}" class="${active === k ? "on" : ""}" ${mine < 0 && k !== "lobby" ? "disabled" : ""}>${l}</button>`).join("")}</nav>
         <span class="fmdate"><b>${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" }).toUpperCase()}</b><small>${nx ? esc(Gw.clubs[nx.h === mine ? nx.a : nx.h].name) + (nx.kickoff - now() < 864e5 ? " today" : " " + when(nx.kickoff)) : "No upcoming fixtures"}</small></span>
-        <span class="fmclock">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>${nx ? `<button class="fmgo" data-o="enter" data-mid="${nx.mid}">Continue ▸</button>` : `<span></span>`}</header>`; }
+        <span class="fmclock">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>${nx ? `<button class="fmgo" data-o="enter" data-mid="${nx.mid}">Continue ▸</button>` : `<span></span>`}</header>`
+        + phoneBar(active, tabs, mine); }
+    const ICO = { overview: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z", squad: "M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 2.7-6 6-6s6 2.7 6 6zm12.5 0c0-1.9-.7-3.6-1.8-4.9A5 5 0 0 1 22 19v1z",
+      sheet: "M4 3h16v18H4zM8 7h2v2H8zm6 0h2v2h-2zM8 15h2v2H8zm6 0h2v2h-2zM11 11h2v2h-2z", market: "M10.5 4a6.5 6.5 0 1 0 4 11.6l4.4 4.4 1.4-1.4-4.4-4.4A6.5 6.5 0 0 0 10.5 4zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z",
+      lobby: "M7 4h10v3a5 5 0 0 1-4 4.9V15h3v2H8v-2h3v-3.1A5 5 0 0 1 7 7zM4 5h2v2a2 2 0 0 1-2-2zm16 0a2 2 0 0 1-2 2V5zM7 19h10v2H7z", more: "M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
+      inbox: "M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm0 2.9V17h14V9.9l-7 4.5z", skills: "M12 3l9 5-9 5-9-5zm-6 8.2V15c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-3.8l-6 3.3z", club: "M4 20V10l8-6 8 6v10h-5v-5H9v5z", stats: "M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z" };
+    const ico = k => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${ICO[k] || ICO.more}" fill="currentColor"/></svg>`;
+    let moreOpen = false;
+    function phoneBar(active, tabs, mine) { const main = ["overview", "squad", "sheet", "market", "lobby"], extra = tabs.filter(([k]) => !main.includes(k)), lab = Object.fromEntries(tabs), short = { overview: "Home", squad: "Squad", sheet: "Tactics", market: "Market", lobby: "League" };
+      const moreOn = extra.some(([k]) => k === active), n = mine >= 0 ? unread() : 0;
+      return `<nav class="tabbar" aria-label="Sections">${main.map(k => `<button data-o="${k}" class="${active === k ? "on" : ""}" ${mine < 0 && k !== "lobby" ? "disabled" : ""} aria-current="${active === k ? "page" : "false"}">${ico(k)}<span>${short[k]}</span></button>`).join("")}
+        <button data-o="more" class="${moreOn || moreOpen ? "on" : ""}" aria-expanded="${moreOpen}" ${mine < 0 ? "disabled" : ""}>${ico("more")}<span>More</span>${n ? `<i class="badge">${n}</i>` : ""}</button></nav>
+        <div class="moresheet ${moreOpen ? "open" : ""}" role="dialog" aria-label="More sections" aria-hidden="${!moreOpen}"><div class="grab"></div><h4>More</h4><div class="mgrid">${extra.map(([k, l]) => `<button data-o="${k}" class="${active === k ? "on" : ""}"><span class="mi">${ico(k)}</span>${esc(String(l).replace(/ \d+$/, ""))}${k === "inbox" && n ? `<i class="badge">${n}</i>` : ""}</button>`).join("")}</div><button class="mclose" data-o="more">Done</button></div>`; }
     function tickerHTML() { const Gw = world(), ec = econ(now()), items = [];
       Object.values(S.matches).filter(M => M.result).sort((a, b) => b.kickoff - a.kickoff).slice(0, 8).forEach(M => { const [x, y] = M.result.score; items.push(["RESULT", `${Gw.clubs[M.h].name} ${x}–${y} ${Gw.clubs[M.a].name}`]); });
       ec.log.filter(x => x.to >= 0 && x.kind !== "retired").slice(-5).reverse().forEach(x => { const p = ec.players[x.pid]; if (p) items.push(["TRANSFER", `${p.name} joins ${Gw.clubs[x.to].name} for ${CR.fmt(x.price)}`]); });
       Object.values(S.matches).filter(M => !M.result && M.kickoff > now()).sort((a, b) => a.kickoff - b.kickoff).slice(0, 4).forEach(M => items.push(["NEXT", `${Gw.clubs[M.h].name} v ${Gw.clubs[M.a].name} · ${when(M.kickoff)}`]));
       if (!items.length) return ""; const row = items.map(([k, v]) => `<span><b>${k}</b>${esc(v)}</span>`).join("");
       return `<div class="ticker fmticker" aria-label="League news"><div>${row}${row}</div></div>`; }
-    function ofront(active, html, wide) { front(fmNav(active) + html + tickerHTML()); frontEl.classList.add("fm"); frontEl.classList.toggle("wide", !!wide); }
+    function ofront(active, html, wide) { const same = frontEl.dataset.scr === active; front(fmNav(active) + html + tickerHTML()); frontEl.dataset.scr = active; if (!same) frontEl.scrollTop = 0; frontEl.classList.add("fm"); frontEl.classList.toggle("wide", !!wide); }
     // ---------- club overview ----------
     function overview(c) { screen = "overview"; clearInterval(timer); const Gw = world(), mine = myClub(); c = c == null ? mine : c; const C = Gw.clubs[c], t = now(), ec = econ(t), n = curSeason(), T = standings(n), pos = T.findIndex(x => x.i === c) + 1, me2 = T[pos - 1];
       const ms = Object.values(S.matches).filter(M => M.round >= 0 && M.season === n && (M.h === c || M.a === c)).sort((a, b) => a.kickoff - b.kickoff), played = ms.filter(M => M.result);
@@ -2407,6 +2497,86 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           <small class="sub up">${sel[1]} · top 10</small><div class="board">${board.map((x, i) => `<div class="cr">${i + 1}. ${crest(x.club, 13)}<span>${esc(name(x))}</span><b class="g">${sel[2](x)}</b></div>`).join("") || '<p class="sub">No matches played yet.</p>'}</div>
           <small class="sub up">Charts and comparisons</small><span class="cat on">Value vs. rating<em>Plot 2×2</em></span><span class="cat on">Age vs. rating<em>Plot 2×2</em></span><span class="cat">Transfer value<em>List</em></span><span class="cat">Wage<em>List</em></span></aside>
           <div class="statmain">${rows.length ? vPlot + aPlot : '<section class="glassD p"><h3>Charts</h3><p class="sub">Charts fill in once league matches have been played.</p></section>'}${list("Transfer value", inLeague.slice().sort((a, b) => CR.value(b) - CR.value(a)), p => CR.value(p), money)}${list("Wage", inLeague.slice().sort((a, b) => ec.wage[b.id] - ec.wage[a.id]), p => ec.wage[p.id], v => CR.fmt(v) + "/day")}</div></div>`, true); }
+    // ================= FM-style management screens: squad, player profile, inbox, club finances =================
+    let squadSort = { k: "pos", d: 1 }, shortlist = new Set(); try { shortlist = new Set(JSON.parse(localStorage.getItem("fml-short") || "[]")); } catch (x) {}
+    const POSO = { GK: 0, DR: 1, DC: 2, DL: 3, DM: 4, MC: 5, MR: 6, ML: 7, AMC: 8, AMR: 9, AML: 10, ST: 11, CB: 2, FB: 1, CM: 5, WM: 6, AM: 8, W: 9, LB: 3, RB: 1, LW: 10, RW: 9, CF: 11 };
+    const tierOf = r => r >= 80 ? "elite" : r >= 70 ? "good" : r >= 60 ? "ok" : "low";
+    const attrCol = v => { const r = CR.R(v); return r >= 80 ? "#2ecc71" : r >= 70 ? "#a3d977" : r >= 60 ? "#e8d36a" : r >= 45 ? "#e8a04c" : "#e5584d"; };
+    function futCard(p, c) { const k = c >= 0 ? world().clubs[c].kit : { a: "#555", b: "#ddd" }, o = CR.R(CR.ovr(p)), tier = o >= 75 ? "gold" : o >= 65 ? "silver" : "bronze", A = p.a,
+        st = [["PAC", A.pac], ["SHO", A.sho], ["PAS", A.pas], ["DRI", A.dri], ["DEF", A.tac], ["PHY", (A.sta + A.hea) / 2]];
+      return `<div class="pcard big ${tier}" aria-label="${esc(p.name)}, ${p.pos}, overall ${o}"><span class="pc-top"><b class="pc-ovr">${o}</b><span class="pc-pos">${p.pos}</span>${c >= 0 ? `<span class="pc-crest" style="background:${k.a};color:${k.b}">${esc(world().clubs[c].short)}</span>` : ""}</span>
+        <span class="pc-face">${face(p.id, c, 92)}</span><span class="pc-name">${esc(p.name.replace(/^\S+\s/, "").toUpperCase())}</span><span class="pc-stats">${st.map(([l, v]) => `<span><i>${l}</i><b>${CR.R(v)}</b></span>`).join("")}</span></div>`; }
+    // ---------- player profile ----------
+    function player(pid) { screen = "player"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), p = ec.players[pid]; if (!p) return squadScreen(); const c = ec.owner[pid] == null ? -1 : ec.owner[pid], mine = myClub(), own = c === mine;
+      const sc = (ec.skills[mine] || {}).scouting || 0, fog = own ? 0 : 10 - 2 * sc, show = v => { const r = CR.R(v); if (!fog) return r; const lo = Math.max(1, r - fog + (pid * 7 + Math.round(v * 3)) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); };
+      const all = seasonStats(null), cur2 = seasonStats(curSeason()), s1 = cur2[pid] || { apps: 0, g: 0, a: 0, avg: 0 }, sA = all[pid] || { apps: 0, g: 0, a: 0, avg: 0 };
+      const groups = [["Attacking", ["sho", "dri", "pas"]], ["Defending", ["tac", "hea"]], ["Physical", ["pac", "sta"]]].concat(p.pos === "GK" ? [["Goalkeeping", ["kee"]]] : []);
+      const days = ec.cend[pid] == null || ec.cend[pid] === Infinity ? null : Math.max(0, Math.ceil((ec.cend[pid] - t) / 864e5));
+      const hist = ec.log.filter(x => x.pid === pid).sort((a, b) => b.t - a.t), auc = Object.values(ec.auctions).find(A => A.pid === pid && !A.done);
+      const last5 = Object.values(S.matches).filter(M => M.result && M.result.st && M.result.st.some(r => r[0] === pid)).sort((a, b) => b.kickoff - a.kickoff).slice(0, 5);
+      const role = Sim.group ? Sim.group(p.pos) : p.pos, pot = p.pot ? CR.R(p.pot) : null, o = CR.R(CR.ovr(p)), temper = Sim.TEMPER[Sim.temperOf(p.name)];
+      const acts = own ? `<button data-o="lock" data-pid="${pid}" data-on="${ec.locks[mine].has(pid) ? 0 : 1}">${ec.locks[mine].has(pid) ? "Unlock contract" : "Lock contract"}</button><button data-o="sell" data-pid="${pid}" ${ec.squads[mine].length <= 16 || auc ? "disabled" : ""}>Transfer-list</button>`
+        : c === -1 && !auc ? `<button class="go" data-o="bid" data-pid="${pid}" data-amt="${ec.wage[pid]}" ${ec.cash[mine] >= feeOf(p) + 10 * ec.wage[pid] ? "" : "disabled"}>Start wage auction</button>` : auc ? `<button data-o="market">See auction ›</button>` : `<span class="sub">Not for sale until ${esc(Gw.clubs[c] ? Gw.clubs[c].name : "his club")} lists him or his contract runs out${days != null ? ` (${days} days)` : ""}.</span>`;
+      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(p.name)}</span><button class="cl" data-o="squad">‹ Squad</button><span class="fill"></span><button class="cl" data-o="short" data-pid="${pid}" aria-pressed="${shortlist.has(pid)}">${shortlist.has(pid) ? "★ Shortlisted" : "☆ Shortlist"}</button></div>
+        <section class="fmhead glassD phead"><div class="ph-face">${face(pid, c, 132)}</div><div class="fmid"><h1>${esc(p.name)}</h1><p>${esc(CR.POS_NAME && CR.POS_NAME[p.pos] || p.pos)} · ${p.age} years old · #${p.num || "–"} · ${esc(temper)} temperament</p>
+          <div class="fmmgr">${c >= 0 ? crest(c, 40) : ""}<span><small>Club</small><b>${c >= 0 ? esc(Gw.clubs[c].name) : c === -2 ? "Retired" : "Free agent"}</b><small>${own ? "Your player" : c >= 0 && humanOf(c) ? "Managed by " + esc(S.members[humanOf(c)].name) : c >= 0 ? "AI club" : "Available"}</small></span><span class="sep"></span>
+          <span><small>Value</small><b>${CR.fmt(CR.value(p))}</b></span><span class="sep"></span><span><small>Wage</small><b>${CR.fmt(ec.wage[pid] || 0)}/day</b></span><span class="sep"></span><span><small>Contract</small><b>${days == null ? "–" : days + " days"}</b></span></div></div>
+          <div class="ph-ovr"><small>CURRENT</small><b class="${tierOf(o)}">${fog ? show(CR.ovr(p)) : o}</b>${pot ? `<small>POTENTIAL</small><b class="pot">${fog ? "?" : pot}</b>` : ""}</div><div class="ph-card">${futCard(p, c)}</div></section>
+        <div class="pgrid"><section class="glassD p"><h3>Attributes <span>›</span><em>1–99${fog ? " · scouted ±" + fog : ""}</em></h3>${groups.map(([g, ks]) => `<small class="sub up">${g}</small>${ks.map(k => `<div class="attr2"><span>${Sim.ATTR_NAMES[k]}</span><i style="--v:${p.a[k] * 5}%;--c:${attrCol(p.a[k])}"></i><b style="color:${attrCol(p.a[k])}">${show(p.a[k])}</b></div>`).join("")}`).join("")}
+            ${radar(p)}</section>
+          <section class="glassD p"><h3>This season <span>›</span></h3><div class="kpis">${[["Apps", s1.apps], ["Goals", s1.g], ["Assists", s1.a], ["Av rat", s1.apps ? s1.avg.toFixed(2) : "–"]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join("")}</div>
+            <small class="sub up">Career in this league</small><div class="kpis sm">${[["Apps", sA.apps], ["Goals", sA.g], ["Assists", sA.a], ["Av rat", sA.apps ? sA.avg.toFixed(2) : "–"]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join("")}</div>
+            <small class="sub up">Last matches</small>${last5.length ? `<table class="tbl lm"><tbody>${last5.map(M => { const r = M.result.st.find(x => x[0] === pid), team = r[1], opp = team ? M.h : M.a, [a, b] = M.result.score, us = team ? b : a, them = team ? a : b; return `<tr><td><span class="lmn">${crest(opp, 16)} ${esc(Gw.clubs[opp].name)}</span></td><td><b class="sc ${us > them ? "w" : us < them ? "l" : "d"}">${us}:${them}</b></td><td>${r[2] ? "⚽".repeat(Math.min(3, r[2])) : ""}${r[3] ? " 🅰" : ""}</td><td><b class="rt2" style="background:${r[4] >= 75 ? "#2e7d32" : r[4] >= 65 ? "#5d6b3a" : "#7a3a2a"}">${(r[4] / 10).toFixed(1)}</b></td></tr>`; }).join("")}</tbody></table>` : '<p class="sub">No league matches yet.</p>'}</section>
+          <section class="glassD p"><h3>Contract &amp; transfers <span>›</span></h3><div class="kv"><span>Wage</span><b>${CR.fmt(ec.wage[pid] || 0)} a day</b><span>Contract ends</span><b>${days == null ? "–" : days + " days · then a wage auction"}</b><span>Signing fee</span><b>${CR.fmt(feeOf(p))}</b><span>Release by age</span><b>${p.age <= 19 ? "Renews free (youth)" : "Normal"}</b></div>
+            <small class="sub up">History</small>${hist.length ? hist.map(x => `<div class="tr"><span class="${x.to === c ? "in" : "out"}">${x.kind === "retired" ? "✕" : "→"}</span>${x.from >= 0 ? esc(Gw.clubs[x.from].short) : "Free"} → ${x.to >= 0 ? esc(Gw.clubs[x.to].short) : x.to === -2 ? "Retired" : "Free"}<b>${x.price ? CR.fmt(x.price) : "–"}</b></div>`).join("") : '<p class="sub">Has not moved since the league began.</p>'}
+            <div class="acts">${acts}</div></section></div>`, true); }
+    function radar(p) { const ks = ["pac", "sho", "pas", "dri", "tac", "hea", "sta"], n = ks.length, R0 = 70, cx = 90, cy = 86, pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n, r = R0 * v / 20; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+      return `<svg viewBox="0 0 180 176" class="radar" role="img" aria-label="Attribute shape">${[5, 10, 15, 20].map(v => `<polygon points="${ks.map((_, i) => pt(i, v).join(",")).join(" ")}" fill="none" stroke="rgba(255,255,255,${v === 20 ? .25 : .1})"/>`).join("")}
+        <polygon points="${ks.map((k, i) => pt(i, p.a[k]).join(",")).join(" ")}" fill="rgba(91,143,216,.45)" stroke="#7fb3ff" stroke-width="2"/>${ks.map((k, i) => { const [x, y] = pt(i, 24); return `<text x="${x}" y="${y + 3}" text-anchor="middle">${k.toUpperCase()}</text>`; }).join("")}</svg>`; }
+    // ---------- squad list ----------
+    function squadScreen() { screen = "squad"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby(); const st = seasonStats(curSeason()), plan = (S.plans[club] || []).slice(-1)[0], order = orderOf(Gw, club, plan, t);
+      const rows = ec.squads[club].map(id => { const p = ec.players[id], s = st[id] || { apps: 0, g: 0, a: 0, avg: 0 }, d = ec.cend[id] == null || ec.cend[id] === Infinity ? 999 : Math.ceil((ec.cend[id] - t) / 864e5), k = order.indexOf(id);
+        return { p, id, pos: POSO[p.pos] == null ? 6 : POSO[p.pos], age: p.age, ovr: CR.ovr(p), pot: p.pot || CR.ovr(p), apps: s.apps, g: s.g, a: s.a, avg: s.apps ? s.avg : 0, val: CR.value(p), wage: ec.wage[id] || 0, con: d, sel: k < 11 ? "XI" : k < 16 ? "SUB" : "", lock: ec.locks[club].has(id) }; });
+      const K = squadSort.k; rows.sort((x, y) => ((x[K] > y[K]) - (x[K] < y[K])) * squadSort.d || x.pos - y.pos);
+      const H = [["sel", ""], ["pos", "Pos"], ["name", "Name"], ["age", "Age"], ["ovr", "Rating"], ["pot", "Pot"], ["apps", "Apps"], ["g", "Gls"], ["a", "Ast"], ["avg", "Av rat"], ["val", "Value"], ["wage", "Wage"], ["con", "Contract"]];
+      const tot = rows.reduce((s, r) => s + r.wage, 0), avgAge = rows.reduce((s, r) => s + r.age, 0) / rows.length, avgO = rows.reduce((s, r) => s + r.ovr, 0) / rows.length;
+      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><b class="cl on">Squad</b><button class="cl" data-o="sheet">Tactics</button><button class="cl" data-o="market">Transfers</button><span class="fill"></span><span class="cl">${rows.length} players · avg age ${avgAge.toFixed(1)} · avg rating ${CR.R(avgO)} · wages ${CR.fmt(tot)}/day</span></div>
+        <section class="glassD p sq"><table class="tbl sqt"><thead><tr>${H.map(([k, l]) => `<th><button class="srt" data-o="ssort" data-k="${k === "name" ? "pos" : k}" aria-sort="${squadSort.k === k ? (squadSort.d > 0 ? "ascending" : "descending") : "none"}">${l}${squadSort.k === k ? (squadSort.d > 0 ? " ▴" : " ▾") : ""}</button></th>`).join("")}</tr></thead>
+          <tbody>${rows.map(r => { const o = CR.R(r.ovr); return `<tr class="clk" data-o="player" data-pid="${r.id}" tabindex="0"><td><span class="selb ${r.sel.toLowerCase()}">${r.sel}</span></td><td><b class="posb g${Sim.group ? Sim.group(r.p.pos) : ""}">${r.p.pos}</b></td><td class="nm"><span>${face(r.id, club, 26)} ${esc(r.p.name)}${r.lock ? ' <small title="Contract locked">🔒</small>' : ""}${shortlist.has(r.id) ? " ★" : ""}</span></td><td>${r.age}</td><td><b class="rt3 ${tierOf(o)}">${o}</b></td><td>${CR.R(r.pot)}</td><td>${r.apps}</td><td>${r.g}</td><td>${r.a}</td><td>${r.apps ? `<b class="rt2" style="background:${r.avg >= 7.5 ? "#2e7d32" : r.avg >= 6.8 ? "#5d6b3a" : "#7a3a2a"}">${r.avg.toFixed(2)}</b>` : "–"}</td><td>${CR.fmt(r.val)}</td><td>${CR.fmt(r.wage)}</td><td class="${r.con <= 3 ? "warn" : ""}">${r.con >= 999 ? "–" : r.con + " d"}</td></tr>`; }).join("")}</tbody></table>
+          <p class="sub">Click a player for his profile. XI and SUB come from your team sheet; change them under Tactics. Contracts last 28 days; under 4 days left is shown in orange.</p></section>`, true); }
+    // ---------- inbox ----------
+    function inboxItems() { const Gw = world(), t = now(), ec = econ(t), club = myClub(), out = []; if (club < 0) return out;
+      for (const M of Object.values(S.matches)) if ((M.h === club || M.a === club) && M.result) { const [a, b] = M.result.score, us = M.h === club ? a : b, them = M.h === club ? b : a, opp = Gw.clubs[M.h === club ? M.a : M.h].name;
+        out.push({ t: M.kickoff + 22 * 60000, cat: "Match", title: `${us > them ? "Win" : us < them ? "Defeat" : "Draw"} ${M.round < 0 ? "in a friendly " : ""}against ${opp}, ${us}–${them}`, body: M.result.st ? "Best player: " + (() => { const b2 = M.result.st.filter(r => r[1] === (M.h === club ? 0 : 1)).sort((x, y) => y[4] - x[4])[0]; return b2 ? esc(ec.players[b2[0]].name) + " (" + (b2[4] / 10).toFixed(1) + ")" : "–"; })() : "", go: "overview" }); }
+      for (const x of ec.log) if (x.to === club || x.from === club) { const p = ec.players[x.pid]; if (!p) continue; out.push({ t: x.t, cat: "Transfers", title: x.kind === "retired" ? `${p.name} has retired` : x.to === club ? `${p.name} signs for you` : x.kind === "administration" ? `${p.name} sold to clear your debt` : `${p.name} leaves for ${x.to >= 0 ? Gw.clubs[x.to].name : "free agency"}`, body: x.price ? "Fee " + CR.fmt(x.price) + (x.wage ? " · wage " + CR.fmt(x.wage) + "/day" : "") : "", go: "player", pid: x.pid }); }
+      for (const id of ec.squads[club]) { const d = ec.cend[id]; if (d != null && d !== Infinity && d - t < 3 * 864e5 && d > t) out.push({ t: d - 3 * 864e5, cat: "Contracts", title: `${ec.players[id].name}'s contract ends in ${Math.ceil((d - t) / 36e5)} hours`, body: ec.locks[club].has(id) ? "Locked: he renews automatically." : "Lock him to renew without an auction, or rivals can outbid you.", go: "player", pid: id }); }
+      const L = ec.learning[club]; if (L) out.push({ t: t - 1, cat: "Training", title: `Learning ${SK[L.k] ? SK[L.k][0] : L.k}`, body: "Ready in " + fmtT(L.ends - t) + ".", go: "skills" });
+      for (const A of Object.values(ec.auctions)) if (!A.done && A.bids.some(b => b.club === club)) { const tb = A.bids[A.bids.length - 1]; if (tb.club !== club) out.push({ t: tb.at || t, cat: "Transfers", title: `You've been outbid for ${ec.players[A.pid].name}`, body: `${Gw.clubs[tb.club].name} offered ${CR.fmt(tb.amount)}. Ends in ${fmtT(A.ends - t)}.`, go: "market" }); }
+      S.chat.slice(-5).forEach(c => out.push({ t: c.at, cat: "League", title: `${c.name}: ${c.text}`, body: "", go: "lobby" }));
+      return out.sort((a, b) => b.t - a.t).slice(0, 60); }
+    let inboxSel = 0, inboxCat = "All";
+    function inbox() { screen = "inbox"; clearInterval(timer); const items = inboxItems(), cats = ["All", "Match", "Transfers", "Contracts", "Training", "League"], list = items.filter(i => inboxCat === "All" || i.cat === inboxCat), sel = list[Math.min(inboxSel, list.length - 1)];
+      try { localStorage.setItem("fml-inbox-" + code, String(items.length ? items[0].t : 0)); } catch (x) {}
+      ofront("inbox", `<div class="fmsub"><span class="fmclub">Inbox</span>${cats.map(c => `<button class="cl ${inboxCat === c ? "on" : ""}" data-o="icat" data-k="${c}">${c}</button>`).join("")}</div>
+        <div class="ibx"><section class="glassD ilist">${list.length ? list.map((i, k) => `<button class="iitem ${sel === i ? "on" : ""}" data-o="isel" data-k="${k}"><b>${esc(i.title)}</b><small>${esc(i.cat)} · ${ago(i.t)}</small></button>`).join("") : '<p class="sub p">Nothing here yet. Results, transfers, contracts and training news arrive as they happen.</p>'}</section>
+          <section class="glassD p iread">${sel ? `<small class="sub up">${esc(sel.cat)} · ${new Date(sel.t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small><h2>${esc(sel.title)}</h2><p>${sel.body}</p><div class="acts"><button class="go" data-o="${sel.go}" ${sel.pid != null ? `data-pid="${sel.pid}"` : ""}>Open ›</button></div>` : ""}</section></div>`, true); }
+    const unread = () => { let seen = 0; try { seen = +localStorage.getItem("fml-inbox-" + code) || 0; } catch (x) {} return inboxItems().filter(i => i.t > seen && i.t <= now()).length; };
+    // ---------- club: finances ----------
+    function finances() { screen = "club"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby();
+      const days = 14, pts = []; for (let d = days; d >= 0; d--) { const tt = t - d * 864e5; if (tt < (S.t0 || t)) continue; pts.push([tt, econ(tt).cash[club]]); } ecache = null; econ(t);
+      const W = 560, H = 180, lo = Math.min(0, ...pts.map(x => x[1])), hi = Math.max(...pts.map(x => x[1]), 1), X = i => 40 + (W - 50) * (pts.length > 1 ? i / (pts.length - 1) : 1), Y = v => 10 + (H - 40) * (1 - (v - lo) / (hi - lo || 1));
+      const inc = ec.income[club] || Math.round(100000 + 200000 * ec.rep[club]), bill = ec.bills[club], tax = Math.max(0, bill - WAGE_SOFT), net = inc - bill - tax;
+      const ins = ec.log.filter(x => x.to === club && x.price), outs = ec.log.filter(x => x.from === club && x.price && x.to !== club), sum = a => a.reduce((s, x) => s + x.price, 0);
+      const T = standings(curSeason()), pos = T.findIndex(x => x.i === club) + 1, prize = (T.length - pos + 1) * 250000, sk = ec.skills[club] || {};
+      ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><b class="cl on">Finances</b><button class="cl" data-o="skills">Facilities &amp; skills</button><button class="cl" data-o="overview">Overview</button></div>
+        <div class="fgrid"><section class="glassD p"><h3>Balance <span>›</span></h3><b class="bign ${ec.cash[club] < 0 ? "neg" : ""}">${CR.fmt(ec.cash[club])}</b><small class="sub">Last ${days} days</small>
+          <svg viewBox="0 0 ${W} ${H}" class="plot fin" role="img" aria-label="Bank balance over the last two weeks"><line x1="40" x2="${W - 10}" y1="${Y(0)}" y2="${Y(0)}" class="mid"/>${pts.length > 1 ? `<path d="M${pts.map((x, i) => X(i) + " " + Y(x[1])).join(" L")}" fill="none" stroke="#7fb3ff" stroke-width="2.5"/><path d="M${X(0)} ${Y(lo)} L${pts.map((x, i) => X(i) + " " + Y(x[1])).join(" L")} L${X(pts.length - 1)} ${Y(lo)}Z" fill="rgba(91,143,216,.18)"/>` : ""}
+            ${pts.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[1])}" r="3" fill="#cfe1ff"><title>${new Date(x[0]).toLocaleDateString("en-GB")} · ${CR.fmt(x[1])}</title></circle>`).join("")}<text x="36" y="${Y(hi) + 4}" text-anchor="end">${CR.fmt(hi)}</text><text x="36" y="${Y(lo) + 4}" text-anchor="end">${CR.fmt(lo)}</text></svg></section>
+          <section class="glassD p"><h3>Each day <span>›</span></h3><div class="kv"><span>Income</span><b class="pos">+${CR.fmt(inc)}</b><span>Wages</span><b class="neg">−${CR.fmt(bill)}</b><span>Wage tax (above ${CR.fmt(WAGE_SOFT)})</span><b class="neg">−${CR.fmt(tax)}</b><span>Net per day</span><b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${CR.fmt(Math.abs(net))}</b></div>
+            <p class="sub">Income grows with reputation (${Math.round((ec.rep[club] || 0) * 100)}/100), Management (+5% a level) and Infrastructure (+3% a level). If the bank is below zero at the daily tick, your most valuable player is sold.</p></section>
+          <section class="glassD p"><h3>Transfers <span>›</span></h3><div class="two"><span><small>Spent (${ins.length})</small><b class="bigs">${CR.fmt(sum(ins))}</b></span><span><small>Received (${outs.length})</small><b class="bigs">${CR.fmt(sum(outs))}</b></span></div>
+            <small class="sub up">Prize money if the season ended now</small><b class="bigs">${CR.fmt(prize)}</b><small class="sub">${pos}${CR.ordinal ? CR.ordinal(pos) : ""} place pays ${CR.fmt(prize)}; first pays ${CR.fmt(T.length * 250000)}.</small></section>
+          <section class="glassD p"><h3>Board &amp; facilities <span>›</span></h3>${["management", "infrastructure", "coaching", "physio", "scouting", "tactics", "learning"].map(k => `<div class="fac"><span>${SK[k] ? SK[k][0] : k}</span><i style="--v:${(sk[k] || 0) * 20}%"></i><em>Level ${sk[k] || 0} of 5</em></div>`).join("")}<div class="acts"><button data-o="skills">Learn skills ›</button></div></section></div>`, true); }
     // ---- live match ----
     function enter(mid) { const M = S.matches[mid]; if (!M) return; const Gw = world(), mine = myClub(), side = M.h === mine ? 0 : M.a === mine ? 1 : -1;
       if (side >= 0 && now() < M.kickoff - 3000 && !M.sheets[side]) emit("sheet", { mid, side });   // "I'm in the dugout": without it the assistant makes the substitutions
@@ -2449,7 +2619,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     // ---- clicks ----
     frontEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ochat") { const tx = chatDraft.trim(); if (tx) { emit("chat", { text: tx }); chatDraft = ""; lobby(); const i = document.getElementById("ochat"); i && i.focus(); } } });
     frontEl.addEventListener("input", e => { if (e.target.id === "ochat") chatDraft = e.target.value; if (e.target.id === "oname") { name = e.target.value; try { store.setItem("fml-name", name); } catch (x) {} } });
-    frontEl.addEventListener("click", async e => { const b = e.target.closest("[data-o]"); if (!b || b.disabled) return; const o = b.dataset.o; err = "";
+    frontEl.addEventListener("click", async e => { const b = e.target.closest("[data-o]"); if (!b || b.disabled) return; const o = b.dataset.o; err = ""; if (o !== "more") moreOpen = false;
       try {
         if (o === "open") return home();
         if (o === "create" || o === "join") { const c = o === "create" ? Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("") : (document.getElementById("ocode").value || "").trim().toUpperCase();
@@ -2471,10 +2641,17 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (o === "lock") { await emit("lock", { pid: +b.dataset.pid, on: b.dataset.on === "1" }); const y = frontEl.scrollTop; market(); frontEl.scrollTop = y; return; }
         if (o === "skills") return skillsScreen();
         if (o === "overview") return overview();
-        if (o === "club") return overview(+b.dataset.c);
         if (o === "stats") return statsScreen();
         if (o === "statk") { statKey = b.dataset.k; return statsScreen(); }
-        if (o === "player") return;
+        if (o === "player") return player(+b.dataset.pid);
+        if (o === "more") { moreOpen = !moreOpen; const s = frontEl.querySelector(".moresheet"), m2 = frontEl.querySelector('.tabbar [data-o=more]'); if (s) { s.classList.toggle("open", moreOpen); s.setAttribute("aria-hidden", String(!moreOpen)); } if (m2) { m2.classList.toggle("on", moreOpen); m2.setAttribute("aria-expanded", String(moreOpen)); } return; }
+        if (o === "squad") return squadScreen();
+        if (o === "inbox") { inboxSel = 0; return inbox(); }
+        if (o === "icat") { inboxCat = b.dataset.k; inboxSel = 0; return inbox(); }
+        if (o === "isel") { inboxSel = +b.dataset.k; return inbox(); }
+        if (o === "club") return b.dataset.c != null ? overview(+b.dataset.c) : finances();
+        if (o === "ssort") { const k = b.dataset.k; squadSort = { k, d: squadSort.k === k ? -squadSort.d : (["pos", "age", "con"].includes(k) ? 1 : -1) }; return squadScreen(); }
+        if (o === "short") { const id = +b.dataset.pid; shortlist.has(id) ? shortlist.delete(id) : shortlist.add(id); try { localStorage.setItem("fml-short", JSON.stringify([...shortlist])); } catch (x) {} return player(id); }
         if (o === "learn") { await emit("learn", { skill: b.dataset.k }); return skillsScreen(); }
         if (o === "chat") { const tx = chatDraft.trim(); if (tx) { emit("chat", { text: tx }); chatDraft = ""; } return lobby(); }
         if (o === "sheet") { draft = null; pickI = -1; return sheet(); }
