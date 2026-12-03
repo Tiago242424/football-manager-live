@@ -59,6 +59,28 @@
   .front .ocard { border-radius: 24px; padding: 18px; background: rgba(255,255,255,.1); border: .5px solid rgba(255,255,255,.2); display: grid; gap: 8px; } .front .ocard h2, .front .ocard p { margin: 0; }
 
 
+
+  /* ---- Top Eleven-style match centre ---- */
+  .score { background: rgba(10,14,18,.72) !important; color: #fff; border-radius: 12px; padding: 6px 8px 6px 12px; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
+  .score .name { color: #fff; font: 700 15px/1 Barlow, system-ui; text-transform: uppercase; letter-spacing: .02em; } .score .num { font: 800 22px/1 "Barlow Condensed", system-ui; background: #fff; color: #0b0f14; padding: 4px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .score .clock { font: 700 15px/1 Barlow, system-ui; background: #19c37d; color: #04210f; padding: 5px 9px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .score .dot { width: 22px; height: 26px; border-radius: 4px 4px 10px 10px; border-width: 3px; }
+  .score::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -6px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--home) var(--poss, 50%), var(--away) var(--poss, 50%)); }
+  .qtac { position: fixed; left: 16px; bottom: 16px; z-index: 5; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: rgba(10,14,18,.7) !important; }
+  .qtac button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: rgba(255,255,255,.8); font: 700 14px Barlow, system-ui; cursor: pointer; }
+  .qtac button.on { background: #fff; color: #0b0f14; } .qtac button:active { transform: scale(.96); } .qtac[hidden] { display: none; }
+  .live { position: fixed; right: 14px; top: 84px; width: 300px; max-height: calc(100vh - 190px); overflow: auto; z-index: 4; border-radius: 14px; background: rgba(10,14,18,.72) !important; color: #eef2f5; font: 500 13px Barlow, system-ui; display: none; }
+  body.inmatch .live { display: block; } .live.min #livebody { display: none; }
+  .live header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px 6px; } .live header b { font: 800 13px Barlow, system-ui; letter-spacing: .1em; opacity: .85; }
+  .live header button { width: 30px; height: 30px; border: 0; border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+  #livebody { padding: 0 12px 12px; } .lst { display: grid; grid-template-columns: 34px 1fr 34px; gap: 4px 8px; align-items: center; margin: 4px 0; }
+  .lst b { font-variant-numeric: tabular-nums; font-size: 15px; } .lst b:last-child { text-align: right; } .lst .bars { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.08); }
+  .lst .bars i { display: block; height: 100%; } .lst small { grid-column: 1 / -1; text-align: center; opacity: .7; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: -2px; }
+  .mom { display: flex; align-items: center; gap: 1px; height: 46px; margin: 10px 0 4px; background: rgba(255,255,255,.04); border-radius: 6px; padding: 0 4px; }
+  .mom i { flex: 1; border-radius: 1px; } .live h4 { margin: 12px 0 6px; font: 800 11px Barlow, system-ui; letter-spacing: .1em; opacity: .7; }
+  .tl { display: grid; gap: 3px; } .tl div { display: grid; grid-template-columns: 34px 20px 1fr; gap: 6px; align-items: center; font-size: 13px; } .tl .mn { opacity: .7; font-variant-numeric: tabular-nums; }
+  .tr3 { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; } .tr3 .rt { padding: 0 6px; border-radius: 4px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1100px) { .live { display: none !important; } .qtac { left: 50%; transform: translateX(-50%); bottom: 84px; } }
   /* ---------- team talk (dressing room) ---------- */
   .talk { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; padding: 3vh 2vw; background: repeating-linear-gradient(120deg, rgba(0,0,0,.0) 0 40px, rgba(255,255,255,.04) 40px 44px), radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--home, #7a1f3d) 55%, #1a0f14), #120a0e); }
   .talk.on { display: grid; animation: tkin .32s cubic-bezier(.23,1,.32,1); } @keyframes tkin { from { opacity: 0; transform: scale(.97); } }
@@ -199,6 +221,34 @@
   }
   @media (max-width: 760px) and (prefers-reduced-transparency: reduce) { .tabbar, .moresheet, .front.fm .fmtop, .front.fm .fmsub { backdrop-filter: none; -webkit-backdrop-filter: none; background: #1f2228; } }
   @media (prefers-reduced-motion: reduce) { .moresheet { transition: opacity .15s; transform: none; } }
+
+  /* ---- training ground ---- */
+  .drills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .front.fm .drill { display: grid; justify-items: start; gap: 4px; text-align: left; padding: 14px; min-height: 120px; height: auto; border-radius: 12px; cursor: pointer; color: inherit; font: inherit; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 24px rgba(0,0,0,.35); transition: transform .15s cubic-bezier(.23,1,.32,1); }
+  .front.fm .drill:hover:not(:disabled) { transform: translateY(-2px); } .front.fm .drill:active:not(:disabled) { transform: scale(.97); } .front.fm .drill:disabled { opacity: .45; cursor: default; }
+  .drill .dico { font-size: 26px; } .drill b { font-family: "Barlow Condensed", system-ui; font-size: 21px; text-transform: uppercase; } .drill small { opacity: .8; font-size: 13px; } .drill .dcost { font-size: 12.5px; font-weight: 700; margin-top: auto; }
+  .fitlist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 18px; margin-top: 10px; }
+  .front.fm .fitrow { display: grid; grid-template-columns: 44px 1fr 120px 42px 26px 44px; gap: 8px; align-items: center; background: none; border: 0; border-bottom: .5px solid rgba(255,255,255,.07); border-radius: 0; height: auto; min-height: 40px; padding: 4px 2px; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: none; }
+  .fitrow:hover { background: rgba(80,130,200,.16); } .fitrow .fn { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fitrow .cpc { font-variant-numeric: tabular-nums; font-size: 13px; text-align: right; } .fitrow .pr { color: #5fd38d; font-size: 12.5px; font-weight: 700; }
+  .cbar { display: inline-block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; width: 100%; } .cbar.sm { width: 46px; vertical-align: middle; } .cbar i { display: block; height: 100%; border-radius: 4px; }
+  @media (max-width: 1100px) { .drills { grid-template-columns: repeat(2, 1fr); } .fitlist { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .front.fm .fitrow { grid-template-columns: 38px 1fr 70px 38px 24px; } .fitrow .pr { display: none; } .front.fm .drill { min-height: 104px; padding: 12px; } }
+
+  /* ---- squad dynamics ---- */
+  .dgrid { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; } .dside { display: grid; gap: 12px; }
+  .dtiers { display: grid; justify-items: center; gap: 6px; } .dtiers h3 { justify-self: start; }
+  .dbanner { display: flex; gap: 12px; align-items: center; padding: 10px 18px; border-radius: 8px; margin: 6px 0 8px; background: linear-gradient(135deg, color-mix(in srgb, var(--a) 75%, #000), color-mix(in srgb, var(--a) 40%, #000)); box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+  .dbanner span { display: grid; gap: 2px; } .dbanner b { font-family: "Barlow Condensed", system-ui; font-size: 22px; } .dbanner small { font-size: 12.5px; opacity: .9; } .dbanner em { font-style: normal; font-weight: 800; color: #ffd36a; }
+  .tier { display: grid; justify-items: center; gap: 6px; width: 100%; } .tier h5 { margin: 8px 0 0; font: 800 14px "Barlow Condensed", system-ui; text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
+  .tier h5 small { opacity: .7; } .tico { font-size: 11px; } .tico.t0 { color: #2ecc71; } .tico.t1 { color: #a77bff; } .tico.t2 { color: #5b8fd8; } .tico.t3 { color: #9aa5b1; }
+  .trow { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 900px; }
+  .front.fm .dchip { position: relative; display: flex; gap: 8px; align-items: center; width: 168px; height: auto; min-height: 0; padding: 5px 22px 5px 6px; border-radius: 5px; border: 1px solid rgba(160,140,255,.35); background: rgba(40,40,60,.55); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: none; }
+  .front.fm .dchip:hover { background: rgba(80,90,140,.55); } .dchip svg { border-radius: 4px; flex: none; } .dchip span { display: grid; line-height: 1.15; min-width: 0; } .dchip b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dchip small { font-size: 10.5px; opacity: .75; white-space: nowrap; }
+  .dchip .hap { position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,.3); }
+  .dside h3 em { margin-left: auto; font-style: normal; font-size: 15px; } .dl { margin: 8px 0 0; padding-left: 16px; font-size: 13px; display: grid; gap: 6px; } .dl li.g::marker { color: #2ecc71; } .dl li.r::marker { color: #e5584d; }
+  .supbar { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; margin: 8px 0 4px; } .supbar i { display: block; }
+  .sg { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 8px 0; border-bottom: .5px solid rgba(255,255,255,.08); } .sg .av { display: flex; gap: 2px; flex-wrap: wrap; } .sg .av svg { border-radius: 50%; } .sg span:last-child { display: grid; gap: 2px; font-size: 13px; }
+  @media (max-width: 1100px) { .dgrid { grid-template-columns: 1fr; } .front.fm .dchip { width: 150px; } }
   .fm .bign { display: block; font-family: "Barlow Condensed", system-ui; font-size: 46px; font-weight: 700; line-height: 1.1; }
   .fm .fmticker { position: sticky; bottom: 0; margin: 8px -16px 0; z-index: 3; }
   .fmgrid { display: grid; grid-template-columns: minmax(300px, 1.05fr) minmax(460px, 1.7fr) 112px minmax(380px, 1.4fr); gap: 16px; align-items: start; }
@@ -447,6 +497,8 @@
   <button id="talkb" style="display:none" aria-label="Give a team talk in the dressing room">Team talk</button>
 </div>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+<div class="qtac glass" id="qtac" role="group" aria-label="Team mentality"><button data-m="-1">Defend</button><button data-m="0" class="on">Balanced</button><button data-m="1">Attack</button></div>
+<aside class="live glass" id="live" aria-label="Live match centre"><header><b>MATCH CENTRE</b><button id="livex" aria-label="Hide the match centre">–</button></header><div id="livebody"></div></aside>
 <div class="talk" id="talk" role="dialog" aria-modal="true" aria-label="Team talk"></div>
 <div class="comm glass" id="comm" aria-live="off"></div>
 <div class="coach glass" id="coach" role="alertdialog" aria-labelledby="coacht"><div class="coachh"><span class="eyebrow">Assistant coach</span><button class="x2" id="coachx" aria-label="Dismiss">✕</button></div><p id="coacht"></p><div class="acts"><button class="btn pri" id="coachy"></button><button class="btn" id="coachn">Dismiss</button></div></div>
@@ -533,10 +585,13 @@ function createMatch(seed, script, opts) {
   for (let team = 0; team < 2; team++) SHAPE.forEach(([role, fx, fy], i) => players.push({
     id: team * 11 + i, team, role, num: i + 1, fx, fy, x: 0, y: 0, vx: 0, vy: 0,
     pace: 0, pace0: 0, a: null, name: "", stam: 1, cool: 0, yellow: 0, off: false }));
+  // Top Eleven-style form: condition (0.3-1) is how fresh a player arrives, morale (-1..1) lifts or drags every attribute a little
+  const form = (p, src) => { if (src.cond != null) p.stam = Math.max(0.3, Math.min(1, +src.cond || 1)); const mo = Math.max(-1, Math.min(1, +src.mor || 0)), fit = p.stam < 0.6 ? (p.stam - 0.6) * 1.5 : 0;
+    for (const k in p.e) if (k !== "sta") p.e[k] = Math.max(1, Math.min(20, p.e[k] + 0.4 * mo + fit)); };
   const given = t => opts.squads && opts.squads[t];
   players.forEach(p => { const g = given(p.team), src = g && g.players[p.id % 11];
     p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.num = src.num || p.num; }
-    p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
+    p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35);   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; });
   const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
     corner: JSON.parse(JSON.stringify(DEFAULT_CORNER)),
@@ -629,7 +684,7 @@ function createMatch(seed, script, opts) {
     for (const t of [0, 1]) { const c = s.teams[t];
       for (const q of c.queue.splice(0)) { const p = players[q.out], bn = c.bench[q.bench];
         if (!p || p.team !== t || p.off || !bn || bn.used || c.subsLeft <= 0) continue;
-        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35); p.pace0 = 6.3 + p.e.pac * 0.07; p.stam = 1; p.yellow = 0; bn.used = true; c.subsLeft--; } }
+        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35); p.stam = 1; form(p, bn); p.pace0 = 6.3 + p.e.pac * 0.07; p.yellow = 0; bn.used = true; c.subsLeft--; } }
   }
   function apply(i) {
     const c = s.teams[i.team]; if (!c) return;
@@ -958,10 +1013,13 @@ function createMatch(seed, script, opts) {
   for (let team = 0; team < 2; team++) SHAPE.forEach(([role, fx, fy], i) => players.push({
     id: team * 11 + i, team, role, num: i + 1, fx, fy, x: 0, y: 0, vx: 0, vy: 0,
     pace: 0, pace0: 0, a: null, name: "", stam: 1, cool: 0, yellow: 0, off: false }));
+  // Top Eleven-style form: condition (0.3-1) is how fresh a player arrives, morale (-1..1) lifts or drags every attribute a little
+  const form = (p, src) => { if (src.cond != null) p.stam = Math.max(0.3, Math.min(1, +src.cond || 1)); const mo = Math.max(-1, Math.min(1, +src.mor || 0)), fit = p.stam < 0.6 ? (p.stam - 0.6) * 1.5 : 0;
+    for (const k in p.e) if (k !== "sta") p.e[k] = Math.max(1, Math.min(20, p.e[k] + 0.4 * mo + fit)); };
   const given = t => opts.squads && opts.squads[t];
   players.forEach(p => { const g = given(p.team), src = g && g.players[p.id % 11];
     p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.num = src.num || p.num; }
-    p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
+    p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35);   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; });
   const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
     corner: JSON.parse(JSON.stringify(DEFAULT_CORNER)),
@@ -1054,7 +1112,7 @@ function createMatch(seed, script, opts) {
     for (const t of [0, 1]) { const c = s.teams[t];
       for (const q of c.queue.splice(0)) { const p = players[q.out], bn = c.bench[q.bench];
         if (!p || p.team !== t || p.off || !bn || bn.used || c.subsLeft <= 0) continue;
-        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35); p.pace0 = 6.3 + p.e.pac * 0.07; p.stam = 1; p.yellow = 0; bn.used = true; c.subsLeft--; } }
+        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35); p.stam = 1; form(p, bn); p.pace0 = 6.3 + p.e.pac * 0.07; p.yellow = 0; bn.used = true; c.subsLeft--; } }
   }
   function apply(i) {
     const c = s.teams[i.team]; if (!c) return;
@@ -1701,29 +1759,59 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const arc = (cx, cy, r, a0, a1) => { g.beginPath(); const n = 40; for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n, px = cx + Math.cos(t) * r, py = cy + Math.sin(t) * r; i ? g.lineTo(X(px, py), Y(px, py)) : g.moveTo(X(px, py), Y(px, py)); } g.stroke(); };
   const quad = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(X(x0, y0), Y(x0, y0)); g.lineTo(X(x1, y0), Y(x1, y0)); g.lineTo(X(x1, y1), Y(x1, y1)); g.lineTo(X(x0, y1), Y(x0, y1)); g.closePath(); g.fill(); };
 
-  function drawStands(k) {                         // far stand with a crowd in club colours, and a near advertising board
-    const fl = X(0, 0), fr = X(PITCH.w, 0), tl = [X(rot ? 0 : 0, rot ? PITCH.h : 0), Y(0, rot ? PITCH.h : 0)];
-    const far = rot ? [[X(0, PITCH.h), Y(0, PITCH.h)], [X(0, 0), Y(0, 0)]] : [[X(0, 0), Y(0, 0)], [X(PITCH.w, 0), Y(PITCH.w, 0)]];
-    const [A, B] = far, top = Math.max(60, A[1] - (rot ? 110 : 150)), dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    k.fillStyle = dark ? "#121a16" : "#2a3330"; k.beginPath(); k.moveTo(A[0] - 40, A[1] - 10); k.lineTo(B[0] + 40, B[1] - 10); k.lineTo(B[0] + 80, top); k.lineTo(A[0] - 80, top); k.closePath(); k.fill();
-    let seed = 7; const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647, cols = crowdCols.concat(crowdCols, crowdCols, ["#d9d9d9", "#2b2b2b"], awayCrowd);
-    const rows = 22; for (let r = 0; r < rows; r++) { const f = r / rows, y = A[1] - 14 - f * (A[1] - 14 - top - 6), x0 = A[0] - 40 - f * 40, x1 = B[0] + 40 + f * 40, step = 3.2 - f * 0.9;
-      for (let x = x0; x < x1; x += step) { if (rr() < 0.08) continue; k.fillStyle = cols[Math.floor(rr() * cols.length)]; k.fillRect(x, y + rr() * 1.2, step * 0.72, 2.6 - f * 0.8); } }
-    k.fillStyle = dark ? "#0b0f0d" : "#1c2421"; k.fillRect(A[0] - 120, top - 18, B[0] - A[0] + 240, 20);  // roof edge
-    for (const lx of [A[0] - 60, B[0] + 60]) { k.fillStyle = "#cfd8dc"; k.fillRect(lx - 1.5, top - 70, 3, 60); k.fillStyle = "#fff8de"; k.fillRect(lx - 9, top - 76, 18, 8); }
-    k.fillStyle = crowdCols[0]; const near = rot ? [[X(PITCH.w, PITCH.h), Y(PITCH.w, PITCH.h)], [X(PITCH.w, 0), Y(PITCH.w, 0)]] : [[X(0, PITCH.h), Y(0, PITCH.h)], [X(PITCH.w, PITCH.h), Y(PITCH.w, PITCH.h)]];
-    const nb = near[0][1] + 8; k.globalAlpha = 0.9; k.fillRect(near[0][0] - 10, nb, near[1][0] - near[0][0] + 20, 10); k.globalAlpha = 1;
-    k.fillStyle = "rgba(255,255,255,.85)"; k.font = "700 8px system-ui"; for (let x = near[0][0]; x < near[1][0]; x += 90) k.fillText(document.getElementById("n0").textContent.toUpperCase(), x, nb + 8);
+  function drawStands(k) {                         // night stadium: sky, four stands of fans in club colours, LED boards, floodlight glow
+    const w = PITCH.w, h = PITCH.h, o = 3.2, pts = [[-o, -o], [w + o, -o], [w + o, h + o], [-o, h + o]].map(([x, y]) => [X(x, y), Y(x, y)]);
+    const sorted = pts.slice().sort((a, b) => a[1] - b[1]), far = sorted.slice(0, 2).sort((a, b) => a[0] - b[0]), near = sorted.slice(2).sort((a, b) => a[0] - b[0]);
+    const sky = k.createLinearGradient(0, 0, 0, far[0][1]); sky.addColorStop(0, "#03060a"); sky.addColorStop(1, "#0e1b26"); k.fillStyle = sky; k.fillRect(0, 0, W, H);
+    let seed = 11; const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const home = crowdCols[0], home2 = crowdCols[1] || "#ffffff", away = awayCrowd[0] || "#888", cols = [home, home, home, home2, home, home2, "#20242a", "#d8d8d8", away];
+    const top = Math.max(26, far[0][1] - (rot ? 150 : Math.min(260, far[0][1] * 0.78)));
+    // far stand: two tiers with a dark concourse between them
+    const crowd = (poly, rows, sz, alpha) => { const ys = poly.map(p => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const inside = (x, y) => { let c = false; for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const [xa, ya] = poly[a], [xb, yb] = poly[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) c = !c; } return c; };
+      k.globalAlpha = alpha; for (let r = 0; r < rows; r++) { const y = y0 + (y1 - y0) * (r + 0.5) / rows, s = sz(y), step = s * 1.35; for (let x = Math.min(...poly.map(p => p[0])); x < Math.max(...poly.map(p => p[0])); x += step) { if (!inside(x, y) || rr() < 0.06) continue;
+        k.fillStyle = cols[Math.floor(rr() * cols.length)]; k.fillRect(x + rr() * 0.6, y - s * (0.5 + rr() * 0.3), s, s * 1.15); k.fillStyle = "rgba(240,205,170,.55)"; if (rr() < 0.5) k.fillRect(x + s * 0.25, y - s * 1.05, s * 0.5, s * 0.45); } } k.globalAlpha = 1; };
+    const farStand = [[far[0][0] - 60, far[0][1] - 4], [far[1][0] + 60, far[1][1] - 4], [far[1][0] + 140, top], [far[0][0] - 140, top]];
+    k.fillStyle = "#141b22"; k.beginPath(); farStand.forEach((p, i) => i ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1])); k.closePath(); k.fill();
+    const mid = top + (far[0][1] - top) * 0.42;
+    crowd([[far[0][0] - 60, far[0][1] - 6], [far[1][0] + 60, far[1][1] - 6], [far[1][0] + 100, mid + 6], [far[0][0] - 100, mid + 6]], rot ? 14 : 20, y => 1.6 + 2.4 * (y - top) / (far[0][1] - top), 1);
+    k.fillStyle = "#0b1015"; k.fillRect(far[0][0] - 110, mid - 2, far[1][0] - far[0][0] + 220, 8);   // concourse
+    crowd([[far[0][0] - 104, mid - 4], [far[1][0] + 104, mid - 4], [far[1][0] + 136, top + 10], [far[0][0] - 136, top + 10]], rot ? 9 : 14, y => 1.3 + 1.6 * (y - top) / (far[0][1] - top), 0.95);
+    k.fillStyle = "#06090c"; k.fillRect(far[0][0] - 170, top - 22, far[1][0] - far[0][0] + 340, 24);  // roof
+    for (let x = far[0][0] - 150; x < far[1][0] + 150; x += 46) { k.fillStyle = "rgba(255,248,220,.9)"; k.fillRect(x, top - 6, 18, 4); }
+    const glow = k.createRadialGradient(W / 2, top, 10, W / 2, top, W * 0.7); glow.addColorStop(0, "rgba(255,246,214,.16)"); glow.addColorStop(1, "rgba(255,246,214,0)"); k.fillStyle = glow; k.fillRect(0, 0, W, H);
+    // side stands, behind each goal (or each touchline when the phone is upright)
+    for (const s of [0, 1]) { const a = s ? far[1] : far[0], b = s ? near[1] : near[0], ex = s ? W + 40 : -40, poly = [[a[0], a[1] - 4], [b[0], b[1]], [ex, b[1] + 40], [ex, top + 20], [a[0] + (s ? 140 : -140), top + 10]];
+      k.fillStyle = "#11171d"; k.beginPath(); poly.forEach((p, i) => i ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1])); k.closePath(); k.fill();
+      crowd(poly, rot ? 22 : 30, y => 1.8 + 4.2 * Math.max(0, (y - top)) / (H - top), 0.9); }
+    // apron and LED boards on all four sides
+    k.fillStyle = "#1f4d22"; k.beginPath(); pts.forEach((p, i) => i ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1])); k.closePath(); k.fill();
+    const label = ((document.getElementById("n0") || {}).textContent || "LIGA LUSITANA").toUpperCase();
+    const board = (x0, y0, x1, y1) => { const A = [X(x0, y0), Y(x0, y0)], B = [X(x1, y1), Y(x1, y1)], hh = 9 * Math.max(S(x0, y0), 0.35) * (sc / 9), len = Math.hypot(B[0] - A[0], B[1] - A[1]), ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
+      k.save(); k.translate(A[0], A[1]); k.rotate(ang); k.fillStyle = home; k.fillRect(0, -hh, len, hh); k.fillStyle = home2; k.globalAlpha = 0.85;
+      for (let x = 0; x < len; x += hh * 1.6) { k.beginPath(); k.moveTo(x, -hh); k.lineTo(x + hh * 0.5, -hh / 2); k.lineTo(x, 0); k.lineTo(x + hh * 0.35, 0); k.lineTo(x + hh * 0.85, -hh / 2); k.lineTo(x + hh * 0.35, -hh); k.fill(); }
+      k.globalAlpha = 1; k.fillStyle = "rgba(255,255,255,.95)"; k.font = `800 ${Math.max(6, hh * 0.62)}px Barlow, system-ui`; for (let x = hh * 2; x < len - 40; x += Math.max(150, hh * 18)) k.fillText(label, x, -hh * 0.26);
+      k.fillStyle = "rgba(255,255,255,.18)"; k.fillRect(0, -hh, len, 1); k.restore(); };
+    board(-2.6, -2.6, w + 2.6, -2.6); board(-2.6, -2.6, -2.6, h + 2.6); board(w + 2.6, h + 2.6, w + 2.6, -2.6);
+    k._nearBoard = () => board(-2.6, h + 2.6, w + 2.6, h + 2.6);
   }
+  function nearCrowd(k) {                          // foreground fans below the near touchline, drawn last so the pitch sits inside the bowl
+    const y0 = Math.max(Y(0, PITCH.h), Y(PITCH.w, PITCH.h)) + 14; if (y0 > H - 6) return; let seed = 5; const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const grd = k.createLinearGradient(0, y0, 0, H); grd.addColorStop(0, "#0e1418"); grd.addColorStop(1, "#05080a"); k.fillStyle = grd; k.fillRect(0, y0, W, H - y0);
+    const cols = [crowdCols[0], crowdCols[0], crowdCols[1] || "#fff", "#1b1f24", "#cfcfcf"];
+    for (let r = 0; r < 4; r++) { const y = y0 + 8 + r * ((H - y0) / 4), s = 5 + r * 3; for (let x = -10; x < W + 10; x += s * 1.25) { if (rr() < 0.1) continue; k.fillStyle = cols[Math.floor(rr() * cols.length)]; k.globalAlpha = 0.75;
+      k.beginPath(); k.ellipse(x, y + s, s * 0.55, s * 0.8, 0, 0, 7); k.fill(); k.fillStyle = "rgba(230,190,160,.6)"; k.beginPath(); k.arc(x, y, s * 0.35, 0, 7); k.fill(); } } k.globalAlpha = 1; }
   function drawPitch() {
     if (bg && bg.w === W && bg.h === H) { g.drawImage(bg.c, 0, 0, W, H); return; }
     const dpr = Math.min(devicePixelRatio || 1, 2.5), c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
     const real = g; const k = c.getContext("2d"); k.setTransform(dpr, 0, 0, dpr, 0, 0); g = k;
     const snowy = wx === "snow", wet = wx === "rain";
     g.fillStyle = pr ? (matchMedia("(prefers-color-scheme: dark)").matches ? "#0a120d" : "#26302b") : col.bg; g.fillRect(0, 0, W, H);
-    if (pr) { drawStands(g); g.fillStyle = col["grass-b"]; quad(-4, -4, PITCH.w + 4, PITCH.h + 4); }
-    const bands = 14, bw = PITCH.w / bands;
-    for (let i = 0; i < bands; i++) { g.fillStyle = i % 2 ? col["grass-a"] : col["grass-b"]; quad(i * bw, 0, (i + 1) * bw + 0.05, PITCH.h); }
+    if (pr) { drawStands(g); g.fillStyle = "#2f6b2c"; quad(-2, -2, PITCH.w + 2, PITCH.h + 2); }
+    const bands = 18, bw = PITCH.w / bands, GA = pr ? "#3f8a3a" : col["grass-a"], GB = pr ? "#357b31" : col["grass-b"];
+    for (let i = 0; i < bands; i++) { g.fillStyle = i % 2 ? GA : GB; quad(i * bw, 0, (i + 1) * bw + 0.05, PITCH.h); }
+    if (pr) { let sd = 9; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647; g.fillStyle = "rgba(0,0,0,.05)"; for (let i = 0; i < 900; i++) { const x = rr() * PITCH.w, y = rr() * PITCH.h; g.fillRect(X(x, y), Y(x, y), 2 * S(x, y), 1); }
+      const cx = X(PITCH.w / 2, PITCH.h / 2), cy = Y(PITCH.w / 2, PITCH.h / 2), lg = g.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.65); lg.addColorStop(0, "rgba(255,255,230,.10)"); lg.addColorStop(0.6, "rgba(0,0,0,0)"); lg.addColorStop(1, "rgba(0,0,0,.28)"); g.fillStyle = lg; g.fillRect(0, 0, W, H); }
     if (snowy || wet) { let sd = 3; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647; g.fillStyle = snowy ? "rgba(240,246,255,.42)" : "rgba(120,160,190,.12)";
       for (let i = 0; i < (snowy ? 1600 : 500); i++) { const x = rr() * PITCH.w, y = rr() * PITCH.h, s2 = (snowy ? 2.6 : 3.5) * S(x, y) * sc / 4; g.fillRect(X(x, y), Y(x, y), s2 * (1 + rr() * 2), s2); } }
     g.strokeStyle = col.line; g.lineWidth = Math.max(1, sc * .14); g.lineCap = "round";
@@ -1739,6 +1827,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         g.beginPath(); g.moveTo(X(gl, cc - 3.66), Y(gl, cc - 3.66)); g.lineTo(X(gl, cc - 3.66), Y(gl, cc - 3.66) - up); g.lineTo(X(gl, cc + 3.66), Y(gl, cc + 3.66) - up); g.lineTo(X(gl, cc + 3.66), Y(gl, cc + 3.66)); g.stroke(); g.strokeStyle = col.line; g.lineWidth = Math.max(1, sc * .14); }
     }
     g.beginPath(); g.arc(X(w / 2, cc), Y(w / 2, cc), Math.max(1, sc * .25), 0, 7); g.fill();
+    if (pr) { if (g._nearBoard) g._nearBoard(); nearCrowd(g); }
     g = real; bg = { c, w: W, h: H }; g.drawImage(c, 0, 0, W, H);
   }
   function weather() {                             // falling rain or snow, drawn over everything
@@ -2534,7 +2623,16 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
 
   // ================= online: friends' leagues, timed live matches (event-sourced; lockstep replay of the deterministic engine) =================
   const Online = (() => {
-    const PACE = 4.5, LEAD = 250, CFG = window.FML_CONFIG || null;        // 90 game minutes in 20 real minutes; inputs land 5 game seconds ahead
+    const DRILLS = [ // Top Eleven-style training: each session costs condition and builds attributes; three sessions a day
+      { k: "attacking", name: "Finishing", attrs: ["sho", "dri"], cost: -0.10, gk: false, ico: "⚽", txt: "Shooting and dribbling" },
+      { k: "passing", name: "Passing patterns", attrs: ["pas"], cost: -0.08, gk: false, ico: "↗", txt: "Passing and vision" },
+      { k: "defending", name: "Defensive shape", attrs: ["tac", "hea"], cost: -0.09, gk: false, ico: "🛡", txt: "Tackling and heading" },
+      { k: "speed", name: "Sprints", attrs: ["pac"], cost: -0.13, gk: false, ico: "⚡", txt: "Pace" },
+      { k: "fitness", name: "Endurance run", attrs: ["sta"], cost: -0.14, gk: null, ico: "♥", txt: "Stamina for the whole squad" },
+      { k: "keeper", name: "Goalkeeping", attrs: ["kee"], cost: -0.06, gk: true, ico: "🧤", txt: "Keepers only" },
+      { k: "recovery", name: "Recovery & massage", attrs: [], cost: 0.18, mor: 0.06, gk: null, ico: "☾", txt: "+18% condition, small morale lift" },
+      { k: "teamgame", name: "Small-sided game", attrs: ["pas", "dri"], cost: -0.07, mor: 0.1, gk: false, ico: "◎", txt: "Fun session: morale up" } ];
+    const PACE = 9, LEAD = 250, CFG = window.FML_CONFIG || null;        // 90 game minutes in 20 real minutes; inputs land 5 game seconds ahead
     let uid = null, name = "", code = "", events = [], seen = new Set(), W0 = null, chan = null, sb = null, cur = null, timer = 0, screen = "", err = "";
     const store = CFG && !CFG.tabIdentity ? localStorage : sessionStorage;   // demo mode: each tab is its own manager, so two tabs can play each other
     try { uid = store.getItem("fml-uid"); name = store.getItem("fml-name") || ""; } catch (e) {}
@@ -2557,6 +2655,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         try { const pre = "fml-e-" + code + "-", all = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(pre)) all.push(JSON.parse(localStorage.getItem(k))); }
           all.sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1)).forEach(e => take(e, true)); } catch (e) {}
         chan = new BroadcastChannel("fml-" + code); chan.onmessage = e => take(e.data);
+        poll = setInterval(() => settle(), 15000);      // finished matches get settled even when nothing else happens on this device
       }
       try { store.setItem("fml-last", code); } catch (e) {}
     }
@@ -2590,11 +2689,11 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       else if (e.type === "season" && e.uid === S.owner && S.started && e.n === S.seasons.length && seasonDone(e.n - 1) && Array.isArray(e.kickoffs) && e.kickoffs.length === 14 && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) {
         S.seasons.push({ n: e.n, at: e.at, kickoffs: e.kickoffs }); S.raw.push(e); ensureFixtures(); }   // a new season: new fixtures; the economy ages the squads at this moment
       else if (e.type === "chat") { S.chat.push({ name: (S.members[e.uid] || {}).name || "Guest", text: String(e.text || "").slice(0, 200), at: e.at }); if (S.chat.length > 60) S.chat.shift(); }
-      else if (["list", "bid", "buynow", "lock", "learn"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }
+      else if (["list", "bid", "buynow", "lock", "learn", "train"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }
       else if (e.type === "plan") { if (clubOf(e.uid) === e.club && Array.isArray(e.order)) (S.plans[e.club] = S.plans[e.club] || []).push({ at: e.at, order: e.order.slice(0, 30), tactic: e.tactic || {} }); }
-      else if (e.type === "result") { const M = S.matches[e.mid]; if (!M || !Array.isArray(e.score) || e.score.length !== 2 || !e.score.every(x => int(x, 0, 30)) || !Number.isFinite(e.hash) || e.at < M.kickoff + 20 * 60000) return;   // a match cannot be over sooner than 20 minutes after kick-off
+      else if (e.type === "result") { const M = S.matches[e.mid]; if (!M || !Array.isArray(e.score) || e.score.length !== 2 || !e.score.every(x => int(x, 0, 30)) || !Number.isFinite(e.hash) || e.at < M.kickoff + 90 * 60 / PACE * 1000) return;   // a match cannot be over sooner than its 90 minutes take to play
         const st = Array.isArray(e.st) && e.st.length <= 40 && e.st.every(x => Array.isArray(x) && x.length === 5 && int(x[0], 0, 1e6) && int(x[1], 0, 1) && int(x[2], 0, 15) && int(x[3], 0, 15) && int(x[4], 10, 100)) ? e.st : [];
-        if (!M.result) M.result = { score: e.score.slice(), hash: e.hash, by: e.uid, st }; else if (M && M.result.hash !== e.hash) M.result.disputed = true; }
+        if (!M.result) { M.result = { score: e.score.slice(), hash: e.hash, by: e.uid, st }; S.raw.push(e); } else if (M && M.result.hash !== e.hash) M.result.disputed = true; }
       if (!quiet && screen === "lobby" && !(document.activeElement && document.activeElement.id === "ochat" && e.type !== "chat")) { const f = document.activeElement && document.activeElement.id === "ochat"; lobby(); if (f) { const i = document.getElementById("ochat"); i && i.focus(); } }
       if (!quiet && screen === "market" && ["bid", "list", "buynow", "lock"].includes(e.type)) market();
     }
@@ -2620,6 +2719,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const key = Math.floor(t / 1000); if (ecache && ecache.n === events.length && ecache.t === key && ecache.code === code) return ecache.r;
       const Gw = world(), P = Object.assign({}, Gw.players), nC = Gw.clubs.length, t0 = S.t0 || 0, owner = {}, wage = {}, cend = {}, cash = Array(nC).fill(START_CASH), squads = Gw.clubs.map(c => c.squad.slice()), A = {}, log = [],
         skills = Gw.clubs.map(() => ({})), learning = Array(nC).fill(null), locks = Gw.clubs.map(() => new Set()), income = Array(nC).fill(0), lastTick = Array(nC).fill(0);
+      const cond = {}, mor = {}, ct = {}, sessions = {}, prog = {};   // Top Eleven-style condition, morale and training, all replayed from the log
+      const recov = c => (0.05 + 0.01 * ((skills[c] || {}).physio || 0)) / 3600e3, cAt = (pid, tt) => { if (cond[pid] == null) return [1, 0]; const dt = tt - ct[pid], c = owner[pid] >= 0 ? owner[pid] : 0; return [Math.min(1, cond[pid] + recov(c) * dt), mor[pid] * Math.exp(-dt / (36 * 3600e3))]; };
+      const touch = (pid, tt, dc, dm) => { const [c0, m0] = cAt(pid, tt); cond[pid] = Math.max(0.3, Math.min(1, c0 + dc)); mor[pid] = Math.max(-1, Math.min(1, m0 + dm)); ct[pid] = tt; };
       for (const id in P) { owner[id] = P[id].club; wage[id] = CR.wage(P[id]); if (P[id].club >= 0) cend[id] = t0 + 28 * DAY; }
       const human = c => humanOf(c) != null, lvl = (c, k) => skills[c][k] || 0, bill = c => squads[c].reduce((s, id) => s + wage[id], 0);
       const endA = a => a.over != null ? a.over : Math.max(a.base, a.first ? a.first + DAY : 0, a.last ? a.last + MIN5 : 0), openA = pid => Object.values(A).find(a => a.pid === pid && !a.done);
@@ -2668,6 +2770,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
             if (cash[c] < 0 && squads[c].length > 11) { const pid = squads[c].filter(id => !openA(id)).sort((x, y) => CR.value(P[y]) - CR.value(P[x]))[0]; if (pid != null) { cash[c] += feeOf(P[pid]); move(pid, c, -1); delete cend[pid]; log.push({ t: it.t, pid, from: c, to: -1, price: feeOf(P[pid]), kind: "administration" }); } } }
           continue; }
         if (it.e.type === "season") { newSeason(it.e, it.t); continue; }
+        if (it.e.type === "result") { const M = S.matches[it.e.mid]; if (!M || !Array.isArray(it.e.st)) continue; const [g0, g1] = it.e.score, played = new Set();
+          for (const [pid, team, , , r10] of it.e.st) { if (P[pid] == null) continue; played.add(pid); const d = team ? g1 - g0 : g0 - g1; touch(pid, it.t, -0.26, (d > 0 ? 0.22 : d < 0 ? -0.18 : 0.03) + (r10 >= 75 ? 0.1 : r10 < 60 ? -0.08 : 0)); }
+          for (const club of [M.h, M.a]) for (const pid of squads[club]) if (!played.has(pid)) touch(pid, it.t, 0, -0.06);   // left out: a little unhappy
+          continue; }
         const e = it.e, c = clubOf(e.uid); if (c < 0) continue;
         if (e.type === "list") { if (owner[e.pid] === c && !openA(e.pid) && squads[c].length > 16) { const aid = "T" + e.pid + "-" + e.at; A[aid] = { aid, kind: "transfer", pid: e.pid, seller: c, base: e.at + DAY, at: e.at, start: Math.max(1000, Math.round(e.start) || 0), buy: Math.round(e.buy) || 0, bids: [] }; } }
         else if (e.type === "bid") { let a = e.aid ? A[e.aid] : openA(e.pid), fresh2 = false; if (!a && !e.aid && P[e.pid] && owner[e.pid] === -1) { a = { aid: "W" + e.pid + "-" + e.at, kind: "wage", pid: e.pid, seller: -1, base: 0, at: e.at, bids: [] }; fresh2 = true; }
@@ -2676,18 +2782,23 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           if (okBid) { a.bids.push({ club: c, amount: amt, at: e.at }); a.first = a.first || e.at; a.last = e.at; if (fresh2) A[a.aid] = a; } }
         else if (e.type === "buynow") { const a = A[e.aid]; if (a && !a.done && a.kind === "transfer" && a.buy > 0 && c !== a.seller && cash[c] >= a.buy && squads[c].length < 25 && e.at < endA(a)) { a.bids.push({ club: c, amount: a.buy, at: e.at }); a.over = e.at; settle(a); } }
         else if (e.type === "lock") { if (owner[e.pid] === c) { if (e.on) { if (locks[c].size < LOCKS) locks[c].add(e.pid); } else locks[c].delete(e.pid); } }
+        else if (e.type === "train") { const d = DRILLS[e.drill | 0], day = Math.floor((e.at - (S.t0 || 0)) / DAY), key = c + ":" + day; if (!d || (sessions[key] || 0) >= 3) continue; sessions[key] = (sessions[key] || 0) + 1;
+          for (const pid of squads[c]) { const p = P[pid]; if (d.gk === false && p.pos === "GK") continue; if (d.gk === true && p.pos !== "GK") continue; touch(pid, e.at, d.cost, d.mor || 0);
+            if (!d.attrs.length) continue; const age = p.age <= 21 ? 1.5 : p.age <= 25 ? 1.1 : p.age <= 29 ? 0.8 : 0.45, cap = (p.pot || CR.ovr(p) + 0.5), gain = 0.02 * age * (1 + 0.1 * lvl(c, "coaching")) * (CR.ovr(p) < cap ? 1 : 0.15);
+            prog[pid] = (prog[pid] || 0) + gain; const q = Object.assign({}, p, { a: Object.assign({}, p.a) }); for (const k of d.attrs) q.a[k] = Math.min(20, Math.round((q.a[k] + gain) * 100) / 100); P[pid] = q; } }
         else if (e.type === "learn") { const k = e.skill; if (SK[k] && !learning[c] && lvl(c, k) < 5) { if (!Object.keys(skills[c]).length) skills[c][k] = 1; else learning[c] = { k, ends: e.at + SKT[lvl(c, k)] * (1 - 0.05 * lvl(c, "learning")) }; } }
       }
       advance(t);
       for (const a of Object.values(A)) { a.ends = endA(a); a.min = minBid(a); }
-      const r = { players: P, season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      const r = { form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, players: P, season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     const planFor = (M, t) => (S.plans[t ? M.a : M.h] || []).filter(p => p.at <= M.kickoff - 2000).pop();
     const orderOf = (Gw, club, plan, t) => { const ids = econ(t == null ? now() : t).squads[club], o2 = plan ? plan.order.filter(id => ids.includes(id)) : []; return o2.concat(ids.filter(id => !o2.includes(id))); };
     const squadOf = (Gw, club, plan, t) => { const sk = econ(t).skills[club], up = a => { const r = {}; for (const k in a) r[k] = Math.min(20, a[k] + (k === "sta" ? 0.4 * (sk.physio || 0) : 0.1 * (sk.coaching || 0))); return r; };
-      const PP = econ(t).players, sq = orderOf(Gw, club, plan, t).map(id => PP[id]); return { players: sq.slice(0, 11).map(p => ({ num: p.num, name: p.name, a: up(p.a) })), bench: sq.slice(11, 16).map(p => ({ num: p.num, name: p.name, role: p.pos, a: up(p.a) })) }; };
-    const tacOf = (M, t) => econ(M.kickoff - 2000).skills[t ? M.a : M.h].tactics || 0, allowed = (M, t, k) => !["mentality", "press", "tempo", "width", "oop"].includes(k) || tacOf(M, t) >= (k === "oop" ? 2 : 1);
+      const PP = econ(t).players, sq = orderOf(Gw, club, plan, t).map(id => PP[id]); const E = econ(t), fm = p => { const f = E.form(p.id); return { cond: Math.round(f[0] * 1000) / 1000, mor: Math.round(f[1] * 1000) / 1000 }; };
+      return { players: sq.slice(0, 11).map(p => Object.assign({ num: p.num, name: p.name, a: up(p.a) }, fm(p))), bench: sq.slice(11, 16).map(p => Object.assign({ num: p.num, name: p.name, role: p.pos, a: up(p.a) }, fm(p))) }; };
+    const tacOf = (M, t) => econ(M.kickoff - 2000).skills[t ? M.a : M.h].tactics || 0, allowed = (M, t, k) => !["press", "tempo", "width", "oop"].includes(k) || tacOf(M, t) >= (k === "oop" ? 2 : 1);
     const optsFor = M => { const Gw = world(), sq = t => squadOf(Gw, t ? M.a : M.h, planFor(M, t), M.kickoff - 2000); return { squads: [sq(0), sq(1)], home: 0, ai: [!M.sheets[0], !M.sheets[1]], weather: ["clear", "clear", "rain", "clear", "snow"][M.seed % 5] }; };
     const TK = ["formation", "oop", "mentality", "press", "tempo", "width"];
     const scriptFor = M => [0, 1].flatMap(t => { const p = planFor(M, t); return p ? TK.filter(k => p.tactic[k] != null && allowed(M, t, k)).map(k => ({ tick: 0, team: t, key: k, value: p.tactic[k] })) : []; }).concat(M.inputs.filter(i => allowed(M, i.team, i.key)).map(i => ({ tick: i.tick, team: i.team, key: i.key, value: i.value })));
@@ -2719,7 +2830,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     let settling = false, settleT = 0;
     const lagging = M => cur && cur.M === M && (document.hidden || now() > M.kickoff + (96 * 60 / PACE + 420) * 1000);   // a live view left in a background tab falls behind: settle it from the replay instead
     async function settle() { if (settling) return; settling = true; try { ensureFixtures();
-      for (const M of Object.values(S.matches)) if (!M.result && phaseOf(M) === "over" && now() >= overAt(M) + waitFor(M) && (!(cur && cur.M === M) || lagging(M))) { const r = await simulateAsync(M); if (!M.result) await emit("result", { mid: M.mid, score: r.score, hash: r.hash, st: r.st }); setTimeout(settle, 100); return; }
+      const order = Object.values(S.matches).filter(M => !M.result).sort((x, y) => (mineIn(y) - mineIn(x)) || x.kickoff - y.kickoff || hstr(x.mid + uid) - hstr(y.mid + uid));   // each browser starts on a different match of the same round
+      for (const M of order) if (!M.result && phaseOf(M) === "over" && now() >= overAt(M) + waitFor(M) && (!(cur && cur.M === M) || lagging(M))) { const r = await simulateAsync(M); if (!M.result) await emit("result", { mid: M.mid, score: r.score, hash: r.hash, st: r.st }); setTimeout(settle, 100); return; }
       const due = Object.values(S.matches).filter(M => !M.result && phaseOf(M) === "over").map(M => overAt(M) + waitFor(M)).sort((x, y) => x - y)[0];
       if (due != null) { clearTimeout(settleT); settleT = setTimeout(settle, Math.max(200, due - now() + 50)); }
       if (await verifyOne()) { clearTimeout(settleT); settleT = setTimeout(settle, 200); } } finally { settling = false; } }
@@ -2815,8 +2927,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const ago = t => { const s = Math.max(0, now() - t) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + "m ago" : s < 86400 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; };
     const fmFull = 1;
     function fmNav(active) { const Gw = world(), mine = myClub(), nx = Object.values(S.matches).filter(M => !M.result && (M.h === mine || M.a === mine)).sort((a, b) => a.kickoff - b.kickoff)[0], d = new Date(now());
-      const tabs = [["overview", "Portal"], ["inbox", "Inbox" + (mine >= 0 && unread() ? " " + unread() : "")], ["squad", "Squad"], ["sheet", "Tactics"], ["market", "Recruitment"], ["skills", "Training"], ["club", "Club"], ["stats", "Stats"], ["lobby", "League"]];
-      const TT = { overview: Gw.clubs[mine] ? Gw.clubs[mine].name : "Portal", inbox: "Inbox", squad: "Squad", sheet: "Tactics", market: "Transfers", skills: "Training", club: "Club", stats: "Stats", lobby: "League" };
+      const tabs = [["overview", "Portal"], ["inbox", "Inbox" + (mine >= 0 && unread() ? " " + unread() : "")], ["squad", "Squad"], ["sheet", "Tactics"], ["market", "Recruitment"], ["training", "Training"], ["club", "Club"], ["stats", "Stats"], ["lobby", "League"]];
+      const TT = { overview: Gw.clubs[mine] ? Gw.clubs[mine].name : "Portal", inbox: "Inbox", squad: "Squad", sheet: "Tactics", market: "Transfers", training: "Training", skills: "Skills", club: "Club", stats: "Stats", lobby: "League" };
       return `<header class="fmtop" role="navigation" data-title="${esc(TT[active] || "")}"><span class="fmlogo">${mine >= 0 ? crest(mine, 34) : ""}</span><nav>${tabs.map(([k, l]) => `<button data-o="${k}" class="${active === k ? "on" : ""}" ${mine < 0 && k !== "lobby" ? "disabled" : ""}>${l}</button>`).join("")}</nav>
         <span class="fmdate"><b>${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" }).toUpperCase()}</b><small>${nx ? esc(Gw.clubs[nx.h === mine ? nx.a : nx.h].name) + (nx.kickoff - now() < 864e5 ? " today" : " " + when(nx.kickoff)) : "No upcoming fixtures"}</small></span>
         <span class="fmclock">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>${nx ? `<button class="fmgo" data-o="enter" data-mid="${nx.mid}">Continue ▸</button>` : `<span></span>`}</header>`
@@ -2824,7 +2936,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const ICO = { overview: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z", squad: "M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 2.7-6 6-6s6 2.7 6 6zm12.5 0c0-1.9-.7-3.6-1.8-4.9A5 5 0 0 1 22 19v1z",
       sheet: "M4 3h16v18H4zM8 7h2v2H8zm6 0h2v2h-2zM8 15h2v2H8zm6 0h2v2h-2zM11 11h2v2h-2z", market: "M10.5 4a6.5 6.5 0 1 0 4 11.6l4.4 4.4 1.4-1.4-4.4-4.4A6.5 6.5 0 0 0 10.5 4zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z",
       lobby: "M7 4h10v3a5 5 0 0 1-4 4.9V15h3v2H8v-2h3v-3.1A5 5 0 0 1 7 7zM4 5h2v2a2 2 0 0 1-2-2zm16 0a2 2 0 0 1-2 2V5zM7 19h10v2H7z", more: "M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
-      inbox: "M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm0 2.9V17h14V9.9l-7 4.5z", skills: "M12 3l9 5-9 5-9-5zm-6 8.2V15c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-3.8l-6 3.3z", club: "M4 20V10l8-6 8 6v10h-5v-5H9v5z", stats: "M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z" };
+      inbox: "M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm0 2.9V17h14V9.9l-7 4.5z", training: "M13 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9.8 8.9 7 22h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 12v-2a5.2 5.2 0 0 1-4.4-2.4l-1-1.6a2 2 0 0 0-1.7-1c-.3 0-.5 0-.8.1L6 7.3V12h2V8.6z", skills: "M12 3l9 5-9 5-9-5zm-6 8.2V15c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-3.8l-6 3.3z", club: "M4 20V10l8-6 8 6v10h-5v-5H9v5z", stats: "M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z" };
     const ico = k => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${ICO[k] || ICO.more}" fill="currentColor"/></svg>`;
     let moreOpen = false;
     function phoneBar(active, tabs, mine) { const main = ["overview", "squad", "sheet", "market", "lobby"], extra = tabs.filter(([k]) => !main.includes(k)), lab = Object.fromEntries(tabs), short = { overview: "Home", squad: "Squad", sheet: "Tactics", market: "Market", lobby: "League" };
@@ -2974,13 +3086,13 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     // ---------- squad list ----------
     function squadScreen() { screen = "squad"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby(); const st = seasonStats(curSeason()), plan = (S.plans[club] || []).slice(-1)[0], order = orderOf(Gw, club, plan, t);
       const rows = ec.squads[club].map(id => { const p = ec.players[id], s = st[id] || { apps: 0, g: 0, a: 0, avg: 0 }, d = ec.cend[id] == null || ec.cend[id] === Infinity ? 999 : Math.ceil((ec.cend[id] - t) / 864e5), k = order.indexOf(id);
-        return { p, id, pos: POSO[p.pos] == null ? 6 : POSO[p.pos], age: p.age, ovr: CR.ovr(p), pot: p.pot || CR.ovr(p), apps: s.apps, g: s.g, a: s.a, avg: s.apps ? s.avg : 0, val: CR.value(p), wage: ec.wage[id] || 0, con: d, sel: k < 11 ? "XI" : k < 16 ? "SUB" : "", lock: ec.locks[club].has(id) }; });
+        const fo = ec.form(id); return { cnd: fo[0], mor: fo[1], p, id, pos: POSO[p.pos] == null ? 6 : POSO[p.pos], age: p.age, ovr: CR.ovr(p), pot: p.pot || CR.ovr(p), apps: s.apps, g: s.g, a: s.a, avg: s.apps ? s.avg : 0, val: CR.value(p), wage: ec.wage[id] || 0, con: d, sel: k < 11 ? "XI" : k < 16 ? "SUB" : "", lock: ec.locks[club].has(id) }; });
       const K = squadSort.k; rows.sort((x, y) => ((x[K] > y[K]) - (x[K] < y[K])) * squadSort.d || x.pos - y.pos);
-      const H = [["sel", ""], ["pos", "Pos"], ["name", "Name"], ["age", "Age"], ["ovr", "Rating"], ["pot", "Pot"], ["apps", "Apps"], ["g", "Gls"], ["a", "Ast"], ["avg", "Av rat"], ["val", "Value"], ["wage", "Wage"], ["con", "Contract"]];
+      const H = [["sel", ""], ["pos", "Pos"], ["name", "Name"], ["age", "Age"], ["ovr", "Rating"], ["pot", "Pot"], ["apps", "Apps"], ["g", "Gls"], ["a", "Ast"], ["avg", "Av rat"], ["val", "Value"], ["wage", "Wage"], ["con", "Contract"], ["cnd", "Cond"], ["mor", "Mor"]];
       const tot = rows.reduce((s, r) => s + r.wage, 0), avgAge = rows.reduce((s, r) => s + r.age, 0) / rows.length, avgO = rows.reduce((s, r) => s + r.ovr, 0) / rows.length;
-      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><b class="cl on">Squad</b><button class="cl" data-o="sheet">Tactics</button><button class="cl" data-o="market">Transfers</button><span class="fill"></span><span class="cl">${rows.length} players · avg age ${avgAge.toFixed(1)} · avg rating ${CR.R(avgO)} · wages ${CR.fmt(tot)}/day</span></div>
+      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><b class="cl on">Squad</b><button class="cl" data-o="dynamics">Dynamics</button><button class="cl" data-o="sheet">Tactics</button><button class="cl" data-o="market">Transfers</button><span class="fill"></span><span class="cl">${rows.length} players · avg age ${avgAge.toFixed(1)} · avg rating ${CR.R(avgO)} · wages ${CR.fmt(tot)}/day</span></div>
         <section class="glassD p sq"><table class="tbl sqt"><thead><tr>${H.map(([k, l]) => `<th><button class="srt" data-o="ssort" data-k="${k === "name" ? "pos" : k}" aria-sort="${squadSort.k === k ? (squadSort.d > 0 ? "ascending" : "descending") : "none"}">${l}${squadSort.k === k ? (squadSort.d > 0 ? " ▴" : " ▾") : ""}</button></th>`).join("")}</tr></thead>
-          <tbody>${rows.map(r => { const o = CR.R(r.ovr); return `<tr class="clk" data-o="player" data-pid="${r.id}" tabindex="0"><td><span class="selb ${r.sel.toLowerCase()}">${r.sel}</span></td><td><b class="posb g${Sim.group ? Sim.group(r.p.pos) : ""}">${r.p.pos}</b></td><td class="nm"><span>${face(r.id, club, 26)} ${esc(r.p.name)}${r.lock ? ' <small title="Contract locked">🔒</small>' : ""}${shortlist.has(r.id) ? " ★" : ""}</span></td><td>${r.age}</td><td><b class="rt3 ${tierOf(o)}">${o}</b></td><td>${CR.R(r.pot)}</td><td>${r.apps}</td><td>${r.g}</td><td>${r.a}</td><td>${r.apps ? `<b class="rt2" style="background:${r.avg >= 7.5 ? "#2e7d32" : r.avg >= 6.8 ? "#5d6b3a" : "#7a3a2a"}">${r.avg.toFixed(2)}</b>` : "–"}</td><td>${CR.fmt(r.val)}</td><td>${CR.fmt(r.wage)}</td><td class="${r.con <= 3 ? "warn" : ""}">${r.con >= 999 ? "–" : r.con + " d"}</td></tr>`; }).join("")}</tbody></table>
+          <tbody>${rows.map(r => { const o = CR.R(r.ovr); return `<tr class="clk" data-o="player" data-pid="${r.id}" tabindex="0"><td><span class="selb ${r.sel.toLowerCase()}">${r.sel}</span></td><td><b class="posb g${Sim.group ? Sim.group(r.p.pos) : ""}">${r.p.pos}</b></td><td class="nm"><span>${face(r.id, club, 26)} ${esc(r.p.name)}${r.lock ? ' <small title="Contract locked">🔒</small>' : ""}${shortlist.has(r.id) ? " ★" : ""}</span></td><td>${r.age}</td><td><b class="rt3 ${tierOf(o)}">${o}</b></td><td>${CR.R(r.pot)}</td><td>${r.apps}</td><td>${r.g}</td><td>${r.a}</td><td>${r.apps ? `<b class="rt2" style="background:${r.avg >= 7.5 ? "#2e7d32" : r.avg >= 6.8 ? "#5d6b3a" : "#7a3a2a"}">${r.avg.toFixed(2)}</b>` : "–"}</td><td>${CR.fmt(r.val)}</td><td>${CR.fmt(r.wage)}</td><td class="${r.con <= 3 ? "warn" : ""}">${r.con >= 999 ? "–" : r.con + " d"}</td><td><span class="cbar sm"><i style="width:${Math.round(r.cnd * 100)}%;background:${condCol(r.cnd)}"></i></span> ${Math.round(r.cnd * 100)}%</td><td title="${moodOf(r.mor)[0]}">${moodOf(r.mor)[1]}</td></tr>`; }).join("")}</tbody></table>
           <p class="sub">Click a player for his profile. XI and SUB come from your team sheet; change them under Tactics. Contracts last 28 days; under 4 days left is shown in orange.</p></section>`, true); }
     // ---------- inbox ----------
     function inboxItems() { const Gw = world(), t = now(), ec = econ(t), club = myClub(), out = []; if (club < 0) return out;
@@ -3015,6 +3127,50 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           <section class="glassD p"><h3>Transfers <span>›</span></h3><div class="two"><span><small>Spent (${ins.length})</small><b class="bigs">${CR.fmt(sum(ins))}</b></span><span><small>Received (${outs.length})</small><b class="bigs">${CR.fmt(sum(outs))}</b></span></div>
             <small class="sub up">Prize money if the season ended now</small><b class="bigs">${CR.fmt(prize)}</b><small class="sub">${pos}${CR.ordinal ? CR.ordinal(pos) : ""} place pays ${CR.fmt(prize)}; first pays ${CR.fmt(T.length * 250000)}.</small></section>
           <section class="glassD p"><h3>Board &amp; facilities <span>›</span></h3>${["management", "infrastructure", "coaching", "physio", "scouting", "tactics", "learning"].map(k => `<div class="fac"><span>${SK[k] ? SK[k][0] : k}</span><i style="--v:${(sk[k] || 0) * 20}%"></i><em>Level ${sk[k] || 0} of 5</em></div>`).join("")}<div class="acts"><button data-o="skills">Learn skills ›</button></div></section></div>`, true); }
+    // ================= Top Eleven-style training ground: drills, condition and morale =================
+    const moodOf = m => m > 0.45 ? ["Superb", "😄", "#2ecc71"] : m > 0.15 ? ["Good", "🙂", "#a3d977"] : m > -0.15 ? ["Okay", "😐", "#e8d36a"] : m > -0.45 ? ["Low", "🙁", "#e8a04c"] : ["Unhappy", "😠", "#e5584d"];
+    const condCol = c => c >= 0.85 ? "#2ecc71" : c >= 0.7 ? "#a3d977" : c >= 0.55 ? "#e8d36a" : "#e5584d";
+    function training() { screen = "training"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby();
+      const done = ec.trainedToday(club), left = 3 - done, dayEnd = (S.t0 || t) + (Math.floor((t - (S.t0 || t)) / DAY) + 1) * DAY;
+      const sq = ec.squads[club].map(id => ec.players[id]).sort((a, b) => (POSO[a.pos] || 6) - (POSO[b.pos] || 6)), forms = sq.map(p => ec.form(p.id));
+      const avgC = forms.reduce((s, f) => s + f[0], 0) / (forms.length || 1), avgM = forms.reduce((s, f) => s + f[1], 0) / (forms.length || 1), md = moodOf(avgM);
+      const nx = Object.values(S.matches).filter(M => !M.result && (M.h === club || M.a === club) && M.kickoff > t).sort((a, b) => a.kickoff - b.kickoff)[0];
+      ofront("training", `<div class="fmsub"><span class="fmclub">Training ground</span><b class="cl on">Sessions</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span><span class="cl">${left > 0 ? left + " of 3 sessions left today" : "All sessions used · new ones in " + fmtT(dayEnd - t)}</span></div>
+        <section class="glassD p tsum"><div class="kpis"><div><small>Squad condition</small><b style="color:${condCol(avgC)}">${Math.round(avgC * 100)}%</b></div><div><small>Team morale</small><b style="color:${md[2]}">${md[1]} ${md[0]}</b></div><div><small>Sessions today</small><b>${done}/3</b></div><div><small>Next match</small><b>${nx ? fmtT(nx.kickoff - t) : "–"}</b></div></div>
+          <p class="sub">Like Top Eleven: every session builds attributes but costs condition. Players recover about 5% an hour (more with Physio), and tired players play worse. Wins, good ratings and fun sessions lift morale; defeats and being left out drop it.</p></section>
+        <div class="drills">${DRILLS.map((d, i) => `<button class="drill glassD" data-o="train" data-i="${i}" ${left <= 0 ? "disabled" : ""}><span class="dico">${d.ico}</span><b>${d.name}</b><small>${d.txt}</small><span class="dcost ${d.cost > 0 ? "pos" : "neg"}">${d.cost > 0 ? "+" : "−"}${Math.round(Math.abs(d.cost) * 100)}% condition${d.mor ? " · morale up" : ""}</span></button>`).join("")}</div>
+        <section class="glassD p"><h3>Squad fitness <span>›</span><em>condition · morale · trained this season</em></h3><div class="fitlist">${sq.map((p, k) => { const [c, m] = forms[k], mo = moodOf(m), pr = ec.prog[p.id] || 0;
+          return `<button class="fitrow" data-o="player" data-pid="${p.id}"><b class="posb g${Sim.group ? Sim.group(p.pos) : ""}">${p.pos}</b><span class="fn">${esc(p.name)}</span><span class="cbar" title="Condition ${Math.round(c * 100)}%"><i style="width:${Math.round(c * 100)}%;background:${condCol(c)}"></i></span><span class="cpc">${Math.round(c * 100)}%</span><span class="mo" title="Morale: ${mo[0]}">${mo[1]}</span><span class="pr">${pr >= 0.01 ? "+" + (pr * 5).toFixed(1) : ""}</span></button>`; }).join("")}</div></section>`, true); }
+    // ================= FM-style squad dynamics: tiers of influence, cohesion, atmosphere, support, social groups =================
+    const PERS = ["Balanced", "Fairly Determined", "Professional", "Fairly Ambitious", "Resolute", "Fairly Professional", "Unambitious", "Perfectionist", "Fairly Sporting", "Driven", "Spineless", "Model Citizen"];
+    const MEDIA = ["Media-friendly", "Level-headed", "Outspoken", "Reserved", "Evasive", "Unflappable"];
+    const persOf = p => PERS[hstr(p.name + "p") % PERS.length], mediaOf = p => MEDIA[hstr(p.name + "m") % MEDIA.length];
+    function dynamics() { screen = "dynamics"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby(); const C = Gw.clubs[club], all = seasonStats(null);
+      const ids = ec.squads[club], P = id => ec.players[id], joined = id => { const x = ec.log.filter(l => l.pid === id && l.to === club).pop(); return x ? x.t : (S.t0 || 0); };
+      const infl = id => { const p = P(id), s = all[id] || { apps: 0 }; return (p.age - 17) * 1.6 + s.apps * 1.2 + (CR.ovr(p) - 10) * 2.2 + (t - joined(id)) / DAY * 0.4 + (persOf(p).includes("Professional") || persOf(p) === "Model Citizen" || persOf(p) === "Resolute" ? 3 : 0); };
+      const ranked = ids.slice().sort((a, b) => infl(b) - infl(a)), tiers = [["Team Leaders", ranked.slice(0, 2)], ["Highly Influential", ranked.slice(2, 5)], ["Influential", ranked.slice(5, 10)], ["Other", ranked.slice(10)]];
+      const mors = ids.map(id => ec.form(id)[1]), avgM = mors.reduce((s, x) => s + x, 0) / (mors.length || 1), unhappy = mors.filter(m => m < -0.3).length, happy = mors.filter(m => m > 0.3).length;
+      const T = standings(curSeason()), me2 = T.find(x => x.i === club) || { w: 0, d: 0, l: 0, p: 0 }, form = me2.p ? (me2.w * 3 + me2.d) / (me2.p * 3) : 0.5;
+      const settled = ids.filter(id => t - joined(id) > 7 * DAY || joined(id) === (S.t0 || 0)).length / (ids.length || 1), cohesion = 0.55 * settled + 0.25 * Math.min(1, (me2.p || 0) / 10) + 0.2 * (avgM + 1) / 2;
+      const sup = ids.map(id => { const m = ec.form(id)[1] + (form - 0.5); return m > 0.15 ? 1 : m < -0.25 ? -1 : 0; }), nS = sup.filter(x => x > 0).length, nN = sup.filter(x => x === 0).length, nO = sup.filter(x => x < 0).length;
+      const grade = v => v > 0.8 ? "Excellent" : v > 0.65 ? "Very good" : v > 0.5 ? "Good" : v > 0.35 ? "Average" : v > 0.2 ? "Poor" : "Very poor";
+      const core = ids.filter(id => joined(id) === (S.t0 || 0) && P(id).age >= 23), young = ids.filter(id => P(id).age < 23), others = ids.filter(id => !core.includes(id) && !young.includes(id));
+      const persCount = {}; ids.forEach(id => { const k = persOf(P(id)); persCount[k] = (persCount[k] || 0) + 1; }); const squadPers = Object.entries(persCount).sort((a, b) => b[1] - a[1])[0][0];
+      const chip = id => { const p = P(id), m = ec.form(id)[1], mo = moodOf(m); return `<button class="dchip" data-o="player" data-pid="${id}">${face(id, club, 30)}<span><b>${esc(p.name.replace(/^(\S)\S*\s/, "$1. "))}</b><small>${persOf(p)}</small><small>${mediaOf(p)}</small></span><i class="hap" style="background:${mo[2]}" title="${mo[0]}"></i></button>`; };
+      const ul = arr => `<ul class="dl">${arr.map(([good, s]) => `<li class="${good ? "g" : "r"}">${s}</li>`).join("")}</ul>`;
+      const avatars = arr => arr.slice(0, 6).map(id => face(id, club, 22)).join("");
+      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(C.name)}</span><button class="cl" data-o="squad">Squad</button><b class="cl on">Dynamics</b><button class="cl" data-o="sheet">Tactics</button></div>
+        <div class="dgrid"><section class="glassD p dtiers"><h3>Tiers of influence</h3>
+          <div class="dbanner" style="--a:${C.kit.a}">${crest(club, 44)}<span><b>${esc(C.name)}</b><small>Squad personality <em>${squadPers}</em> · Average age ${(ids.reduce((s, id) => s + P(id).age, 0) / ids.length).toFixed(0)}</small><small>${T.findIndex(x => x.i === club) + 1}${CR.ordinal ? CR.ordinal(T.findIndex(x => x.i === club) + 1) : ""} in Liga Lusitana</small></span></div>
+          ${tiers.map(([lab, arr], k) => `<div class="tier"><h5><span class="tico t${k}">▲</span>${lab} <small>${arr.length}</small></h5><div class="trow">${arr.map(chip).join("")}</div></div>`).join("")}</section>
+          <div class="dside"><section class="glassD p"><h3>Team cohesion <em>${grade(cohesion)}</em></h3><p class="sub">${cohesion > 0.6 ? "The players have developed a strong understanding." : cohesion > 0.4 ? "The squad is still getting to know each other." : "The group hasn't gelled yet: too many new faces."}</p>
+              ${ul([[settled > 0.7, `${Math.round(settled * 100)}% of the squad has been here more than a week.`], [cohesion > 0.5, cohesion > 0.5 ? "This improves positioning and passing understanding in matches." : "Expect some miscommunication on the pitch until the side settles."]])}</section>
+            <section class="glassD p"><h3>Club atmosphere <em>${grade((avgM + 1) / 2)}</em></h3><p class="sub">${avgM > 0.2 ? "There is a strong sense of unity between the players." : avgM > -0.1 ? "The players are content and unlikely to raise serious issues." : "Morale is low around the training ground."}</p>
+              ${ul([[unhappy === 0, unhappy ? `${unhappy} player${unhappy > 1 ? "s are" : " is"} unhappy at the club.` : "Nobody in the squad is unhappy."], [happy > 0, `${happy} of ${ids.length} players are very happy.`]])}</section>
+            <section class="glassD p"><h3>Managerial support <em>${grade(nS / (ids.length || 1) + 0.15)}</em></h3><p class="sub">${nO > nS ? "Some players are questioning your methods." : "The players are happy with you as manager."}</p>
+              <div class="supbar"><i style="flex:${nS || 0.01};background:#2ecc71"></i><i style="flex:${nN || 0.01};background:#7b8794"></i><i style="flex:${nO || 0.01};background:#e5584d"></i></div><small class="sub">${nS} supportive · ${nN} neutral · ${nO} opposed</small>
+              ${ul([[form >= 0.5, me2.p ? `Results: ${me2.w}W ${me2.d}D ${me2.l}L this season.` : "No league results yet."], [nO === 0, nO ? "Players left out of the team are losing faith." : "Nobody is openly against you."]])}</section>
+            <section class="glassD p"><h3>Social groups</h3>${[["Core group", core, "Experienced players who have been at the club from the start."], ["Young group", young, "Players under 23 who stick together."], ["Others", others, "Newer signings still finding their place."]].map(([n, arr, d]) => `<div class="sg"><span class="av">${avatars(arr)}</span><span><b>${n}</b> <small>${arr.length}</small><small class="sub">${d}</small></span></div>`).join("")}</section></div></div>`, true); }
     // ---- live match ----
     function enter(mid) { const M = S.matches[mid]; if (!M) return; const Gw = world(), mine = myClub(), side = M.h === mine ? 0 : M.a === mine ? 1 : -1;
       if (side >= 0 && now() < M.kickoff - 3000 && !M.sheets[side]) emit("sheet", { mid, side });   // "I'm in the dugout": without it the assistant makes the substitutions
@@ -3026,7 +3182,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function build() { const M = cur.M, o = optsFor(M); cur.sig = sigOf(M); cur.h = null; m = Sim.createMatch(M.seed, scriptFor(M), o); prev = snap(); acc = 0; seenEv = 1e9; lastHud = ""; trail = []; cur.built = true; cur.fresh = true; }
     function onInput(e) { if (!cur.built || !allowed(cur.M, e.team, e.key)) return; if (e.tick > m.tick) m.schedule({ tick: e.tick, team: e.team, key: e.key, value: e.value }); else build(); }   // late input: replay from the seed with the full log
     function send(key, value) { if (!cur || cur.side < 0 || m.phase === "full" || (now() < cur.M.kickoff && key !== "talk")) return; if (!allowed(cur.M, cur.side, key)) return say("Learn the Tactics skill to give team instructions."); emit("input", { mid: cur.M.mid, tick: m.tick + LEAD, team: cur.side, key, value }); say("Sent to the touchline."); }
-    const RATE = 50 * PACE / 1000, HT = 120000, TO = 60000;
+    const RATE = 50 * PACE / 1000, HT = 60000, TO = 45000;
     function tickAt(M, t) { let e = t - M.kickoff; for (const x of M.timeouts) e -= Math.min(TO, Math.max(0, t - x.at)); if (cur.h != null) { const th = cur.h / RATE; if (e > th) e = Math.max(th, e - HT); } return Math.floor(e * RATE); }
     const pausedBy = (M, t) => M.timeouts.find(x => t >= x.at && t < x.at + TO);
     function ready() { if (cur && cur.side >= 0 && now() < cur.M.kickoff - 3000) emit("ready", { mid: cur.M.mid, side: cur.side }); }
@@ -3083,6 +3239,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (o === "statk") { statKey = b.dataset.k; return statsScreen(); }
         if (o === "player") return player(+b.dataset.pid);
         if (o === "more") { moreOpen = !moreOpen; const s = frontEl.querySelector(".moresheet"), m2 = frontEl.querySelector('.tabbar [data-o=more]'); if (s) { s.classList.toggle("open", moreOpen); s.setAttribute("aria-hidden", String(!moreOpen)); } if (m2) { m2.classList.toggle("on", moreOpen); m2.setAttribute("aria-expanded", String(moreOpen)); } return; }
+        if (o === "dynamics") return dynamics();
+        if (o === "training") return training();
+        if (o === "train") { const i = +b.dataset.i; b.disabled = true; await emit("train", { drill: i }); ecache = null; note(DRILLS[i].name + " done."); return training(); }
         if (o === "squad") return squadScreen();
         if (o === "inbox") { inboxSel = 0; return inbox(); }
         if (o === "icat") { inboxCat = b.dataset.k; inboxSel = 0; return inbox(); }
@@ -3138,6 +3297,26 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   setInterval(crowdTick, 250);
   muteB.onclick = () => { muted = !muted; try { localStorage.setItem("fml-mute", muted ? "1" : "0"); } catch (x) {} showMute(); if (!muted) audioInit(); crowdTo(muted ? 0 : 0.14, 0.1); };
   document.addEventListener("pointerdown", e => { if (e.target.closest(".dock, canvas, #talk, #ft")) audioInit(); });
+
+  // ---------- Top Eleven-style match centre: live stats, momentum, ratings, events, quick mentality ----------
+  const liveEl = document.getElementById("live"), liveBody = document.getElementById("livebody"), qtac = document.getElementById("qtac"), mom = [];
+  document.getElementById("livex").onclick = () => { liveEl.classList.toggle("min"); document.getElementById("livex").textContent = liveEl.classList.contains("min") ? "+" : "–"; };
+  qtac.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !m || m.phase === "full") return; const v = +b.dataset.m; cmd("mentality", v); qtac.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); say(["Sit deep and protect it.", "Back to a balanced shape.", "Everyone forward — go and win it!"][v + 1]); });
+  let lastMomT = -1;
+  function liveTick() { const hubOn = document.getElementById("hub").classList.contains("on"), frOn = document.getElementById("front") ? document.getElementById("front").classList.contains("on") : false; document.body.classList.toggle("inmatch", !!m && !hubOn && !frOn);
+    if (!m || hubOn || frOn) { if (qtac) qtac.hidden = true; return; } const s = m.stats, me = ME >= 0 ? ME : 0, pt = s.poss[0] + s.poss[1], ph = pt ? Math.round(s.poss[0] / pt * 100) : 50;
+    document.querySelector(".score").style.setProperty("--poss", ph + "%");
+    const tmin = Math.floor(m.time / 60); if (tmin !== lastMomT && m.ball) { lastMomT = tmin; mom.push((m.ball.x / Sim.PITCH.w - 0.5) * 2); if (mom.length > 95) mom.shift(); }
+    if (m.tick === 0) mom.length = 0; if (qtac) { qtac.hidden = ME < 0 || m.phase === "full"; const cm = m.teams[Math.max(0, ME)].mentality; qtac.querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.m === cm)); }
+    if (liveEl.classList.contains("min") || innerWidth <= 1100) return;
+    const H0 = col.home, A0 = col.away, row = (lab, a, b, fmt) => { const tt = a + b || 1; return `<div class="lst"><small>${lab}</small><b>${fmt ? fmt(a) : a}</b><span class="bars"><i style="width:${a / tt * 100}%;background:${H0}"></i><i style="width:${b / tt * 100}%;background:${A0}"></i></span><b>${fmt ? fmt(b) : b}</b></div>`; };
+    const ps = Object.entries(m.ps || {}).filter(([n, e]) => e && e.team != null && (e.pa || e.sh || e.tk || e.g)).map(([n, e]) => [n, e, Sim.rating(e, "MC")]).sort((a, b) => b[2] - a[2]).slice(0, 5);
+    const ev = m.events.filter(e => /goal|yellow|red|sub/.test(e.type)).slice(-8).reverse(), ic = { goal: "⚽", owngoal: "⚽", yellow: "🟨", red: "🟥", sub: "⇄" };
+    liveBody.innerHTML = row("Possession %", ph, 100 - ph) + row("Shots", s.shots[0], s.shots[1]) + row("On target", s.onTarget[0], s.onTarget[1]) + row("xG", s.xg[0], s.xg[1], v => v.toFixed(1)) + row("Passes", s.passes[0], s.passes[1]) + row("Fouls", s.fouls[0], s.fouls[1]) +
+      `<h4>MOMENTUM</h4><div class="mom" aria-label="Which side the ball has been in">${mom.map(v => `<i style="height:${Math.max(2, Math.abs(v) * 40)}px;background:${v > 0 ? H0 : A0};align-self:${v > 0 ? "flex-end" : "flex-start"}"></i>`).join("")}</div>` +
+      `<h4>TOP RATED</h4><div class="tr3">${ps.map(([n, e, r]) => `<span>${esc(n)}</span><span class="rt" style="background:${r >= 7.5 ? "#1e8e4e" : r >= 6.8 ? "#5d6b3a" : "#7a3a2a"}">${r.toFixed(1)}</span>`).join("") || "<span>–</span>"}</div>` +
+      `<h4>KEY EVENTS</h4><div class="tl">${ev.map(e => `<div><span class="mn">${Math.max(1, Math.ceil(e.t / 60))}'</span><span>${ic[e.type] || "•"}</span><span><i style="display:inline-block;width:4px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:${e.team === 0 ? col.home : col.away}"></i>${esc(e.name || ("#" + e.num + " · " + (NAMES[e.team] || "")))}</span></div>`).join("") || "<div><span></span><span></span><span>No goals or cards yet</span></div>"}</div>`; }
+  setInterval(liveTick, 600);
   // ---------- team talk: the dressing room, before kick-off and at half-time ----------
   const talkEl = document.getElementById("talk"), talkB = document.getElementById("talkb"), talkSaid = new WeakMap();
   const isOn = () => typeof Online !== "undefined" && Online.on;
