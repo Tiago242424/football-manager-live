@@ -1,0 +1,10 @@
+# Render Blueprint: a static site, no server needed (Supabase holds the shared league log).
+services:
+  - type: web
+    name: football-manager-live
+    runtime: static
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
