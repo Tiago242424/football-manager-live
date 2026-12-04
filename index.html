@@ -736,6 +736,8 @@
   @media (max-width: 899px) { .intro .iskip { bottom: auto; top: 96px; right: 12px; } }
 
   @media (max-width: 700px) { .iline aside { justify-content: center; gap: 16px; } }
+
+  @media (max-width: 760px) { .front.fm.light .fmtop { color: var(--ink); } .front.fm.light .fmtop::after { color: var(--ink); } .front.fm.light .fmtop .fmgo, .front.fm .fmtop .fmgo { color: #1d1d1f !important; } }
 </style>
 </head>
 <body>
@@ -4816,7 +4818,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       el.innerHTML = `<div class="icard" data-step="0"><div class="ihead">${esc(leagueName(M.season || 0, M.h).toUpperCase())} · ${M.round >= 0 ? "ROUND " + (M.round + 1) : "FRIENDLY"}</div>
         <div class="imatch"><div class="ic">${crest(M.h, 84)}</div><div class="iteams"><b>${esc(nm(M.h))}</b><span class="iv">v</span><b>${esc(nm(M.a))}</b>
           <i class="ipos" style="--k:${kit(M.h).a}">${posOf(M.h)}</i><span></span><i class="ipos" style="--k:${kit(M.a).a}">${posOf(M.a)}</i></div><div class="ic">${crest(M.a, 84)}</div></div>
-        <div class="ifoot"><span>STADIUM</span> Estádio ${esctownOf(M.h)} · ${new Date(M.kickoff).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</div></div>
+        <div class="ifoot"><span>STADIUM</span> Estádio ${esc(townOf(M.h))} · ${new Date(M.kickoff).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</div></div>
         ${team(M.h, 0)}${team(M.a, 1)}<button class="iskip" type="button">Skip intro</button>`;
       el.querySelector(".iskip").onclick = () => { if (cur && cur.intro) cur.intro.off = true; introTick(false); };
       cur.intro = { t0: performance.now(), step: -1, off: false }; }
