@@ -4590,7 +4590,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (o === "pick") { await emit("pick", { club: +b.dataset.i }); W0 = null; return lobby(); }
         if (o === "nextseason") { const n = S.seasons.length; await emit("season", { n, kickoffs: Array.from({ length: 14 }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) }); return lobby(); }
         if (o === "start") { await emit("start", { kickoffs: Array.from({ length: 14 }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) }); return lobby(); }
-        if (o === "friendly" || o === "friendlyai") { const opp = o === "friendly" ? clubOf(b.dataset.u) : [0, 1, 2, 3, 4, 5, 6, 7].find(i => !humanOf(i)), mid = "F" + now().toString(36);
+        if (o === "friendly" || o === "friendlyai") { const opp = o === "friendly" ? clubOf(b.dataset.u) : (() => { const ec2 = econ(now()), str = c => { const v = Object.values(ec2.players).filter(q => ec2.owner[q.id] === c).map(q => Sim.overall(q.pos, q.a)).sort((x, y) => y - x).slice(0, 11); return v.reduce((x, y) => x + y, 0) / (v.length || 1); }, me2 = str(myClub());
+            return [0, 1, 2, 3, 4, 5, 6, 7].filter(i => !humanOf(i) && i !== myClub()).sort((x, y) => Math.abs(str(x) - me2) - Math.abs(str(y) - me2) || str(y) - str(x))[0]; })(), mid = "F" + now().toString(36);
           if (opp == null || opp < 0) { err = "No free club to play against."; return lobby(); } await emit("match", { mid, h: myClub(), a: opp, kickoff: now() + (o === "friendly" ? 5 * 60000 : 30000), seed: hashStr(mid) }); return enter(mid); }
         if (o === "enter") return enter(b.dataset.mid);
         if (o === "market") { mtab = "auctions"; return market(); }
