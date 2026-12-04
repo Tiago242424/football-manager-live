@@ -565,6 +565,13 @@
   @media (max-width: 899px) { .qtac { bottom: 78px; left: 10px; transform: none; } .qtac button { padding: 0 11px; font-size: 13px; } .advb { bottom: 82px; right: 10px; min-height: 40px; padding: 0 12px; font-size: 12.5px; }
     .comm { bottom: 136px; left: 10px; max-width: calc(100% - 20px); } .comm.c2 { bottom: 192px; } .adv { bottom: 136px; z-index: 8; } }
   @media (max-width: 360px) { .qtac button { padding: 0 7px; font-size: 12px; } .advb { padding: 0 9px; font-size: 11.5px; } }
+
+  /* overlap fixes found on the live site: one thing at a time in each spot */
+  body:has(#coach.on) .advb { visibility: hidden; }                                 /* the coach card replaces its own button while it is open */
+  body:has(.h2g.on) .reelbar, body:has(.h2g.on) .idlec, body:has(.gcard.on) .idlec, body:has(.gcard.on) .reelbar { opacity: 0 !important; }   /* the goal band and card own the top while a goal is shown */
+  .reelbar, .idlec { transition: opacity .25s cubic-bezier(.23,1,.32,1); }
+  @media (max-width: 1180px) { .fmtop nav button { font-size: 16px; padding: 0 8px; } }
+  @media (max-width: 960px) { .fmtop nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .fmtop nav button { font-size: 14px; padding: 0 7px; white-space: nowrap; flex: none; } }
 </style>
 </head>
 <body>
