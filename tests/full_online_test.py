@@ -53,31 +53,35 @@ async def main():
             for pg in (A,B,C): await shift(pg, 12000)
             await A.wait_for_timeout(5000)
             # time-out: one minute, pauses every screen, one per side
-            await B.evaluate("()=>window.__online.timeout()"); await A.wait_for_timeout(1500); t1=[await pg.evaluate("()=>window.__fm.m.tick") for pg in (A,B)]
+            await B.evaluate("()=>window.__online.timeout()"); await A.wait_for_timeout(1500); t1=[await pg.evaluate("()=>window.__fm.am.tick") for pg in (A,B)]
             for pg in (A,B,C): await shift(pg, 30000)
-            await A.wait_for_timeout(1500); t2=[await pg.evaluate("()=>window.__fm.m.tick") for pg in (A,B)]; msg = await A.evaluate("()=>document.getElementById('comm').textContent")
+            await A.wait_for_timeout(1500); t2=[await pg.evaluate("()=>window.__fm.am.tick") for pg in (A,B)]; msg = await A.evaluate("()=>document.getElementById('comm').textContent")
             ok("time-out freezes the match on both screens", t2[0]-t1[0] < 20 and t2[1]-t1[1] < 20 and "Time-out" in msg, msg)
             await B.evaluate("()=>window.__online.timeout()"); await A.wait_for_timeout(300); ok("only one time-out per side", await A.evaluate("()=>Object.values(window.__online.state.matches)[0].timeouts.length")==1)
             for pg in (A,B,C): await shift(pg, 31000)
-            await A.wait_for_timeout(2500); t3=await A.evaluate("()=>window.__fm.m.tick"); ok("play resumes after the minute", t3-t2[0] > 100, str(t3-t2[0]))
-            f = [await pg.evaluate("()=>({f:window.__fm.m.teams[1].formation, me:window.__fm.m.teams[1].mentality, ai:[window.__fm.m.teams[0].ai,window.__fm.m.teams[1].ai]})") for pg in (A,B)]
+            await A.wait_for_timeout(2500); t3=await A.evaluate("()=>window.__fm.am.tick"); ok("play resumes after the minute", t3-t2[0] > 100, str(t3-t2[0]))
+            f = [await pg.evaluate("()=>({f:window.__fm.am.teams[1].formation, me:window.__fm.am.teams[1].mentality, ai:[window.__fm.am.teams[0].ai,window.__fm.am.teams[1].ai]})") for pg in (A,B)]
             ok("team sheet applied on both screens", f[0]==f[1] and f[0]["f"]=="4-4-2" and f[0]["me"]==1, json.dumps(f[0]))
             ok("both managers present, so no assistant", f[0]["ai"]==[False,False])
             await B.evaluate("()=>window.__online.send('press',2)"); await A.evaluate("()=>window.__online.send('sub',{out:9,bench:0})"); await A.wait_for_timeout(4000)
             # an input that arrives late (its tick is already in the past) forces a replay from the seed
-            await A.evaluate("()=>{const M=Object.values(window.__online.state.matches)[0]; window.__online._emit('input',{mid:M.mid,tick:Math.max(10,window.__fm.m.tick-400),team:0,key:'tempo',value:2});}")
+            await A.evaluate("()=>{const M=Object.values(window.__online.state.matches)[0]; window.__online._emit('input',{mid:M.mid,tick:Math.max(10,window.__fm.am.tick-400),team:0,key:'tempo',value:2});}")
             await A.wait_for_timeout(3000)
             await C.wait_for_timeout(5200); await C.evaluate("()=>document.querySelector('[data-o=enter]').click()"); await C.wait_for_timeout(3000)
             ok("spectator sees no manager controls change", await C.evaluate("()=>document.body.classList.contains('online')"))
-            t = list(await asyncio.gather(*[pg.evaluate("()=>window.__fm.m.tick") for pg in (A,B,C)])); ok("three screens within 0.4 game seconds (50 ms) of each other", max(t)-min(t) <= 20, str(t))
+            t = list(await asyncio.gather(*[pg.evaluate("()=>window.__fm.am.tick") for pg in (A,B,C)])); ok("three screens within 0.4 game seconds (50 ms) of each other", max(t)-min(t) <= 20, str(t))
             kof = await A.evaluate("()=>Object.values(window.__online.state.matches).find(M=>M.round<0).kickoff - Date.now()")
             for pg in (A,B,C): await shift(pg, kof + 345000 + 45000)   # plus the 45-second time-out B called; first half lasts up to 340 s with stoppage
-            await A.wait_for_timeout(10000); hm = [await pg.evaluate("()=>document.getElementById('comm').textContent") for pg in (A,B,C)]; ht1 = await A.evaluate("()=>window.__fm.m.tick")
-            await A.wait_for_timeout(2000); ht2 = await A.evaluate("()=>window.__fm.m.tick")
+            hm = []
+            for _ in range(24):   # each screen now replays its own copy as well, so give slow test machines time to catch up
+                await A.wait_for_timeout(1000); hm = [await pg.evaluate("()=>document.getElementById('comm').textContent") for pg in (A,B,C)]
+                if all("Half-time" in x for x in hm): break
+            ht1 = await A.evaluate("()=>window.__fm.am.tick")
+            await A.wait_for_timeout(2000); ht2 = await A.evaluate("()=>window.__fm.am.tick")
             ok("one-minute half-time break on every screen", all("Half-time" in x for x in hm) and ht1==ht2, hm[0])
             for pg in (A,B,C): await shift(pg, 26*60000)
             await A.wait_for_timeout(9000)
-            fin = [await pg.evaluate("()=>({s:window.__fm.m.score, h:Sim.hash(window.__fm.m), subs:window.__fm.m.events.filter(e=>e.type==='sub').length, tempo:window.__fm.m.teams[0].tempo, press:window.__fm.m.teams[1].press})") for pg in (A,B,C)]
+            fin = [await pg.evaluate("()=>({s:window.__fm.am.score, h:Sim.hash(window.__fm.am), subs:window.__fm.am.events.filter(e=>e.type==='sub').length, tempo:window.__fm.am.teams[0].tempo, press:window.__fm.am.teams[1].press})") for pg in (A,B,C)]
             ok("identical final match on all three (managers + late spectator)", fin[0]==fin[1]==fin[2], json.dumps(fin[0]))
             ok("substitution, late tempo input and pressing all took effect", fin[0]["subs"]>=1 and fin[0]["tempo"]==2 and fin[0]["press"]==2)
             ok("full-time report is shown", await A.evaluate("()=>document.getElementById('ft').classList.contains('on')")); await A.screenshot(path="/tmp/t_ft.png")
@@ -131,7 +135,7 @@ async def main():
             for pg in (A,B,C): await shift(pg, d0)
             await B.wait_for_timeout(5500); await B.screenshot(path="/tmp/t_dbg.png", full_page=True); await B.evaluate("()=>document.querySelector('.go[data-o=enter]').click()"); await B.wait_for_timeout(500)
             for pg in (A,B,C): await shift(pg, 30000)
-            await B.wait_for_timeout(3000); ai = await B.evaluate("()=>[window.__fm.m.teams[0].ai,window.__fm.m.teams[1].ai]"); side = await B.evaluate("()=>{const M=Object.values(window.__online.state.matches).find(M=>M.round===0&&(M.h===3||M.a===3));return M.h===3?0:1}")
+            await B.wait_for_timeout(3000); ai = await B.evaluate("()=>[window.__fm.am.teams[0].ai,window.__fm.am.teams[1].ai]"); side = await B.evaluate("()=>{const M=Object.values(window.__online.state.matches).find(M=>M.round===0&&(M.h===3||M.a===3));return M.h===3?0:1}")
             ok("in a league match the present manager has no assistant and the absent side does", ai[side]==False and ai[1-side]==True, str(ai))
             for pg in (A,B,C): await shift(pg, 16*864e5)
             await B.wait_for_timeout(8000); await B.click("#ftgo"); await A.evaluate("()=>window.__online.settle()")
@@ -141,7 +145,7 @@ async def main():
                 if n>=56: break
             ok("all 56 league matches settled", n==56, str(n))
             if n < 56:
-                for nm,pg in (("A",A),("B",B),("C",C)): print("DEBUG", nm, await pg.evaluate("()=>JSON.stringify({pending:Object.values(window.__online.state.matches).filter(M=>M.round>=0&&!M.result).map(M=>[M.mid,M.h,M.a,M.kickoff-Date.now()]), screen: document.querySelector('.fmtop .on')?.textContent, cur: window.__fm && window.__fm.m && [window.__fm.m.phase, window.__fm.m.tick]})"))
+                for nm,pg in (("A",A),("B",B),("C",C)): print("DEBUG", nm, await pg.evaluate("()=>JSON.stringify({pending:Object.values(window.__online.state.matches).filter(M=>M.round>=0&&!M.result).map(M=>[M.mid,M.h,M.a,M.kickoff-Date.now()]), screen: document.querySelector('.fmtop .on')?.textContent, cur: window.__fm && window.__fm.m && [window.__fm.am.phase, window.__fm.am.tick]})"))
             ra = [await pg.evaluate("()=>JSON.stringify(Object.values(window.__online.state.matches).filter(M=>M.result).map(M=>M.mid+M.result.score+(M.result.disputed?'!':'')).sort())") for pg in (A,B,C)]
             ok("all three browsers hold the same results, none disputed", ra[0]==ra[1]==ra[2] and "!" not in ra[0])
             await B.wait_for_timeout(5500); txt = await B.evaluate("()=>document.getElementById('front').innerText")
@@ -166,6 +170,8 @@ async def main():
                 n2 = await A.evaluate("()=>Object.values(window.__online.state.matches).filter(M=>M.season===1&&M.result).length")
                 if n2>=56: break
             ok("season 2 plays out in full", n2==56, str(n2))
+            if n2 != 56:
+                for nm,pg in (("A",A),("B",B),("C",C)): print("DEBUG2", nm, await pg.evaluate("()=>JSON.stringify({on:window.__online.on, pend:Object.values(window.__online.state.matches).filter(M=>M.season===1&&!M.result).map(M=>[M.mid,M.round,M.h,M.a,M.kickoff-Date.now()])})"))
             await A.wait_for_timeout(5500); txt2 = await A.evaluate("()=>document.getElementById('front').innerText")
             ok("honours list both seasons; table restarted", "Honours" in txt2 and "season 2 over" in txt2.lower() and "Table · season 2" in txt2.replace("\u00b7","·"), txt2[txt2.find("Results"):][:60].replace("\n"," | ") + " … " + txt2[txt2.find("Honours")-5:][:120].replace("\n"," | ")); await A.screenshot(path="/tmp/t_season2.png", full_page=True)
             # a browser that opens the league later rebuilds the same state from the log
