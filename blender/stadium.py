@@ -6,7 +6,8 @@ from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT, VIEW, HOME, SECOND, RES = args[0], args[1], args[2], args[3], args[4].split("x"); SAMPLES = int(args[5]) if len(args) > 5 else 32
-W, H = int(RES[0]), int(RES[1])
+W, H = int(RES[0]), int(RES[1]); LEVEL = int(args[6]) if len(args) > 6 else 2   # stadium level 1-3: bigger, roofed and fuller as the club invests
+FILL = [0.55, 0.86, 0.95][LEVEL - 1]
 hexc = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
 lin = lambda c: tuple(((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92 for v in c[:3]) + (1,)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -84,13 +85,13 @@ for s in (-1, 1):
 SEAT = lin(hexc(HOME)); SEAT2 = lin(hexc(SECOND)); SKIN = [lin(c) for c in [(0.95, 0.78, 0.64), (0.85, 0.65, 0.5), (0.66, 0.45, 0.31), (0.48, 0.3, 0.18), (0.91, 0.74, 0.6)]]
 SHIRTS = [SEAT] * 6 + [SEAT2] * 3 + [lin((0.1, 0.1, 0.12)), lin((0.85, 0.85, 0.85)), lin((0.3, 0.32, 0.38))]
 crowdm = colmat("crowd"); conc = mat("concrete", lin((0.30, 0.31, 0.33)), 0.95); darkm = mat("dark", lin((0.05, 0.06, 0.07)), 0.7); roofm = mat("roof", lin((0.72, 0.74, 0.78)), 0.35, metal=0.4)
-def stand(cx, cy, length, rotz, near=False, tiers=2):
+def stand(cx, cy, length, rotz, near=False, tiers=2, roof=True, rows=16):
     if near: return
     nx, ny = -math.sin(rotz), math.cos(rotz); tx, ty = math.cos(rotz), math.sin(rotz)
     bmc = bmesh.new(); layer = bmc.loops.layers.color.new("col"); bms = bmesh.new()
-    rows, rd, rr = 16, 0.8, 0.42; d = 5.5; z = 0.6
+    rd, rr = 0.8, 0.42; d = 5.5; z = 0.6
     for t in range(tiers):
-        if t == 1: d += 3.5; z += 3.2
+        if t >= 1: d += 3.5; z += 3.2
         for r in range(rows):
             depth = d + r * rd; h = z + r * rr; L = length + 2 * depth * 0.18
             add_box(bms, (cx + nx * depth, cy + ny * depth, h / 2), (L, rd + 0.02, h), rotz)         # concrete step
@@ -99,7 +100,7 @@ def stand(cx, cy, length, rotz, near=False, tiers=2):
                 off = -L / 2 + (k + 0.5) * L / n; px, py = cx + nx * (depth - 0.05) + tx * off, cy + ny * (depth - 0.05) + ty * off
                 if (k // 9 + r // 3) % 7 == 3 and t == 0 and rnd.random() < 0.3: continue                      # aisles
                 add_box(bmc, (px, py, h + 0.22), (0.44, 0.4, 0.06), rotz, SEAT, layer); add_box(bmc, (px + nx * 0.18, py + ny * 0.18, h + 0.45), (0.44, 0.06, 0.45), rotz, SEAT, layer)
-                if rnd.random() < 0.86:   # a fan in the seat: shirt, arms sometimes raised, head
+                if rnd.random() < FILL:   # a fan in the seat: shirt, arms sometimes raised, head
                     sh = rnd.choice(SHIRTS); stand_up = rnd.random() < 0.35; zz = h + (0.55 if stand_up else 0.3)
                     add_box(bmc, (px - nx * 0.02, py - ny * 0.02, zz + 0.32), (0.42, 0.26, 0.6), rotz, sh, layer)
                     add_box(bmc, (px - nx * 0.02, py - ny * 0.02, zz + 0.74), (0.2, 0.22, 0.24), rotz, rnd.choice(SKIN), layer)
@@ -110,13 +111,15 @@ def stand(cx, cy, length, rotz, near=False, tiers=2):
         add_box(bms, (cx + nx * (d + 1.6), cy + ny * (d + 1.6), z + 1.2), (length + 40, 3.2, 2.4), rotz)         # concourse wall
     obj_from_bm("crowd", bmc, crowdm); obj_from_bm("steps", bms, conc)
     box = bmesh.new(); add_box(box, (cx + nx * (d + 4), cy + ny * (d + 4), z / 2 + 4), (length + 44, 2, z + 8), rotz); obj_from_bm("backwall", box, conc)
+    if not roof: return
     rf = bmesh.new(); add_box(rf, (cx + nx * (d - 10), cy + ny * (d - 10), z + 14), (length + 46, 30, 0.5), rotz); obj_from_bm("roof", rf, roofm)
     for k in range(-4, 5):
         lp = bmesh.new(); add_box(lp, (cx + nx * (d - 23) + tx * k * length / 9, cy + ny * (d - 23) + ty * k * length / 9, z + 13.6), (3, 1.2, 0.3), rotz); obj_from_bm("lamp", lp, mat("lamp", (1, .97, .9, 1), .2, 40))
-stand(0, W2 + 6, 112, 0)
-stand(0, -W2 - 6, 112, math.pi, near=(VIEW == "side"))
-stand(L2 + 6, 0, 76, -math.pi / 2, near=(VIEW == "goal"))
-stand(-L2 - 6, 0, 76, math.pi / 2)
+TM, TE = [1, 2, 3][LEVEL - 1], [1, 2, 2][LEVEL - 1]      # tiers on the main stands and behind the goals
+stand(0, W2 + 6, 112, 0, tiers=TM, roof=True)
+stand(0, -W2 - 6, 112, math.pi, near=(VIEW == "side"), tiers=TM, roof=LEVEL > 1)
+stand(L2 + 6, 0, 76, -math.pi / 2, near=(VIEW == "goal"), tiers=TE, roof=LEVEL > 1, rows=12 if LEVEL == 1 else 16)
+stand(-L2 - 6, 0, 76, math.pi / 2, tiers=TE, roof=LEVEL > 1, rows=12 if LEVEL == 1 else 16)
 # ---------------- LED boards with the league name ----------------
 ledA = mat("ledA", lin(hexc(HOME)), .3, 5, lin(hexc(HOME))); ledB = mat("ledB", lin(hexc(SECOND)), .3, 4, lin(hexc(SECOND))); txtm = mat("ledtxt", (1, 1, 1, 1), .3, 7)
 for (cx, cy, Lb, rz) in [(0, W2 + 3.2, 106, 0), (0, -W2 - 3.2, 106, math.pi), (L2 + 3.6, 0, 70, -math.pi / 2), (-L2 - 3.6, 0, 70, math.pi / 2)]:
@@ -126,6 +129,10 @@ for (cx, cy, Lb, rz) in [(0, W2 + 3.2, 106, 0), (0, -W2 - 3.2, 106, math.pi), (L
         bb = bmesh.new(); add_box(bb, (px, py, .5), (Lb / n - .12, .2, .9), rz); obj_from_bm("board", bb, ledA if i % 3 else ledB)
         if i % 3 == 1:
             bpy.ops.object.text_add(location=(px - math.sin(rz) * -0.11, py + math.cos(rz) * -0.11, .5), rotation=(math.pi / 2, 0, rz)); tobj = bpy.context.object; tobj.data.body = "LIGA LUSITANA"; tobj.data.align_x = "CENTER"; tobj.data.align_y = "CENTER"; tobj.data.size = .5; tobj.data.materials.append(txtm)
+if LEVEL == 3:                                           # giant screens in the far corners
+    for sx in (-1, 1):
+        sb = bmesh.new(); add_box(sb, (sx * 66, 50, 30), (16, 0.6, 9), -sx * 0.6); obj_from_bm("screen", sb, mat("screen" + str(sx), lin(hexc(HOME)), .2, 1.2, lin(hexc(HOME))))
+        bpy.ops.object.text_add(location=(sx * 66 - sx * 0.2, 49.6, 29), rotation=(math.pi / 2, 0, -sx * 0.6)); tobj = bpy.context.object; tobj.data.body = "LIGA LUSITANA"; tobj.data.align_x = "CENTER"; tobj.data.size = 1.6; tobj.data.materials.append(txtm)
 # ---------------- dugouts and floodlights ----------------
 for sx in (-1, 1):
     for sy in (-1, 1):
@@ -146,5 +153,5 @@ sc.render.filepath = OUT + ".jpg"
 bpy.context.view_layer.update(); pts = {}
 for (px, py) in [(0, 0), (105, 0), (105, 68), (0, 68), (52.5, 34)]:
     v = world_to_camera_view(sc, co, Vector((px - L2, W2 - py, 0))); pts[f"{px},{py}"] = [v.x * W, (1 - v.y) * H]
-json.dump({"w": W, "h": H, "view": VIEW, "pts": pts, "lines": True}, open(OUT + ".json", "w"))
+json.dump({"w": W, "h": H, "view": VIEW, "pts": pts, "lines": True, "level": LEVEL}, open(OUT + ".json", "w"))
 bpy.ops.render.render(write_still=True); print("done", OUT)

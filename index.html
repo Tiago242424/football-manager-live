@@ -2818,8 +2818,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; [bb[c], bb[p]] = [bb[p], bb[c]];
       for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; bb[r] -= f * bb[c]; } }
     const h = bb.map((v, i) => v / A[i][i]); return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1]; }
-  function loadStadium(short) { if (!short || stadium.short === short) return; stadium = { short, side: null, goal: null }; bg = null;
-    for (const view of ["side", "goal"]) { const img = new Image(); img.onload = () => fetch("stadium/" + short + "-" + view + ".json").then(r => r.json()).then(j => { if (stadium.short !== short) return; stadium[view] = { img, j }; bg = null; resize(); }).catch(() => {}); img.onerror = () => {}; img.src = "stadium/" + short + "-" + view + ".jpg"; } }
+  function loadStadium(short, level) { const key = short + (level && level !== 2 ? "-" + level : ""); if (!short || stadium.short === key) return; stadium = { short: key, side: null, goal: null }; bg = null;   // level 1-3: the ground grows with the club's Infrastructure skill
+    for (const view of ["side", "goal"]) { const load = (k, fb) => { const img = new Image(); img.onload = () => fetch("stadium/" + k + "-" + view + ".json").then(r => r.json()).then(j => { if (stadium.short !== key) return; stadium[view] = { img, j }; bg = null; resize(); }).catch(() => {}); img.onerror = () => { if (fb) load(short, false); }; img.src = "stadium/" + k + "-" + view + ".jpg"; }; load(key, key !== short); } }
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2829,7 +2829,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (bd) { const j = bd.j, cs = ["0,0", "105,0", "105,68", "0,68"].map(k => j.pts[k]), bx0 = Math.min(...cs.map(q => q[0])), bx1 = Math.max(...cs.map(q => q[0])), by0 = Math.min(...cs.map(q => q[1])), by1 = Math.max(...cs.map(q => q[1])), s0 = Math.min(Math.max(W / j.w, H / j.h), W / ((bx1 - bx0) * 1.06), (H - 20) / ((by1 - by0) * (rot ? 1.5 : 1.35))), ox2 = W / 2 - (bx0 + bx1) / 2 * s0, oy2 = (H - (by1 - by0) * s0) * (rot ? 0.62 : 0.66) - by0 * s0, P = k => { const q = j.pts[k]; return [ox2 + q[0] * s0, oy2 + q[1] * s0]; };
       const Hm = homog([[0, 0], [105, 0], [105, 68], [0, 68]], [P("0,0"), P("105,0"), P("105,68"), P("0,68")]), ap = (x, y) => { const w2 = Hm[6] * x + Hm[7] * y + 1; return [(Hm[0] * x + Hm[1] * y + Hm[2]) / w2, (Hm[3] * x + Hm[4] * y + Hm[5]) / w2]; };
       const c = ap(52.5, 34), c1 = ap(53.5, 34); sc = Math.hypot(c1[0] - c[0], c1[1] - c[1]) * (rot ? 1.25 : 1.15);
-      hg = { ap, img: bd.img, s0, ox: ox2, oy: oy2, w: j.w, h: j.h, lines: !!j.lines }; pr = { lat: 1, dep: 1, k: 0, base: sc, nearY: H, farY: 0, cx: W / 2 }; bg = null; return; }
+      hg = { ap, img: bd.img, s0, ox: ox2, oy: oy2, w: j.w, h: j.h, lines: !!j.lines, top: Math.min(by0, j.pts["0,0"][1], j.pts["105,0"][1]) - j.h * 0.035 }; pr = { lat: 1, dep: 1, k: 0, base: sc, nearY: H, farY: 0, cx: W / 2 }; bg = null; return; }
     if (!cam3d) { const pw = rot ? PITCH.h : PITCH.w, ph = rot ? PITCH.w : PITCH.h, margin = 3;
       sc = Math.min(aw / (pw + margin * 2), ah / (ph + margin * 2)); ox = padS + (aw - pw * sc) / 2; oy = padT + (ah - ph * sc) / 2; pr = null; }
     else {                                         // broadcast camera: tilted, from the side (behind the goal when the phone is upright)
@@ -2897,7 +2897,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const real = g; const k = c.getContext("2d"); k.setTransform(dpr, 0, 0, dpr, 0, 0); g = k;
     const snowy = wx === "snow", wet = wx === "rain";
     g.fillStyle = hg ? "#03060d" : pr ? (matchMedia("(prefers-color-scheme: dark)").matches ? "#0a120d" : "#26302b") : col.bg; g.fillRect(0, 0, W, H);
-    if (hg) { g.drawImage(hg.img, hg.ox, hg.oy, hg.w * hg.s0, hg.h * hg.s0); g.fillStyle = "rgba(0,0,0,.085)"; for (let i = 1; i < 6; i += 2) quad(0, i * PITCH.h / 6, PITCH.w, (i + 1) * PITCH.h / 6); } else
+    if (hg) { g.drawImage(hg.img, hg.ox, hg.oy, hg.w * hg.s0, hg.h * hg.s0);
+      if (celeb && hg.top > 20) { const a = (performance.now() - celeb.t0) / 2800, amp = (celeb.team === 0 ? 7 : 2.5) * Math.max(0, 1 - a * 0.6) * hg.s0, tt = performance.now() / 1000, sw = 14;   // the crowd jumps: the stands are redrawn in narrow strips that bounce out of step with each other
+        for (let sx = 0; sx < hg.w; sx += sw) { const off = -Math.abs(Math.sin(tt * 9 + sx * 0.37)) * amp; g.drawImage(hg.img, sx, 0, sw, hg.top, hg.ox + sx * hg.s0, hg.oy + off, sw * hg.s0 + 0.6, hg.top * hg.s0); } } g.fillStyle = "rgba(0,0,0,.085)"; for (let i = 1; i < 6; i += 2) quad(0, i * PITCH.h / 6, PITCH.w, (i + 1) * PITCH.h / 6); } else
     if (pr) { drawStands(g); g.fillStyle = "#2f6b2c"; quad(-2, -2, PITCH.w + 2, PITCH.h + 2); }
     if (!hg) { const bands = 18, bw = PITCH.w / bands, GA = pr ? "#3f8a3a" : col["grass-a"], GB = pr ? "#357b31" : col["grass-b"];
     for (let i = 0; i < bands; i++) { g.fillStyle = i % 2 ? GA : GB; quad(i * bw, 0, (i + 1) * bw + 0.05, PITCH.h); }
@@ -3869,7 +3871,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     // ---- the FM Live economy, rebuilt from its published rules: wage auctions, fixed wage demands, acquisition and signing-on fees, 28-day contracts with locks, daily income by reputation, manager skills learned in real time ----
     const DAY = 864e5, MIN5 = 3e5, START_CASH = 500000, WAGE_SOFT = 250000, LOCKS = 5;
     const SK = { tactics: ["Tactics", "Level 1 unlocks team instructions (mentality, pressing, tempo); level 2 a separate shape without the ball"], coaching: ["Coaching", "+0.5 rating points to every player on match day, per level"], physio: ["Physio", "+2% stamina per level"],
-      scouting: ["Scouting", "Shows other players' ratings more exactly; exact at level 5"], management: ["Management", "+5% daily income per level"], infrastructure: ["Infrastructure", "+3% daily income per level from a better ground"], learning: ["Learning", "−5% learning time per level"] };
+      scouting: ["Scouting", "Shows other players' ratings more exactly; exact at level 5"], management: ["Management", "+5% daily income per level"], infrastructure: ["Infrastructure", "Bigger stadium in matches at levels 2 and 4; +3% daily income per level from a better ground"], learning: ["Learning", "−5% learning time per level"] };
     const SKT = [10 * 60000, 2 * 3600e3, 12 * 3600e3, 3 * DAY, 14 * DAY];
     const feeOf = p => Math.max(10000, Math.round(CR.value(p) * 0.1 / 1000) * 1000);     // acquisition fee: the player's set value
     let ecache = null;
@@ -4112,6 +4114,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const face = (pid, c, s) => { const k = world().clubs[c >= 0 ? c : 0].kit, sk = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"][pid % 6], hair = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"][(pid >> 2) % 6];
       return `<svg viewBox="0 0 60 60" width="${s}" height="${s}" aria-hidden="true"><defs><linearGradient id="fg${pid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ea"/><stop offset="1" stop-color="#9eacb6"/></linearGradient></defs><rect width="60" height="60" fill="url(#fg${pid})"/><path d="M6 60 Q9 41 30 39 Q51 41 54 60Z" fill="${k.a}"/><path d="M23 40 L30 48 L37 40" fill="${k.b}"/><rect x="25" y="31" width="10" height="11" fill="${sk}"/><ellipse cx="30" cy="24" rx="11" ry="13" fill="${sk}"/><path d="M18.5 22 Q19 9 30 9 Q42 9 41.5 22 Q38 14 30 15 Q22 14 18.5 22Z" fill="${hair}"/></svg>`; };
     const cup = (col, s) => `<svg viewBox="0 0 40 52" width="${s}" height="${s * 1.3}" aria-hidden="true"><path d="M8 4 h24 v10 q0 14 -12 17 q-12 -3 -12 -17z" fill="${col}"/><path d="M8 8 q-7 0 -6 7 q1 7 9 8 M32 8 q7 0 6 7 q-1 7 -9 8" fill="none" stroke="${col}" stroke-width="3"/><rect x="17" y="31" width="6" height="8" fill="${col}"/><rect x="10" y="39" width="20" height="8" rx="1.5" fill="#3b2a1a"/><path d="M12 8 q2 12 8 16" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/></svg>`;
+    const groundOf = sk => { const v = (sk || {}).infrastructure || 0; return v >= 4 ? 3 : v >= 2 ? 2 : 1; };   // stadium level shown in matches: Infrastructure 0-1 small ground, 2-3 two tiers and roofs, 4+ three tiers and screens
     const capOf = (c, ec) => 14000 + Math.round(world().clubs[c].lvl * 2400 / 500) * 500 + 2500 * ((ec.skills[c] || {}).infrastructure || 0);
     const attOf = (M, ec) => { const cap = capOf(M.h, ec), x = ((M.seed * 2654435761) >>> 0) / 4294967296; return Math.min(cap, Math.round(cap * (0.58 + 0.32 * (ec.rep[M.h] == null ? .5 : ec.rep[M.h]) + 0.12 * x) / 10) * 10); };
     const resChip = (M, c) => { if (!M.result) return `<b class="sc">– : –</b>`; const [a, b] = M.result.score, mine2 = M.h === c ? [a, b] : [b, a]; return `<b class="sc ${mine2[0] > mine2[1] ? "w" : mine2[0] < mine2[1] ? "l" : "d"}">${a} : ${b}</b>`; };
@@ -4414,7 +4417,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (side >= 0 && now() < M.kickoff - 3000 && !M.sheets[side]) emit("sheet", { mid, side });   // "I'm in the dugout": without it the assistant makes the substitutions
       cur = { M, side, built: false }; screen = "match"; clearInterval(timer); closeFront(); if (G) G.live = null;
       document.body.classList.add("online"); ME = side < 0 ? 0 : side; NAMES[0] = Gw.clubs[M.h].name; NAMES[1] = Gw.clubs[M.a].name; flip = false; setSides(true);
-      const kh = Gw.clubs[M.h].kit, ka = Gw.clubs[M.a].kit, clash = near(kh.a, ka.a); window.__fm.setLook({ a: kh.a, b: kh.b }, clash ? { a: ka.b, b: ka.a } : { a: ka.a, b: ka.b }, optsFor(M).weather, Gw.clubs[M.h].short);
+      const kh = Gw.clubs[M.h].kit, ka = Gw.clubs[M.a].kit, clash = near(kh.a, ka.a); window.__fm.setLook({ a: kh.a, b: kh.b }, clash ? { a: ka.b, b: ka.a } : { a: ka.a, b: ka.b }, optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h]));
       build(); showHub(false); setPaused(false); document.getElementById("ft").classList.remove("on"); cur.ft = false; }
     const sigOf = M => JSON.stringify([!!M.sheets[0], !!M.sheets[1], (planFor(M, 0) || {}).at, (planFor(M, 1) || {}).at]);
     function build() { const M = cur.M, o = optsFor(M); cur.sig = sigOf(M); cur.h = null; m = Sim.createMatch(M.seed, scriptFor(M), o); prev = snap(); acc = 0; seenEv = 1e9; lastHud = ""; trail = []; cur.built = true; cur.fresh = true; }
@@ -4520,10 +4523,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const camLabel = () => { camBtn.textContent = !cam3d ? "2D" : follow ? "Follow" : "Wide"; camBtn.setAttribute("aria-pressed", String(cam3d)); camBtn.setAttribute("aria-label", "Camera: " + camBtn.textContent + ". Tap to change"); };
   camBtn.onclick = () => { if (cam3d && follow) follow = false; else if (cam3d) cam3d = false; else { cam3d = true; follow = true; } try { localStorage.setItem("fm-cam", cam3d ? "3d" : "2d"); localStorage.setItem("fm-follow", follow ? "1" : "0"); } catch (e) {} camLabel(); camX = null; resize(); };
   try { if (localStorage.getItem("fm-cam") === "2d") { cam3d = false; resize(); } } catch (e) {} camLabel();
-  function setLook(home, away, weatherName, homeShort) {   // homeShort picks the Blender stadium of the home club      // kit colours for both teams, crowd colours and weather, before a match
+  function setLook(home, away, weatherName, homeShort, stadiumLevel) {   // homeShort picks the Blender stadium of the home club      // kit colours for both teams, crowd colours and weather, before a match
     const r = document.documentElement.style; r.setProperty("--home", home.a); r.setProperty("--home-ring", home.b); r.setProperty("--away", away.a); r.setProperty("--away-ring", away.b);
     col.home = home.a; col["home-ring"] = home.b; col.away = away.a; col["away-ring"] = away.b; crowdCols = [home.a, home.b]; awayCrowd = [away.a]; wx = weatherName || "clear"; flakes = []; bg = null;
-    if (homeShort) loadStadium(homeShort);
+    if (homeShort) loadStadium(homeShort, stadiumLevel || 2);
   }
 
 
