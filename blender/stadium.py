@@ -31,6 +31,23 @@ def add_box(bm, c, s, rotz=0, col=None, layer=None):
 def colmat(name, rough=0.8):   # material that reads the per-face colour attribute
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = rough
     a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "col"; nt.links.new(a.outputs["Color"], b.inputs["Base Color"]); return m
+import os
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(globals().get("__file__", "stadium.py"))), "assets"); SKY = os.environ.get("SKY", "moonless_golf_1k")
+def tex(nt, name, scale, data=False):   # Poly Haven texture, box-projected from world position so it tiles in metres
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / scale,) * 3; nt.links.new(geo.outputs["Position"], mp.inputs[0])
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(ASSETS, name)); t.projection = "BOX"; t.projection_blend = 0.25
+    if data: t.image.colorspace_settings.name = "Non-Color"
+    nt.links.new(mp.outputs[0], t.inputs[0]); return t
+def texmat(name, diff, scale, tint=(1, 1, 1, 1), rough=0.8, metal=0, rough_map=None, nor_map=None, bump=0.0, sat=1.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
+    d = tex(nt, diff, scale); ds = nt.nodes.new("ShaderNodeHueSaturation"); ds.inputs["Saturation"].default_value = sat; nt.links.new(d.outputs["Color"], ds.inputs["Color"]); mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1; mx.inputs[7].default_value = tint
+    nt.links.new(ds.outputs["Color"], mx.inputs[6]); nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+    if rough_map: nt.links.new(tex(nt, rough_map, scale, True).outputs["Color"], b.inputs["Roughness"])
+    if nor_map:
+        nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.0; nt.links.new(tex(nt, nor_map, scale, True).outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs[0], b.inputs["Normal"])
+    elif bump:
+        bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = bump; nt.links.new(d.outputs["Color"], bp.inputs["Height"]); nt.links.new(bp.outputs[0], b.inputs["Normal"])
+    return m
 # ---------------- grass: mowing stripes and subtle noise ----------------
 g = bpy.data.materials.new("grass"); g.use_nodes = True; nt = g.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.95
 geo = nt.nodes.new("ShaderNodeNewGeometry"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Position"], sep.inputs[0])
@@ -40,9 +57,14 @@ fl = nt.nodes.new("ShaderNodeMath"); fl.operation = "FLOOR"; nt.links.new(dv.out
 md = nt.nodes.new("ShaderNodeMath"); md.operation = "MODULO"; md.inputs[1].default_value = 2; nt.links.new(fl.outputs[0], md.inputs[0])
 mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.inputs[6].default_value = lin((0.22, 0.50, 0.19)); mix.inputs[7].default_value = lin((0.17, 0.42, 0.15)); nt.links.new(md.outputs[0], mix.inputs[0])
 nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.6; nz.inputs["Detail"].default_value = 8
-mx2 = nt.nodes.new("ShaderNodeMix"); mx2.data_type = "RGBA"; mx2.blend_type = "OVERLAY"; mx2.inputs[0].default_value = 0.18; nt.links.new(mix.outputs[2], mx2.inputs[6]); nt.links.new(nz.outputs["Color"], mx2.inputs[7]); nt.links.new(mx2.outputs[2], b.inputs["Base Color"])
+mx2 = nt.nodes.new("ShaderNodeMix"); mx2.data_type = "RGBA"; mx2.blend_type = "OVERLAY"; mx2.inputs[0].default_value = 0.18; nt.links.new(mix.outputs[2], mx2.inputs[6]); nt.links.new(nz.outputs["Color"], mx2.inputs[7]); gt = tex(nt, "leafy_grass_diff_1k.jpg", 3.0); gt2 = tex(nt, "leafy_grass_diff_1k.jpg", 23.0)
+gm = nt.nodes.new("ShaderNodeMix"); gm.data_type = "RGBA"; gm.inputs[0].default_value = 0.5; nt.links.new(gt.outputs["Color"], gm.inputs[6]); nt.links.new(gt2.outputs["Color"], gm.inputs[7])
+hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 0.0; hs.inputs["Value"].default_value = 3.2; nt.links.new(gm.outputs[2], hs.inputs["Color"])
+mx3 = nt.nodes.new("ShaderNodeMix"); mx3.data_type = "RGBA"; mx3.blend_type = "MULTIPLY"; mx3.inputs[0].default_value = 0.85; nt.links.new(mx2.outputs[2], mx3.inputs[6]); nt.links.new(hs.outputs["Color"], mx3.inputs[7]); nt.links.new(mx3.outputs[2], b.inputs["Base Color"])
+gb = nt.nodes.new("ShaderNodeBump"); gb.inputs["Strength"].default_value = 0.35; nt.links.new(gt.outputs["Color"], gb.inputs["Height"]); nt.links.new(gb.outputs[0], b.inputs["Normal"])
 bpy.ops.mesh.primitive_plane_add(size=1); pl = bpy.context.object; pl.scale = (128, 92, 1); pl.data.materials.append(g)
 track = mat("track", lin((0.10, 0.26, 0.11)), 0.95)
+bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, -0.03)); ap = bpy.context.object; ap.scale = (420, 420, 1); ap.data.materials.append(texmat("apron", "concrete_floor_worn_001_diff_1k.jpg", 8.0, (0.5, 0.5, 0.52, 1), 0.9, bump=0.3))
 # ---------------- FIFA pitch markings (12 cm lines) ----------------
 LW = 0.12; bm = bmesh.new(); Z = 0.012
 def seg(x1, y1, x2, y2):
@@ -84,7 +106,7 @@ for s in (-1, 1):
 # ---------------- stands: concrete steps, individual seats and fans ----------------
 SEAT = lin(hexc(HOME)); SEAT2 = lin(hexc(SECOND)); SKIN = [lin(c) for c in [(0.95, 0.78, 0.64), (0.85, 0.65, 0.5), (0.66, 0.45, 0.31), (0.48, 0.3, 0.18), (0.91, 0.74, 0.6)]]
 SHIRTS = [SEAT] * 6 + [SEAT2] * 3 + [lin((0.1, 0.1, 0.12)), lin((0.85, 0.85, 0.85)), lin((0.3, 0.32, 0.38))]
-crowdm = colmat("crowd"); conc = mat("concrete", lin((0.30, 0.31, 0.33)), 0.95); darkm = mat("dark", lin((0.05, 0.06, 0.07)), 0.7); roofm = mat("roof", lin((0.72, 0.74, 0.78)), 0.35, metal=0.4)
+crowdm = colmat("crowd"); conc = texmat("concrete", "concrete_wall_008_diff_1k.jpg", 6.0, (0.62, 0.64, 0.68, 1), 0.9, sat=0.15, rough_map="concrete_wall_008_rough_1k.jpg", nor_map="concrete_wall_008_nor_gl_1k.jpg"); darkm = mat("dark", lin((0.05, 0.06, 0.07)), 0.7); roofm = texmat("roof", "corrugated_iron_02_diff_1k.jpg", 5.0, (1, 1, 1, 1), 0.4, metal=0.6, bump=0.6)
 def stand(cx, cy, length, rotz, near=False, tiers=2, roof=True, rows=16):
     if near: return
     nx, ny = -math.sin(rotz), math.cos(rotz); tx, ty = math.cos(rotz), math.sin(rotz)
@@ -141,7 +163,7 @@ for sx in (-1, 1):
         Lt = bpy.data.lights.new("spot", "SPOT"); Lt.energy = 3.0e5; Lt.spot_size = math.radians(75); Lt.spot_blend = 0.6; Lt.color = (1, .97, .9); Lt.shadow_soft_size = 2
         o = bpy.data.objects.new("spot", Lt); o.location = (sx * 68, sy * 52, 54); sc.collection.objects.link(o); o.rotation_euler = (Vector((0, 0, 0)) - o.location).to_track_quat("-Z", "Y").to_euler()
 sun = bpy.data.lights.new("fill", "SUN"); sun.energy = 0.25; so = bpy.data.objects.new("fill", sun); so.rotation_euler = (math.radians(50), 0, math.radians(30)); sc.collection.objects.link(so)
-w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.008, 0.018, 1)
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; env = w.node_tree.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(os.path.join(ASSETS, SKY + ".hdr")); w.node_tree.links.new(env.outputs["Color"], w.node_tree.nodes["Background"].inputs[0]); w.node_tree.nodes["Background"].inputs[1].default_value = float(os.environ.get("SKYS", "1.6"))
 # ---------------- camera ----------------
 cam = bpy.data.cameras.new("cam"); co = bpy.data.objects.new("cam", cam); sc.collection.objects.link(co); sc.camera = co
 if VIEW == "side": co.location = (0, -100, 54); target = Vector((0, 1, 0)); cam.lens = 27
