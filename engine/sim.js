@@ -15,7 +15,7 @@ const FORMATIONS = {
     ["CM", 0.42, 0.32], ["DM", 0.34, 0.50], ["CM", 0.42, 0.68], ["RWB", 0.36, 0.90], ["ST", 0.72, 0.40], ["ST", 0.72, 0.60]],
 };
 const SHAPE = FORMATIONS["4-3-3"];
-const M11 = 9.666;   // mean attribute of the default level-11 squads the engine was tuned on
+const M11 = 11.006;   // mean overall rating (1-20 scale) of the default level-11 squads the engine was tuned on
 let PROG = 0.00025, KV = 0.1;   // engine 2: value of each metre a pass moves the ball forward; value of simply keeping the ball
 const setKV = v => { KV = v; };
 const setProg = v => { PROG = v; };
@@ -434,9 +434,9 @@ function createMatch(seed, script, opts) {
     p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35);   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; });
   // skill effects are relative to the level of this match: two strong sides play the same football as two average ones, only differences between players count
-  const BASE = (() => { let sum = 0, n = 0; for (const p of players) for (const k in p.a) { if (p.role === "GK" ? k !== "kee" : k === "kee") continue; sum += p.a[k]; n++; } return 10 + sum / n - M11; })(), F = v => (v - BASE) / 10;
+  const BASE = (() => { let sum = 0; for (const p of players) sum += overall(p.role, p.a); return 10 + sum / players.length - M11; })(), F = v => (v - BASE) / 10;
   const paceOf = p => 6.3 + (p.e.pac - BASE + 10) * 0.07; players.forEach(p => { p.pace0 = paceOf(p); p.pace = p.pace0; });
-  const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1, roles: null, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
+  const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1, roles: null, takers: null, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
     corner: JSON.parse(JSON.stringify(DEFAULT_CORNER)),
     bench: [["GK", 12], ["CB", 13], ["CM", 14], ["LW", 15], ["ST", 16]].map(([role, num], i) => { const g = given(t), src = g && g.bench && g.bench[i];
       return src ? { role: src.role || role, num: src.num || num, name: src.name || "", a: Object.assign({}, src.a), used: false } : { role, num, name: "", a: makeAttrs(rand, role, 10.5), used: false }; }) });
@@ -560,8 +560,12 @@ function createMatch(seed, script, opts) {
     s.phase = "dead"; s.shot = null; s.offs = null; s.pending = null; s.held = null; s.owner = null;
     flushSubs();
     const mine = on(team); let taker;
+    const tk = s.teams[team].takers, named = k => { const p = tk && tk[k] >= 0 ? players[team * 11 + tk[k]] : null; return p && !p.off && p.role !== "GK" ? p : null; };   // the manager's chosen taker, if he is on the pitch
     if (type === "goalkick") taker = mine.find(p => p.role === "GK") || mine[0];
-    else if (type === "penalty" || type === "kickoff") taker = mine.find(p => p.role === "ST") || mine[mine.length - 1];
+    else if (type === "kickoff") taker = mine.find(p => p.role === "ST") || mine[mine.length - 1];
+    else if (type === "penalty") taker = named("pen") || mine.filter(p => p.role !== "GK").sort((a, c) => c.e.sho - a.e.sho || a.id - c.id)[0] || mine[mine.length - 1];
+    else if (type === "corner" && named("cor")) taker = named("cor");
+    else if (type === "freekick" && named("fk") && Math.abs(goalX(team) - x) < 34) taker = named("fk");
     else taker = mine.filter(p => p.role !== "GK").sort((a, c) => dist(a, b) - dist(c, b))[0] || mine[0];
     s.restart = { type, team, taker: taker.id, timer: wait, indirect: false };
   }
@@ -584,6 +588,7 @@ function createMatch(seed, script, opts) {
     else if (i.key === "mentality") c.mentality = clamp(i.value | 0, -2, 2);
     else if (["press", "tempo", "width", "passing", "line", "tackling"].includes(i.key)) c[i.key] = clamp(i.value | 0, 0, 2);
     else if (i.key === "focus") c.focus = clamp(i.value | 0, 0, 4);
+    else if (i.key === "takers") { const v = i.value || {}, n = x => clamp(x == null ? -1 : x | 0, -1, 10); c.takers = { pen: n(v.pen), fk: n(v.fk), cor: n(v.cor) }; }
     else if (i.key === "roles") c.roles = Array.isArray(i.value) ? i.value.slice(0, 11).map(x => String(x || "").slice(0, 4)) : null;
     else if (i.key === "counter" || i.key === "marking") c[i.key] = i.value ? 1 : 0;
     else if (i.key === "corner") c.corner = { runs: i.value.runs.slice(0, 4).map(r => [clamp(+r[0], 1, 20), clamp(+r[1], -18, 18)]), aim: [clamp(+i.value.aim[0], 2, 18), clamp(+i.value.aim[1], -16, 16)] };
@@ -661,8 +666,8 @@ function createMatch(seed, script, opts) {
         let block = 0; for (const o of on(1 - team)) { if (o.role === "GK") continue; const u = ((o.x - p.x) * (gx - p.x) + (o.y - p.y) * (CY - p.y)) / (dGoal * dGoal); if (u > 0 && u < 1 && hyp(p.x + (gx - p.x) * u - o.x, p.y + (CY - p.y) * u - o.y) < 1.7 + 0.4 * Math.max(0, -s.teams[1 - team].mentality)) block += 0.3; }
         const su = -(1 - xg) * keepVal(c) * 0.75 + xg * (1 - Math.min(0.7, block)) * (1 + 0.05 * c.mentality) * (p.role === "ST" ? 1.15 : grp === "DEF" ? 0.55 : 1) + (s.forceShot ? 0.05 : 0) + (mode === "freekick" ? (dGoal < 27 ? 0.02 : -1) : 0);
         if (s.dbg) s.dbg.push({ via: s.via, car: s.owner ? +s.owner.carried.toFixed(1) : -1, d: Math.round(dGoal), xg: +xg.toFixed(3), su: +su.toFixed(3), bu: best ? +best.u.toFixed(3) : null, n: opts.length, pr: +pressure.toFixed(1), mode: mode || "" });
-        const thr = (p.role === "ST" ? 0.11 : grp === "ATT" ? 0.085 : grp === "MID" ? 0.08 : 0.14) - 0.005 * c.mentality + ({ "if": -0.015, poa: -0.03, dlp: 0.03, f9: 0.02, w: 0.012, aps: -0.012, tm: 0.01 }[roleOf(p)] || 0) + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
-        if (!mode && best && grp !== "DEF" && p.role !== "ST" && dGoal > 11 && dGoal < 27 && pressure > 2.2 && block < 0.3 && s.owner && s.owner.id === p.id && s.owner.rs < 0.06 + 0.05 * F(p.e.sho)) return { kind: "shoot", u: su };   // a go from distance when given room
+        const thr = (p.role === "ST" ? 0.14 : grp === "ATT" ? 0.11 : grp === "MID" ? 0.105 : 0.17) - 0.005 * c.mentality + ({ "if": -0.015, poa: -0.03, dlp: 0.03, f9: 0.02, w: 0.012, aps: -0.012, tm: 0.01 }[roleOf(p)] || 0) + (s.owner && s.owner.id === p.id ? s.owner.rs : rand()) * 0.035 + (mode === "freekick" ? -0.05 : 0);
+        if (!mode && best && grp !== "DEF" && p.role !== "ST" && dGoal > 11 && dGoal < 27 && pressure > 2.2 && block < 0.3 && s.owner && s.owner.id === p.id && s.owner.rs < 0.04 + 0.04 * F(p.e.sho)) return { kind: "shoot", u: su };   // a go from distance when given room
         if (!best || (xg * (1 - Math.min(0.7, block)) > thr && su > best.u * 0.8)) return { kind: "shoot", u: su };
       }
       const wideNow = Math.abs(p.y - CY) > 14 && Math.abs(p.x - gx) < 24;
@@ -689,7 +694,7 @@ function createMatch(seed, script, opts) {
     const o = mode === "penalty" ? { kind: "shoot" } : mode === "corner" ? { kind: "corner" } : (pick || choose(p, mode));
     s.forceShot = false;
     let tx, ty, power, loft = 0, noise = 0.2 * (1 - 0.6 * F(p.e.pas)) * [0.85, 1, 1.15][c.tempo] * (pressureOn(p) < 1.4 ? 1.5 : 1), best = o.q || null, shoot = o.kind === "shoot";
-    if (o.kind === "corner") { const aim = c.corner.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4; power = 22 + rand() * 3; loft = 7 + rand() * 2; noise = 0.08; best = null; }
+    if (o.kind === "corner") { const aim = c.corner.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4; power = 22 + rand() * 3; loft = 7 + rand() * 2; noise = 0.11 * (1 - 0.5 * F(p.e.pas)); best = null; }
     else if (o.kind === "cross") { let tgt = null, td = 1e9;
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (F(q.e.hea) * 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
@@ -730,7 +735,9 @@ function createMatch(seed, script, opts) {
   }
   function tackle(o) {                                // defender challenges the player on the ball
     const pl = players[s.owner.id], r = rand(), hard = s.teams[o.team].tackling;
-    if (o.role !== "GK" && r < (o.calm ? 0.015 : [0.03, 0.05, 0.08][hard])) { s.owner = null; awardFoul(o, pl.x, pl.y); }
+    if (o.role !== "GK" && r < (o.calm ? 0.015 : [0.03, 0.05, 0.08][hard])) { s.owner = null; const hurt = rand() < [0.012, 0.022, 0.045][hard], days = 1 + Math.floor(rand() * 4); awardFoul(o, pl.x, pl.y);
+      if (hurt && !pl.hurt) { pl.hurt = true; pl.pace0 *= 0.8; log("injury", pl.team, pl.num, pl.name); s.events[s.events.length - 1].days = days; s.stop[s.half - 1] += 25;   // he plays on at 80% pace; the computer manager takes him off
+        const c = s.teams[pl.team], bi = c.bench.findIndex(x => !x.used && x.role !== "GK"); if (c.ai && c.subsLeft > 0 && bi >= 0) c.queue.push({ out: pl.id, bench: bi }); } }
     else if (r < clamp(0.63 + 0.04 * Math.max(0, -s.teams[o.team].mentality) + [-0.06, 0, 0.06][hard] + 0.1 * (F(o.role === "GK" ? o.e.kee : o.e.tac) - F(pl.e.dri)) + Math.min(0.24, 0.12 * players.filter(q => !q.off && q !== o && q.team === o.team && dist(q, pl) < 3.2).length), 0.2, 0.9)) { s.owner = { id: o.id, t: 0.35 + rand() * 0.5, dr: false, carried: 0, dir: null }; s.wonAt = s.time; s.wonTeam = o.team; P(o).tk++; pl.cool = 1.2; s.lastTouch = o.id; s.lastTeam = o.team; s.runs = {}; s.support = {}; }
     else { o.cool = 1.6; s.owner.t = Math.min(s.owner.t, 0.25); if (!s.owner.dr) { s.owner.dr = true; P(pl).dr++; s.stats.dribbles[pl.team]++; } }   // beaten by the dribble (counted once per carry)
   }
@@ -841,7 +848,7 @@ function createMatch(seed, script, opts) {
       p.vx += (dx / d * want - p.vx) * 4 * DT; p.vy += (dy / d * want - p.vy) * 4 * DT;
       p.x = clamp(p.x + p.vx * DT, 0.3, W - 0.3); p.y = clamp(p.y + p.vy * DT, 0.3, H - 0.3);
       if (dead || s.held) continue;
-      if (shotAtMe) { if (dist(p, b) < 2.25 && b.z < 2.4) keeper(p); continue; }
+      if (shotAtMe) { if (dist(p, b) < 2.6 && b.z < 2.4) keeper(p); continue; }
       if (s.owner) { const pl = players[s.owner.id]; if (p.team !== pl.team && p.cool <= 0 && dist(p, pl) < 1.25 && rand() < 0.035) tackle(p); }
       else if (p.cool <= 0 && b.z < 0.6 && dist(p, b) < (s.pending && s.pending.to === p.id ? 1.4 : 0.9)) receive(p);
       else if (p.cool <= 0 && p.role !== "GK" && b.z >= 1.4 && b.z < 2.7 && b.vz < 0 && dist(p, b) < 1.1) aerial.push(p);
