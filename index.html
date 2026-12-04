@@ -541,17 +541,12 @@
   .reelbar, .idlec { display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none; }
   body.online.reel .reelbar { display: block; top: 104px; text-align: center; width: min(560px, calc(100% - 24px)); animation: rin .28s cubic-bezier(.23,1,.32,1); }
   .reelbar .rc { display: inline-block; margin: 0 3px; padding: 4px 10px; border-radius: 999px; font: 800 11px/1.2 Barlow, system-ui; letter-spacing: .04em; text-transform: uppercase; background: rgba(10,16,28,.82); color: #e9eef5; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-  .reelbar .rc.tme { background: var(--home, #1f5fbf); color: #fff; } .reelbar .rc.top { background: #a01f2e; color: #fff; } .reelbar .rc.mn { font-variant-numeric: tabular-nums; }
+  .reelbar .rc.rme { background: var(--home, #1f5fbf); color: #fff; } .reelbar .rc.rop { background: #a01f2e; color: #fff; } .reelbar .rc.mn { font-variant-numeric: tabular-nums; }
   .reelbar p { margin: 8px auto 0; padding: 7px 14px; border-radius: 10px; background: rgba(10,16,28,.82); color: #fff; font: 600 14px/1.3 Barlow, system-ui; width: fit-content; max-width: 100%; text-wrap: balance; box-shadow: 0 10px 28px rgba(0,0,0,.35); }
-  body.online.idle .idlec { display: block; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 40px)); padding: 18px 20px; border-radius: 20px; text-align: center; animation: rin .3s cubic-bezier(.23,1,.32,1); }
-  .idlec .ic { font: 800 54px/1 Barlow, system-ui; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-  .idlec .is { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin: 10px 0 12px; font: 600 13px/1.2 Barlow, system-ui; } .idlec .is b { font: 800 22px/1 Barlow, system-ui; font-variant-numeric: tabular-nums; } .idlec .is span:first-child { text-align: right; } .idlec .is span:last-child { text-align: left; }
-  .idlec .ib { height: 6px; border-radius: 3px; background: #a01f2e; overflow: hidden; } .idlec .ib i { display: block; height: 100%; background: var(--home, #1f5fbf); }
-  .idlec .ir { display: flex; justify-content: space-between; margin-top: 6px; font: 600 11.5px/1.2 Barlow, system-ui; opacity: .8; font-variant-numeric: tabular-nums; }
-  .idlec p { margin: 12px 0 0; font-size: 12.5px; opacity: .75; } .idlec ul { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: .5px solid rgba(127,127,127,.35); font-size: 12.5px; text-align: left; } .idlec li b { display: inline-block; width: 30px; font-variant-numeric: tabular-nums; }
-  #c { transition: filter .35s cubic-bezier(.23,1,.32,1); } body.online.idle #c { filter: brightness(.45) saturate(.7); }
-  body.online.idle .h2p, body.online.idle .gcard { opacity: 0; }
-  @keyframes rin { from { opacity: 0; transform: translateX(-50%) scale(.97); } } body.online.idle .idlec { animation-name: rin2; } @keyframes rin2 { from { opacity: 0; transform: translate(-50%, -50%) scale(.97); } }
+  body.online.idle .idlec { display: flex; gap: 10px; align-items: center; top: 104px; padding: 6px 14px; border-radius: 999px; font: 600 12.5px/1.2 Barlow, system-ui; white-space: nowrap; max-width: calc(100% - 20px); background: rgba(10,16,28,.82) !important; color: #e9eef5; animation: rin .3s cubic-bezier(.23,1,.32,1); }
+  .idlec b { font: 800 15px/1 Barlow, system-ui; font-variant-numeric: tabular-nums; } .idlec .in { opacity: .75; font-variant-numeric: tabular-nums; }
+  @media (max-width: 899px) { body.online.idle .idlec { top: 150px; font-size: 11.5px; gap: 7px; padding: 6px 11px; } .idlec .in { display: none; } }
+  @keyframes rin { from { opacity: 0; transform: translateX(-50%) scale(.97); } }
   @media (max-width: 899px) { body.online.reel .reelbar { top: 150px; } .reelbar p { font-size: 13px; } }
   @media (prefers-reduced-motion: reduce) { .reelbar, .idlec { animation: none !important; } }
 
@@ -565,6 +560,11 @@
   .fm .scout .frm { margin-left: 10px; } .fm .scout .frm i { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 5px; font: 800 11px/20px Barlow, system-ui; font-style: normal; margin-right: 3px; color: #fff; } .fm .scout .frm .w { background: #1d8a4e; } .fm .scout .frm .d { background: #6b7280; } .fm .scout .frm .l { background: #b4452f; }
   .fm .fmgrid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; } @media (max-width: 899px) { .fm .fmgrid4 { grid-template-columns: 1fr 1fr; } } .fm .lst2 .tbl td:first-child { width: 18px; opacity: .7; }
   .subsn { margin-top: 10px; padding-top: 10px; border-top: .5px solid rgba(127,127,127,.35); text-align: left; font-size: 12.5px; line-height: 1.4; } .subsn ul { margin: 6px 0 0; padding: 0; list-style: none; } .subsn li { margin: 4px 0; } .subsn li b { font-variant-numeric: tabular-nums; }
+
+  /* phone: one tidy stack at the bottom: controls bar, then mentality and assistant on one row, then commentary */
+  @media (max-width: 899px) { .qtac { bottom: 78px; left: 10px; transform: none; } .qtac button { padding: 0 11px; font-size: 13px; } .advb { bottom: 82px; right: 10px; min-height: 40px; padding: 0 12px; font-size: 12.5px; }
+    .comm { bottom: 136px; left: 10px; max-width: calc(100% - 20px); } .comm.c2 { bottom: 192px; } .adv { bottom: 136px; z-index: 8; } }
+  @media (max-width: 360px) { .qtac button { padding: 0 7px; font-size: 12px; } .advb { padding: 0 9px; font-size: 11.5px; } }
 </style>
 </head>
 <body>
@@ -639,8 +639,8 @@ const FORMATIONS = {
 };
 const SHAPE = FORMATIONS["4-3-3"];
 const M11 = 11.006;   // mean overall rating (1-20 scale) of the default level-11 squads the engine was tuned on
-let PROG = 0.00025, KV = 0.1;   // engine 2: value of each metre a pass moves the ball forward; value of simply keeping the ball
-const setKV = v => { KV = v; };
+let PROG = 0.00025, KV = 0.1, DBG = null;   // engine 2: value of each metre a pass moves the ball forward; value of simply keeping the ball
+const setKV = v => { KV = v; }; const setDbg = o => { DBG = o; };
 const setProg = v => { PROG = v; };
 const DEFAULT_CORNER = { runs: [[5, -3], [8, 2], [11, 0], [7, 6]], aim: [8, 1] };   // metres: [from goal line, across goal (+ = far post)]
 // Attributes are 1-20. Overall weights what matters for the position.
@@ -1041,6 +1041,7 @@ function createMatchV1(seed, script, opts) {
 }
 function createMatch(seed, script, opts) {
   opts = opts || {}; if (opts.engine === 1) return createMatchV1(seed, script, opts);
+  const E3 = (opts.engine || 2) >= 3;   // engine 3: attributes count for more (pace, shooting, heading) and defenders are harder to rob in their own half
   const hyp = (x, y) => Math.sqrt(x * x + y * y), dist = (a, c) => hyp(a.x - c.x, a.y - c.y); const WX = { clear: [1, 1], rain: [0.8, 1.04], snow: [1.4, 1.1] }[opts.weather] || [1, 1];   // [ball rolling friction, stamina drain]
   script = (script || []).slice().sort((a, c) => a.tick - c.tick); let si = 0;
   const rand = rng(seed);
@@ -1058,7 +1059,7 @@ function createMatch(seed, script, opts) {
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; });
   // skill effects are relative to the level of this match: two strong sides play the same football as two average ones, only differences between players count
   const BASE = (() => { let sum = 0; for (const p of players) sum += overall(p.role, p.a); return 10 + sum / players.length - M11; })(), F = v => (v - BASE) / 10;
-  const paceOf = p => 6.3 + (p.e.pac - BASE + 10) * 0.07; players.forEach(p => { p.pace0 = paceOf(p); p.pace = p.pace0; });
+  const paceOf = p => E3 ? 7 + (p.e.pac - BASE) * 0.115 : 6.3 + (p.e.pac - BASE + 10) * 0.07; players.forEach(p => { p.pace0 = paceOf(p); p.pace = p.pace0; });
   const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1, roles: null, takers: null, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
     corner: JSON.parse(JSON.stringify(DEFAULT_CORNER)),
     bench: [["GK", 12], ["CB", 13], ["CM", 14], ["LW", 15], ["ST", 16]].map(([role, num], i) => { const g = given(t), src = g && g.bench && g.bench[i];
@@ -1322,7 +1323,7 @@ function createMatch(seed, script, opts) {
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (F(q.e.hea) * 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
       const dd = hyp(tx - p.x, ty - p.y); power = clamp(9 + dd * 0.5, 12, 24); loft = 5 + rand() * 1.6; noise = 0.22 * (1 - 0.35 * F(p.e.pas)); best = tgt; s.stats.crosses[team]++; P(p).cr++; }
-    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - 0.5 * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * 1.2; loft = rand() * (3.4 - F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.8) * (1 - 0.3 * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
+    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - (E3 ? 0.95 : 0.5) * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * (E3 ? 2 : 1.2); loft = rand() * (3.4 - (E3 ? 1.5 : 1) * F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.8) * (1 - (E3 ? 0.55 : 0.3) * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
     else if (o.kind === "clear" || !best) { tx = p.x + d * 32; ty = p.y + (p.y > CY ? 1 : -1) * (6 + rand() * 18); power = 21 + rand() * 6; loft = 6 + rand() * 3; noise = 0.6; best = null; }
     else { tx = o.tx; ty = o.ty; const L = o.L; noise *= o.lofted ? 0.6 : 0.35; if (mode === "throw") { power = clamp(6 + L * 0.5, 8, 13); loft = 2.5; } else if (o.lofted) { power = clamp(7 + L * 0.42, 11, 25); loft = clamp(3 + L * 0.1, 4, 8.5); } else power = o.speed; }
     const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * noise;
@@ -1361,12 +1362,12 @@ function createMatch(seed, script, opts) {
     if (o.role !== "GK" && r < (o.calm ? 0.015 : [0.03, 0.05, 0.08][hard])) { s.owner = null; const hurt = rand() < [0.012, 0.022, 0.045][hard], days = 1 + Math.floor(rand() * 4); awardFoul(o, pl.x, pl.y);
       if (hurt && !pl.hurt) { pl.hurt = true; pl.pace0 *= 0.8; log("injury", pl.team, pl.num, pl.name); s.events[s.events.length - 1].days = days; s.stop[s.half - 1] += 25;   // he plays on at 80% pace; the computer manager takes him off
         const c = s.teams[pl.team], bi = c.bench.findIndex(x => !x.used && x.role !== "GK"); if (c.ai && c.subsLeft > 0 && bi >= 0) c.queue.push({ out: pl.id, bench: bi }); } }
-    else if (r < clamp(0.63 + 0.04 * Math.max(0, -s.teams[o.team].mentality) + [-0.06, 0, 0.06][hard] + 0.1 * (F(o.role === "GK" ? o.e.kee : o.e.tac) - F(pl.e.dri)) + Math.min(0.24, 0.12 * players.filter(q => !q.off && q !== o && q.team === o.team && dist(q, pl) < 3.2).length), 0.2, 0.9)) { s.owner = { id: o.id, t: 0.35 + rand() * 0.5, dr: false, carried: 0, dir: null }; s.wonAt = s.time; s.wonTeam = o.team; P(o).tk++; pl.cool = 1.2; s.lastTouch = o.id; s.lastTeam = o.team; s.runs = {}; s.support = {}; }
+    else if (r < clamp(0.63 + 0.04 * Math.max(0, -s.teams[o.team].mentality) + [-0.06, 0, 0.06][hard] + 0.1 * (F(o.role === "GK" ? o.e.kee : o.e.tac) - F(pl.e.dri)) + Math.min(0.24, 0.12 * players.filter(q => !q.off && q !== o && q.team === o.team && dist(q, pl) < 3.2).length) - (E3 && (group(pl.role) === "DEF" || pl.role === "GK") && Math.abs(pl.x - goalX(pl.team)) > W / 2 ? 0.2 : 0), 0.2, 0.9)) { if (DBG) DBG[group(pl.role)] = (DBG[group(pl.role)] || 0) + 1; s.owner = { id: o.id, t: 0.35 + rand() * 0.5, dr: false, carried: 0, dir: null }; s.wonAt = s.time; s.wonTeam = o.team; P(o).tk++; pl.cool = 1.2; s.lastTouch = o.id; s.lastTeam = o.team; s.runs = {}; s.support = {}; }
     else { o.cool = 1.6; s.owner.t = Math.min(s.owner.t, 0.25); if (!s.owner.dr) { s.owner.dr = true; P(pl).dr++; s.stats.dribbles[pl.team]++; } }   // beaten by the dribble (counted once per carry)
   }
 
   function header(cands) {                            // aerial duel: best jump wins, then heads at goal, on to a team-mate, or clear
-    let p = cands[0], bs = -1; for (const c of cands) { const v = c.e.hea + rand() * 8; if (v > bs) { bs = v; p = c; } }
+    let p = cands[0], bs = -1; for (const c of cands) { const v = c.e.hea + rand() * (E3 ? 4.5 : 8); if (v > bs) { bs = v; p = c; } }
     const b = s.ball, team = p.team, gx = goalX(team), d = right(team) ? 1 : -1;
     for (const c of cands) c.cool = 0.5;
     if (s.offs && s.offs.team === team && s.offs.ids.includes(p.id)) { s.stats.offsides[team]++; log("offside", team, p.num); setRestart("freekick", 1 - team, p.x, p.y, 3); s.restart.indirect = true; return; }
@@ -1375,7 +1376,7 @@ function createMatch(seed, script, opts) {
     const dGoal = hyp(gx - p.x, CY - p.y), f = F(p.e.hea); let tx, ty, power, vz = 1.5;
     if (dGoal < 14) {                                 // header at goal
       tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * 1.3; power = 14 + f * 3 + rand() * 3;
-      const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * 0.42 * (1 - 0.5 * f); b.vx = Math.cos(a) * power; b.vy = Math.sin(a) * power; b.vz = -1 + rand() * 2; b.z = Math.min(b.z, 2.2);
+      const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * 0.42 * (1 - (E3 ? 0.85 : 0.5) * f); b.vx = Math.cos(a) * power; b.vy = Math.sin(a) * power; b.vz = -1 + rand() * 2; b.z = Math.min(b.z, 2.2);
       const t = (gx - p.x) / b.vx, yg = p.y + b.vy * t, onT = t > 0 && Math.abs(yg - CY) < PITCH.goal / 2;
       s.stats.shots[team]++; s.stats.xg[team] += xgOf(p.x, p.y, team) * 0.45; if (onT) s.stats.onTarget[team]++; P(p).sh++; log("header", team, p.num, p.name);
       s.shot = { team, by: p.id, live: true, yg: clamp(yg, CY - 4.5, CY + 4.5), onT }; return; }
@@ -1543,7 +1544,7 @@ function hash(s) {
   for (const k in s.stats) { add(s.stats[k][0]); add(s.stats[k][1]); }
   return h;
 }
-const Sim = { setProg, setKV, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash };
+const Sim = { setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash };
 if (typeof module !== "undefined") module.exports = Sim;
 </script>
 <script src="echarts.min.js"></script>
@@ -1567,8 +1568,8 @@ const FORMATIONS = {
 };
 const SHAPE = FORMATIONS["4-3-3"];
 const M11 = 11.006;   // mean overall rating (1-20 scale) of the default level-11 squads the engine was tuned on
-let PROG = 0.00025, KV = 0.1;   // engine 2: value of each metre a pass moves the ball forward; value of simply keeping the ball
-const setKV = v => { KV = v; };
+let PROG = 0.00025, KV = 0.1, DBG = null;   // engine 2: value of each metre a pass moves the ball forward; value of simply keeping the ball
+const setKV = v => { KV = v; }; const setDbg = o => { DBG = o; };
 const setProg = v => { PROG = v; };
 const DEFAULT_CORNER = { runs: [[5, -3], [8, 2], [11, 0], [7, 6]], aim: [8, 1] };   // metres: [from goal line, across goal (+ = far post)]
 // Attributes are 1-20. Overall weights what matters for the position.
@@ -1969,6 +1970,7 @@ function createMatchV1(seed, script, opts) {
 }
 function createMatch(seed, script, opts) {
   opts = opts || {}; if (opts.engine === 1) return createMatchV1(seed, script, opts);
+  const E3 = (opts.engine || 2) >= 3;   // engine 3: attributes count for more (pace, shooting, heading) and defenders are harder to rob in their own half
   const hyp = (x, y) => Math.sqrt(x * x + y * y), dist = (a, c) => hyp(a.x - c.x, a.y - c.y); const WX = { clear: [1, 1], rain: [0.8, 1.04], snow: [1.4, 1.1] }[opts.weather] || [1, 1];   // [ball rolling friction, stamina drain]
   script = (script || []).slice().sort((a, c) => a.tick - c.tick); let si = 0;
   const rand = rng(seed);
@@ -1986,7 +1988,7 @@ function createMatch(seed, script, opts) {
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; });
   // skill effects are relative to the level of this match: two strong sides play the same football as two average ones, only differences between players count
   const BASE = (() => { let sum = 0; for (const p of players) sum += overall(p.role, p.a); return 10 + sum / players.length - M11; })(), F = v => (v - BASE) / 10;
-  const paceOf = p => 6.3 + (p.e.pac - BASE + 10) * 0.07; players.forEach(p => { p.pace0 = paceOf(p); p.pace = p.pace0; });
+  const paceOf = p => E3 ? 7 + (p.e.pac - BASE) * 0.115 : 6.3 + (p.e.pac - BASE + 10) * 0.07; players.forEach(p => { p.pace0 = paceOf(p); p.pace = p.pace0; });
   const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1, roles: null, takers: null, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
     corner: JSON.parse(JSON.stringify(DEFAULT_CORNER)),
     bench: [["GK", 12], ["CB", 13], ["CM", 14], ["LW", 15], ["ST", 16]].map(([role, num], i) => { const g = given(t), src = g && g.bench && g.bench[i];
@@ -2250,7 +2252,7 @@ function createMatch(seed, script, opts) {
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (F(q.e.hea) * 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
       const dd = hyp(tx - p.x, ty - p.y); power = clamp(9 + dd * 0.5, 12, 24); loft = 5 + rand() * 1.6; noise = 0.22 * (1 - 0.35 * F(p.e.pas)); best = tgt; s.stats.crosses[team]++; P(p).cr++; }
-    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - 0.5 * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * 1.2; loft = rand() * (3.4 - F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.8) * (1 - 0.3 * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
+    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - (E3 ? 0.95 : 0.5) * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * (E3 ? 2 : 1.2); loft = rand() * (3.4 - (E3 ? 1.5 : 1) * F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.8) * (1 - (E3 ? 0.55 : 0.3) * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
     else if (o.kind === "clear" || !best) { tx = p.x + d * 32; ty = p.y + (p.y > CY ? 1 : -1) * (6 + rand() * 18); power = 21 + rand() * 6; loft = 6 + rand() * 3; noise = 0.6; best = null; }
     else { tx = o.tx; ty = o.ty; const L = o.L; noise *= o.lofted ? 0.6 : 0.35; if (mode === "throw") { power = clamp(6 + L * 0.5, 8, 13); loft = 2.5; } else if (o.lofted) { power = clamp(7 + L * 0.42, 11, 25); loft = clamp(3 + L * 0.1, 4, 8.5); } else power = o.speed; }
     const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * noise;
@@ -2289,12 +2291,12 @@ function createMatch(seed, script, opts) {
     if (o.role !== "GK" && r < (o.calm ? 0.015 : [0.03, 0.05, 0.08][hard])) { s.owner = null; const hurt = rand() < [0.012, 0.022, 0.045][hard], days = 1 + Math.floor(rand() * 4); awardFoul(o, pl.x, pl.y);
       if (hurt && !pl.hurt) { pl.hurt = true; pl.pace0 *= 0.8; log("injury", pl.team, pl.num, pl.name); s.events[s.events.length - 1].days = days; s.stop[s.half - 1] += 25;   // he plays on at 80% pace; the computer manager takes him off
         const c = s.teams[pl.team], bi = c.bench.findIndex(x => !x.used && x.role !== "GK"); if (c.ai && c.subsLeft > 0 && bi >= 0) c.queue.push({ out: pl.id, bench: bi }); } }
-    else if (r < clamp(0.63 + 0.04 * Math.max(0, -s.teams[o.team].mentality) + [-0.06, 0, 0.06][hard] + 0.1 * (F(o.role === "GK" ? o.e.kee : o.e.tac) - F(pl.e.dri)) + Math.min(0.24, 0.12 * players.filter(q => !q.off && q !== o && q.team === o.team && dist(q, pl) < 3.2).length), 0.2, 0.9)) { s.owner = { id: o.id, t: 0.35 + rand() * 0.5, dr: false, carried: 0, dir: null }; s.wonAt = s.time; s.wonTeam = o.team; P(o).tk++; pl.cool = 1.2; s.lastTouch = o.id; s.lastTeam = o.team; s.runs = {}; s.support = {}; }
+    else if (r < clamp(0.63 + 0.04 * Math.max(0, -s.teams[o.team].mentality) + [-0.06, 0, 0.06][hard] + 0.1 * (F(o.role === "GK" ? o.e.kee : o.e.tac) - F(pl.e.dri)) + Math.min(0.24, 0.12 * players.filter(q => !q.off && q !== o && q.team === o.team && dist(q, pl) < 3.2).length) - (E3 && (group(pl.role) === "DEF" || pl.role === "GK") && Math.abs(pl.x - goalX(pl.team)) > W / 2 ? 0.2 : 0), 0.2, 0.9)) { if (DBG) DBG[group(pl.role)] = (DBG[group(pl.role)] || 0) + 1; s.owner = { id: o.id, t: 0.35 + rand() * 0.5, dr: false, carried: 0, dir: null }; s.wonAt = s.time; s.wonTeam = o.team; P(o).tk++; pl.cool = 1.2; s.lastTouch = o.id; s.lastTeam = o.team; s.runs = {}; s.support = {}; }
     else { o.cool = 1.6; s.owner.t = Math.min(s.owner.t, 0.25); if (!s.owner.dr) { s.owner.dr = true; P(pl).dr++; s.stats.dribbles[pl.team]++; } }   // beaten by the dribble (counted once per carry)
   }
 
   function header(cands) {                            // aerial duel: best jump wins, then heads at goal, on to a team-mate, or clear
-    let p = cands[0], bs = -1; for (const c of cands) { const v = c.e.hea + rand() * 8; if (v > bs) { bs = v; p = c; } }
+    let p = cands[0], bs = -1; for (const c of cands) { const v = c.e.hea + rand() * (E3 ? 4.5 : 8); if (v > bs) { bs = v; p = c; } }
     const b = s.ball, team = p.team, gx = goalX(team), d = right(team) ? 1 : -1;
     for (const c of cands) c.cool = 0.5;
     if (s.offs && s.offs.team === team && s.offs.ids.includes(p.id)) { s.stats.offsides[team]++; log("offside", team, p.num); setRestart("freekick", 1 - team, p.x, p.y, 3); s.restart.indirect = true; return; }
@@ -2303,7 +2305,7 @@ function createMatch(seed, script, opts) {
     const dGoal = hyp(gx - p.x, CY - p.y), f = F(p.e.hea); let tx, ty, power, vz = 1.5;
     if (dGoal < 14) {                                 // header at goal
       tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * 1.3; power = 14 + f * 3 + rand() * 3;
-      const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * 0.42 * (1 - 0.5 * f); b.vx = Math.cos(a) * power; b.vy = Math.sin(a) * power; b.vz = -1 + rand() * 2; b.z = Math.min(b.z, 2.2);
+      const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * 0.42 * (1 - (E3 ? 0.85 : 0.5) * f); b.vx = Math.cos(a) * power; b.vy = Math.sin(a) * power; b.vz = -1 + rand() * 2; b.z = Math.min(b.z, 2.2);
       const t = (gx - p.x) / b.vx, yg = p.y + b.vy * t, onT = t > 0 && Math.abs(yg - CY) < PITCH.goal / 2;
       s.stats.shots[team]++; s.stats.xg[team] += xgOf(p.x, p.y, team) * 0.45; if (onT) s.stats.onTarget[team]++; P(p).sh++; log("header", team, p.num, p.name);
       s.shot = { team, by: p.id, live: true, yg: clamp(yg, CY - 4.5, CY + 4.5), onT }; return; }
@@ -2471,7 +2473,7 @@ function hash(s) {
   for (const k in s.stats) { add(s.stats[k][0]); add(s.stats[k][1]); }
   return h;
 }
-const Sim = { setProg, setKV, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash };
+const Sim = { setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash };
 if (typeof module !== "undefined") module.exports = Sim;
 
 window.Sim = Sim;
@@ -4004,14 +4006,15 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const PP = econ(t).players, sq = orderOf(Gw, club, plan, t).map(id => PP[id]); const E = econ(t), fm = p => { const f = E.form(p.id); return { cond: Math.round(f[0] * 1000) / 1000, mor: Math.round(f[1] * 1000) / 1000 }; };
       return { players: sq.slice(0, 11).map(p => Object.assign({ num: p.num, name: p.name, a: up(p.a) }, fm(p))), bench: sq.slice(11, 16).map(p => Object.assign({ num: p.num, name: p.name, role: p.pos, a: up(p.a) }, fm(p))) }; };
     const ENG2 = Date.UTC(2026, 11, 4, 0, 0), ENG2F = Date.UTC(2026, 11, 3, 18, 0), NEWK = ["passing", "focus", "counter", "line", "marking", "tackling", "roles", "takers"];
-    const engOf = M => M.kickoff >= ENG2 || (M.round < 0 && M.kickoff >= ENG2F) ? 2 : 1;   // engine 2 (Top Eleven-style team play) from 4 Dec; earlier matches replay on engine 1 so their results still verify
+    const ENG3 = Date.UTC(2026, 11, 4, 18, 0);   // engine 3 (attributes count for more; defenders keep the ball better) for matches that kick off from 18:00 on 4 Dec
+    const engOf = M => M.kickoff >= ENG3 ? 3 : M.kickoff >= ENG2 || (M.round < 0 && M.kickoff >= ENG2F) ? 2 : 1;   // engine 2 (Top Eleven-style team play) from 4 Dec; earlier matches replay on engine 1 so their results still verify
     const tacOf = (M, t) => econ(M.kickoff - 2000).skills[t ? M.a : M.h].tactics || 0, allowed = (M, t, k) => engOf(M) === 1 ? !NEWK.includes(k) && (!["press", "tempo", "width", "oop"].includes(k) || tacOf(M, t) >= (k === "oop" ? 2 : 1)) : k !== "oop" || tacOf(M, t) >= 2;
     const optsFor = M => { const Gw = world(), sq = t => squadOf(Gw, t ? M.a : M.h, planFor(M, t), M.kickoff - 2000); return { squads: [sq(0), sq(1)], home: 0, ai: [!M.sheets[0], !M.sheets[1]], weather: ["clear", "clear", "rain", "clear", "snow"][M.seed % 5], engine: engOf(M) }; };
     const TK = ["formation", "oop", "mentality", "press", "tempo", "width", "passing", "focus", "counter", "line", "marking", "tackling", "roles", "takers"];
     const scriptFor = M => [0, 1].flatMap(t => { const p = planFor(M, t); return p ? TK.filter(k => p.tactic[k] != null && allowed(M, t, k)).map(k => ({ tick: 0, team: t, key: k, value: p.tactic[k] })) : []; }).concat(M.inputs.filter(i => allowed(M, i.team, i.key)).map(i => ({ tick: i.tick, team: i.team, key: i.key, value: i.value })));
     function statsOf(mm, M) { const Gw = world(), t = M.kickoff - 2000, PP = econ(t).players, out = [];
       [M.h, M.a].forEach((c, team) => { const ids = orderOf(Gw, c, planFor(M, team), t).slice(0, 16), subs = new Set(mm.events.filter(e => e.type === "sub" && e.team === team).map(e => e.name));
-        ids.forEach((pid, k) => { const p = PP[pid], e = mm.ps[p.name]; if (k >= 11 && !subs.has(p.name)) return; const r = Sim.rating(e && e.team === team ? e : {}, p.pos); const row = [pid, team, e && e.team === team ? e.g : 0, e && e.team === team ? e.a : 0, Math.round(r * 10)]; if (engOf(M) >= 2) { const ev = mm.events.filter(x => x.team === team), y = Math.min(2, ev.filter(x => x.type === "yellow" && x.num === p.num).length), rd = ev.some(x => x.type === "red" && x.num === p.num), inj = ev.find(x => x.type === "injury" && x.name === p.name), fl = y + (rd ? 4 : 0) + (inj ? 8 * Math.min(7, inj.days || 1) : 0); if (fl) row.push(fl); }
+        ids.forEach((pid, k) => { const p = PP[pid]; if (!p) return; const e = mm.ps[p.name]; if (k >= 11 && !subs.has(p.name)) return; const r = Sim.rating(e && e.team === team ? e : {}, p.pos); const row = [pid, team, e && e.team === team ? e.g : 0, e && e.team === team ? e.a : 0, Math.round(r * 10)]; if (engOf(M) >= 2) { const ev = mm.events.filter(x => x.team === team), y = Math.min(2, ev.filter(x => x.type === "yellow" && x.num === p.num).length), rd = ev.some(x => x.type === "red" && x.num === p.num), inj = ev.find(x => x.type === "injury" && x.name === p.name), fl = y + (rd ? 4 : 0) + (inj ? 8 * Math.min(7, inj.days || 1) : 0); if (fl) row.push(fl); }
           out.push(row); }); });
       return out; }
     function simulate(M) { const mm = Sim.createMatch(M.seed, scriptFor(M), optsFor(M)); let n = 0; while (mm.phase !== "full" && n++ < 400000) mm.step(); return { score: mm.score.slice(), hash: Sim.hash(mm), st: statsOf(mm, M) }; }
@@ -4022,7 +4025,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           postMessage({ id: d.id, score: mm.score.slice(), hash: Sim.hash(mm), ps: mm.ps, events: mm.events.filter(x => x.type === "sub" || x.type === "yellow" || x.type === "red" || x.type === "injury") }); };`], { type: "text/javascript" })));
         worker.onmessage = e => { const j = wjobs[e.data.id]; delete wjobs[e.data.id]; if (j) j(e.data); }; worker.onerror = () => { worker = false; Object.keys(wjobs).forEach(k => { wjobs[k](null); delete wjobs[k]; }); }; } catch (x) { worker = false; } return worker; }
     function simulateAsync(M) { const w = getWorker(); if (!w) return Promise.resolve(simulate(M)); const id = ++wseq, script = scriptFor(M), opts = optsFor(M);
-      return new Promise(res => { wjobs[id] = d => res(d ? { score: d.score, hash: d.hash, st: statsOf({ ps: d.ps, events: d.events }, M) } : simulate(M)); w.postMessage({ id, seed: M.seed, script, opts }); }); }
+      return new Promise((res, rej) => { wjobs[id] = d => { try { res(d ? { score: d.score, hash: d.hash, st: statsOf({ ps: d.ps, events: d.events }, M) } : simulate(M)); } catch (x) { rej(x); } }; w.postMessage({ id, seed: M.seed, script, opts }); }); }
     const phaseOf = M => M.result ? "done" : now() < M.kickoff ? "soon" : now() < M.kickoff + (96 * 60 / PACE + 360) * 1000 ? "live" : "over";
     function table() { return standings(curSeason()); }
     function tableOld() { const T = world().clubs.map((c, i) => ({ i, name: c.name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }));
@@ -4039,7 +4042,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const lagging = M => cur && cur.M === M && (document.hidden || now() > M.kickoff + (96 * 60 / PACE + 420) * 1000);   // a live view left in a background tab falls behind: settle it from the replay instead
     async function settle() { if (settling) return; settling = true; try { ensureFixtures();
       const order = Object.values(S.matches).filter(M => !M.result).sort((x, y) => (mineIn(y) - mineIn(x)) || x.kickoff - y.kickoff || hstr(x.mid + uid) - hstr(y.mid + uid));   // each browser starts on a different match of the same round
-      for (const M of order) if (!M.result && phaseOf(M) === "over" && now() >= overAt(M) + waitFor(M) && (!(cur && cur.M === M) || lagging(M))) { const r = await simulateAsync(M); if (!M.result) await emit("result", { mid: M.mid, score: r.score, hash: r.hash, st: r.st }); setTimeout(settle, 100); return; }
+      for (const M of order) if (!M.result && phaseOf(M) === "over" && now() >= overAt(M) + waitFor(M) && (!(cur && cur.M === M) || lagging(M))) { let r; try { r = await simulateAsync(M); } catch (x) { M.err = String(x && x.stack || x); console.error("settle failed", M.mid, M.err); continue; }   /* one bad match must not block the rest of the round */
+        if (!M.result) await emit("result", { mid: M.mid, score: r.score, hash: r.hash, st: r.st }); setTimeout(settle, 100); return; }
       const due = Object.values(S.matches).filter(M => !M.result && phaseOf(M) === "over").map(M => overAt(M) + waitFor(M)).sort((x, y) => x - y)[0];
       if (due != null) { clearTimeout(settleT); settleT = setTimeout(settle, Math.max(200, due - now() + 50)); }
       if (await verifyOne()) { clearTimeout(settleT); settleT = setTimeout(settle, 200); } } finally { settling = false; } }
@@ -4538,10 +4542,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (m.tick < first && o && o.id !== cur.lo) { const q = cur.lo >= 0 ? m.players[cur.lo] : null, d = q ? Math.hypot(q.x - o.x, q.y - o.y) : 0;
           cur.line = !q ? `${sn(o.name)} on the ball for ${NAMES[o.team]}.` : q.team !== o.team ? `${sn(o.name)} wins the ball for ${NAMES[o.team]}.` : d > 30 ? `Long ball from ${sn(q.name)} to ${sn(o.name)}.` : Math.abs(q.y - 34) > 20 && Math.abs(o.y - 34) < 14 ? `${sn(q.name)} crosses for ${sn(o.name)}.` : `${sn(q.name)} finds ${sn(o.name)}.`; cur.lo = o.id; cur.lot = m.tick; }
         else if (m.tick < first && o && m.tick - cur.lot > 120 && m.owner.carried > 6) { cur.line = `${sn(o.name)} carries it forward.`; cur.lot = m.tick + 1e6; }
-        const key = r.a + "|" + mn + "|" + cur.line; if (key !== cur.rk) { cur.rk = key; reelEl.innerHTML = `<div><span class="rc t${r.team === ME ? "me" : "op"}">${r.kind === "Red card" ? "Incident" : "Attack"} · ${esc(NAMES[r.team])}</span><span class="rc">${r.kind}</span><span class="rc mn">${mn}'</span></div><p>${esc(cur.line || "Here comes a chance…")}</p>`; } }
+        const key = r.a + "|" + mn + "|" + cur.line; if (key !== cur.rk) { cur.rk = key; reelEl.innerHTML = `<div><span class="rc r${r.team === ME ? "me" : "op"}">${r.kind === "Red card" ? "Incident" : "Attack"} · ${esc(NAMES[r.team])}</span><span class="rc">${r.kind}</span><span class="rc mn">${mn}'</span></div><p>${esc(cur.line || "Here comes a chance…")}</p>`; } }
       else if (idle) { cur.lo = -1; cur.line = ""; const st = m.stats, pt = st.poss[0] + st.poss[1] || 1, p0 = Math.round(st.poss[0] / pt * 100), key = mn + "|" + m.score.join() + "|" + p0;
-        if (key !== cur.ik) { cur.ik = key; const ev = m.events.filter(e => /goal|red|penalty/.test(e.type)).slice(-3).map(e => `<li><b>${Math.max(1, Math.ceil(e.t / 60))}'</b> ${/goal/.test(e.type) ? "Goal" : e.type === "red" ? "Red card" : "Penalty"} · ${esc(sn(e.name) || NAMES[e.team])}</li>`).join("");
-          idleEl.innerHTML = `<div class="ic">${mn}'</div><div class="is"><span>${esc(NAMES[0])}</span><b>${m.score[0]}–${m.score[1]}</b><span>${esc(NAMES[1])}</span></div><div class="ib"><i style="width:${p0}%"></i></div><div class="ir"><span>${p0}% possession</span><span>Shots ${st.shots[0]}–${st.shots[1]}</span><span>${100 - p0}%</span></div><p>Play goes on. Every real chance is shown at match speed.</p>${ev ? "<ul>" + ev + "</ul>" : ""}`; } } }
+        if (key !== cur.ik) { cur.ik = key; 
+          idleEl.innerHTML = `<b>${mn}'</b><span>Quiet play · skipping to the next chance</span><span class="in">${p0}% · shots ${st.shots[0]}–${st.shots[1]} · ${100 - p0}%</span>`; } } }
     function setReel(v) { reelOn = v; try { store.setItem("fml-reel", v ? "1" : "0"); } catch (x) {} if (cur && cur.built && (sh || m).phase !== "full") { cur.built = false; build(); } reelUI(); }
     function pump() {                                   // called every frame while an online match is on screen
       if (!cur) return false; const M = cur.M, t = now();

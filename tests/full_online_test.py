@@ -171,7 +171,7 @@ async def main():
                 if n2>=56: break
             ok("season 2 plays out in full", n2==56, str(n2))
             if n2 != 56:
-                for nm,pg in (("A",A),("B",B),("C",C)): print("DEBUG2", nm, await pg.evaluate("()=>JSON.stringify({on:window.__online.on, pend:Object.values(window.__online.state.matches).filter(M=>M.season===1&&!M.result).map(M=>[M.mid,M.round,M.h,M.a,M.kickoff-Date.now()])})"))
+                for nm,pg in (("A",A),("B",B),("C",C)): print("DEBUG2", nm, await pg.evaluate("()=>JSON.stringify({on:window.__online.on, pend:Object.values(window.__online.state.matches).filter(M=>M.season===1&&!M.result).map(M=>{let er='';try{window.__online.simulate(M)}catch(x){er=String(x&&x.stack||x).slice(0,600)}return [M.mid,M.round,M.h,M.a,M.kickoff-Date.now(),M.err||'',er]})})"))
             await A.wait_for_timeout(5500); txt2 = await A.evaluate("()=>document.getElementById('front').innerText")
             ok("honours list both seasons; table restarted", "Honours" in txt2 and "season 2 over" in txt2.lower() and "Table · season 2" in txt2.replace("\u00b7","·"), txt2[txt2.find("Results"):][:60].replace("\n"," | ") + " … " + txt2[txt2.find("Honours")-5:][:120].replace("\n"," | ")); await A.screenshot(path="/tmp/t_season2.png", full_page=True)
             # a browser that opens the league later rebuilds the same state from the log
