@@ -512,6 +512,29 @@
   @media (max-width: 1150px) { .txg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .txsq { grid-column: 1 / -1; max-height: none; } } @media (max-width: 700px) { .txg { grid-template-columns: 1fr; } .txc i { width: 28px; height: 28px; } }
   .stt { font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 5px; background: #b4452f; color: #fff; white-space: nowrap; margin-left: 4px; } .stt.y { background: #d4a514; color: #1b1405; } .txc .tkb { position: absolute; top: -4px; right: 14%; font: 800 8.5px Barlow, system-ui; background: #e8b04a; color: #1b1405; border-radius: 4px; padding: 0 3px; }
   .txtk { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; } .front.fm .txtk button { min-height: 36px; height: auto; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: inherit; font: 600 12.5px Barlow, system-ui; cursor: pointer; } .front.fm .txtk button[aria-pressed=true] { background: #e8b04a; color: #1b1405; border-color: #e8b04a; }
+  /* match HUD */
+  .h2, .gcard, .adv, .advb, .comm { display: none; } body.inmatch .h2 { display: grid; } body.inmatch .gcard, body.inmatch .adv { display: block; } body.inmatch .advb:not([hidden]) { display: block; } body.inmatch .comm { display: block; }
+  .live { display: none !important; }
+  .h2 { position: fixed; left: 14px; top: 58px; width: 236px; gap: 8px; z-index: 4; font: 600 12px/1.2 Barlow, system-ui; color: #0e1b2e; }
+  .h2g { display: grid; grid-template-columns: auto 1fr; align-items: center; background: #0e1b3a; color: #fff; border-radius: 6px; overflow: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .35s cubic-bezier(.34,1.56,.64,1); height: 0; } .h2g.on { opacity: 1; transform: none; height: auto; }
+  .h2g span { margin: 6px; padding: 3px 7px; border-radius: 4px; font: 800 12px Barlow, system-ui; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); } .h2g b { font: 900 22px/1 "Barlow Condensed", Barlow, system-ui; letter-spacing: .16em; text-align: center; padding-right: 30px; } .h2g small { grid-column: 1 / -1; background: #eef1f6; color: #0e1b2e; text-align: center; padding: 4px; font: 700 13px Barlow, system-ui; }
+  .h2p { background: rgba(240,243,248,.94); border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.35); } .h2p[hidden] { display: none; } .h2p header { display: flex; justify-content: space-between; align-items: center; background: #0e1b3a; color: #fff; padding: 5px 6px 5px 10px; font: 800 10.5px Barlow, system-ui; letter-spacing: .1em; } .h2p header button { background: none; border: 0; color: #fff; opacity: .7; cursor: pointer; width: 24px; height: 24px; }
+  .hr { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; padding: 4px 8px 0; font-variant-numeric: tabular-nums; } .hr b:last-of-type { text-align: right; } .hr span { text-align: center; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; } .hr i, .gr2 i { grid-column: 1 / -1; display: flex; height: 3px; margin: 3px 0 4px; gap: 2px; } .hr u, .gr2 u { display: block; height: 100%; border-radius: 2px; }
+  #h2rc { display: block; width: calc(100% - 12px); margin: 6px; border-radius: 4px; } .h2m { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; padding: 0 8px 7px; font: 800 9.5px Barlow, system-ui; } .h2m i { height: 4px; border-radius: 2px; overflow: hidden; display: block; } .h2m u { display: block; height: 100%; transition: width .6s cubic-bezier(.23,1,.32,1); }
+  .gcard { position: fixed; left: 56%; top: 34%; width: 290px; z-index: 5; background: rgba(240,243,248,.96); color: #0e1b2e; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.5); font: 600 13px Barlow, system-ui; opacity: 0; visibility: hidden; transform: scale(.95); transform-origin: top left; transition: opacity .25s, transform .35s cubic-bezier(.32,.72,0,1), visibility 0s .35s; pointer-events: none; } .gcard.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .gcard header { background: #0e1b3a; color: #fff; text-align: center; font: 800 20px "Barlow Condensed", Barlow, system-ui; padding: 8px; } .gs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 14px 6px; font-weight: 800; } .gs b { font: 900 30px/1 "Barlow Condensed", Barlow, system-ui; } .gs span:last-child { text-align: right; } .gs i { display: inline-block; width: 4px; height: 14px; border-radius: 2px; margin: 0 6px; vertical-align: -2px; }
+  .gr2 { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 5px 14px 0; font-variant-numeric: tabular-nums; } .gr2 b:last-of-type { text-align: right; } .gr2 span { text-align: center; opacity: .7; font-size: 12px; } .gr2 i { justify-content: center; margin-bottom: 7px; } .gr2 u:first-child { margin-left: auto; } .gr2 i { display: grid; grid-template-columns: 1fr 1fr; } .gr2 u:first-child { justify-self: end; } .gr2 u { height: 3px; }
+  .comm { left: 14px; right: auto; bottom: 14px; transform: none; text-align: left; border-radius: 6px; padding: 7px 12px; max-width: min(360px, calc(100% - 28px)); background: rgba(232,238,235,.92) !important; color: #0e1b2e; font: 600 13.5px/1.3 Barlow, system-ui; border-left: 34px solid #0e1b3a; } .comm.c2 { bottom: 78px; font-style: italic; } .comm small { display: block; font: 800 9.5px Barlow, system-ui; letter-spacing: .1em; opacity: .6; font-style: normal; } .comm.big { color: #0e1b2e; font-size: 14.5px; }
+  .qtac { left: 50%; bottom: 68px; transform: translateX(-50%); }
+  .advb { position: fixed; right: 14px; bottom: 14px; z-index: 5; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #0e1b3a; color: #fff; font: 700 13.5px Barlow, system-ui; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.4); } .advb:active { transform: scale(.97); }
+  .adv { position: fixed; right: 14px; bottom: 66px; width: min(330px, calc(100% - 28px)); z-index: 6; background: rgba(240,243,248,.97); color: #0e1b2e; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.5); font: 600 13.5px/1.4 Barlow, system-ui; opacity: 0; visibility: hidden; transform: translateY(8px) scale(.97); transform-origin: bottom right; transition: opacity .2s, transform .3s cubic-bezier(.32,.72,0,1), visibility 0s .3s; } .adv.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .adv header { display: flex; justify-content: space-between; align-items: center; background: #0e1b3a; color: #fff; padding: 8px 8px 8px 12px; font: 800 11px Barlow, system-ui; letter-spacing: .1em; } .adv header button { background: none; border: 0; color: #fff; width: 32px; height: 32px; cursor: pointer; } .adv .aq { display: flex; justify-content: space-between; width: calc(100% - 12px); margin: 6px; min-height: 44px; align-items: center; padding: 0 12px; border: 0; border-radius: 6px; background: #dfe4ec; color: #0e1b2e; font: 600 13.5px Barlow, system-ui; cursor: pointer; text-align: left; } .adv .aq:hover { background: #cfd6e2; }
+  .adv small { display: block; padding: 10px 12px 0; opacity: .6; font-size: 11.5px; } .adv p { margin: 4px 12px 10px; text-wrap: pretty; } .adv .aa { display: flex; gap: 6px; padding: 0 8px 8px; flex-wrap: wrap; } .adv .aa button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: #dfe4ec; color: #0e1b2e; font: 700 13px Barlow, system-ui; cursor: pointer; } .adv .aa .go { background: #19c37d; color: #04210f; }
+  .coach { bottom: 72px; }
+  @media (min-width: 900px) { .score { left: 14px; top: 12px; transform: none; border-radius: 8px; padding: 5px; gap: 0; } .score .clock { order: -1; background: #0e1b3a; color: #fff; margin-right: 6px; padding: 8px 10px; } .score .team { background: #eef1f6; padding: 7px 10px; } .score .team:first-of-type { border-radius: 6px 0 0 6px; } .score .team:last-of-type { border-radius: 0 6px 6px 0; } .score .name { color: #0e1b2e; font-size: 0 !important; } .score .name::after { content: attr(data-s); font: 800 16px/1 "Barlow Condensed", Barlow, system-ui; letter-spacing: .08em; } .score .num { border-radius: 0; background: #dfe4ec; padding: 6px 12px; } .score .dot { width: 4px; height: 16px; border-radius: 2px; border: 0; } }
+  @media (max-width: 899px) { .h2p { display: none; } .h2 { top: 54px; left: 50%; transform: translateX(-50%); width: 220px; } .gcard { left: 50%; top: 26%; margin-left: -130px; width: 260px; } .comm { bottom: 126px; max-width: calc(100% - 28px); } .comm.c2 { bottom: 184px; } .advb { bottom: 122px; right: 10px; min-height: 40px; padding: 0 12px; font-size: 12.5px; } .adv { bottom: 168px; } .comm { bottom: 172px !important; } .comm.c2 { bottom: 230px !important; } .qtac { bottom: 68px; left: 10px; transform: none; } #pnl { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .h2g, .gcard, .adv { transition: none; } }
+  .dock button { white-space: nowrap; } @media (min-width: 900px) { .comm { bottom: 72px; } .comm.c2 { bottom: 134px; } }
 </style>
 </head>
 <body>
@@ -533,6 +556,7 @@
   <button id="disc" aria-label="Show players as discs or as figures">Discs</button>
   <button id="st" aria-expanded="false" aria-controls="sheet">Team</button>
   <button id="anb" aria-label="Open match analysis">Analysis</button>
+  <button id="pnl" aria-label="Show or hide the statistics and radar panels">Panels</button>
   <button id="new" aria-label="Open the club hub">Hub</button>
   <button id="lobby" aria-label="Back to the league lobby">Lobby</button>
   <button id="readyb" style="display:none" aria-label="Ready to kick off">Ready</button>
@@ -545,7 +569,12 @@
 <div class="qtac glass" id="qtac" role="group" aria-label="Team mentality"><button data-m="-1">Defend</button><button data-m="0" class="on">Balanced</button><button data-m="1">Attack</button></div>
 <aside class="live glass" id="live" aria-label="Live match centre"><header><b>MATCH CENTRE</b><button id="livex" aria-label="Hide the match centre">–</button></header><div id="livebody"></div></aside>
 <div class="talk" id="talk" role="dialog" aria-modal="true" aria-label="Team talk"></div>
-<div class="comm glass" id="comm" aria-live="off"></div>
+<div class="comm glass" id="comm" aria-live="off"></div><div class="comm glass c2" id="comm2" aria-live="off"></div>
+<div class="h2" id="h2"><div class="h2g" id="h2g"><span id="h2gt"></span><b>GOOOL</b><small id="h2gs"></small></div>
+  <section class="h2p" id="h2st"><header><b>STATISTICS</b><button data-hx="st" aria-label="Close statistics">✕</button></header><div id="h2stb"></div></section>
+  <section class="h2p" id="h2ra"><header><b>2D RADAR</b><button data-hx="ra" aria-label="Close radar">✕</button></header><canvas id="h2rc" width="400" height="260" aria-label="Top-down radar of the match"></canvas><div class="h2m"><span id="h2ma"></span><i><u id="h2mb"></u></i><span id="h2mc"></span></div></section></div>
+<div class="gcard" id="gcard" role="status"></div>
+<div class="adv" id="adv" role="dialog" aria-label="Ask the assistant coach"></div><button class="advb" id="advb" hidden>Assistant coach</button>
 <div class="coach glass" id="coach" role="alertdialog" aria-labelledby="coacht"><div class="coachh"><span class="eyebrow">Assistant coach</span><button class="x2" id="coachx" aria-label="Dismiss">✕</button></div><p id="coacht"></p><div class="acts"><button class="btn pri" id="coachy"></button><button class="btn" id="coachn">Dismiss</button></div></div>
 <div class="ft glass" id="ft" role="dialog" aria-label="Full time"><span id="ftn"></span><b id="fts"></b><div id="ftr" class="ftr"></div><button class="cta" id="ftgo">Continue</button></div>
 <div class="front" id="front" role="dialog" aria-modal="true" aria-label="Football manager"></div>
@@ -2769,8 +2798,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   let col = {}; const readCols = () => { for (const n of ["grass-a","grass-b","line","home","home-ring","away","away-ring","ball","ref","bg"]) col[n] = css("--" + n); };
   readCols(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readCols);
 
-  let follow = true, camX = null, camY = null, camZ = 1, replay = null, celeb = null, confetti = [], lastDrawT = 0; const REC = [], phase = [], SKIN = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"], HAIR = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"];
-  try { follow = localStorage.getItem("fm-follow") !== "0"; } catch (x) {}
+  let follow = false, camX = null, camY = null, camZ = 1, replay = null, celeb = null, confetti = [], lastDrawT = 0; const REC = [], phase = [], SKIN = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"], HAIR = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"];
+  try { follow = localStorage.getItem("fm-follow") === "1"; } catch (x) {}   // wide view of the whole pitch unless the manager chose the follow camera
   const hsh2 = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
   let discs = true; try { discs = localStorage.getItem("fm-disc") !== "0"; } catch (x) {}
   let trail = [], trailK = -1, curSquads = null, seed = 20261201, m, prev, acc = 0, last = 0, speed = 1, paused = false, seenEv = 0, lastHud = "";
@@ -2932,6 +2961,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   }
   function drawScene(f, live) {
     const r = Math.max(3.2, sc * .95);
+    if (pr && m) for (const t of [0, 1]) { const x0 = t ? 58 : 32, y0 = PITCH.h + 1.5, kc = t ? col.away : col.home, kr = t ? col["away-ring"] : col["home-ring"];
+      g.fillStyle = "rgba(8,12,18,.82)"; quad(x0, y0 + 0.5, x0 + 15, y0 + 1.7); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(x0 - 1, PITCH.h + 0.2), Y(x0 - 1, PITCH.h + 0.2)); g.lineTo(X(x0 - 1, y0 + 0.4), Y(x0 - 1, y0 + 0.4)); g.lineTo(X(x0 + 16, y0 + 0.4), Y(x0 + 16, y0 + 0.4)); g.lineTo(X(x0 + 16, PITCH.h + 0.2), Y(x0 + 16, PITCH.h + 0.2)); g.stroke(); g.setLineDash([]);
+      const bench = m.teams[t].bench || []; bench.forEach((bp, i) => { if (bp.used) return; const bx = x0 + 1.5 + i * 2.6, by = y0 + 1.1, rs = r * S(bx, by) * 0.8; g.fillStyle = kc; g.globalAlpha = 0.85; g.beginPath(); g.ellipse(X(bx, by), Y(bx, by), rs * 1.2, rs * 0.8, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.strokeStyle = kr; g.lineWidth = 1; g.stroke(); });
+      const cx = x0 + (t ? 2 : 13), cy = PITCH.h + 0.9, rs = r * S(cx, cy); g.fillStyle = "#0b0f14"; g.beginPath(); g.ellipse(X(cx, cy), Y(cx, cy), rs * 1.1, rs * 0.75, 0, 0, 7); g.fill(); g.strokeStyle = kc; g.lineWidth = Math.max(1, rs * .3); g.stroke(); }
     { const [x, y] = f.ref, rs = r * S(x, y); if (pr && !discs) figure(X(x, y), Y(x, y), rs * 2.9, 0, "REF", "", 99, 0, 0, "ref"); else if (pr) { g.fillStyle = "#0b0f14"; g.beginPath(); g.ellipse(X(x, y), Y(x, y), rs * .8, rs * .55, 0, 0, 7); g.fill(); g.strokeStyle = "#ffd21f"; g.lineWidth = Math.max(1, rs * .2); g.stroke(); } else { g.beginPath(); g.arc(X(x, y), Y(x, y), rs * .8, 0, 7); g.fillStyle = col.ref; g.fill(); } }
     const [bx, by, bz] = f.b; let near = -1, nd = 1e9; f.pl.forEach((q, i) => { if (q[6]) return; const d = Math.hypot(q[0] - bx, q[1] - by); if (d < nd) { nd = d; near = i; } });
     const order = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]).sort((a, b) => Y(f.pl[a][0], f.pl[a][1]) - Y(f.pl[b][0], f.pl[b][1]));
@@ -2964,7 +2997,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (!rp) m.players.forEach((p, i) => { phase[i] = (phase[i] || 0) + Math.hypot(p.vx || 0, p.vy || 0) * dt * 2.2 * Math.min(4, speed); });
     else f.pl.forEach((q, i) => { phase[i] = (phase[i] || 0) + Math.hypot(q[2], q[3]) * dt * 1.4; });
     // broadcast camera: follows the ball, zoomed in, smoothly
-    const zoomOn = pr && follow, tz = zoomOn ? (rot ? 1.55 : 1.7) * (rp != null ? 1.12 : 1) : 1, bxS = X(f.b[0], f.b[1]), byS = Y(f.b[0], f.b[1]);
+    const goalZoom = pr && !follow && (celeb || rp != null), zoomOn = (pr && follow) || goalZoom, tz = goalZoom ? 1.45 : zoomOn ? (rot ? 1.55 : 1.7) * (rp != null ? 1.12 : 1) : 1, bxS = X(f.b[0], f.b[1]), byS = Y(f.b[0], f.b[1]);
     if (camX == null) { camX = bxS; camY = byS; }
     const k = 1 - Math.pow(0.02, dt); camX += (bxS - camX) * k; camY += (byS - camY) * k * 0.8; camZ += (tz - camZ) * (1 - Math.pow(0.1, dt));
     g.save();
@@ -2985,12 +3018,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (!celeb) return; const a = (nowT - celeb.t0) / 2800; if (a > 1) { celeb = null; return; }
     const c1 = celeb.team ? col.away : col.home, c2 = celeb.team ? col["away-ring"] : col["home-ring"];
     for (const p of confetti) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.r += p.vr * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-4, -2, 8, 4); g.restore(); }
-    const ease = a < 0.15 ? 1 - Math.pow(1 - a / 0.15, 3) : a > 0.85 ? 1 - (a - 0.85) / 0.15 : 1, w = Math.min(W * 0.86, 760), h = 96, x = (W - w) / 2, y = H * 0.34;
-    g.save(); g.globalAlpha = Math.max(0, ease); g.translate(W / 2, y + h / 2); g.scale(0.85 + 0.15 * ease, 0.85 + 0.15 * ease); g.translate(-W / 2, -(y + h / 2));
-    g.fillStyle = c1; g.beginPath(); g.moveTo(x + 24, y); g.lineTo(x + w, y); g.lineTo(x + w - 24, y + h); g.lineTo(x, y + h); g.closePath(); g.fill();
-    g.fillStyle = c2; g.fillRect(x + 10, y + h - 8, w - 20, 4);
-    g.fillStyle = c2; g.textAlign = "center"; g.font = "900 " + Math.round(h * 0.56) + "px 'Barlow Condensed', Barlow, system-ui"; g.fillText("GOOOOOL!", W / 2, y + h * 0.58);
-    g.font = "700 " + Math.round(h * 0.17) + "px Barlow, system-ui"; g.fillText((celeb.name || "").toUpperCase() + "  ·  " + (NAMES[celeb.team] || "").toUpperCase() + "  ·  " + celeb.min + "'", W / 2, y + h * 0.84); g.textAlign = "start"; g.restore(); }
+  }
   function celebrate(e) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; celeb = { t0: performance.now(), team: e.team, name: e.name, min: Math.max(1, Math.ceil(e.t / 60)) };
     const c1 = e.team ? col.away : col.home, c2 = e.team ? col["away-ring"] : col["home-ring"]; confetti = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - .5) * W * 0.6, y: H * 0.3, vx: (Math.random() - .5) * 520, vy: -200 - Math.random() * 380, r: Math.random() * 6, vr: (Math.random() - .5) * 12, c: Math.random() < .5 ? c1 : c2 }));
     const frames = REC.slice(-Math.min(REC.length, 150)); if (frames.length > 40) setTimeout(() => { if (m && m.phase !== "full") replay = { frames, t0: performance.now(), rate: 0.62 }; }, 2900); }
@@ -3094,10 +3122,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       sub: [`Substitution for ${team}: ${who} comes on.`], talk: [`${team} team talk: “${e.num}”. ${String(e.name || "").replace(/^./, c => c.toUpperCase())}.`], half: ["The referee blows for half-time."], full: ["Full time!"] };
     const opts = T[e.type]; if (!opts) return; const big = /goal/.test(e.type);
     if (!big && performance.now() - lastComm < 1500 && speed > 2) return;
-    commEl.textContent = pickOne(opts); commEl.classList.toggle("big", big); commEl.classList.add("on"); commT = performance.now() + (big ? 4200 : 2600); lastComm = performance.now();
+    commEl.innerHTML = `<small>${VOICES[0]} · ${Math.max(1, Math.ceil((e.t || m.time) / 60))}'</small>${esc(pickOne(opts))}`; commEl.classList.toggle("big", big); commEl.classList.add("on"); commT = performance.now() + (big ? 4200 : 2600); lastComm = performance.now();
   }
   function hud() {
-    while (seenEv < m.events.length) { const e = m.events[seenEv++]; if (speed <= 8) { soundFor(e); commentary(e); if (/goal/.test(e.type) && m.time - e.t < 6) celebrate(e); if (MAJOR.test(e.type) && !/goal|full|half/.test(e.type)) say(evText(e)); } }
+    while (seenEv < m.events.length) { const e = m.events[seenEv++]; if (speed <= 8) { soundFor(e); commentary(e); if (/goal/.test(e.type) && m.time - e.t < 6) { celebrate(e); goalHud(e); } if (MAJOR.test(e.type) && !/goal|full|half/.test(e.type)) say(evText(e)); } }
     if (commT && performance.now() > commT) { commEl.classList.remove("on"); commT = 0; }
     if (toastT && performance.now() > toastT) { toast.classList.remove("on"); toastT = 0; }
     const t = Math.floor(m.time), rs = m.restart ? m.restart.type : "", s = m.score[0] + "–" + m.score[1] + "|" + t + "|" + m.phase;
@@ -4605,7 +4633,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   }
   // ---------- match analysis (FM-style data hub): tracked while the match is simulated, costs nothing in the engine ----------
   const GX = 21, GY = 14; let trk = null;
-  function trkNew() { return { m, pos: Array.from({ length: 22 }, () => [0, 0, 0]), heat: [new Uint16Array(GX * GY), new Uint16Array(GX * GY)], ph: {}, zones: [0, 0, 0], pb: [], links: {}, shots: [], mom: [], lastP: null, pOk: [0, 0], evN: 0, xg: [0, 0], cand: null }; }
+  function trkNew() { return { m, pos: Array.from({ length: 22 }, () => [0, 0, 0]), heat: [new Uint16Array(GX * GY), new Uint16Array(GX * GY)], ph: {}, zones: [0, 0, 0], flank: [[0, 0, 0], [0, 0, 0]], pb: [], links: {}, shots: [], mom: [], lastP: null, pOk: [0, 0], evN: 0, xg: [0, 0], cand: null }; }
   function track() {
     if (!trk || trk.m !== m) trk = trkNew(); const T = trk, st = m.stats, f2 = m.half === 2, fx = x => f2 ? 105 - x : x, fy = y => f2 ? 68 - y : y;
     if (m.pending && m.pending !== T.lastP) { T.lastP = m.pending; T.cand = m.pending.to != null ? [m.pending.team, m.pending.from, m.pending.to] : null; }
@@ -4614,7 +4642,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (e.type === "shot" || e.type === "header") { const xg = Math.max(0.01, st.xg[e.team] - T.xg[e.team]); T.xg[e.team] = st.xg[e.team]; T.shots.push({ team: e.team, x: fx(m.ball.x), y: fy(m.ball.y), xg, onT: !!e.onT, goal: false, t: e.t, name: e.name || "#" + e.num }); const b = Math.floor(e.t / 300); T.mom[b] = (T.mom[b] || 0) + (e.team ? -1 : 1) * xg * 60; }
       else if (e.type === "goal") { for (let i = T.shots.length - 1; i >= 0; i--) if (T.shots[i].team === e.team) { T.shots[i].goal = true; break; } } }
     if (m.tick % 10 || m.phase !== "play") return;
-    const bx = fx(m.ball.x); T.zones[bx < 35 ? 0 : bx < 70 ? 1 : 2]++; const b = Math.floor(m.time / 300); if (m.lastTeam >= 0) { const pb = T.pb[b] || (T.pb[b] = [0, 0]); pb[m.lastTeam]++; } T.mom[b] = (T.mom[b] || 0) + (bx > 70 ? 0.06 : bx < 35 ? -0.06 : 0);
+    const bx = fx(m.ball.x); T.zones[bx < 35 ? 0 : bx < 70 ? 1 : 2]++; const b = Math.floor(m.time / 300); if (m.lastTeam >= 0) { const pb = T.pb[b] || (T.pb[b] = [0, 0]); pb[m.lastTeam]++; const lt = m.lastTeam, adv = lt === 0 ? bx : 105 - bx, by = fy(m.ball.y), side = lt === 0 ? by : 68 - by; if (adv > 62) T.flank[lt][side < 22.6 ? 0 : side < 45.3 ? 1 : 2]++; } T.mom[b] = (T.mom[b] || 0) + (bx > 70 ? 0.06 : bx < 35 ? -0.06 : 0);
     for (const p of m.players) { if (p.off) continue; const x = fx(p.x), y = fy(p.y), a = T.pos[p.id]; a[0] += x; a[1] += y; a[2]++;
       if (m.tick % 50 === 0) { const gi = Math.min(GY - 1, Math.floor(y / 68 * GY)) * GX + Math.min(GX - 1, Math.floor(x / 105 * GX)); T.heat[p.team][gi]++; (T.ph[p.id] || (T.ph[p.id] = new Uint16Array(GX * GY)))[gi]++; } }
   }
@@ -4670,6 +4698,69 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   anEl.addEventListener("change", e => { if (e.target.id === "anheat") { anHeat = e.target.value; e.target.blur(); anRender(); } });
   addEventListener("keydown", e => { if (e.key === "Escape" && anEl.classList.contains("on")) anOpen(false); });
   { const db = document.getElementById("disc"), lab = () => { db.textContent = discs ? "Discs" : "Figures"; db.setAttribute("aria-pressed", discs); }; lab(); db.onclick = () => { discs = !discs; try { localStorage.setItem("fm-disc", discs ? "1" : "0"); } catch (e) {} lab(); }; }
+  // ---------- match HUD: scoreboard with goal band, statistics and 2D radar panels, goal card, two-voice commentary, ask-the-assistant panel ----------
+  const h2 = document.getElementById("h2"), gband = document.getElementById("h2g"), gcard = document.getElementById("gcard"), advEl = document.getElementById("adv"), advB = document.getElementById("advb"), comm2 = document.getElementById("comm2"), rc = document.getElementById("h2rc").getContext("2d");
+  const VOICES = ["RUI", "MARTA"]; let gbandT = 0, gcardT = 0, comm2T = 0, h2off = { st: false, ra: false }, advView = null;
+  try { h2off = Object.assign(h2off, JSON.parse(localStorage.getItem("fm-h2") || "{}")); } catch (e) {}
+  const kcol = () => [col.home, col.away], shortOf = t => (document.getElementById("n" + t).dataset.s || NAMES[t].slice(0, 3)).toUpperCase();
+  function h2Panels() { document.getElementById("h2st").hidden = h2off.st; document.getElementById("h2ra").hidden = h2off.ra; try { localStorage.setItem("fm-h2", JSON.stringify(h2off)); } catch (e) {} }
+  h2.addEventListener("click", e => { const b = e.target.closest("[data-hx]"); if (b) { h2off[b.dataset.hx] = true; h2Panels(); } });
+  document.getElementById("pnl").onclick = () => { const any = !h2off.st || !h2off.ra; h2off.st = h2off.ra = any; h2Panels(); }; h2Panels();
+  function goalHud(e) {                               // goal band under the scoreboard, a stats card in the middle, and the analyst's line
+    const kc = kcol(), st = m.stats, pt = st.poss[0] + st.poss[1] || 1, ph = Math.round(st.poss[0] / pt * 100), min = Math.max(1, Math.ceil(e.t / 60));
+    document.getElementById("h2gt").textContent = shortOf(e.team); document.getElementById("h2gt").style.background = kc[e.team]; document.getElementById("h2gs").textContent = sur(e.name || "") + " " + min + "'"; gband.classList.add("on"); gbandT = performance.now() + 7000;
+    const row = (l, a, b, f) => { const tt = a + b || 1; return `<div class="gr2"><b>${f ? f(a) : a}</b><span>${l}</span><b>${f ? f(b) : b}</b><i><u style="width:${a / tt * 50}%;background:${kc[0]}"></u><u style="width:${b / tt * 50}%;background:${kc[1]}"></u></i></div>`; };
+    gcard.innerHTML = `<header>${min}'</header><div class="gs"><span><i style="background:${kc[0]}"></i>${shortOf(0)}</span><b>${m.score[0]} - ${m.score[1]}</b><span>${shortOf(1)}<i style="background:${kc[1]}"></i></span></div>` + row("Possession", ph, 100 - ph, v => v + "%") + row("Shots", st.shots[0], st.shots[1]) + row("On target", st.onTarget[0], st.onTarget[1]) + row("Corners", st.corners[0], st.corners[1]);
+    gcard.classList.add("on"); gcardT = performance.now() + 6000;
+    const d = m.score[e.team] - m.score[1 - e.team], late = min >= 80, team = NAMES[e.team];
+    const lines = late && d === 1 ? ["A goal this late could be worth gold!", `${team} may just have won it there.`] : d === 0 ? [`All square again. ${team} are right back in this.`, "Game on! That changes everything."] : d >= 3 ? [`${team} are running away with it.`, "This is turning into a rout."] : d === 1 ? [`${team} have their noses in front.`, "That is what the pressure was building towards."] : d === 2 ? [`A two-goal cushion for ${team}. Breathing space.`, "That should settle the nerves."] : [`${team} pull one back. Is there time?`, "A lifeline! They needed that."];
+    setTimeout(() => { comm2.innerHTML = `<small>${VOICES[1]} · ${min}'</small>${esc(pickOne(lines))}`; comm2.classList.add("on"); comm2T = performance.now() + 5200; }, 1600);
+  }
+  function h2Tick() {
+    const nowT = performance.now(); if (gbandT && nowT > gbandT) { gband.classList.remove("on"); gbandT = 0; } if (gcardT && nowT > gcardT) { gcard.classList.remove("on"); gcardT = 0; } if (comm2T && nowT > comm2T) { comm2.classList.remove("on"); comm2T = 0; }
+    if (!m || !document.body.classList.contains("inmatch")) { advEl.classList.remove("on"); return; }
+    const kc = kcol(), st = m.stats, pt = st.poss[0] + st.poss[1] || 1, ph = Math.round(st.poss[0] / pt * 100), me = ME >= 0 ? ME : 0, c = m.teams[me];
+    const row = (l, a, b, f) => { const tt = a + b || 1; return `<div class="hr"><b>${f ? f(a) : a}</b><span>${l}</span><b>${f ? f(b) : b}</b><i><u style="width:${a / tt * 100}%;background:${kc[0]}"></u><u style="width:${b / tt * 100}%;background:${kc[1]}"></u></i></div>`; };
+    if (!h2off.st) document.getElementById("h2stb").innerHTML = row("Possession", ph, 100 - ph, v => v + "%") + row("Shots", st.shots[0], st.shots[1]) + row("Expected goals (xG)", st.xg[0], st.xg[1], v => v.toFixed(1));
+    document.getElementById("h2ma").textContent = shortOf(0); document.getElementById("h2mc").textContent = shortOf(1);
+    const rec = mom.slice(-12), share = rec.length ? rec.filter(v => v > 0).length / rec.length : 0.5; const mb = document.getElementById("h2mb"); mb.style.width = Math.round(share * 100) + "%"; mb.style.background = kc[0]; mb.parentElement.style.background = kc[1];
+    const stb = document.getElementById("st"); if (stb && ME >= 0) stb.textContent = "Tactics " + c.formation + " ⇄ " + (5 - c.subsLeft) + "/5";
+    advB.hidden = ME < 0 || m.phase === "full";
+  }
+  setInterval(h2Tick, 500);
+  setInterval(() => { if (!m || h2off.ra || !document.body.classList.contains("inmatch") || innerWidth < 900) return; const w = 400, hh = 260, sx = w / 105, sy = hh / 68, kc = kcol();   // the radar: a small top-down view of all 22 players and the ball
+    rc.fillStyle = "#1d5a34"; rc.fillRect(0, 0, w, hh); rc.strokeStyle = "rgba(255,255,255,.55)"; rc.lineWidth = 2; rc.strokeRect(4, 4, w - 8, hh - 8); rc.beginPath(); rc.moveTo(w / 2, 4); rc.lineTo(w / 2, hh - 4); rc.stroke(); rc.beginPath(); rc.arc(w / 2, hh / 2, 9.15 * sx, 0, 7); rc.stroke(); rc.strokeRect(4, hh / 2 - 20.16 * sy, 16.5 * sx, 40.32 * sy); rc.strokeRect(w - 4 - 16.5 * sx, hh / 2 - 20.16 * sy, 16.5 * sx, 40.32 * sy);
+    for (const p of m.players) { if (p.off) continue; rc.fillStyle = p.role === "GK" ? (p.team ? "#ff3d8b" : "#35c8f0") : kc[p.team]; rc.strokeStyle = "#0b0f14"; rc.lineWidth = 1.5; rc.beginPath(); rc.arc(p.x * sx, p.y * sy, 7, 0, 7); rc.fill(); rc.stroke(); }
+    rc.fillStyle = "#fff"; rc.beginPath(); rc.arc(m.ball.x * sx, m.ball.y * sy, 4.5, 0, 7); rc.fill(); rc.stroke(); }, 160);
+  // ---- ask the assistant: four questions, answered from what has happened in this match ----
+  const QS = [["see", "What do you see on the pitch?"], ["sub", "Who should we take off?"], ["weak", "Where is the opponent weak?"], ["score", "How do we manage the score?"]];
+  function advAnswer(q) { const me = ME, op = 1 - me, st = m.stats, T = trk && trk.m === m ? trk : null, pt = st.poss[0] + st.poss[1] || 1, poss = Math.round(st.poss[me] / pt * 100), min = Math.max(1, Math.ceil(m.time / 60)), c = m.teams[me], d = m.score[me] - m.score[op], nm = p => p.name ? sur(p.name) : "No. " + p.num;
+    const rate = p => { const e = m.ps[p.name || p.team + "#" + p.num] || {}; return Sim.rating(e.team === p.team ? e : {}, p.role); }, mine = m.players.filter(p => p.team === me && !p.off), theirs = m.players.filter(p => p.team === op && !p.off);
+    if (q === "see") { const xd = st.xg[me] - st.xg[op], parts = [];
+      parts.push(poss >= 56 ? `We have ${poss}% of the ball and are dictating the game.` : poss <= 44 ? `They have ${100 - poss}% of the ball; we are chasing it.` : `Possession is even at ${poss}%.`);
+      parts.push(xd > 0.4 ? `Our chances are clearly better: ${st.xg[me].toFixed(1)} expected goals against ${st.xg[op].toFixed(1)}.` : xd < -0.4 ? `Their chances are better: ${st.xg[op].toFixed(1)} expected goals against our ${st.xg[me].toFixed(1)}.` : `Chances are level, ${st.shots[me]} shots to ${st.shots[op]}.`);
+      if (T) { const z = T.zones, zt = z[0] + z[1] + z[2] || 1, mineThird = (me === 0 ? z[2] : z[0]) / zt, ownThird = (me === 0 ? z[0] : z[2]) / zt; parts.push(mineThird > 0.36 ? "Most of the game is being played in their third." : ownThird > 0.36 ? "Too much of the game is in our own third. We need to get up the pitch." : "The game is being played in midfield."); }
+      const best = mine.slice().sort((a, b) => rate(b) - rate(a))[0], worst = mine.filter(p => p.role !== "GK").sort((a, b) => rate(a) - rate(b))[0]; if (best && worst) parts.push(`${nm(best)} is our best player so far (${rate(best).toFixed(1)}); ${nm(worst)} is struggling (${rate(worst).toFixed(1)}).`);
+      return { text: parts.join(" ") }; }
+    if (q === "sub") { if (c.subsLeft <= 0) return { text: "We have used all five substitutions." };
+      const cand = mine.filter(p => p.role !== "GK").map(p => [p, (p.hurt ? 3 : 0) + (p.yellow ? 0.8 : 0) + (1 - (p.stam == null ? 1 : p.stam)) * 3 + Math.max(0, 6.6 - rate(p))]).sort((a, b) => b[1] - a[1])[0], bi = c.bench.findIndex(x => !x.used && x.role !== "GK");
+      if (!cand || bi < 0) return { text: "There is nobody on the bench who can come on." }; const p = cand[0], why = p.hurt ? "is carrying a knock" : (p.stam != null && p.stam < 0.55) ? `is tired (${Math.round(p.stam * 100)}% energy)` : p.yellow ? "is on a yellow card and walking a tightrope" : rate(p) < 6.3 ? `is having a poor game (${rate(p).toFixed(1)})` : "has run the most and is the freshest change to make";
+      let bj = bi, bs = -1; c.bench.forEach((x, i) => { if (x.used || x.role === "GK") return; const s2 = Sim.overall(p.role, x.a) + (Sim.group(x.role) === Sim.group(p.role) ? 2 : 0); if (s2 > bs) { bs = s2; bj = i; } });
+      return { text: `${nm(p)} ${why}. I would bring on ${nm(c.bench[bj])} for him.`, label: "Make the change", act: () => { cmd("sub", { out: p.id, bench: bj }); say("Substitution at the next stoppage."); } }; }
+    if (q === "weak") { const fl = T && T.flank ? T.flank[me] : null, parts = []; if (fl && fl[0] + fl[1] + fl[2] > 20) { const tot = fl[0] + fl[1] + fl[2], names = ["the left", "the middle", "the right"], bi = fl.indexOf(Math.max(...fl)); parts.push(`${Math.round(fl[bi] / tot * 100)}% of our attacks have gone through ${names[bi]}, and that is where we are getting joy.`); }
+      const wd = theirs.filter(p => Sim.group(p.role) === "DEF").sort((a, b) => rate(a) - rate(b))[0]; if (wd) parts.push(`Their ${wd.role} ${nm(wd)} is their weakest defender today (${rate(wd).toFixed(1)}). Attack his side.`);
+      const tired = theirs.filter(p => p.stam != null && p.stam < 0.5).length; if (tired >= 3) parts.push(`${tired} of their players are running on empty; a higher tempo will hurt them.`);
+      const fo = wd ? (/^(LB|LWB)$/.test(wd.role) ? 4 : /^(RB|RWB)$/.test(wd.role) ? 3 : 2) : 0;   // their left-back defends our right flank
+      return { text: parts.join(" ") || "Nothing stands out yet. Give it a few more minutes.", label: fo ? "Focus our passing there" : "", act: fo ? () => { cmd("focus", fo); say("Focus passing changed."); } : null }; }
+    const left = 90 - min; let text, mv = null;
+    if (d > 0) { if (left <= 15) { text = `We lead by ${d} with ${Math.max(1, left)} minutes left. Drop deeper, keep the ball and see it out.`; mv = d >= 2 ? -1 : -2; } else if (d >= 2) { text = `A ${d}-goal lead. No need to chase more: stay balanced and save legs.`; mv = 0; } else { text = "One goal is a thin lead this early. Keep playing our game; a second goal settles it."; mv = Math.max(0, c.mentality); } }
+    else if (d < 0) { if (left <= 20) { text = `We trail by ${-d} with ${Math.max(1, left)} minutes left. It is time to gamble and push men forward.`; mv = 2; } else { text = "We are behind, but there is time. Step up to attacking and press higher."; mv = 1; } }
+    else { text = left <= 10 ? "Level and late. Decide whether a point is enough; going all-out now risks losing it." : "Level. Nothing to change unless you want to force it."; mv = c.mentality; }
+    const ML = ["hard defending", "defensive", "balanced", "attacking", "all-out attack"]; return { text, label: mv !== c.mentality ? "Switch to " + ML[mv + 2] : "", act: mv !== c.mentality ? () => { cmd("mentality", mv); say("Mentality: " + ML[mv + 2] + "."); } : null }; }
+  function advRender() { if (advView == null) { advEl.innerHTML = `<header><b>GET ADVICE</b><button data-a="x" aria-label="Close">✕</button></header>${QS.map(([k, l]) => `<button class="aq" data-a="${k}">${l}<span>›</span></button>`).join("")}`; return; }
+    const r = advAnswer(advView), ql = QS.find(x => x[0] === advView)[1]; advEl._act = r.act || null; advEl.innerHTML = `<header><b>GET ADVICE</b><button data-a="x" aria-label="Close">✕</button></header><small>${ql}</small><p>${esc(r.text)}</p><div class="aa">${r.label ? `<button class="go" data-a="do">${r.label}</button>` : ""}<button data-a="back">Other questions</button></div>`; }
+  advB.onclick = () => { const on = !advEl.classList.contains("on"); advView = null; if (on) { advRender(); coachEl.classList.remove("on"); } advEl.classList.toggle("on", on); };
+  advEl.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a; if (a === "x") return advEl.classList.remove("on"); if (a === "back") { advView = null; return advRender(); } if (a === "do") { if (advEl._act) advEl._act(); return advEl.classList.remove("on"); } advView = a; advRender(); });
   window.__fm = { setLook, get cam3d() { return cam3d; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click() };
 })();
 </script>
