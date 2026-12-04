@@ -416,9 +416,24 @@ function createMatchV1(seed, script, opts) {
     }
   }
 }
+// Deterministic maths. Browsers may round Math.sin, cos, atan2 and exp differently in the last digit (the standard allows it),
+// and one digit early in a match changes everything after it. These use only + - * / and sqrt, which every engine rounds the same way.
+const DM = (() => { const M = Math, PIO2H = 1.5707963267341256, PIO2M = 6.077100506506192e-11, PIO2L = 2.0222662487959506e-21, LN2H = 0.6931471803691238, LN2L = 1.9082149292705877e-10;
+  const pow2 = k => { let r = 1, b = k < 0 ? 0.5 : 2; k = k < 0 ? -k : k; while (k) { if (k & 1) r *= b; b *= b; k >>= 1; } return r; };
+  const sinP = r => { const z = r * r; return r + r * z * (-1 / 6 + z * (1 / 120 + z * (-1 / 5040 + z * (1 / 362880 + z * (-1 / 39916800 + z * (1 / 6227020800 + z * (-1 / 1307674368000 + z / 355687428096000))))))); };
+  const cosP = r => { const z = r * r; return 1 + z * (-0.5 + z * (1 / 24 + z * (-1 / 720 + z * (1 / 40320 + z * (-1 / 3628800 + z * (1 / 479001600 + z * (-1 / 87178291200 + z / 20922789888000))))))); };
+  const red = x => { const k = M.round(x / 1.5707963267948966); return [((x - k * PIO2H) - k * PIO2M) - k * PIO2L, ((k % 4) + 4) % 4]; };
+  const sin = x => { if (!isFinite(x)) return NaN; const [r, q] = red(x); return q === 0 ? sinP(r) : q === 1 ? cosP(r) : q === 2 ? -sinP(r) : -cosP(r); };
+  const cos = x => { if (!isFinite(x)) return NaN; const [r, q] = red(x); return q === 0 ? cosP(r) : q === 1 ? -sinP(r) : q === 2 ? -cosP(r) : sinP(r); };
+  const exp = x => { if (x !== x) return NaN; if (x > 709.7) return Infinity; if (x < -708) return 0; const k = M.round(x / 0.6931471805599453), r = (x - k * LN2H) - k * LN2L;
+    let t = 1, sum = 1; for (let i = 1; i < 18; i++) { t = t * r / i; sum += t; } return sum * pow2(k); };
+  const atanS = z => { let m = 1; for (let i = 0; i < 3; i++) { z = z / (1 + M.sqrt(1 + z * z)); m *= 2; } const z2 = z * z; let t = z, sum = z; for (let i = 1; i < 12; i++) { t = -t * z2; sum += t / (2 * i + 1); } return m * sum; };
+  const atan = z => z !== z ? NaN : z > 1 ? 1.5707963267948966 - atanS(1 / z) : z < -1 ? -1.5707963267948966 - atanS(1 / z) : atanS(z);
+  const atan2 = (y, x) => { if (y !== y || x !== x) return NaN; if (x > 0) return atan(y / x); if (x < 0) return y >= 0 ? atan(y / x) + 3.141592653589793 : atan(y / x) - 3.141592653589793; return y > 0 ? 1.5707963267948966 : y < 0 ? -1.5707963267948966 : 0; };
+  return { sin, cos, exp, atan2, sqrt: M.sqrt, abs: M.abs, max: M.max, min: M.min, round: M.round, floor: M.floor, ceil: M.ceil, imul: M.imul, sign: M.sign, trunc: M.trunc, PI: M.PI }; })();
 function createMatch(seed, script, opts) {
   opts = opts || {}; if (opts.engine === 1) return createMatchV1(seed, script, opts);
-  const E3 = (opts.engine || 2) >= 3;   // engine 3: attributes count for more (pace, shooting, heading) and defenders are harder to rob in their own half
+  const E3 = (opts.engine || 2) >= 3; const E4 = (opts.engine || 2) >= 4, AIM = E4 ? +(opts.aim || 3.9) : 2.6, SN = E4 ? +(opts.sn || 1.15) : 0.8, XGK = E4 ? +(opts.xgk || 0.32) : 1, REACH = E4 ? +(opts.reach || 2.65) : 2.6; const Math = E4 ? DM : globalThis.Math;   // engine 4: shots less often on target, so about 2.7 goals a game   // engine 3: attributes count for more (pace, shooting, heading) and defenders are harder to rob in their own half
   const hyp = (x, y) => Math.sqrt(x * x + y * y), dist = (a, c) => hyp(a.x - c.x, a.y - c.y); const WX = { clear: [1, 1], rain: [0.8, 1.04], snow: [1.4, 1.1] }[opts.weather] || [1, 1];   // [ball rolling friction, stamina drain]
   script = (script || []).slice().sort((a, c) => a.tick - c.tick); let si = 0;
   const rand = rng(seed);
@@ -700,7 +715,7 @@ function createMatch(seed, script, opts) {
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (F(q.e.hea) * 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
       const dd = hyp(tx - p.x, ty - p.y); power = clamp(9 + dd * 0.5, 12, 24); loft = 5 + rand() * 1.6; noise = 0.22 * (1 - 0.35 * F(p.e.pas)); best = tgt; s.stats.crosses[team]++; P(p).cr++; }
-    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : 2.6 - (E3 ? 0.95 : 0.5) * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * (E3 ? 2 : 1.2); loft = rand() * (3.4 - (E3 ? 1.5 : 1) * F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : 0.8) * (1 - (E3 ? 0.55 : 0.3) * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
+    else if (shoot) { tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * (mode === "penalty" ? 0.9 : AIM - (E3 ? 0.95 : 0.5) * F(p.e.sho)); power = 22 + rand() * 6 + F(p.e.sho) * (E3 ? 2 : 1.2); loft = rand() * (3.4 - (E3 ? 1.5 : 1) * F(p.e.sho)); noise = (mode === "penalty" ? 0.07 : SN) * (1 - (E3 ? 0.55 : 0.3) * F(p.e.sho)) * (pressureOn(p) < 1.5 ? 1.3 : 1); }
     else if (o.kind === "clear" || !best) { tx = p.x + d * 32; ty = p.y + (p.y > CY ? 1 : -1) * (6 + rand() * 18); power = 21 + rand() * 6; loft = 6 + rand() * 3; noise = 0.6; best = null; }
     else { tx = o.tx; ty = o.ty; const L = o.L; noise *= o.lofted ? 0.6 : 0.35; if (mode === "throw") { power = clamp(6 + L * 0.5, 8, 13); loft = 2.5; } else if (o.lofted) { power = clamp(7 + L * 0.42, 11, 25); loft = clamp(3 + L * 0.1, 4, 8.5); } else power = o.speed; }
     const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * noise;
@@ -711,7 +726,7 @@ function createMatch(seed, script, opts) {
       const t = (gx - p.x) / b.vx, yg = p.y + b.vy * t, zg = loft * t - 4.905 * t * t;
       const onT = t > 0 && Math.abs(yg - CY) < PITCH.goal / 2 && zg < 2.44;
       const xg = mode === "penalty" ? 0.76 : xgOf(p.x, p.y, team);
-      s.stats.shots[team]++; s.stats.xg[team] += xg; if (onT) s.stats.onTarget[team]++; P(p).sh++; log("shot", team, p.num, p.name); s.events[s.events.length - 1].onT = onT; s.events[s.events.length - 1].d = Math.round(dGoal);
+      s.stats.shots[team]++; s.stats.xg[team] += xg * (mode === "penalty" ? 1 : XGK); if (onT) s.stats.onTarget[team]++; P(p).sh++; log("shot", team, p.num, p.name); s.events[s.events.length - 1].onT = onT; s.events[s.events.length - 1].d = Math.round(dGoal);
       s.shot = { team, by: p.id, live: true, yg: clamp(yg, CY - 4.5, CY + 4.5), onT };
     } else {
       if (best) { s.stats.passes[team]++; s.pending = { t0: s.time, team, from: p.id, to: best.id, tx, ty, ps: o.ps, kind: o.kind, lofted: o.lofted, L: o.L }; P(p).pa++; }
@@ -755,7 +770,7 @@ function createMatch(seed, script, opts) {
       tx = gx; ty = CY + (rand() - 0.5) * PITCH.goal * 1.3; power = 14 + f * 3 + rand() * 3;
       const a = Math.atan2(ty - p.y, tx - p.x) + (rand() - 0.5) * 0.42 * (1 - (E3 ? 0.85 : 0.5) * f); b.vx = Math.cos(a) * power; b.vy = Math.sin(a) * power; b.vz = -1 + rand() * 2; b.z = Math.min(b.z, 2.2);
       const t = (gx - p.x) / b.vx, yg = p.y + b.vy * t, onT = t > 0 && Math.abs(yg - CY) < PITCH.goal / 2;
-      s.stats.shots[team]++; s.stats.xg[team] += xgOf(p.x, p.y, team) * 0.45; if (onT) s.stats.onTarget[team]++; P(p).sh++; log("header", team, p.num, p.name);
+      s.stats.shots[team]++; s.stats.xg[team] += xgOf(p.x, p.y, team) * 0.45 * XGK; if (onT) s.stats.onTarget[team]++; P(p).sh++; log("header", team, p.num, p.name);
       s.shot = { team, by: p.id, live: true, yg: clamp(yg, CY - 4.5, CY + 4.5), onT }; return; }
     let best = null, bd = 1e9; for (const q of on(team)) { if (q === p) continue; const dd = dist(q, p), fw = (q.x - p.x) * d; if (dd > 4 && dd < 18 && dd - fw * 0.5 < bd) { bd = dd - fw * 0.5; best = q; } }
     if (best && Math.abs(p.x - goalX(1 - team)) > 22) { tx = best.x; ty = best.y; power = 7 + dist(best, p) * 0.5; s.stats.passes[team]++; s.pending = { team, from: p.id, to: best.id }; }
@@ -849,7 +864,7 @@ function createMatch(seed, script, opts) {
       p.vx += (dx / d * want - p.vx) * 4 * DT; p.vy += (dy / d * want - p.vy) * 4 * DT;
       p.x = clamp(p.x + p.vx * DT, 0.3, W - 0.3); p.y = clamp(p.y + p.vy * DT, 0.3, H - 0.3);
       if (dead || s.held) continue;
-      if (shotAtMe) { if (dist(p, b) < 2.6 && b.z < 2.4) keeper(p); continue; }
+      if (shotAtMe) { if (dist(p, b) < REACH && b.z < 2.4) keeper(p); continue; }
       if (s.owner) { const pl = players[s.owner.id]; if (p.team !== pl.team && p.cool <= 0 && dist(p, pl) < 1.25 && rand() < 0.035) tackle(p); }
       else if (p.cool <= 0 && b.z < 0.6 && dist(p, b) < (s.pending && s.pending.to === p.id ? 1.4 : 0.9)) receive(p);
       else if (p.cool <= 0 && p.role !== "GK" && b.z >= 1.4 && b.z < 2.7 && b.vz < 0 && dist(p, b) < 1.1) aerial.push(p);
@@ -921,5 +936,5 @@ function hash(s) {
   for (const k in s.stats) { add(s.stats[k][0]); add(s.stats[k][1]); }
   return h;
 }
-const Sim = { setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash };
+const Sim = { setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash, DM };
 if (typeof module !== "undefined") module.exports = Sim;
