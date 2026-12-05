@@ -327,7 +327,17 @@
   .front .club[aria-pressed=true] { background: rgba(255,255,255,.2); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
   .front .club b { font-size: 17px; } .front .club .mini { color: rgba(238,244,240,.7); font-size: 12px; } .front .stars { color: #f2c94c; letter-spacing: 2px; }
   .front label.fld { display: grid; gap: 6px; font-size: 13px; color: rgba(238,244,240,.75); max-width: 420px; }
-  .front input[type=text] { font: inherit; font-size: 17px; color: #fff; background: rgba(0,0,0,.25); border: .5px solid rgba(255,255,255,.25); border-radius: 14px; padding: 13px 14px; }
+  /* account panel on the online home screen */
+  .front .acct { display: grid; gap: 12px; max-width: 420px; margin-top: 22px; padding: 16px 18px; border-radius: 20px; background: rgba(255,255,255,.06); border: .5px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 18px 40px -24px rgba(0,0,0,.6); }
+  .front .acct > b { font-size: 15px; } .front .acct small { display: block; font-size: 13px; opacity: .72; line-height: 1.4; }
+  .front .acct .acrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .front .acct .acrow small { overflow-wrap: anywhere; }
+  .front .acct .acrow button { min-height: 44px; padding: 0 16px; border-radius: 14px; flex: none; }
+  .front .acct .menu.two { grid-template-columns: 1fr 1fr; max-width: none; } .front .acct .menu.two button { min-height: 48px; text-align: center; font-size: 15px; }
+  .front .acct input { min-height: 44px; font-size: 16px; }
+  .front .acct .acmsg { margin: 0; font-size: 13px; line-height: 1.4; color: #bfe9cf; }
+  .front.fm.light .acct, .front.light .acct { background: rgba(255,255,255,.6); border-color: rgba(15,39,64,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 18px 40px -24px rgba(15,39,64,.35); }
+  .front.fm.light .acct .acmsg { color: #1d6b3d; }
+  .front input:is([type=text],[type=email],[type=password]) { font: inherit; font-size: 17px; color: #fff; background: rgba(0,0,0,.25); border: .5px solid rgba(255,255,255,.25); border-radius: 14px; padding: 13px 14px; }
   .front .kitgrid { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 24px; align-items: center; }
   .front .sw { display: flex; flex-wrap: wrap; gap: 8px; } .front .sw button { width: 40px; height: 40px; border-radius: 20px; padding: 0; } .front .sw button[aria-pressed=true] { box-shadow: 0 0 0 3px #fff; }
   .front .pat { display: flex; gap: 8px; flex-wrap: wrap; } .front .pat button { border-radius: 14px; padding: 10px 14px; min-height: 44px; } .front .pat button[aria-pressed=true] { background: rgba(255,255,255,.24); border-color: #fff; }
@@ -4116,6 +4126,29 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const store = CFG && !CFG.tabIdentity ? localStorage : sessionStorage;   // demo mode: each tab is its own manager, so two tabs can play each other
     try { uid = store.getItem("fml-uid"); name = store.getItem("fml-name") || ""; } catch (e) {}
     if (!uid) { uid = Math.random().toString(36).slice(2, 10); try { store.setItem("fml-uid", uid); } catch (e) {} }
+    // ---- accounts: an account owns this game identity, so the same club comes back on any phone ----
+    let acct = null, acctMsg = "", acctBusy = false, acctRestored = false, nameT = 0;
+    const auth = () => { try { if (!CFG || CFG.tabIdentity || !window.supabase) return null; sb = sb || window.supabase.createClient(CFG.url, CFG.key); return sb.auth ? sb : null; } catch (e) { return null; } };
+    const setUid = u => { uid = u; try { store.setItem("fml-uid", u); } catch (e) {} };
+    async function acctLink(user) {   // first sign-in on a device claims the club it already has; later sign-ins bring the account's club here
+      const a = auth(); acct = { id: user.id, email: user.email || "" };
+      const { data: prof, error } = await a.from("fml_profiles").select("uid,name,last").eq("user_id", user.id).maybeSingle(); if (error) throw new Error(error.message);
+      if (prof) { if (prof.uid !== uid) setUid(prof.uid); if (prof.name) { name = prof.name; try { store.setItem("fml-name", name); } catch (e) {} }
+        let here = ""; try { here = store.getItem("fml-last") || ""; } catch (e) {} if (prof.last && !here) { try { store.setItem("fml-last", prof.last); } catch (e) {} acctRestored = true; } return; }
+      for (let i = 0; i < 3; i++) { const r = await a.from("fml_profiles").insert({ user_id: user.id, uid, name: (name || "").slice(0, 24) }); if (!r.error) return;
+        if (r.error.code !== "23505") throw new Error(r.error.message); setUid(Math.random().toString(36).slice(2, 10)); }   // this device's identity belongs to another account: start fresh
+    }
+    const acctSave = patch => { const a = auth(); if (a && acct) a.from("fml_profiles").update(patch).eq("user_id", acct.id).then(() => {}, () => {}); };
+    async function acctInit() { const a = auth(); if (!a) return; try { const { data } = await a.auth.getSession(); if (data && data.session) await acctLink(data.session.user); } catch (e) { acctMsg = "Could not reach your account. You can still play on this phone."; } }
+    const authErr = m => /invalid login/i.test(m) ? "Wrong email or password." : /not confirmed/i.test(m) ? "Confirm your email first: open the link we sent, then sign in." : /already registered|already exists/i.test(m) ? "That email already has an account. Sign in instead." : /password/i.test(m) && /6|short|least/i.test(m) ? "Use a password of at least 6 characters." : m;
+    async function acctAct(o) { const a = auth(); if (!a || acctBusy) return; acctBusy = true; acctMsg = "";
+      try { if (o === "signout") { await a.auth.signOut(); acct = null; setUid(Math.random().toString(36).slice(2, 10)); try { store.removeItem("fml-last"); } catch (e) {} acctMsg = "Signed out. Sign in again to get your club back."; }
+        else { const email = (document.getElementById("aemail").value || "").trim(), pw = document.getElementById("apass").value || "";
+          if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Enter a valid email address."); if (pw.length < 6) throw new Error("Use a password of at least 6 characters.");
+          const r = o === "signup" ? await a.auth.signUp({ email, password: pw }) : await a.auth.signInWithPassword({ email, password: pw }); if (r.error) throw new Error(authErr(r.error.message));
+          if (!r.data.session) { acctMsg = "Almost done: open the confirmation link we emailed you, then sign in here."; }
+          else { await acctLink(r.data.user); acctMsg = o === "signup" ? "Account created. Your club is now saved to it." : "Signed in."; } } }
+      catch (e) { acctMsg = String(e && e.message || e); } finally { acctBusy = false; } home(); }
     const now = () => Date.now() + off, hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
     // ---- transport: Supabase when configured, otherwise this browser only (tabs talk through BroadcastChannel) ----
     let lastId = 0, pullCur = 0, maxRid = 0, rb = 0, poll = 0, off = 0;                 // off: server clock minus this device's clock, so everyone shares one time
@@ -4149,7 +4182,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         chan = new BroadcastChannel("fml-" + code); chan.onmessage = e => take(e.data);
         poll = setInterval(() => settle(), 15000);      // finished matches get settled even when nothing else happens on this device
       }
-      try { store.setItem("fml-last", code); } catch (e) {}
+      try { store.setItem("fml-last", code); } catch (e) {} if (!BOT) acctSave({ last: code });
     }
     async function emit(type, data) {
       const e = Object.assign({ id: uid + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6), type, uid, at: now() }, data || {});
@@ -4385,8 +4418,14 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         <label class="fld">Your name<input type="text" id="oname" maxlength="24" value="${esc(name)}" placeholder="Your name"></label>
         <div class="menu"><button class="go" data-o="create">Create a league<small>8 clubs · you get a code to share</small></button><button data-o="create" data-size="100">Create a big league<small>100 clubs in 5 divisions, promotion and relegation</small></button></div>
         <label class="fld">Have a code?<input type="text" id="ocode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase"></label>
-        <div class="menu"><button data-o="join">Join a league</button></div>${err ? `<p class="lede" role="alert" style="color:#ff9c8a">${esc(err)}</p>` : ""}
+        <div class="menu"><button data-o="join">Join a league</button></div>${err ? `<p class="lede" role="alert" style="color:#ff9c8a">${esc(err)}</p>` : ""}${acctPanel()}
         <div class="nav"><button data-f="title">Back</button><span></span></div>`); }
+    function acctPanel() { if (!auth()) return ""; const msg = acctMsg ? `<p class="acmsg" role="status">${esc(acctMsg)}</p>` : "";
+      if (acct) return `<section class="acct" aria-label="Account"><div class="acrow"><span><b>Account</b><small>${esc(acct.email)} · your club is saved</small></span><button data-o="signout">Sign out</button></div>${msg}</section>`;
+      return `<section class="acct" aria-label="Account"><b>Account</b><small>Sign in to keep your club on any phone or computer.</small>
+        <label class="fld">Email<input type="email" id="aemail" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com"></label>
+        <label class="fld">Password<input type="password" id="apass" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></label>
+        <div class="menu two"><button class="go" data-o="signin">Sign in</button><button data-o="signup">Create account</button></div>${msg}</section>`; }
     let pickDiv = null;
     function lobby() { screen = "lobby"; ensureFixtures(); const Gw = S.seed ? world() : null, mine = myClub(), mem = Object.entries(S.members), isOwner = S.owner === uid;
       const ms = Object.values(S.matches).sort((a, b) => a.kickoff - b.kickoff), mineM = M => M.h === mine || M.a === mine;
@@ -4971,10 +5010,11 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function back() { if (!cur) return false; cur = null; sh = null; zoom = 0; document.body.classList.remove("reel", "idle"); frontEl.classList.remove("fm", "wide"); document.getElementById("readyb").style.display = document.getElementById("tob").style.display = "none"; document.body.classList.remove("online"); ME = 0; document.getElementById("ft").classList.remove("on"); document.getElementById("comm").classList.remove("on"); showHub(true); S.started && myClub() >= 0 ? overview() : lobby(); return true; }
     // ---- clicks ----
     frontEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ochat") { const tx = chatDraft.trim(); if (tx) { emit("chat", { text: tx }); chatDraft = ""; lobby(); const i = document.getElementById("ochat"); i && i.focus(); } } });
-    frontEl.addEventListener("input", e => { if (e.target.id === "ochat") chatDraft = e.target.value; if (e.target.id === "oname") { name = e.target.value; try { store.setItem("fml-name", name); } catch (x) {} } });
+    frontEl.addEventListener("input", e => { if (e.target.id === "ochat") chatDraft = e.target.value; if (e.target.id === "oname") { name = e.target.value; try { store.setItem("fml-name", name); } catch (x) {} clearTimeout(nameT); nameT = setTimeout(() => acctSave({ name: name.slice(0, 24) }), 800); } });
     frontEl.addEventListener("click", async e => { const b = e.target.closest("[data-o]"); if (!b || b.disabled) return; const o = b.dataset.o; err = ""; if (o !== "more") moreOpen = false;
       try {
         if (o === "open") return home();
+        if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
         if (o === "create" || o === "join") { const c = o === "create" ? Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("") : (document.getElementById("ocode").value || "").trim().toUpperCase();
           if (c.length < 4) { err = "Type the league code first."; return home(); } S = fresh(); await connect(c);
           if (o === "create") await emit("create", { seed: (hashStr(c) ^ Date.now()) >>> 0, size: b.dataset.size === "100" ? 100 : 8 }); else if (!S.owner) { err = "No league with that code was found."; return home(); }
@@ -5035,7 +5075,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (o === "leave") { clearInterval(timer); screen = ""; frontEl.classList.remove("fm", "wide"); try { store.removeItem("fml-last"); } catch (x) {} return title(); }
       } catch (x) { err = x.message || "Something went wrong. Try again."; screen === "lobby" ? lobby() : home(); } });
     document.getElementById("lobby").onclick = back; document.getElementById("readyb").onclick = ready; document.getElementById("tob").onclick = timeout;
-    const boot = () => { const st = new URLSearchParams(location.search).get("settle"); if (st) return settleOnly(st); const q = new URLSearchParams(location.search).get("league"); if (q) { home(); const i = document.getElementById("ocode"); if (i) i.value = q.toUpperCase(); } };
+    const boot = async () => { const st = new URLSearchParams(location.search).get("settle"); if (st) return settleOnly(st); await acctInit(); if (acctRestored && screen === "" && frontEl.querySelector("h1")) title();   /* new phone: show "Back to league" from the account */ const q = new URLSearchParams(location.search).get("league"); if (q) { home(); const i = document.getElementById("ocode"); if (i) i.value = q.toUpperCase(); } };
     return { get zoom() { return zoom; }, get alpha() { return sh && cur && cur.win ? cur.vacc || 0 : 0; }, get auth() { return cur && sh ? au() : null; }, get reel() { return reelOn; }, setReel, get holding() { return !!(cur && cur.hold); }, get side() { return cur ? cur.side : -1; }, get last() { try { return store.getItem("fml-last") || ""; } catch (x) { return ""; } }, econ, ready, timeout, settle, pump, send, back, boot, home, get on() { return !!cur; }, get state() { return S; }, get code() { return code; }, simulate, simulateAsync, _emit: emit, _pull: () => pull(), get _rebuilds() { return rebuilds; } };
   })();
   Online.boot();
