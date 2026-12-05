@@ -419,21 +419,25 @@ function createMatchV1(seed, script, opts) {
 // Deterministic maths. Browsers may round Math.sin, cos, atan2 and exp differently in the last digit (the standard allows it),
 // and one digit early in a match changes everything after it. These use only + - * / and sqrt, which every engine rounds the same way.
 const DM = (() => { const M = Math, PIO2H = 1.5707963267341256, PIO2M = 6.077100506506192e-11, PIO2L = 2.0222662487959506e-21, LN2H = 0.6931471803691238, LN2L = 1.9082149292705877e-10;
-  const pow2 = k => { let r = 1, b = k < 0 ? 0.5 : 2; k = k < 0 ? -k : k; while (k) { if (k & 1) r *= b; b *= b; k >>= 1; } return r; };
-  const sinP = r => { const z = r * r; return r + r * z * (-1 / 6 + z * (1 / 120 + z * (-1 / 5040 + z * (1 / 362880 + z * (-1 / 39916800 + z * (1 / 6227020800 + z * (-1 / 1307674368000 + z / 355687428096000))))))); };
-  const cosP = r => { const z = r * r; return 1 + z * (-0.5 + z * (1 / 24 + z * (-1 / 720 + z * (1 / 40320 + z * (-1 / 3628800 + z * (1 / 479001600 + z * (-1 / 87178291200 + z / 20922789888000))))))); };
-  const red = x => { const k = M.round(x / 1.5707963267948966); return [((x - k * PIO2H) - k * PIO2M) - k * PIO2L, ((k % 4) + 4) % 4]; };
-  const sin = x => { if (!isFinite(x)) return NaN; const [r, q] = red(x); return q === 0 ? sinP(r) : q === 1 ? cosP(r) : q === 2 ? -sinP(r) : -cosP(r); };
-  const cos = x => { if (!isFinite(x)) return NaN; const [r, q] = red(x); return q === 0 ? cosP(r) : q === 1 ? -sinP(r) : q === 2 ? -cosP(r) : sinP(r); };
+  const P2 = new Float64Array(2100); { let v = 1; for (let k = 0; k <= 1023; k++) { P2[1050 + k] = v; v *= 2; } v = 1; for (let k = 0; k <= 1040; k++) { P2[1050 - k] = v; v *= 0.5; } }   // exact powers of two
+  const S3 = -1 / 6, S5 = 1 / 120, S7 = -1 / 5040, S9 = 1 / 362880, S11 = -1 / 39916800, S13 = 1 / 6227020800, S15 = -1 / 1307674368000, S17 = 1 / 355687428096000;
+  const C2 = -0.5, C4 = 1 / 24, C6 = -1 / 720, C8 = 1 / 40320, C10 = -1 / 3628800, C12 = 1 / 479001600, C14 = -1 / 87178291200, C16 = 1 / 20922789888000;
+  const sinP = r => { const z = r * r; return r + r * z * (S3 + z * (S5 + z * (S7 + z * (S9 + z * (S11 + z * (S13 + z * (S15 + z * S17))))))); };
+  const cosP = r => { const z = r * r; return 1 + z * (C2 + z * (C4 + z * (C6 + z * (C8 + z * (C10 + z * (C12 + z * (C14 + z * C16))))))); };
+  const sin = x => { if (!(x - x === 0)) return NaN; const k = M.round(x / 1.5707963267948966), r = ((x - k * PIO2H) - k * PIO2M) - k * PIO2L, q = k & 3; return q === 0 ? sinP(r) : q === 1 ? cosP(r) : q === 2 ? -sinP(r) : -cosP(r); };
+  const cos = x => { if (!(x - x === 0)) return NaN; const k = M.round(x / 1.5707963267948966), r = ((x - k * PIO2H) - k * PIO2M) - k * PIO2L, q = k & 3; return q === 0 ? cosP(r) : q === 1 ? -sinP(r) : q === 2 ? -cosP(r) : sinP(r); };
+  const E2 = 1 / 2, E3 = 1 / 6, E4 = 1 / 24, E5 = 1 / 120, E6 = 1 / 720, E7 = 1 / 5040, E8 = 1 / 40320, E9 = 1 / 362880, E10 = 1 / 3628800, E11 = 1 / 39916800, E12 = 1 / 479001600, E13 = 1 / 6227020800;
   const exp = x => { if (x !== x) return NaN; if (x > 709.7) return Infinity; if (x < -708) return 0; const k = M.round(x / 0.6931471805599453), r = (x - k * LN2H) - k * LN2L;
-    let t = 1, sum = 1; for (let i = 1; i < 18; i++) { t = t * r / i; sum += t; } return sum * pow2(k); };
-  const atanS = z => { let m = 1; for (let i = 0; i < 3; i++) { z = z / (1 + M.sqrt(1 + z * z)); m *= 2; } const z2 = z * z; let t = z, sum = z; for (let i = 1; i < 12; i++) { t = -t * z2; sum += t / (2 * i + 1); } return m * sum; };
+    return (1 + r * (1 + r * (E2 + r * (E3 + r * (E4 + r * (E5 + r * (E6 + r * (E7 + r * (E8 + r * (E9 + r * (E10 + r * (E11 + r * (E12 + r * E13))))))))))))) * P2[1050 + k]; };
+  const A1 = -1 / 3, A2 = 1 / 5, A3 = -1 / 7, A4 = 1 / 9, A5 = -1 / 11, A6 = 1 / 13, A7 = -1 / 15, A8 = 1 / 17, A9 = -1 / 19, A10 = 1 / 21, A11 = -1 / 23, A12 = 1 / 25;
+  const atanS = z => { z = z / (1 + M.sqrt(1 + z * z)); z = z / (1 + M.sqrt(1 + z * z)); const w = z * z;   // two halvings: |z| <= tan(pi/16)
+    return 4 * (z + z * w * (A1 + w * (A2 + w * (A3 + w * (A4 + w * (A5 + w * (A6 + w * (A7 + w * (A8 + w * (A9 + w * (A10 + w * (A11 + w * A12)))))))))))); };
   const atan = z => z !== z ? NaN : z > 1 ? 1.5707963267948966 - atanS(1 / z) : z < -1 ? -1.5707963267948966 - atanS(1 / z) : atanS(z);
   const atan2 = (y, x) => { if (y !== y || x !== x) return NaN; if (x > 0) return atan(y / x); if (x < 0) return y >= 0 ? atan(y / x) + 3.141592653589793 : atan(y / x) - 3.141592653589793; return y > 0 ? 1.5707963267948966 : y < 0 ? -1.5707963267948966 : 0; };
   return { sin, cos, exp, atan2, sqrt: M.sqrt, abs: M.abs, max: M.max, min: M.min, round: M.round, floor: M.floor, ceil: M.ceil, imul: M.imul, sign: M.sign, trunc: M.trunc, PI: M.PI }; })();
 function createMatch(seed, script, opts) {
   opts = opts || {}; if (opts.engine === 1) return createMatchV1(seed, script, opts);
-  const E3 = (opts.engine || 2) >= 3; const E4 = (opts.engine || 2) >= 4, AIM = E4 ? +(opts.aim || 3.9) : 2.6, SN = E4 ? +(opts.sn || 1.15) : 0.8, XGK = E4 ? +(opts.xgk || 0.32) : 1, REACH = E4 ? +(opts.reach || 2.65) : 2.6; const Math = E4 ? DM : globalThis.Math;   // engine 4: shots less often on target, so about 2.7 goals a game   // engine 3: attributes count for more (pace, shooting, heading) and defenders are harder to rob in their own half
+  const E3 = (opts.engine || 2) >= 3; const E4 = (opts.engine || 2) >= 4, AIM = E4 ? +(opts.aim || 3.9) : 2.6, SN = E4 ? +(opts.sn || 1.15) : 0.8, XGK = E4 ? +(opts.xgk || 0.2) : 1, REACH = E4 ? +(opts.reach || 2.65) : 2.6; const Math = E4 ? DM : globalThis.Math;   // engine 4: shots less often on target, so about 2.7 goals a game   // engine 3: attributes count for more (pace, shooting, heading) and defenders are harder to rob in their own half
   const hyp = (x, y) => Math.sqrt(x * x + y * y), dist = (a, c) => hyp(a.x - c.x, a.y - c.y); const WX = { clear: [1, 1], rain: [0.8, 1.04], snow: [1.4, 1.1] }[opts.weather] || [1, 1];   // [ball rolling friction, stamina drain]
   script = (script || []).slice().sort((a, c) => a.tick - c.tick); let si = 0;
   const rand = rng(seed);

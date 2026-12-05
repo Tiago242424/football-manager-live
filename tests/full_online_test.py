@@ -27,7 +27,7 @@ async def main():
             b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width":390,"height":844}); errs=[]
             if "--server" in sys.argv: await ctx.add_init_script(MOCK); print("== server mode: every event goes through a database stand-in with 100-250 ms delay and server timestamps")
             async def page():
-                pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); return pg
+                pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: print("CONSOLE", m.text[:500], flush=True) if m.type == "error" and "track" not in m.text else None); return pg
             shift = lambda pg, ms: pg.evaluate("(ms)=>{const d=Date.now; Date.now=()=>d()+ms;}", ms)
             A=await page(); B=await page(); C=await page()
             await A.goto("http://localhost:8771/index.html"); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname","Tiago"); await A.click("[data-o=create] >> visible=true"); await A.wait_for_timeout(300)
@@ -171,6 +171,12 @@ async def main():
                 if n2>=56: break
             ok("season 2 plays out in full", n2==56, str(n2))
             if n2 != 56:
+                pm = await A.evaluate("()=>Object.values(window.__online.state.matches).filter(M=>M.season===1&&!M.result).map(M=>M.mid)")
+                for mid in pm[:4]:
+                    ka = await A.evaluate(f"()=>{{const M=window.__online.state.matches['{mid}'];return [M.kickoff,M.ready,M.sheets]}}"); kb = await B.evaluate(f"()=>{{const M=window.__online.state.matches['{mid}'];return [M.kickoff,M.ready,M.result&&M.result.score,M.result&&M.result.rid]}}")
+                    rws = await A.evaluate(f"()=>JSON.parse(localStorage.getItem('mockdb')).filter(r=>r.data.mid==='{mid}').map(r=>[r.id,r.data.type,r.data.uid,r.created_at,r.data.score||null])")
+                    print("DEBUG3", mid, "A", ka, "B", kb, "rows", rws)
+                print("DEBUG3 rebuilds", [await pg.evaluate("()=>window.__online._rebuilds") for pg in (A,B,C)])
                 for nm,pg in (("A",A),("B",B),("C",C)): print("DEBUG2", nm, await pg.evaluate("()=>JSON.stringify({on:window.__online.on, pend:Object.values(window.__online.state.matches).filter(M=>M.season===1&&!M.result).map(M=>{let er='';try{window.__online.simulate(M)}catch(x){er=String(x&&x.stack||x).slice(0,600)}return [M.mid,M.round,M.h,M.a,M.kickoff-Date.now(),M.err||'',er]})})"))
             await A.wait_for_timeout(5500); txt2 = await A.evaluate("()=>document.getElementById('front').innerText")
             ok("honours list both seasons; table restarted", "Honours" in txt2 and "season 2 over" in txt2.lower() and "Table · season 2" in txt2.replace("\u00b7","·"), txt2[txt2.find("Results"):][:60].replace("\n"," | ") + " … " + txt2[txt2.find("Honours")-5:][:120].replace("\n"," | ")); await A.screenshot(path="/tmp/t_season2.png", full_page=True)
