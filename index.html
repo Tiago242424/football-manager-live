@@ -362,6 +362,27 @@
   @media (max-width: 560px) { .front.fm .lbpick .clubs { grid-template-columns: 1fr 1fr; } }
   .front.fm.light :is(.lbshare, .lbacts .menu, .mkempty div, .lobby .ocard .menu) button:not(.go) { background: rgba(15,39,64,.06); border: .5px solid rgba(15,39,64,.16); color: var(--ink); }
   @media (max-width: 760px) { .front.fm { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; } }   /* every phone screen's last item scrolls clear of the bottom menu bar */
+  /* set pieces and plays board */
+  .front.fm .spb { margin-top: 16px; } .front.fm .spt { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .front.fm .spw { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(220px, 1fr); gap: 16px; align-items: start; }
+  .front.fm .spbd { border-radius: 16px; background: linear-gradient(#1f5a36, #17462a); padding: 6px; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18); }
+  .front.fm .spsvg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; } .front.fm .spsvg.pl { max-width: 380px; margin: 0 auto; }
+  .front.fm .spsvg.off { opacity: .55; }
+  .front.fm .sph, .front.fm .spslot { cursor: grab; } .front.fm .sph:active { cursor: grabbing; }
+  .front.fm .sph .hit, .front.fm .spslot .hit { fill: transparent; } .front.fm .sph circle:not(.hit) { fill: #fff; stroke: #0b3a21; stroke-width: .6; }
+  .front.fm .sph.ball circle:not(.hit) { fill: #ffd84a; } .front.fm .sph.on circle:not(.hit) { stroke: #ffd84a; stroke-width: 1.1; } .front.fm .sph.end circle:not(.hit) { fill: #7dd3fc; }
+  .front.fm .sph text, .front.fm .spslot text { font: 700 2.6px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; fill: #0b3a21; pointer-events: none; }
+  .front.fm .spslot circle:not(.hit) { fill: rgba(255,255,255,.22); stroke: rgba(255,255,255,.75); stroke-width: .4; } .front.fm .spslot text { fill: #fff; font-size: 1.9px; } .front.fm .spslot.used circle:not(.hit) { fill: rgba(125,211,252,.5); }
+  .front.fm .sprun { fill: none; stroke: rgba(255,255,255,.8); stroke-width: .6; stroke-dasharray: 1.6 1.2; } .front.fm .sprun.on { stroke: #7dd3fc; stroke-width: .9; }
+  .front.fm .spdel { fill: none; stroke: #ffd84a; stroke-width: .6; stroke-dasharray: .8 1.4; } .front.fm .spfrom { stroke: rgba(255,255,255,.35); stroke-width: .35; stroke-dasharray: 1 1; } .front.fm .spfrom.on { stroke: rgba(125,211,252,.8); }
+  .front.fm .spside { display: grid; gap: 10px; align-content: start; } .front.fm .spside p { margin: 0; font-size: 14px; line-height: 1.45; opacity: .85; }
+  .front.fm .sppl { display: flex; gap: 6px; flex-wrap: wrap; } .front.fm .sppl button, .front.fm .spreset { min-height: 40px; padding: 0 14px; border-radius: 12px; justify-self: start; }
+  .front.fm .sppl button.on { box-shadow: inset 0 0 0 1.5px var(--acc); font-weight: 650; }
+  @media (max-width: 760px) { .front.fm .spw { grid-template-columns: 1fr; } }
+  /* drag and drop on the team sheet */
+  .front.fm .txrow .dh { width: 22px; align-self: stretch; touch-action: none; cursor: grab; background: radial-gradient(circle, currentColor 1.2px, transparent 1.6px) 0 0 / 7px 7px; opacity: .35; margin-left: 4px; }
+  .front.fm .txc { touch-action: none; } .front.fm .dndsrc { opacity: .4; } .front.fm .dndover { box-shadow: 0 0 0 2px var(--acc) !important; }
+  .dndg { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: .95; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.45); background: rgba(20,40,32,.92); color: #fff; }
   /* manager skills */
   .front.fm .sksum { margin-left: auto; font-size: 13px; opacity: .75; font-variant-numeric: tabular-nums; }
   .front.fm .skhead { display: grid; gap: 6px; margin-bottom: 16px; } .front.fm .skhead h2, .front.fm .skhead p { margin: 0; } .front.fm .skhead p { opacity: .8; font-size: 15px; max-width: 70ch; }
@@ -806,6 +827,51 @@
   @media (max-width: 700px) { .iline aside { justify-content: center; gap: 16px; } }
 
   @media (max-width: 760px) { .front.fm.light .fmtop { color: var(--ink); } .front.fm.light .fmtop::after { color: var(--ink); } .front.fm.light .fmtop .fmgo, .front.fm .fmtop .fmgo { color: #1d1d1f !important; } }
+
+  /* ---- match controls as a control center (Demograf.IA glass): round icon modules with labels, active ones fill blue ---- */
+  body .dock.glass { gap: 4px; padding: 8px 10px; border-radius: 30px; align-items: stretch; color: #1c1c1e;
+    background: rgba(255,255,255,.62) !important; -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
+    border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(15,23,42,.06), 0 18px 44px rgba(15,23,42,.28); }
+  body .dock.glass > button { display: inline-grid !important; grid-template-rows: 38px auto; justify-items: center; align-content: start; gap: 3px; min-width: 58px; min-height: 0; padding: 0 4px 2px;
+    border: 0 !important; border-radius: 16px; background: none !important; color: #3a3a3c; font: 600 10.5px/1.15 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing: 0; box-shadow: none !important; text-transform: none; }
+  body .dock.glass > button[style*="display: none"], body .dock.glass > button[hidden] { display: none !important; }
+  body.online .dock.glass > :is(#new, #pp, [data-sp]), body.online .dock.glass > .sep, body:not(.online) .dock.glass > #lobby { display: none !important; }
+  body .dock.glass > button::before { content: ""; width: 38px; height: 38px; border-radius: 50%; background: rgba(118,118,128,.14) var(--ic) center / 19px no-repeat; transition: background-color 150ms ease, transform 120ms ease; }
+  body .dock.glass > button[aria-pressed="true"]::before, body .dock.glass > button[aria-expanded="true"]::before { background-color: #0a84ff; background-image: var(--icw); box-shadow: 0 4px 12px rgba(10,132,255,.35); }
+  body .dock.glass > button:active::before { transform: scale(.94); }
+  @media (hover: hover) and (pointer: fine) { body .dock.glass > button:hover::before { background-color: rgba(118,118,128,.24); } body .dock.glass > button[aria-pressed="true"]:hover::before { background-color: #0a7aeb; } }
+  body .dock.glass > button:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+  body .dock.glass .sep { width: 1px; align-self: stretch; margin: 6px 4px; background: rgba(60,60,67,.16); }
+  /* speed: one segmented module */
+  body .dock.glass > [data-sp] { grid-template-rows: auto; align-self: center; min-width: 44px; height: 38px; align-content: center; padding: 0 10px; border-radius: 0; background: rgba(118,118,128,.14) !important; font-size: 13px; font-variant-numeric: tabular-nums; }
+  body .dock.glass > [data-sp]::before { display: none; } body .dock.glass > [data-sp="1"] { border-radius: 19px 0 0 19px; } body .dock.glass > [data-sp="64"] { border-radius: 0 19px 19px 0; }
+  body .dock.glass > [data-sp][aria-pressed="true"] { background: #0a84ff !important; color: #fff; }
+  /* tactics: the wide tile of the center (formation and changes used) */
+  body .dock.glass > #st { grid-template-columns: 38px auto; grid-template-rows: 38px; align-items: center; column-gap: 8px; padding: 0 14px 0 4px; min-width: 0; text-align: left; font-size: 12px; align-self: center; border-radius: 22px; background: rgba(118,118,128,.1) !important; height: 46px; }
+  body .dock.glass > #st::before { background-color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  body .dock.glass > #readyb::before { background-color: #34c759; background-image: var(--icw); } body .dock.glass > #readyb { color: #1f7a38; }
+  /* mentality: same glass, segmented */
+  body .qtac.glass { background: rgba(255,255,255,.62) !important; -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7); border: 1px solid rgba(255,255,255,.7); border-radius: 22px; padding: 5px; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 14px 34px rgba(15,23,42,.24); }
+  body .qtac.glass button { color: #3a3a3c; border-radius: 17px; font: 600 13px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; min-height: 38px; } body .qtac.glass button.on { background: #0a84ff; color: #fff; box-shadow: 0 4px 12px rgba(10,132,255,.35); }
+  /* the dock is taller now: lift what sits above it */
+  @media (min-width: 900px) { body .comm { bottom: 96px; } body .comm.c2 { bottom: 158px; } body .qtac { bottom: 100px !important; } }
+  @media (max-width: 899px) { body .qtac { bottom: 98px !important; } body .advb { bottom: 102px !important; } body .comm { bottom: 150px !important; } }
+  @media (max-width: 640px) { body .dock.glass { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); } body .dock.glass.end { -webkit-mask-image: none; mask-image: none; } }
+  @media (max-width: 640px) { body .dock.glass { gap: 2px; padding: 6px 8px; border-radius: 26px; } body .dock.glass > button { min-width: 52px; font-size: 10px; } }
+  @media (prefers-reduced-transparency: reduce) { body .dock.glass, body .qtac.glass { background: #f5f5f7 !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  body .dock.glass > #pp { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='5' width='4' height='14' rx='1'/><rect x='14' y='5' width='4' height='14' rx='1'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='5' width='4' height='14' rx='1'/><rect x='14' y='5' width='4' height='14' rx='1'/></svg>"); }
+  body .dock.glass > #cam { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3z'/><path d='M16 10.5l5-3v9l-5-3'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3z'/><path d='M16 10.5l5-3v9l-5-3'/></svg>"); }
+  body .dock.glass > #disc { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='3'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='3'/></svg>"); }
+  body .dock.glass > #st { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='3' width='16' height='18' rx='2'/><path d='M4 12h16'/><circle cx='12' cy='12' r='2.5'/><path d='M9 3v3h6V3M9 21v-3h6v3'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='3' width='16' height='18' rx='2'/><path d='M4 12h16'/><circle cx='12' cy='12' r='2.5'/><path d='M9 3v3h6V3M9 21v-3h6v3'/></svg>"); }
+  body .dock.glass > #anb { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg>"); }
+  body .dock.glass > #pnl { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M9 4v16M9 10h12'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M9 4v16M9 10h12'/></svg>"); }
+  body .dock.glass > #new { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg>"); }
+  body .dock.glass > #lobby { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z'/><path d='M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z'/><path d='M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'/></svg>"); }
+  body .dock.glass > #readyb { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7'/></svg>"); }
+  body .dock.glass > #tob { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l3 2M10 2h4'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l3 2M10 2h4'/></svg>"); }
+  body .dock.glass > #reelb { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16v12H4z'/><path d='M4 10h16M4 14h16M8 6v12M16 6v12'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16v12H4z'/><path d='M4 10h16M4 14h16M8 6v12M16 6v12'/></svg>"); }
+  body .dock.glass > #mute { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9v6h4l5 4V5L8 9z'/><path d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9v6h4l5 4V5L8 9z'/><path d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/></svg>"); }
+  body .dock.glass > #talkb { --ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3a3c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h16v11H9l-5 4z'/></svg>"); --icw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h16v11H9l-5 4z'/></svg>"); }
 </style>
 </head>
 <body>
@@ -1359,6 +1425,7 @@ function createMatch(seed, script, opts) {
     if (p._ht === s.tick || (s.phase === "play" && p._ht != null && s.tick - p._ht < 5 && p._hp === s.lastTeam)) return { x: p._hx, y: p._hy };
     const h = home0(p); p._ht = s.tick; p._hp = s.lastTeam; p._hx = h.x; p._hy = h.y; return h;
   }
+  function fkPlan(team) { const c = s.teams[team], rs = s.restart; if (!c.fk || c.fk.mode === "auto" || !rs) return null; return Math.abs(goalX(team) - s.ball.x) < 36 ? c.fk : null; }   // the team's free-kick routine, for free kicks in the attacking third
   function home0(p) {
     const r = right(p.team), c = s.teams[p.team], B = s.blk ? s.blk[p.team] : blockOf(p.team), b = s.ball;
     const slot = p.id % 11, oop = !B.inPoss && c.oop && FORMATIONS[c.oop] ? FORMATIONS[c.oop][slot] : null, bfx = oop ? oop[1] : p.fx, bfy = oop ? oop[2] : p.fy;
@@ -1376,6 +1443,7 @@ function createMatch(seed, script, opts) {
       else if (rl === "dlp") fx -= 0.1 * run * (1 + 0.5 * c.mentality) + 0.02; else if (rl === "aps") fx += 0.05 * run; else if (rl === "w") { if (adv > 0.7) fy = bfy < 0.5 ? 0.08 : 0.92; }
       else if (rl === "tm") fx -= 0.03; else if (rl === "f9") fx -= 0.08; else if (rl === "poa") { fy += (0.5 - fy) * 0.6; fx += 0.02; }
       if (c.focus === 1 && g !== "DEF") fy += (fy < 0.5 ? -0.06 : 0.06); else if (c.focus === 2 && g !== "DEF") fy += (0.5 - fy) * 0.25;
+      if (c.plays) for (const pl of c.plays) if (pl.slot === slot && adv > pl.from) { const w = clamp(0.45 + (adv - pl.from) * 1.6, 0, 0.92); fx += (pl.to[0] - fx) * w; fy += (pl.to[1] - fy) * w; }   // the manager's drawn run: once the ball is past where it starts, he heads for the zone drawn on the board
     }
     let X = clamp(r ? fx : 1 - fx, 0.01, 0.99) * W;    // stay onside: nobody waits beyond the opponents' last line unless the ball is there
     if (s.line && s.line[p.team] !== null) { const d = r ? 1 : -1, lim = Math.max(s.line[p.team] * d - 0.8, b.x * d); if (X * d > lim) X = lim * d; }
@@ -1432,6 +1500,11 @@ function createMatch(seed, script, opts) {
       if (d < need) { const a = d < 0.01 ? (right(p.team) ? Math.PI : 0) : Math.atan2(t.y - b.y, t.x - b.x);
         t.x = clamp(b.x + Math.cos(a) * need, 1, W - 1); t.y = clamp(b.y + Math.sin(a) * need, 1, H - 1); }
     }
+    const fkr = rs.type === "freekick" && p.team === rs.team ? fkPlan(rs.team) : null;
+    if (fkr && fkr.mode === "cross") {                                   // runners follow the team's crossed free-kick routine
+      const runners = on(rs.team).filter(q => q.id !== rs.taker && q.role !== "GK").slice(-4), k = runners.indexOf(p);
+      if (k >= 0) { const run = fkr.runs[k], gx = goalX(rs.team), d = gx === 0 ? 1 : -1, far = b.y < CY ? 1 : -1;
+        t.x = clamp(gx + d * run[0], 1, W - 1); t.y = clamp(CY + far * run[1], 1, H - 1); } }
     if (rs.type === "corner" && p.team === rs.team) {                   // runners follow the team's corner routine
       const runners = on(rs.team).filter(q => q.id !== rs.taker && q.role !== "GK").slice(-4), k = runners.indexOf(p);
       if (k >= 0) { const run = s.teams[rs.team].corner.runs[k], gx = goalX(rs.team), d = gx === 0 ? 1 : -1, far = b.y < CY ? 1 : -1;
@@ -1475,6 +1548,9 @@ function createMatch(seed, script, opts) {
     else if (i.key === "takers") { const v = i.value || {}, n = x => clamp(x == null ? -1 : x | 0, -1, 10); c.takers = { pen: n(v.pen), fk: n(v.fk), cor: n(v.cor) }; }
     else if (i.key === "roles") c.roles = Array.isArray(i.value) ? i.value.slice(0, 11).map(x => String(x || "").slice(0, 4)) : null;
     else if (i.key === "counter" || i.key === "marking") c[i.key] = i.value ? 1 : 0;
+    else if (i.key === "fk") { const v = i.value || {}; c.fk = { mode: ["cross", "shoot", "auto"].includes(v.mode) ? v.mode : "auto", runs: (Array.isArray(v.runs) ? v.runs : DEFAULT_CORNER.runs).slice(0, 4).map(r => [clamp(+r[0] || 8, 1, 20), clamp(+r[1] || 0, -18, 18)]), aim: [clamp(+(v.aim || [])[0] || 8, 2, 18), clamp(+(v.aim || [])[1] || 0, -16, 16)] };
+      while (c.fk.runs.length < 4) c.fk.runs.push(DEFAULT_CORNER.runs[c.fk.runs.length]); }
+    else if (i.key === "plays") c.plays = (Array.isArray(i.value) ? i.value : []).slice(0, 3).map(q => ({ slot: clamp(q.slot | 0, 1, 10), from: clamp(+q.from || 0.5, 0.3, 0.9), to: [clamp(+(q.to || [])[0] || 0.8, 0.3, 0.98), clamp(+(q.to || [])[1] || 0.5, 0.03, 0.97)] }));
     else if (i.key === "corner") c.corner = { runs: i.value.runs.slice(0, 4).map(r => [clamp(+r[0], 1, 20), clamp(+r[1], -18, 18)]), aim: [clamp(+i.value.aim[0], 2, 18), clamp(+i.value.aim[1], -16, 16)] };
     else if (i.key === "sub") { c.queue.push({ out: i.value.out | 0, bench: i.value.bench | 0 }); if (s.phase === "dead") flushSubs(); }
   }
@@ -1575,10 +1651,13 @@ function createMatch(seed, script, opts) {
     s.pending = null; s.offs = null;
     if (s.shot && s.shot.live) s.shot.live = false;
     const dGoal = hyp(gx - p.x, CY - p.y);
-    const o = mode === "penalty" ? { kind: "shoot" } : mode === "corner" ? { kind: "corner" } : (pick || choose(p, mode));
+    const fkp = mode === "freekick" && s.restart && p.id === s.restart.taker ? fkPlan(team) : null;
+    const o = mode === "penalty" ? { kind: "shoot" } : mode === "corner" ? { kind: "corner" } : fkp && fkp.mode === "cross" ? { kind: "fkcross" } : fkp && fkp.mode === "shoot" && !s.restart.indirect && dGoal < 32 ? { kind: "shoot" } : (pick || choose(p, mode));
     s.forceShot = false;
     let tx, ty, power, loft = 0, noise = 0.2 * (1 - 0.6 * F(p.e.pas)) * [0.85, 1, 1.15][c.tempo] * (pressureOn(p) < 1.4 ? 1.5 : 1), best = o.q || null, shoot = o.kind === "shoot";
-    if (o.kind === "corner") { const aim = c.corner.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4; power = 22 + rand() * 3; loft = 7 + rand() * 2; noise = 0.11 * (1 - 0.5 * F(p.e.pas)); best = null; }
+    if (o.kind === "fkcross") { const aim = fkp.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4;
+      const L = hyp(tx - b.x, ty - b.y); power = clamp(12 + L * 0.45, 14, 28) + rand() * 2; loft = 6 + L * 0.06 + rand() * 1.5; noise = 0.12 * (1 - 0.5 * F(p.e.pas)); best = null; }
+    else if (o.kind === "corner") { const aim = c.corner.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4; power = 22 + rand() * 3; loft = 7 + rand() * 2; noise = 0.11 * (1 - 0.5 * F(p.e.pas)); best = null; }
     else if (o.kind === "cross") { let tgt = null, td = 1e9;
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (F(q.e.hea) * 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
@@ -2307,6 +2386,7 @@ function createMatch(seed, script, opts) {
     if (p._ht === s.tick || (s.phase === "play" && p._ht != null && s.tick - p._ht < 5 && p._hp === s.lastTeam)) return { x: p._hx, y: p._hy };
     const h = home0(p); p._ht = s.tick; p._hp = s.lastTeam; p._hx = h.x; p._hy = h.y; return h;
   }
+  function fkPlan(team) { const c = s.teams[team], rs = s.restart; if (!c.fk || c.fk.mode === "auto" || !rs) return null; return Math.abs(goalX(team) - s.ball.x) < 36 ? c.fk : null; }   // the team's free-kick routine, for free kicks in the attacking third
   function home0(p) {
     const r = right(p.team), c = s.teams[p.team], B = s.blk ? s.blk[p.team] : blockOf(p.team), b = s.ball;
     const slot = p.id % 11, oop = !B.inPoss && c.oop && FORMATIONS[c.oop] ? FORMATIONS[c.oop][slot] : null, bfx = oop ? oop[1] : p.fx, bfy = oop ? oop[2] : p.fy;
@@ -2324,6 +2404,7 @@ function createMatch(seed, script, opts) {
       else if (rl === "dlp") fx -= 0.1 * run * (1 + 0.5 * c.mentality) + 0.02; else if (rl === "aps") fx += 0.05 * run; else if (rl === "w") { if (adv > 0.7) fy = bfy < 0.5 ? 0.08 : 0.92; }
       else if (rl === "tm") fx -= 0.03; else if (rl === "f9") fx -= 0.08; else if (rl === "poa") { fy += (0.5 - fy) * 0.6; fx += 0.02; }
       if (c.focus === 1 && g !== "DEF") fy += (fy < 0.5 ? -0.06 : 0.06); else if (c.focus === 2 && g !== "DEF") fy += (0.5 - fy) * 0.25;
+      if (c.plays) for (const pl of c.plays) if (pl.slot === slot && adv > pl.from) { const w = clamp(0.45 + (adv - pl.from) * 1.6, 0, 0.92); fx += (pl.to[0] - fx) * w; fy += (pl.to[1] - fy) * w; }   // the manager's drawn run: once the ball is past where it starts, he heads for the zone drawn on the board
     }
     let X = clamp(r ? fx : 1 - fx, 0.01, 0.99) * W;    // stay onside: nobody waits beyond the opponents' last line unless the ball is there
     if (s.line && s.line[p.team] !== null) { const d = r ? 1 : -1, lim = Math.max(s.line[p.team] * d - 0.8, b.x * d); if (X * d > lim) X = lim * d; }
@@ -2380,6 +2461,11 @@ function createMatch(seed, script, opts) {
       if (d < need) { const a = d < 0.01 ? (right(p.team) ? Math.PI : 0) : Math.atan2(t.y - b.y, t.x - b.x);
         t.x = clamp(b.x + Math.cos(a) * need, 1, W - 1); t.y = clamp(b.y + Math.sin(a) * need, 1, H - 1); }
     }
+    const fkr = rs.type === "freekick" && p.team === rs.team ? fkPlan(rs.team) : null;
+    if (fkr && fkr.mode === "cross") {                                   // runners follow the team's crossed free-kick routine
+      const runners = on(rs.team).filter(q => q.id !== rs.taker && q.role !== "GK").slice(-4), k = runners.indexOf(p);
+      if (k >= 0) { const run = fkr.runs[k], gx = goalX(rs.team), d = gx === 0 ? 1 : -1, far = b.y < CY ? 1 : -1;
+        t.x = clamp(gx + d * run[0], 1, W - 1); t.y = clamp(CY + far * run[1], 1, H - 1); } }
     if (rs.type === "corner" && p.team === rs.team) {                   // runners follow the team's corner routine
       const runners = on(rs.team).filter(q => q.id !== rs.taker && q.role !== "GK").slice(-4), k = runners.indexOf(p);
       if (k >= 0) { const run = s.teams[rs.team].corner.runs[k], gx = goalX(rs.team), d = gx === 0 ? 1 : -1, far = b.y < CY ? 1 : -1;
@@ -2423,6 +2509,9 @@ function createMatch(seed, script, opts) {
     else if (i.key === "takers") { const v = i.value || {}, n = x => clamp(x == null ? -1 : x | 0, -1, 10); c.takers = { pen: n(v.pen), fk: n(v.fk), cor: n(v.cor) }; }
     else if (i.key === "roles") c.roles = Array.isArray(i.value) ? i.value.slice(0, 11).map(x => String(x || "").slice(0, 4)) : null;
     else if (i.key === "counter" || i.key === "marking") c[i.key] = i.value ? 1 : 0;
+    else if (i.key === "fk") { const v = i.value || {}; c.fk = { mode: ["cross", "shoot", "auto"].includes(v.mode) ? v.mode : "auto", runs: (Array.isArray(v.runs) ? v.runs : DEFAULT_CORNER.runs).slice(0, 4).map(r => [clamp(+r[0] || 8, 1, 20), clamp(+r[1] || 0, -18, 18)]), aim: [clamp(+(v.aim || [])[0] || 8, 2, 18), clamp(+(v.aim || [])[1] || 0, -16, 16)] };
+      while (c.fk.runs.length < 4) c.fk.runs.push(DEFAULT_CORNER.runs[c.fk.runs.length]); }
+    else if (i.key === "plays") c.plays = (Array.isArray(i.value) ? i.value : []).slice(0, 3).map(q => ({ slot: clamp(q.slot | 0, 1, 10), from: clamp(+q.from || 0.5, 0.3, 0.9), to: [clamp(+(q.to || [])[0] || 0.8, 0.3, 0.98), clamp(+(q.to || [])[1] || 0.5, 0.03, 0.97)] }));
     else if (i.key === "corner") c.corner = { runs: i.value.runs.slice(0, 4).map(r => [clamp(+r[0], 1, 20), clamp(+r[1], -18, 18)]), aim: [clamp(+i.value.aim[0], 2, 18), clamp(+i.value.aim[1], -16, 16)] };
     else if (i.key === "sub") { c.queue.push({ out: i.value.out | 0, bench: i.value.bench | 0 }); if (s.phase === "dead") flushSubs(); }
   }
@@ -2523,10 +2612,13 @@ function createMatch(seed, script, opts) {
     s.pending = null; s.offs = null;
     if (s.shot && s.shot.live) s.shot.live = false;
     const dGoal = hyp(gx - p.x, CY - p.y);
-    const o = mode === "penalty" ? { kind: "shoot" } : mode === "corner" ? { kind: "corner" } : (pick || choose(p, mode));
+    const fkp = mode === "freekick" && s.restart && p.id === s.restart.taker ? fkPlan(team) : null;
+    const o = mode === "penalty" ? { kind: "shoot" } : mode === "corner" ? { kind: "corner" } : fkp && fkp.mode === "cross" ? { kind: "fkcross" } : fkp && fkp.mode === "shoot" && !s.restart.indirect && dGoal < 32 ? { kind: "shoot" } : (pick || choose(p, mode));
     s.forceShot = false;
     let tx, ty, power, loft = 0, noise = 0.2 * (1 - 0.6 * F(p.e.pas)) * [0.85, 1, 1.15][c.tempo] * (pressureOn(p) < 1.4 ? 1.5 : 1), best = o.q || null, shoot = o.kind === "shoot";
-    if (o.kind === "corner") { const aim = c.corner.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4; power = 22 + rand() * 3; loft = 7 + rand() * 2; noise = 0.11 * (1 - 0.5 * F(p.e.pas)); best = null; }
+    if (o.kind === "fkcross") { const aim = fkp.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4;
+      const L = hyp(tx - b.x, ty - b.y); power = clamp(12 + L * 0.45, 14, 28) + rand() * 2; loft = 6 + L * 0.06 + rand() * 1.5; noise = 0.12 * (1 - 0.5 * F(p.e.pas)); best = null; }
+    else if (o.kind === "corner") { const aim = c.corner.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4; power = 22 + rand() * 3; loft = 7 + rand() * 2; noise = 0.11 * (1 - 0.5 * F(p.e.pas)); best = null; }
     else if (o.kind === "cross") { let tgt = null, td = 1e9;
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (F(q.e.hea) * 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
@@ -3399,7 +3491,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       pane.innerHTML = '<span class="lab">On the pitch: stamina and live match rating. Pick a player to take off.</span>' + mine.map(p => { const st = Math.round(p.stam * 100);
         return '<button class="pl" data-out="' + p.id + '" aria-pressed="' + (pick === p.id) + '"' + (p.off || queued.includes(p.id) ? " disabled" : "") + "><b>" + p.num + "</b><span>" + p.role + '</span><span class="bar' + (st < 55 ? " low" : "") + '" title="Stamina ' + st + '%"><i style="width:' + st + '%"></i></span><span>' +
           (p.off ? '<i class="card r" title="Sent off"></i>' : queued.includes(p.id) ? "Coming off" : (p.yellow ? '<i class="card" title="Yellow card"></i> ' : "") + '<b class="rt" title="Match rating">' + Sim.rating(m.ps[p.name || p.team + "#" + p.num], p.role).toFixed(1) + "</b>") + "</span></button>"; }).join("") +
-        '<h3>Bench · ' + c.subsLeft + " substitution" + (c.subsLeft === 1 ? "" : "s") + ' left</h3><div class="bench">' + c.bench.map((b, i) => '<button title="' + esc(b.name || "") + " · overall " + Sim.overall(b.role, b.a) + '" data-in="' + i + '"' + (b.used || pick < 0 || c.subsLeft <= c.queue.length || c.queue.some(q => q.bench === i) ? " disabled" : "") + ">" + b.role + "<br>" + Sim.overall(b.role, b.a).toFixed(0) + "</button>").join("") + "</div>" +
+        '<h3>Bench · ' + c.subsLeft + " substitution" + (c.subsLeft === 1 ? "" : "s") + ' left</h3><div class="bench">' + c.bench.map((b, i) => '<button title="' + esc(b.name || "") + " · overall " + Sim.overall(b.role, b.a) + '" data-in="' + i + '"' + (b.used || c.subsLeft <= c.queue.length || c.queue.some(q => q.bench === i) ? " disabled" : pick < 0 ? ' aria-disabled="true"' : "") + ">" + b.role + "<br>" + Sim.overall(b.role, b.a).toFixed(0) + "</button>").join("") + "</div>" +
         '<p class="note">' + (pick < 0 ? "Pick a player above, then a substitute. " : "Now pick who comes on. ") + "The change is made at the next stoppage.</p>";
     } else {
       if (!corner) corner = JSON.parse(JSON.stringify(c.corner));
@@ -3437,12 +3529,24 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     cv2.onkeydown = e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
       const cur = mark === 4 ? corner.aim : corner.runs[mark]; setMark(mark, cur[1] + d[0], cur[0] + d[1]); commitCorner(); drawBoard(); };
   }
-  pane.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return;
+  // drag a player onto a substitute (or a substitute onto a player) to make the change
+  let sdnd = null, sdndSkip = false;
+  pane.addEventListener("pointerdown", e => { const b = e.target.closest("button[data-out]:not([disabled]), button[data-in]:not([disabled])"); if (b) sdnd = { b, x: e.clientX, y: e.clientY, id: e.pointerId, g: null }; });
+  pane.addEventListener("pointermove", e => { if (!sdnd || e.pointerId !== sdnd.id) return;
+    if (!sdnd.g && Math.hypot(e.clientX - sdnd.x, e.clientY - sdnd.y) > 8) { sdnd.g = sdnd.b.cloneNode(true); sdnd.g.className += " dndg"; document.body.appendChild(sdnd.g); sdnd.b.classList.add("dndsrc"); try { sdnd.b.setPointerCapture(e.pointerId); } catch (x) {} }
+    if (sdnd.g) { e.preventDefault(); sdnd.g.style.transform = "translate(" + (e.clientX + 8) + "px," + (e.clientY - 18) + "px)"; pane.querySelectorAll(".dndover").forEach(x => x.classList.remove("dndover"));
+      const o = document.elementFromPoint(e.clientX, e.clientY), t = o && o.closest(sdnd.b.dataset.out != null ? "button[data-in]:not([disabled])" : "button[data-out]:not([disabled])"); if (t) t.classList.add("dndover"); } });
+  pane.addEventListener("pointerup", e => { if (!sdnd) return; const d = sdnd; sdnd = null; if (!d.g) return; d.g.remove(); d.b.classList.remove("dndsrc"); sdndSkip = true; setTimeout(() => { sdndSkip = false; }, 50);
+    const o = document.elementFromPoint(e.clientX, e.clientY), t = o && o.closest(d.b.dataset.out != null ? "button[data-in]:not([disabled])" : "button[data-out]:not([disabled])");
+    if (t) { const out = +(d.b.dataset.out != null ? d.b.dataset.out : t.dataset.out), bench = +(d.b.dataset.in != null ? d.b.dataset.in : t.dataset.in); cmd("sub", { out, bench }); pick = -1; }
+    render(); });
+  pane.addEventListener("pointercancel", () => { if (sdnd && sdnd.g) { sdnd.g.remove(); sdnd.b.classList.remove("dndsrc"); } sdnd = null; });
+  pane.addEventListener("click", e => { if (sdndSkip) return; const b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.id === "replay") { return; }
     else if (b.id === "creset") { corner = JSON.parse(JSON.stringify(Sim.DEFAULT_CORNER)); commitCorner(); render(); }
     else if (b.dataset.k) { const v = b.dataset.v; cmd(b.dataset.k, b.dataset.k === "formation" || b.dataset.k === "oop" ? v : +v); render(); }
     else if (b.dataset.out) { pick = pick === +b.dataset.out ? -1 : +b.dataset.out; render(); }
-    else if (b.dataset.in) { cmd("sub", { out: pick, bench: +b.dataset.in }); pick = -1; render(); }
+    else if (b.dataset.in) { if (pick < 0) return; cmd("sub", { out: pick, bench: +b.dataset.in }); pick = -1; render(); }
     else if (b.dataset.mark) { mark = +b.dataset.mark; render(); document.getElementById("board").focus(); } });
   document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", String(x === b))); render(); });
   const MAJOR = /^(goal|owngoal|yellow|red|penalty|half|full|sub)$/, commEl = document.getElementById("comm"); let commT = 0, lastComm = 0;
@@ -4266,7 +4370,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       else if (e.type === "start" && e.uid === S.owner && !S.started && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) { S.started = true; S.kickoffs = e.kickoffs; S.seasons = [{ n: 0, at: e.at, kickoffs: e.kickoffs }]; ensureFixtures(); }
       else if (e.type === "match" && e.mid && e.mid[0] === "F" && !S.matches[e.mid] && int(e.h, 0, 7) && int(e.a, 0, 7) && e.h !== e.a && clubOf(e.uid) === e.h && Number.isFinite(e.kickoff) && e.kickoff >= e.at + 5000 && e.kickoff <= e.at + 10 * 60000 && Number.isFinite(e.seed)) S.matches[e.mid] = { mid: e.mid, h: e.h, a: e.a, kickoff: e.kickoff, seed: e.seed >>> 0, round: -1, inputs: [], sheets: {}, ready: {}, timeouts: [], result: null };
       else if (e.type === "sheet") { const M = S.matches[e.mid]; if (M && e.at <= M.kickoff - 2000 && clubOf(e.uid) === (e.side ? M.a : M.h)) M.sheets[e.side] = true; }
-      else if (e.type === "input") { const M = S.matches[e.mid]; if (M && int(e.tick, 0, 4e5) && typeof e.key === "string" && ["formation", "oop", "mentality", "press", "tempo", "width", "passing", "focus", "counter", "line", "marking", "tackling", "sub", "corner", "calm", "talk"].includes(e.key) && (e.key !== "talk" || M.inputs.filter(i => i.key === "talk" && i.team === e.team).length < 2) && JSON.stringify(e.value === undefined ? null : e.value).length < 600 && M.inputs.length < 400 && clubOf(e.uid) === (e.team ? M.a : M.h)) { M.inputs.push({ tick: e.tick, team: e.team, key: e.key, value: e.value, id: e.id }); M.inputs.sort((a, b) => a.tick - b.tick || (a.id < b.id ? -1 : 1)); if (cur && cur.M === M) onInput(e); } }
+      else if (e.type === "input") { const M = S.matches[e.mid]; if (M && int(e.tick, 0, 4e5) && typeof e.key === "string" && ["formation", "oop", "mentality", "press", "tempo", "width", "passing", "focus", "counter", "line", "marking", "tackling", "sub", "corner", "fk", "plays", "calm", "talk"].includes(e.key) && (e.key !== "talk" || M.inputs.filter(i => i.key === "talk" && i.team === e.team).length < 2) && JSON.stringify(e.value === undefined ? null : e.value).length < 600 && M.inputs.length < 400 && clubOf(e.uid) === (e.team ? M.a : M.h)) { M.inputs.push({ tick: e.tick, team: e.team, key: e.key, value: e.value, id: e.id }); M.inputs.sort((a, b) => a.tick - b.tick || (a.id < b.id ? -1 : 1)); if (cur && cur.M === M) onInput(e); } }
       else if (e.type === "ready") { const M = S.matches[e.mid]; if (M && !M.result && e.at < M.kickoff - 3000 && clubOf(e.uid) === (e.side ? M.a : M.h)) { M.ready[e.side] = e.at; const hb = humanOf(M.h), ab = humanOf(M.a);
           if ((M.ready[0] || !hb) && (M.ready[1] || !ab)) M.kickoff = Math.min(M.kickoff, Math.max(M.ready[0] || 0, M.ready[1] || 0) + 10000); } }   // both ready: kick off in 10 seconds
       else if (e.type === "timeout") { const M = S.matches[e.mid]; if (M && e.at > M.kickoff && clubOf(e.uid) === (e.side ? M.a : M.h) && !M.timeouts.some(x => x.side === e.side)) { M.timeouts.push({ side: e.side, at: e.at }); M.timeouts.sort((a, b) => a.at - b.at); } }
@@ -4411,13 +4515,13 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const squadOf = (Gw, club, plan, t) => { const sk = econ(t).skills[club], pb = econ(t).prep(club), up = a => { const r = {}; for (const k in a) r[k] = Math.min(20, a[k] + (k === "sta" ? 0.4 * (sk.physio || 0) : 0.1 * (sk.coaching || 0)) + (pb[k] || 0)); return r; };
       const PP = econ(t).players, sq = orderOf(Gw, club, plan, t).map(id => PP[id]); const E = econ(t), fm = p => { const f = E.form(p.id); return { cond: Math.round(f[0] * 1000) / 1000, mor: Math.round(f[1] * 1000) / 1000 }; };
       return { players: sq.slice(0, 11).map(p => Object.assign({ num: p.num, name: p.name, a: up(p.a) }, fm(p))), bench: sq.slice(11, 16).map(p => Object.assign({ num: p.num, name: p.name, role: p.pos, a: up(p.a) }, fm(p))) }; };
-    const ENG2 = Date.UTC(2026, 11, 4, 0, 0), ENG2F = Date.UTC(2026, 11, 3, 18, 0), NEWK = ["passing", "focus", "counter", "line", "marking", "tackling", "roles", "takers"];
+    const ENG2 = Date.UTC(2026, 11, 4, 0, 0), ENG2F = Date.UTC(2026, 11, 3, 18, 0), NEWK = ["passing", "focus", "counter", "line", "marking", "tackling", "roles", "takers", "corner", "fk", "plays"];
     const ENG3 = Date.UTC(2026, 11, 4, 18, 0);   // engine 3 (attributes count for more; defenders keep the ball better) for matches that kick off from 18:00 on 4 Dec
     const ENG4 = Date.UTC(2026, 11, 5, 18, 0);   // engine 4 from 18:00 on 5 Dec: about 2.7 goals a game, and the same result on every browser (its own maths)
     const engOf = M => M.kickoff >= ENG4 ? 4 : M.kickoff >= ENG3 ? 3 : M.kickoff >= ENG2 || (M.round < 0 && M.kickoff >= ENG2F) ? 2 : 1;   // engine 2 (Top Eleven-style team play) from 4 Dec; earlier matches replay on engine 1 so their results still verify
     const tacOf = (M, t) => econ(M.kickoff - 2000).skills[t ? M.a : M.h].tactics || 0, allowed = (M, t, k) => engOf(M) === 1 ? !NEWK.includes(k) && (!["press", "tempo", "width", "oop"].includes(k) || tacOf(M, t) >= (k === "oop" ? 2 : 1)) : k !== "oop" || tacOf(M, t) >= 2;
     const optsFor = M => { const Gw = world(), sq = t => squadOf(Gw, t ? M.a : M.h, planFor(M, t), M.kickoff - 2000); return { squads: [sq(0), sq(1)], home: 0, ai: [!M.sheets[0], !M.sheets[1]], weather: ["clear", "clear", "rain", "clear", "snow"][M.seed % 5], engine: engOf(M) }; };
-    const TK = ["formation", "oop", "mentality", "press", "tempo", "width", "passing", "focus", "counter", "line", "marking", "tackling", "roles", "takers"];
+    const TK = ["formation", "oop", "mentality", "press", "tempo", "width", "passing", "focus", "counter", "line", "marking", "tackling", "roles", "takers", "corner", "fk", "plays"];
     const scriptFor = M => [0, 1].flatMap(t => { const p = planFor(M, t); return p ? TK.filter(k => p.tactic[k] != null && allowed(M, t, k)).map(k => ({ tick: 0, team: t, key: k, value: p.tactic[k] })) : []; }).concat(M.inputs.filter(i => allowed(M, i.team, i.key)).map(i => ({ tick: i.tick, team: i.team, key: i.key, value: i.value })));
     function statsOf(mm, M) { const Gw = world(), t = M.kickoff - 2000, PP = econ(t).players, out = [];
       [M.h, M.a].forEach((c, team) => { const ids = orderOf(Gw, c, planFor(M, team), t).slice(0, 16), subs = new Set(mm.events.filter(e => e.type === "sub" && e.team === team).map(e => e.name));
@@ -4563,6 +4667,35 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const mins = [...new Set(subs.map(e => Math.floor(e.t / 60)))].slice(0, 3), cnt = (a, b) => { const ev = mm.events.filter(e => e.t >= a && e.t < b), sh2 = tm => ev.filter(e => (e.type === "shot" || e.type === "header") && e.team === tm).length, gl = tm => ev.filter(e => e.type === "goal" && e.team === tm).length; return { s: [sh2(side), sh2(1 - side)], g: [gl(side), gl(1 - side)] }; };
       return `<div class="subsn"><b>What your substitutions changed</b><ul>${mins.map(tm => { const B = cnt(0, tm * 60), Af = cnt(tm * 60, mm.time + 1), share = x => (x.s[0] + 1) / (x.s[0] + x.s[1] + 2), dlt = share(Af) - share(B) + 0.25 * ((Af.g[0] - Af.g[1]) - 0);
         return `<li><b>${tm + 1}'</b> ${esc(subs.filter(e => Math.floor(e.t / 60) === tm).map(e => sn(e.name)).join(", "))} on. Before: shots ${B.s[0]}–${B.s[1]}, goals ${B.g[0]}–${B.g[1]}. After: shots ${Af.s[0]}–${Af.s[1]}, goals ${Af.g[0]}–${Af.g[1]}. ${dlt > 0.15 ? "The game tilted your way." : dlt < -0.15 ? "The game got away from you afterwards." : "Little changed."}</li>`; }).join("")}</ul></div>`; }
+    // ---- set pieces and plays board: drag the dots; saved with the team sheet and used in every match ----
+    let spTab = "corner", spSel = -1, playSel = 0;
+    const spDefaults = T => { if (!T.corner || !Array.isArray(T.corner.runs)) T.corner = JSON.parse(JSON.stringify(Sim.DEFAULT_CORNER)); if (!T.fk || !Array.isArray(T.fk.runs)) T.fk = { mode: "auto", runs: JSON.parse(JSON.stringify(Sim.DEFAULT_CORNER.runs)), aim: [8, 0] }; if (!Array.isArray(T.plays)) T.plays = []; };
+    const SPX = a => 50 + a * 2.2, SPY = d => 6 + d * 3.4;   // half pitch board: across -20..20 m, depth 0..22 m from the goal line
+    const PLX = fy => 4 + fy * 60, PLY = fx => 100 - fx * 96;  // whole pitch board, attacking upwards
+    function spSvg(T, F) { const pitch = `<rect x="2" y="2" width="96" height="78" rx="2" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".5"/><rect x="${SPX(-20.16)}" y="${SPY(0)}" width="${40.32 * 2.2}" height="${16.5 * 3.4}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".5"/><rect x="${SPX(-9.16)}" y="${SPY(0)}" width="${18.32 * 2.2}" height="${5.5 * 3.4}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".5"/><rect x="${SPX(-3.66)}" y="${SPY(0) - 3}" width="${7.32 * 2.2}" height="3" fill="rgba(255,255,255,.75)"/><circle cx="50" cy="${SPY(11)}" r=".8" fill="#fff"/>`;
+      const dot = (x, y, i, lab, cls) => `<g class="sph${spSel === i ? " on" : ""} ${cls || ""}" data-h="${i}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"><circle r="4.2" class="hit"/><circle r="2.7"/><text y="1">${lab}</text></g>`;
+      if (spTab === "plays") { const P = T.plays, slotsP = F.map(r => [r[2], r[1]]);
+        const base = `<svg class="spsvg pl" viewBox="0 0 68 104" role="img" aria-label="Team plays board: tap a player, then drag where he runs"><rect x="2" y="2" width="64" height="100" rx="2" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".5"/><path d="M2 52H66M18 2V18H50V2M18 102V86H50V102" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".5"/><circle cx="34" cy="52" r="8" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".5"/>`;
+        const ply = P.map((q, k) => { const sl = slotsP[q.slot] || [0.5, 0.5], sx = PLX(sl[0]), sy = PLY(0.18 + (sl[1] - 0.04) / 0.7 * 0.5), ex = PLX(q.to[1]), ey = PLY(q.to[0]), ly = PLY(q.from);
+          return `<line x1="4" x2="64" y1="${ly}" y2="${ly}" class="spfrom${playSel === k ? " on" : ""}"/><path d="M${sx} ${sy}Q${(sx + ex) / 2 + 6} ${(sy + ey) / 2} ${ex} ${ey}" class="sprun${playSel === k ? " on" : ""}"/>`; }).join("");
+        const chips = F.map((r, i) => i === 0 ? "" : `<g class="spslot${P.some(q => q.slot === i) ? " used" : ""}" data-slot="${i}" transform="translate(${PLX(r[2]).toFixed(2)} ${PLY(0.18 + (r[1] - 0.04) / 0.7 * 0.5).toFixed(2)})"><circle r="3.4" class="hit"/><circle r="2.4"/><text y=".9">${r[0]}</text></g>`).join("");
+        const ends = P.map((q, k) => dot(PLX(q.to[1]), PLY(q.to[0]), k, k + 1, "end")).join("");
+        return base + ply + chips + ends + `</svg>`; }
+      const R = spTab === "fk" ? T.fk : T.corner, runs = R.runs, src = spTab === "fk" ? [SPX(-12), SPY(24)] : [SPX(-20.3), SPY(0)];
+      const arrows = runs.map((r, i) => { const sx = SPX(-9 + i * 6), sy = SPY(21.5); return `<path d="M${sx} ${sy}L${SPX(r[1])} ${SPY(r[0])}" class="sprun"/>`; }).join("");
+      const del = `<path d="M${src[0]} ${src[1]}Q${(src[0] + SPX(R.aim[1])) / 2} ${Math.min(src[1], SPY(R.aim[0])) + 14} ${SPX(R.aim[1])} ${SPY(R.aim[0])}" class="spdel"/>`;
+      const off = spTab === "fk" && R.mode !== "cross";
+      return `<svg class="spsvg${off ? " off" : ""}" viewBox="0 0 100 82" role="img" aria-label="${spTab === "fk" ? "Free kick" : "Corner"} board: drag runners 1 to 4 and the ball to where the delivery goes">${pitch}${spTab === "fk" ? `<circle cx="${src[0]}" cy="${src[1]}" r="1.4" fill="#ffd84a"/>` : ""}${off ? "" : arrows + del + runs.map((r, i) => dot(SPX(r[1]), SPY(r[0]), i, i + 1)).join("") + dot(SPX(R.aim[1]), SPY(R.aim[0]), 4, "", "ball")}</svg>`; }
+    function spPanel(T, F) { spDefaults(T); const tab = (k, l) => `<button class="cl ${spTab === k ? "on" : ""}" data-o="sptab" data-k="${k}" aria-pressed="${spTab === k}">${l}</button>`;
+      const help = spTab === "corner" ? "Drag runners 1–4 to where they attack the ball, and the ball to where the corner is delivered. Mirrored for corners from the other side."
+        : spTab === "fk" ? (T.fk.mode === "cross" ? "In the attacking third the taker crosses to the ball, and runners 1–4 attack their spots." : T.fk.mode === "shoot" ? "Within shooting range the taker always goes for goal; further out the team plays it as usual." : "The players decide: shoot, cross or keep the ball, depending on the spot.")
+        : "Tap a player on the pitch to give him a run (up to 3), then drag the numbered dot to where he goes. He sets off once the ball passes the dashed line.";
+      const P = T.plays, cur = P[playSel];
+      const extra = spTab === "fk" ? `<div class="pat" role="group" aria-label="Free kicks in the attacking third">${[["auto", "Players decide"], ["cross", "Cross it in"], ["shoot", "Shoot"]].map(([v, l]) => `<button data-o="spfk" data-v="${v}" aria-pressed="${T.fk.mode === v}">${l}</button>`).join("")}</div>`
+        : spTab === "plays" ? (P.length ? `<div class="sppl">${P.map((q, k) => `<button class="${playSel === k ? "on" : ""}" data-o="spplay" data-k="${k}" aria-pressed="${playSel === k}">${k + 1}. ${F[q.slot][0]} run</button>`).join("")}</div>${cur ? `<div class="pat" role="group" aria-label="When the run starts">${[[0.45, "Early"], [0.55, "Mid"], [0.7, "Late"]].map(([v, l]) => `<button data-o="spfrom" data-v="${v}" aria-pressed="${Math.abs(cur.from - v) < 0.01}">Starts ${l.toLowerCase()}</button>`).join("")}<button data-o="spdel">Remove run ${playSel + 1}</button></div>` : ""}` : "")
+        : `<button class="spreset" data-o="spreset">Reset to default</button>`;
+      return `<section class="glassD p spb"><h3>Set pieces &amp; plays <span>›</span></h3><div class="spt">${tab("corner", "Corners")}${tab("fk", "Free kicks")}${tab("plays", "Team plays (" + P.length + "/3)")}</div>
+        <div class="spw"><div class="spbd" data-sp="1">${spSvg(T, F)}</div><div class="spside"><p>${help}</p>${extra}${spTab === "fk" && T.fk.mode === "cross" ? `<button class="spreset" data-o="spreset">Reset runners</button>` : ""}</div></div></section>`; }
     function sheet() { screen = "sheet"; clearInterval(timer); const Gw = world(), club = myClub(), last = (S.plans[club] || []).slice(-1)[0], t = now(), ec = econ(t);
       if (!draft) draft = { order: orderOf(Gw, club, last), tactic: Object.assign({ formation: "4-3-3", oop: "", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1 }, last ? JSON.parse(JSON.stringify(last.tactic)) : {}) };
       const T = draft.tactic, tac = ec.skills[club].tactics || 0, F = Sim.FORMATIONS[T.formation], slots = F.map(r => r[0]), PP = ec.players; if (!Array.isArray(T.roles) || T.roles.length !== 11) T.roles = Array(11).fill(""); if (!T.takers) T.takers = { pen: -1, fk: -1, cor: -1 };
@@ -4577,14 +4710,15 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         return `<section class="glassD p txrole"><h3>#${p.num} ${esc(p.name)} <span>›</span><em>${slots[roleI]} · role</em></h3><div class="txr"><div class="txro">${set.map(x => `<button data-o="roleset" data-v="${x[0]}" aria-pressed="${x[0] === T.roles[roleI]}"><b>${x[1]} <em class="fit">fit ${fitOf(p, slots[roleI], x[0]).toFixed(1)}</em></b><small>${x[2]}</small></button>`).join("")}${slots[roleI] === "GK" ? "" : `<div class="txtk"><span class="mini">He takes</span>${[["pen", "Penalties"], ["fk", "Free kicks"], ["cor", "Corners"]].map(([k, l]) => `<button data-o="taker" data-k="${k}" aria-pressed="${T.takers[k] === roleI}">${l}</button>`).join("")}</div>`}</div>
           <svg viewBox="0 0 68 105" class="txmini" role="img" aria-label="Where this role moves"><rect x="1" y="1" width="66" height="103" rx="2" fill="#17402a" stroke="rgba(255,255,255,.5)" stroke-width=".6"/><path d="M1 52.5H67M13.84 1V17.5H54.16V1M13.84 104V87.5H54.16V104" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".6"/><circle cx="34" cy="52.5" r="9.15" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".6"/>${ax || ay ? `<line x1="${x0}" y1="${y0}" x2="${x0 + ax}" y2="${y0 + ay}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x0 + ax}" cy="${y0 + ay}" r="2.4" fill="none" stroke="#fff" stroke-width="1.2"/>` : `<circle cx="${x0}" cy="${y0}" r="6" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`}<circle cx="${x0}" cy="${y0}" r="3" fill="#4ade80"/></svg></div></section>`; })() : `<p class="mini" style="margin:8px 2px">Tap a player on the left board to choose his role.</p>`;
       const row = (id, i) => { const p = PP[id], [c, m] = ec.form(id), mo = moodOf(m), slot = i < 11 ? slots[i] : i < 16 ? "SUB" : "RES", o = CR.R(i < 11 ? CR.ovrIn(p, slots[i]) : CR.ovr(p));
-        return `${i === 0 ? `<div class="txh">Starting eleven</div>` : i === 11 ? `<div class="txh">Substitutes</div>` : i === 16 ? `<div class="txh">Not in the squad</div>` : ""}<button class="txrow${pickI === i ? " me" : ""}" data-o="swap" data-i="${i}" aria-pressed="${pickI === i}"><b class="posb g${Sim.group(slot === "SUB" || slot === "RES" ? p.pos : slot)}">${slot === "SUB" || slot === "RES" ? p.pos : slot}</b><span class="fn">${p.num} ${esc(p.name)}${sttOf(ec, id)}${pickI === i ? " <em>tap another to swap</em>" : ""}</span><span class="ag">${p.age}</span><b class="ov ${tierOf(o)}">${o}</b><span class="cbar" title="Condition ${Math.round(c * 100)}%"><i style="width:${Math.round(c * 100)}%;background:${condCol(c)}"></i></span><span class="mo" title="Morale: ${mo[0]}">${mo[1]}</span></button>`; };
+        return `${i === 0 ? `<div class="txh">Starting eleven</div>` : i === 11 ? `<div class="txh">Substitutes</div>` : i === 16 ? `<div class="txh">Not in the squad</div>` : ""}<button class="txrow${pickI === i ? " me" : ""}" data-o="swap" data-i="${i}" aria-pressed="${pickI === i}"><b class="posb g${Sim.group(slot === "SUB" || slot === "RES" ? p.pos : slot)}">${slot === "SUB" || slot === "RES" ? p.pos : slot}</b><span class="fn">${p.num} ${esc(p.name)}${sttOf(ec, id)}${pickI === i ? " <em>tap another to swap</em>" : ""}</span><span class="ag">${p.age}</span><b class="ov ${tierOf(o)}">${o}</b><span class="cbar" title="Condition ${Math.round(c * 100)}%"><i style="width:${Math.round(c * 100)}%;background:${condCol(c)}"></i></span><span class="mo" title="Morale: ${mo[0]}">${mo[1]}</span><span class="dh" aria-hidden="true"></span></button>`; };
       ofront("sheet", `<div class="fmsub"><span class="fmclub">Tactics</span><b class="cl on">Team sheet</b><button class="cl" data-o="dynamics">Dynamics</button><span class="fill"></span><span class="cl">First eleven <b style="color:#4ade80">${CR.R(xiOvr)}</b></span><button class="cl go" data-o="savesheet">Save</button></div>
         ${(() => { const R = tacRate(T, slots, PP, draft.order), bf = roleI >= 0 ? draft.order.map(id => PP[id]).filter(q => q && !ec.out(q.id) && Sim.group(q.pos) === Sim.group(slots[roleI])).sort((a, b) => fitOf(b, slots[roleI], T.roles[roleI]) - fitOf(a, slots[roleI], T.roles[roleI]))[0] : null;
           return `<section class="glassD p tacr"><div class="tn ${R.score >= 66 ? "g" : R.score >= 52 ? "o" : "b"}"><b>${R.score || "–"}</b><small>${R.label}</small></div><div class="tb"><strong>Tactic rating</strong>${R.notes.map(x => `<p class="${x[0] === "+" ? "tpos" : "tneg"}">${esc(x[1])}</p>`).join("")}${bf ? `<p>Best fit in the squad for the selected role: <b>${esc(bf.name)}</b> (${fitOf(bf, slots[roleI], T.roles[roleI]).toFixed(1)}).</p>` : ""}</div></section>`; })()}
         <section class="glassD p txtop"><div><span class="mini">Mentality</span>${seg("mentality", [-2, -1, 0, 1, 2], ["Hard def.", "Defensive", "Balanced", "Attacking", "All-out"])}</div><div><span class="mini">Tackling</span>${seg("tackling", [0, 1, 2], ["Careful", "Normal", "Hard"])}</div><div><span class="mini">Pick for me</span><div class="pat"><button data-o="autoxi" data-m="best">Best 11</button><button data-o="autoxi" data-m="rested">Rested 11</button><button data-o="autoxi" data-m="young">Young 11</button></div></div></section>
         <div class="txg"><section class="glassD p"><h3>With the ball <span>›</span></h3>${seg("formation", Object.keys(Sim.FORMATIONS), Object.keys(Sim.FORMATIONS))}${board(F, true)}${rolePanel}<span class="mini">Passing</span>${seg("passing", [0, 1, 2], ["Short", "Mixed", "Long"])}<span class="mini">Focus passing</span>${seg("focus", [0, 1, 2, 3, 4], ["Mixed", "Flanks", "Middle", "Left", "Right"])}<span class="mini">Tempo</span>${seg("tempo", [0, 1, 2], ["Patient", "Normal", "Fast"])}<span class="mini">Width</span>${seg("width", [0, 1, 2], ["Narrow", "Normal", "Wide"])}<span class="mini">Counter-attacks</span>${seg("counter", [0, 1], ["Off", "On"])}</section>
           <section class="glassD p"><h3>Without the ball <span>›</span></h3>${seg("oop", [""].concat(Object.keys(Sim.FORMATIONS)), ["Same"].concat(Object.keys(Sim.FORMATIONS)), tac < 2)}${board(oopF, false)}${tac < 2 ? `<p class="mini">A different shape without the ball unlocks with Tactics level 2.</p>` : ""}<span class="mini">Pressing</span>${seg("press", [0, 1, 2], ["Low", "Medium", "High"])}<span class="mini">Defensive line</span>${seg("line", [0, 1, 2], ["Deep", "Normal", "High"])}<span class="mini">Marking</span>${seg("marking", [0, 1], ["Zonal", "Man-to-man"])}</section>
-          <section class="glassD p txsq"><h3>Squad <span>›</span><em>tap two players to swap</em></h3>${draft.order.map(row).join("")}</section></div>
+          <section class="glassD p txsq"><h3>Squad <span>›</span><em>drag a player onto another, or tap two, to swap</em></h3>${draft.order.map(row).join("")}</section></div>
+        ${spPanel(T, F)}
         <div class="nav" style="margin-top:12px"><button data-o="lobby">Back</button><button class="go" data-o="savesheet">Save team sheet</button></div><p class="mini" style="margin:10px 2px 80px">This line-up, these roles and these instructions are used for every match from now on, also when you can't be there. Roles and the new instructions apply to matches from 4 December. Changes count for matches that kick off more than a few seconds from now.</p>`, true); }
     // ---- transfer market ----
     let mtab = "auctions", chatDraft = "";
@@ -5074,7 +5208,37 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     // ---- clicks ----
     frontEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ochat") { const tx = chatDraft.trim(); if (tx) { emit("chat", { text: tx }); chatDraft = ""; lobby(); const i = document.getElementById("ochat"); i && i.focus(); } } });
     frontEl.addEventListener("input", e => { if (e.target.id === "ochat") chatDraft = e.target.value; if (e.target.id === "oname") { name = e.target.value; try { store.setItem("fml-name", name); } catch (x) {} clearTimeout(nameT); nameT = setTimeout(() => acctSave({ name: name.slice(0, 24) }), 800); } });
-    frontEl.addEventListener("click", async e => { const b = e.target.closest("[data-o]"); if (!b || b.disabled) return; const o = b.dataset.o; err = ""; if (o !== "more") moreOpen = false;
+    // drag: dots on the set-piece board, and players on the team sheet (any row or pitch chip; on touch, the grip on the right of a row)
+    const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    let spDrag = null, dnd = null, dndSuppress = false;
+    frontEl.addEventListener("pointerdown", e => { if (screen !== "sheet" || !draft) return; const T = draft.tactic;
+      const svg = e.target.closest(".spsvg");
+      if (svg) { spDefaults(T); const h = e.target.closest("[data-h]"), sl = e.target.closest("[data-slot]");
+        if (sl && spTab === "plays") { const i = +sl.dataset.slot, k = T.plays.findIndex(q => q.slot === i), F = Sim.FORMATIONS[T.formation] || Sim.FORMATIONS["4-3-3"];
+          if (k >= 0) playSel = k; else if (T.plays.length < 3) { const r = F[i]; T.plays.push({ slot: i, from: 0.55, to: [cl(0.18 + (r[1] - 0.04) / 0.7 * 0.5 + 0.28, 0.3, 0.95), r[2]] }); playSel = T.plays.length - 1; }
+          const y = frontEl.scrollTop; sheet(); frontEl.scrollTop = y; e.preventDefault(); return; }
+        if (h) { spDrag = { i: +h.dataset.h, id: e.pointerId }; spSel = spDrag.i; if (spTab === "plays") playSel = spDrag.i; try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); }
+        return; }
+      const it = e.target.closest(".txrow[data-i], .txc[data-i]"); if (!it) return;
+      if (e.pointerType !== "mouse" && !e.target.closest(".dh, .txc")) return;
+      dnd = { i: +it.dataset.i, x: e.clientX, y: e.clientY, el: it, ghost: null, id: e.pointerId }; });
+    frontEl.addEventListener("pointermove", e => {
+      if (spDrag && e.pointerId === spDrag.id) { const svg = frontEl.querySelector(".spsvg"), host = frontEl.querySelector("[data-sp]"); if (!svg || !host) return; const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, ux = (e.clientX - r.left) / r.width * vb.width, uy = (e.clientY - r.top) / r.height * vb.height, T = draft.tactic;
+        if (spTab === "plays") { const q = T.plays[spDrag.i]; if (q) q.to = [cl(Math.round((100 - uy) / 96 * 100) / 100, 0.3, 0.98), cl(Math.round((ux - 4) / 60 * 100) / 100, 0.03, 0.97)]; }
+        else { const R = spTab === "fk" ? T.fk : T.corner, across = Math.round((ux - 50) / 2.2 * 2) / 2, deep = Math.round((uy - 6) / 3.4 * 2) / 2;
+          if (spDrag.i === 4) R.aim = [cl(deep, 2, 18), cl(across, -16, 16)]; else R.runs[spDrag.i] = [cl(deep, 1, 20), cl(across, -18, 18)]; }
+        host.innerHTML = spSvg(T, Sim.FORMATIONS[T.formation] || Sim.FORMATIONS["4-3-3"]); e.preventDefault(); return; }
+      if (dnd && e.pointerId === dnd.id) {
+        if (!dnd.ghost && Math.hypot(e.clientX - dnd.x, e.clientY - dnd.y) > 8) { dnd.ghost = dnd.el.cloneNode(true); dnd.ghost.classList.add("dndg"); dnd.ghost.removeAttribute("data-o"); dnd.ghost.style.width = Math.min(360, dnd.el.offsetWidth) + "px"; document.body.appendChild(dnd.ghost); dnd.el.classList.add("dndsrc"); try { dnd.el.setPointerCapture(e.pointerId); } catch (x) {} }
+        if (dnd.ghost) { dnd.ghost.style.transform = `translate(${e.clientX + 8}px, ${e.clientY - 18}px)`; const fr = frontEl.getBoundingClientRect(); if (e.clientY < fr.top + 90) frontEl.scrollTop -= 14; else if (e.clientY > fr.bottom - 110) frontEl.scrollTop += 14;   /* near the edge: scroll the list */ frontEl.querySelectorAll(".dndover").forEach(x => x.classList.remove("dndover"));
+          const over = document.elementFromPoint(e.clientX, e.clientY), tg = over && over.closest(".txrow[data-i], .txc[data-i]"); if (tg && tg !== dnd.el) tg.classList.add("dndover"); e.preventDefault(); } } });
+    const dndEnd = e => { if (spDrag) { spDrag = null; return; } if (!dnd) return; const d = dnd; dnd = null; if (!d.ghost) return;
+      d.ghost.remove(); d.ghost = null; const over = document.elementFromPoint(e.clientX, e.clientY), tg = over && over.closest(".txrow[data-i], .txc[data-i]"); dndSuppress = true; setTimeout(() => { dndSuppress = false; }, 50);
+      if (tg && +tg.dataset.i !== d.i) { const j = +tg.dataset.i, a = draft.order[d.i]; draft.order[d.i] = draft.order[j]; draft.order[j] = a; pickI = -1; }
+      const y = frontEl.scrollTop; sheet(); frontEl.scrollTop = y; };
+    frontEl.addEventListener("pointerup", dndEnd);
+    frontEl.addEventListener("pointercancel", () => { if (dnd && dnd.ghost) { dnd.ghost.remove(); dnd.el.classList.remove("dndsrc"); } dnd = null; spDrag = null; });
+    frontEl.addEventListener("click", async e => { if (dndSuppress) { e.stopPropagation(); return; } const b = e.target.closest("[data-o]"); if (!b || b.disabled) return; const o = b.dataset.o; err = ""; if (o !== "more") moreOpen = false;
       try {
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
@@ -5132,6 +5296,11 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           for (const r of sl) { let bi = 0; for (let k = 1; k < pool.length; k++) if (sc(PP[pool[k]], r) > sc(PP[pool[bi]], r)) bi = k; xi.push(pool.splice(bi, 1)[0]); }
           pool.sort((x, y2) => sc(PP[y2], PP[y2].pos) - sc(PP[x], PP[x].pos)); const gk = pool.findIndex(id => PP[id].pos === "GK"); if (gk > 0) pool.unshift(pool.splice(gk, 1)[0]);
           draft.order = xi.concat(pool); pickI = -1; const y = frontEl.scrollTop; sheet(); frontEl.scrollTop = y; return; }
+        if (o === "sptab" || o === "spfk" || o === "spplay" || o === "spfrom" || o === "spdel" || o === "spreset") { const T = draft.tactic, y = frontEl.scrollTop; spDefaults(T);
+          if (o === "sptab") { spTab = b.dataset.k; spSel = -1; } if (o === "spfk") T.fk.mode = b.dataset.v; if (o === "spplay") playSel = +b.dataset.k;
+          if (o === "spfrom" && T.plays[playSel]) T.plays[playSel].from = +b.dataset.v; if (o === "spdel") { T.plays.splice(playSel, 1); playSel = Math.max(0, playSel - 1); }
+          if (o === "spreset") { if (spTab === "corner") T.corner = JSON.parse(JSON.stringify(Sim.DEFAULT_CORNER)); else T.fk = { mode: T.fk.mode, runs: JSON.parse(JSON.stringify(Sim.DEFAULT_CORNER.runs)), aim: [8, 0] }; }
+          sheet(); frontEl.scrollTop = y; return; }
         if (o === "swap") { const i = +b.dataset.i; if (pickI < 0) pickI = i; else { const t = draft.order[pickI]; draft.order[pickI] = draft.order[i]; draft.order[i] = t; pickI = -1; } const y = frontEl.scrollTop; sheet(); frontEl.scrollTop = y; return; }
         if (o === "savesheet") { await emit("plan", { club: myClub(), order: draft.order, tactic: draft.tactic }); note("Team sheet saved."); return lobby(); }
         if (o === "cal") {   // every remaining kickoff this season as calendar events, each with a reminder 15 minutes before
@@ -5405,5 +5574,6 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   window.__fm = { setLook, get cam3d() { return cam3d; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click() };
 })();
 </script>
+<script>(() => { const d = document.querySelector(".dock"); if (!d) return; const f = () => d.classList.toggle("end", d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); d.addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); setTimeout(f, 500); })();   /* phone: fade the bar's edge only while more buttons are off to the right */</script>
 </body>
 </html>

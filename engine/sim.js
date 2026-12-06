@@ -495,6 +495,7 @@ function createMatch(seed, script, opts) {
     if (p._ht === s.tick || (s.phase === "play" && p._ht != null && s.tick - p._ht < 5 && p._hp === s.lastTeam)) return { x: p._hx, y: p._hy };
     const h = home0(p); p._ht = s.tick; p._hp = s.lastTeam; p._hx = h.x; p._hy = h.y; return h;
   }
+  function fkPlan(team) { const c = s.teams[team], rs = s.restart; if (!c.fk || c.fk.mode === "auto" || !rs) return null; return Math.abs(goalX(team) - s.ball.x) < 36 ? c.fk : null; }   // the team's free-kick routine, for free kicks in the attacking third
   function home0(p) {
     const r = right(p.team), c = s.teams[p.team], B = s.blk ? s.blk[p.team] : blockOf(p.team), b = s.ball;
     const slot = p.id % 11, oop = !B.inPoss && c.oop && FORMATIONS[c.oop] ? FORMATIONS[c.oop][slot] : null, bfx = oop ? oop[1] : p.fx, bfy = oop ? oop[2] : p.fy;
@@ -512,6 +513,7 @@ function createMatch(seed, script, opts) {
       else if (rl === "dlp") fx -= 0.1 * run * (1 + 0.5 * c.mentality) + 0.02; else if (rl === "aps") fx += 0.05 * run; else if (rl === "w") { if (adv > 0.7) fy = bfy < 0.5 ? 0.08 : 0.92; }
       else if (rl === "tm") fx -= 0.03; else if (rl === "f9") fx -= 0.08; else if (rl === "poa") { fy += (0.5 - fy) * 0.6; fx += 0.02; }
       if (c.focus === 1 && g !== "DEF") fy += (fy < 0.5 ? -0.06 : 0.06); else if (c.focus === 2 && g !== "DEF") fy += (0.5 - fy) * 0.25;
+      if (c.plays) for (const pl of c.plays) if (pl.slot === slot && adv > pl.from) { const w = clamp(0.45 + (adv - pl.from) * 1.6, 0, 0.92); fx += (pl.to[0] - fx) * w; fy += (pl.to[1] - fy) * w; }   // the manager's drawn run: once the ball is past where it starts, he heads for the zone drawn on the board
     }
     let X = clamp(r ? fx : 1 - fx, 0.01, 0.99) * W;    // stay onside: nobody waits beyond the opponents' last line unless the ball is there
     if (s.line && s.line[p.team] !== null) { const d = r ? 1 : -1, lim = Math.max(s.line[p.team] * d - 0.8, b.x * d); if (X * d > lim) X = lim * d; }
@@ -568,6 +570,11 @@ function createMatch(seed, script, opts) {
       if (d < need) { const a = d < 0.01 ? (right(p.team) ? Math.PI : 0) : Math.atan2(t.y - b.y, t.x - b.x);
         t.x = clamp(b.x + Math.cos(a) * need, 1, W - 1); t.y = clamp(b.y + Math.sin(a) * need, 1, H - 1); }
     }
+    const fkr = rs.type === "freekick" && p.team === rs.team ? fkPlan(rs.team) : null;
+    if (fkr && fkr.mode === "cross") {                                   // runners follow the team's crossed free-kick routine
+      const runners = on(rs.team).filter(q => q.id !== rs.taker && q.role !== "GK").slice(-4), k = runners.indexOf(p);
+      if (k >= 0) { const run = fkr.runs[k], gx = goalX(rs.team), d = gx === 0 ? 1 : -1, far = b.y < CY ? 1 : -1;
+        t.x = clamp(gx + d * run[0], 1, W - 1); t.y = clamp(CY + far * run[1], 1, H - 1); } }
     if (rs.type === "corner" && p.team === rs.team) {                   // runners follow the team's corner routine
       const runners = on(rs.team).filter(q => q.id !== rs.taker && q.role !== "GK").slice(-4), k = runners.indexOf(p);
       if (k >= 0) { const run = s.teams[rs.team].corner.runs[k], gx = goalX(rs.team), d = gx === 0 ? 1 : -1, far = b.y < CY ? 1 : -1;
@@ -611,6 +618,9 @@ function createMatch(seed, script, opts) {
     else if (i.key === "takers") { const v = i.value || {}, n = x => clamp(x == null ? -1 : x | 0, -1, 10); c.takers = { pen: n(v.pen), fk: n(v.fk), cor: n(v.cor) }; }
     else if (i.key === "roles") c.roles = Array.isArray(i.value) ? i.value.slice(0, 11).map(x => String(x || "").slice(0, 4)) : null;
     else if (i.key === "counter" || i.key === "marking") c[i.key] = i.value ? 1 : 0;
+    else if (i.key === "fk") { const v = i.value || {}; c.fk = { mode: ["cross", "shoot", "auto"].includes(v.mode) ? v.mode : "auto", runs: (Array.isArray(v.runs) ? v.runs : DEFAULT_CORNER.runs).slice(0, 4).map(r => [clamp(+r[0] || 8, 1, 20), clamp(+r[1] || 0, -18, 18)]), aim: [clamp(+(v.aim || [])[0] || 8, 2, 18), clamp(+(v.aim || [])[1] || 0, -16, 16)] };
+      while (c.fk.runs.length < 4) c.fk.runs.push(DEFAULT_CORNER.runs[c.fk.runs.length]); }
+    else if (i.key === "plays") c.plays = (Array.isArray(i.value) ? i.value : []).slice(0, 3).map(q => ({ slot: clamp(q.slot | 0, 1, 10), from: clamp(+q.from || 0.5, 0.3, 0.9), to: [clamp(+(q.to || [])[0] || 0.8, 0.3, 0.98), clamp(+(q.to || [])[1] || 0.5, 0.03, 0.97)] }));
     else if (i.key === "corner") c.corner = { runs: i.value.runs.slice(0, 4).map(r => [clamp(+r[0], 1, 20), clamp(+r[1], -18, 18)]), aim: [clamp(+i.value.aim[0], 2, 18), clamp(+i.value.aim[1], -16, 16)] };
     else if (i.key === "sub") { c.queue.push({ out: i.value.out | 0, bench: i.value.bench | 0 }); if (s.phase === "dead") flushSubs(); }
   }
@@ -711,10 +721,13 @@ function createMatch(seed, script, opts) {
     s.pending = null; s.offs = null;
     if (s.shot && s.shot.live) s.shot.live = false;
     const dGoal = hyp(gx - p.x, CY - p.y);
-    const o = mode === "penalty" ? { kind: "shoot" } : mode === "corner" ? { kind: "corner" } : (pick || choose(p, mode));
+    const fkp = mode === "freekick" && s.restart && p.id === s.restart.taker ? fkPlan(team) : null;
+    const o = mode === "penalty" ? { kind: "shoot" } : mode === "corner" ? { kind: "corner" } : fkp && fkp.mode === "cross" ? { kind: "fkcross" } : fkp && fkp.mode === "shoot" && !s.restart.indirect && dGoal < 32 ? { kind: "shoot" } : (pick || choose(p, mode));
     s.forceShot = false;
     let tx, ty, power, loft = 0, noise = 0.2 * (1 - 0.6 * F(p.e.pas)) * [0.85, 1, 1.15][c.tempo] * (pressureOn(p) < 1.4 ? 1.5 : 1), best = o.q || null, shoot = o.kind === "shoot";
-    if (o.kind === "corner") { const aim = c.corner.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4; power = 22 + rand() * 3; loft = 7 + rand() * 2; noise = 0.11 * (1 - 0.5 * F(p.e.pas)); best = null; }
+    if (o.kind === "fkcross") { const aim = fkp.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4;
+      const L = hyp(tx - b.x, ty - b.y); power = clamp(12 + L * 0.45, 14, 28) + rand() * 2; loft = 6 + L * 0.06 + rand() * 1.5; noise = 0.12 * (1 - 0.5 * F(p.e.pas)); best = null; }
+    else if (o.kind === "corner") { const aim = c.corner.aim; tx = gx - d * (aim[0] + (rand() - 0.5) * 3); ty = CY + (b.y < CY ? 1 : -1) * aim[1] + (rand() - 0.5) * 4; power = 22 + rand() * 3; loft = 7 + rand() * 2; noise = 0.11 * (1 - 0.5 * F(p.e.pas)); best = null; }
     else if (o.kind === "cross") { let tgt = null, td = 1e9;
       for (const q of on(team)) { if (q === p) continue; const inBox = Math.abs(q.x - gx) < 17 && Math.abs(q.y - CY) < 16; const v = hyp(q.x - (gx - d * 9), q.y - CY) - (F(q.e.hea) * 10) * 0.4 + rand() * 4; if (inBox && v < td) { td = v; tgt = q; } }
       tx = tgt ? tgt.x + tgt.vx * 0.6 : gx - d * (6 + rand() * 6); ty = tgt ? tgt.y + tgt.vy * 0.6 : CY + (rand() - 0.5) * 10;
