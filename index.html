@@ -6,6 +6,13 @@
 <title>Football manager</title>
 <meta name="description" content="Run a football club with your friends: live matches every evening at 19:00, wage auctions, manager skills.">
 <meta name="theme-color" content="#0c1a14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Football">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@500;600;700&family=Bitter:wght@600;700&display=swap">
 <meta property="og:title" content="Football manager">
 <meta property="og:description" content="A friends' league with live matches every evening at 19:00.">
@@ -4487,7 +4494,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const showDiv = BIG() ? (pickDiv != null ? pickDiv : mine >= 0 ? divOf(0, mine) : 0) : 0, divTabs = BIG() ? `<div class="pat divtabs" role="group" aria-label="Division">${DIVN.map((d, k) => `<button data-o="pickdiv" data-d="${k}" aria-pressed="${k === showDiv}">${d}</button>`).join("")}</div>` : "";
       const clubs = Gw ? Gw.clubs.map((c, i) => { if (BIG() && divOf(0, i) !== showDiv) return ""; const u = humanOf(i); return `<button class="club card" data-o="pick" data-i="${i}" aria-pressed="${mine === i}" ${u && u !== uid || S.started ? "disabled" : ""}><b>${esc(c.name)}</b><span class="mini">${u ? esc(S.members[u].name) : "AI manager"} · rating ${CR.R(CR.teamOvr(Gw, i))}</span></button>`; }).join("") : "";
       const others = mem.filter(([u, x]) => u !== uid && x.club >= 0);
-      ofront("lobby", `<div class="lobby"><section class="glassD p lbhead"><div class="lbcode"><span class="eyebrow">${BIG() ? "Big league" : "League"} code</span><b>${esc(code)}</b></div><div class="lbshare">${navigator.share ? `<button class="go" data-o="share">Invite friends</button>` : ""}<button data-o="copy">Copy invite link</button></div>
+      ofront("lobby", `<div class="lobby"><section class="glassD p lbhead"><div class="lbcode"><span class="eyebrow">${BIG() ? "Big league" : "League"} code</span><b>${esc(code)}</b></div><div class="lbshare">${navigator.share ? `<button class="go" data-o="share">Invite friends</button>` : ""}${S.started ? `<button data-o="cal">Add matches to calendar</button>` : ""}<button data-o="copy">Copy invite link</button></div>
         <p class="lbmem"><span>${mem.length} manager${mem.length === 1 ? "" : "s"}</span>${mem.map(([u, x]) => `<i${u === uid ? ' class="me"' : ""}>${esc(x.name)}${u === S.owner ? " · commissioner" : ""}</i>`).join("")}<small>${S.started ? "The league is under way." : "Pick a club each, then the commissioner starts the league."}</small></p></section>
         ${!S.started ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
         ${S.started || mine < 0 ? "" : `<div class="menu">${isOwner ? `<button class="go" data-o="start">Start the league<small>Round 1 at 19:00 Lisbon</small></button>` : ""}${others.map(([u, x]) => `<button data-o="friendly" data-u="${u}">Friendly v ${esc(x.name)}<small>5 minutes to set up, or sooner when both are ready</small></button>`).join("")}<button data-o="friendlyai">Friendly v an AI club<small>Kicks off in 30 seconds</small></button></div>`}
@@ -5127,6 +5134,16 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           draft.order = xi.concat(pool); pickI = -1; const y = frontEl.scrollTop; sheet(); frontEl.scrollTop = y; return; }
         if (o === "swap") { const i = +b.dataset.i; if (pickI < 0) pickI = i; else { const t = draft.order[pickI]; draft.order[pickI] = draft.order[i]; draft.order[i] = t; pickI = -1; } const y = frontEl.scrollTop; sheet(); frontEl.scrollTop = y; return; }
         if (o === "savesheet") { await emit("plan", { club: myClub(), order: draft.order, tactic: draft.tactic }); note("Team sheet saved."); return lobby(); }
+        if (o === "cal") {   // every remaining kickoff this season as calendar events, each with a reminder 15 minutes before
+          const SN = S.seasons[curSeason()] || { kickoffs: S.kickoffs }, left = (SN.kickoffs || []).filter(k => k > now() - 20 * 60e3), link = location.origin + location.pathname + "?league=" + code;
+          if (!left.length) return note("No matches left this season.");
+          const z = t => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""), r0 = (SN.kickoffs || []).length - left.length;
+          const ev = left.map((k, i) => ["BEGIN:VEVENT", `UID:${code}-${curSeason()}-${r0 + i}@football-manager`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(k)}`, "DURATION:PT20M",
+            `SUMMARY:Match day · round ${r0 + i + 1} (league ${code})`, `DESCRIPTION:Your match kicks off. Open the game: ${link}`, `URL:${link}`,
+            "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:Kick-off in 15 minutes", "END:VALARM", "END:VEVENT"].join("\r\n"));
+          const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Football manager//League//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...ev, "END:VCALENDAR"].join("\r\n");
+          const a = document.createElement("a"); a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); a.download = `league-${code}.ics`; document.body.appendChild(a); a.click(); a.remove();
+          return note(left.length + " match" + (left.length === 1 ? "" : "es") + " added to a calendar file. Open it to add them."); }
         if (o === "share") { const link = location.origin + location.pathname + "?league=" + code; try { await navigator.share({ title: "Join my football league", text: "Join my league (code " + code + "). Matches every day at 19:00.", url: link }); } catch (x) {} return; }
         if (o === "copy") { const link = location.origin + location.pathname + "?league=" + code; try { await navigator.clipboard.writeText(link); note("Invite link copied."); } catch (x) { note("League code: " + code); } return; }
         if (o === "leave") { clearInterval(timer); screen = ""; frontEl.classList.remove("fm", "wide"); try { store.removeItem("fml-last"); } catch (x) {} return title(); }

@@ -1,9 +1,9 @@
 # After each 19:00 Lisbon round (90 minutes play in about 17 real minutes), record every league's results,
-# so tables are up to date even if no manager opened the game. Runs at 18:25 and 19:25 UTC to cover summer and winter time.
+# so tables are up to date even if no manager opened the game. Runs every 20 minutes from 18:00 to 23:40 UTC (covers summer and winter time).
 name: Settle rounds
 on:
   schedule:
-    - cron: "25 18,19 * * *"
+    - cron: "*/20 18-23 * * *"   # every 20 min in the evening: GitHub can start scheduled runs hours late
   workflow_dispatch: {}
 concurrency: { group: settle, cancel-in-progress: false }
 jobs:
