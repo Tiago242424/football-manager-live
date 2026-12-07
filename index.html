@@ -3836,7 +3836,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     let rx = rs * (flat ? (W < 600 ? 1.16 : 1.02) : 1.05), ry = flat ? rs * 0.7 : rx; const sp = Math.hypot(q[2], q[3]), run = Math.max(0, Math.min(1, (sp - 4.2) / 3.5)), th = sp > 0.6 ? scrDir(q[0], q[1], q[2], q[3]) : null;
     if (th != null) { const old = VS.face[i]; VS.face[i] = old == null ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
     let lift = 0, st = 1, sx = 1, sy = 1, ox = 0;   // every disc keeps one size and stays on the grass (the sprint bob and stretch read as jitter); only a keeper's save moves it
-    const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650), k = Math.sin(Math.PI * Math.min(1, a * 1.4)); sx = 1 + 0.55 * k; sy = 1 - 0.25 * k; ox = sv.side * rs * 0.9 * k; lift += rs * 0.25 * k; }
+    const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650), k = Math.sin(Math.PI * Math.min(1, a * 1.4)); ox = sv.side * rs * 0.6 * k; }   // simple save: a short sideways step, no stretch
     g.globalAlpha = dim;
     const shA = 1 - Math.min(0.45, lift / rs * 0.6); g.globalAlpha = dim * shA; g.drawImage(SPR.shadow(), px + ox + rx * 0.14 - rx * 1.5, gy + ry * 0.3 - ry * 1.5, rx * 3, ry * 3); g.globalAlpha = dim;   // one soft, pre-blurred shadow
     if (hold) { g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = Math.max(1.4, rs * 0.17); g.beginPath(); g.ellipse(px + ox, gy, rx * 1.42, ry * 1.42, 0, 0, 7); g.stroke(); }   // the one carrier mark: a thin ring
@@ -8592,7 +8592,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const env = a < 0.1 ? 0 : a < 0.42 ? 1 - (1 - (a - 0.1) / 0.32) ** 2 : a < 1.2 ? 1 : Math.max(0, 1 - (a - 1.2) / 0.8), q = q0.slice(); q[1] = q0[1] + D.dy * env;
     q[3] = a < 0.42 ? D.dy * 3 : 0; q[2] = 0; D.env = env; D.a = a; D.sx = X(q[0], q[1]); D.sy = Y(q[0], q[1]);
     const pl = f.pl.slice(); pl[D.id] = q; return { t: f.t, pl, b: f.b, ref: f.ref }; }
-  function bcKeeperArms() { const D = BC.dive; if (!D || D.env == null || D.wide || D.a > 1.6) return; const st = D.env * (D.a < 1.2 ? 1 : Math.max(0, 1 - (D.a - 1.2) / 0.4)); if (st < 0.05) return;
+  function bcKeeperArms() { return;   // simple save: the keeper's disc moves to the ball, no drawn arms
+    const D = BC.dive; if (!D || D.env == null || D.wide || D.a > 1.6) return; const st = D.env * (D.a < 1.2 ? 1 : Math.max(0, 1 - (D.a - 1.2) / 0.4)); if (st < 0.05) return;
     const s = Math.max(3.2, sc * .95) * S(m.players[D.id].x, m.players[D.id].y), dir = Math.sign(D.dy || 1), ux = X(0, 1) - X(0, 0), uy = Y(0, 1) - Y(0, 0), ul = Math.hypot(ux, uy) || 1, lift = pr ? s * (D.jump ? 2.2 : 1.1) : 0;
     const ex = D.sx + ux / ul * dir * s * 2.6 * st, ey = D.sy - lift + uy / ul * dir * s * 2.6 * st - (pr ? s * 0.6 * st : 0);
     g.lineCap = "round"; g.strokeStyle = m.players[D.id].team ? "#ff3d8b" : "#35c8f0"; g.lineWidth = Math.max(2, s * 0.55); g.beginPath(); g.moveTo(D.sx, D.sy - lift); g.lineTo(ex, ey); g.stroke();
