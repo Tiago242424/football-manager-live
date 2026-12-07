@@ -3276,18 +3276,34 @@ function bigClubs(seed, size) { const rr = Sim.rng((seed ^ 0x9e3779b9) >>> 0), o
   // strength by division: division 1 strongest; the classic clubs keep their names but take the level of the slot they land in
   const order = out.map((c, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return order.map((ci, slot) => { const d = Math.floor(slot / 20), c = out[ci].slice(); c[2] = [12.8, 12.0, 11.2, 10.4, 9.6][Math.min(4, d)] + (rr() - 0.5) * 0.9; c[3] = Math.round([76, 66, 57, 49, 42][Math.min(4, d)] + (rr() - 0.5) * 8); return c; }); }
+const EQ_LVL = 11.2, EQ_REP = 60, EQ_TOL = 0.03;
+// Level start: the best eleven of every club is nudged, one player and 0.2 of an attribute (one point on the 1-99 scale) at a time, to the same team rating,
+// then the seven reserves to the same average. Whole numbers of steps in a fixed order, so every browser builds the same squads.
+function levelOut(G) { const n = G.clubs.length, r5 = v => Math.round(v * 5) / 5, r1 = v => Math.round(v * 10) / 10;
+  const nudge = (p, sg) => { const w = Sim.WEIGHTS[Sim.group(p.pos)], o0 = ovr(p); for (const k in w) p.a[k] = r5(Math.max(1, Math.min(20, p.a[k] + sg * 0.2))); p.pot = r1(Math.max(ovr(p), p.pot + ovr(p) - o0)); };
+  const benchOf = ci => G.clubs[ci].squad.slice(11), bAvg = ci => { const b = benchOf(ci); return b.reduce((s, id) => s + ovr(G.players[id]), 0) / Math.max(1, b.length); };
+  const T = r1(G.clubs.reduce((s, _, ci) => s + teamOvr(G, ci), 0) / n), TB = r1(G.clubs.reduce((s, _, ci) => s + bAvg(ci), 0) / n);
+  for (let ci = 0; ci < n; ci++) {
+    for (let k = 0; k < 300; k++) { const d = TB - bAvg(ci); if (Math.abs(d) <= 0.06) break; const b = benchOf(ci); nudge(G.players[b[k % b.length]], d > 0 ? 1 : -1); }
+    for (let k = 0; k < 600; k++) { pickXI(G, ci); const d = T - teamOvr(G, ci); if (Math.abs(d) <= EQ_TOL) break; nudge(G.players[G.clubs[ci].squad[(k * 7) % 11]], d > 0 ? 1 : -1); }
+    pickXI(G, ci); }
+  G.equalAt = T; }
 function create(seed, opts) {
   opts = opts || {}; const SIZE = opts.size === 100 ? 100 : 8, LIST = SIZE === 8 ? CLUBS : bigClubs(seed >>> 0, SIZE), mine = Math.max(0, Math.min(SIZE - 1, opts.mine | 0));
   const G = { v: 2, seed: seed >>> 0, rk: 0, season: 1, round: 0, mine, manager: (opts.manager || "").trim().slice(0, 28) || "The manager", social: [], over: null, review: null, clubs: [], players: {}, nextId: 1, msgId: 1, live: null, inbox: [], news: [], offers: [],
     tactic: { formation: "4-3-3", oop: "", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1 }, training: "balanced", stadium: newStadium("Estádio " + LIST[mine][5]), history: [], board: 60, fans: 60, ledger: [] };
   const rr = Sim.rng(G.seed), used = new Set();
-  LIST.forEach(([name, short, lvl, rep], ci) => {
+  // level start (opts.equal; online leagues created from 7 Dec 2026 12:00 UTC): every club has the same level, reputation, bank balance and the same
+  // ages in the same squad slots; the players themselves are still drawn one by one, and each team is then nudged to the same rating (see levelOut)
+  const EQ = !!opts.equal, ra = Sim.rng((G.seed ^ 0x5EED1E7) >>> 0), AGES = EQ ? ROLES18.map(() => 18 + Math.floor(ra() * 15)) : null; if (EQ) G.equal = true;
+  LIST.forEach(([name, short, lvl0, rep0], ci) => { const lvl = EQ ? EQ_LVL : lvl0, rep = EQ ? EQ_REP : rep0;
     const c = { name, short, rep, lvl, town: LIST[ci][5], balance: sig2(rep * rep * 1300), squad: [], kit: { a: LIST[ci][4][0], b: LIST[ci][4][1], pattern: LIST[ci][4][2] } }; G.clubs.push(c);
-    ROLES18.forEach((role, i) => { const age = 18 + Math.floor(rr() * 15), lv = lvl - (i > 10 ? 1 : 0) - (age < 21 ? 0.8 : age > 31 ? 0.5 : 0);
+    ROLES18.forEach((role, i) => { const age = EQ ? AGES[i] : 18 + Math.floor(rr() * 15), lv = lvl - (i > 10 ? 1 : 0) - (age < 21 ? 0.8 : age > 31 ? 0.5 : 0);
       const p = makePlayer(G, rr, role, lv, ci, age, used); p.num = i + 1; c.squad.push(p.id); });
   });
   for (let i = 0; i < (SIZE === 8 ? 30 : 120); i++) makePlayer(G, rr, ROLES18[(i * 7) % 18], 8.4 + rr() * 2.4, -1, 19 + Math.floor(rr() * 15), used);
   G.clubs.forEach((c, ci) => { pickXI(G, ci); c.wageBudget = Math.round(wageBill(G, ci) * 1.18 / 1000) * 1000; });
+  if (EQ) { levelOut(G); const wb = Math.max(...G.clubs.map(c => c.wageBudget)); G.clubs.forEach(c => { c.wageBudget = wb; }); }
   if (opts.kit && /^#[0-9a-f]{6}$/i.test(opts.kit.a) && /^#[0-9a-f]{6}$/i.test(opts.kit.b)) G.clubs[mine].kit = { a: opts.kit.a, b: opts.kit.b, pattern: ["plain", "stripes", "hoops", "halves"].includes(opts.kit.pattern) ? opts.kit.pattern : "plain" };
   G.size = SIZE; G.fixtures = SIZE === 8 ? schedule() : roundRobin(Array.from({ length: 20 }, (_, i) => i));
   const exp = expected(G);
@@ -3674,7 +3690,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const VS = { m: null, tick: -1, ff: 0, p: [], b: null, r: null, face: [], bt: [], bspin: 0, bdir: 0, blv: [0, 0], fx: [], fxEv: 0, own: -1, ownTeam: -1, lt: -1, ltT: 0, flash: 0, conv: null, cam: { x: 0, y: 0, vx: 0, vy: 0, z: 1, vz: 0, init: false }, occT: 0, occR: null, lastBS: null };
   const springStep = (o, w, dt) => { const e = Math.exp(-w * dt);   // critically damped decay of an offset o = [x, y, vx, vy] toward zero
     for (let a = 0; a < 2; a++) { const x = o[a], v = o[a + 2], tmp = (v + w * x) * dt; o[a + 2] = (v - w * tmp) * e; o[a] = (x + tmp) * e; } };
-  function visReset(f) { VS.p = f.pl.map(q => ({ o: [0, 0, 0, 0], tx: q[0], ty: q[1] })); VS.b = { o: [0, 0, 0, 0], tx: f.b[0], ty: f.b[1] }; VS.r = { o: [0, 0, 0, 0], tx: f.ref[0], ty: f.ref[1] }; VS.bt = []; }
+  function visReset(f) { VS.p = f.pl.map(q => ({ o: [0, 0, 0, 0], tx: q[0], ty: q[1] })); VS.b = { o: [0, 0, 0, 0], tx: f.b[0], ty: f.b[1] }; VS.r = { o: [0, 0, 0, 0], tx: f.ref[0], ty: f.ref[1] }; VS.bt = []; VS.at = { id: -1, o: [0, 0, 0, 0], dx: 1, dy: 0, ph: 0, lx: null, ly: null }; VS.kp = null; }
   function smoothFrame(f, dt) {
     if (VS.m !== m) { VS.m = m; VS.tick = m.tick; VS.fxEv = m.events.length; VS.fx = []; VS.own = -1; VS.lt = m.lastTouch; VS.conv = null; visReset(f); return f; }
     const jump = m.tick - VS.tick; VS.tick = m.tick; const ffNow = jump > 5;
@@ -3686,7 +3702,25 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       springStep(s.o, rm ? w * 2.5 : w, dt); return [tx + s.o[0], ty + s.o[1]]; };
     const pl = f.pl.map((q, i) => { const [x, y] = one(VS.p[i], q[0], q[1], ffNow ? 0.4 : 1.6, ffNow ? 7 : 8, ffNow ? 26 : 40); const c = q.slice(); c[0] = x; c[1] = y; return c; });
     const [bx, by] = one(VS.b, f.b[0], f.b[1], ffNow ? 0.6 : 4.5, ffNow ? 7 : 11, 16), [rx, ry] = one(VS.r, f.ref[0], f.ref[1], 1.6, 7, 30);
-    return { t: f.t, pl, b: [bx, by, f.b[2]], ref: [rx, ry] }; }
+    return { t: f.t, pl, b: glueBall(f, pl, bx, by, dt, ffNow), ref: [rx, ry] }; }
+  // The ball belongs to its carrier on screen: while a player has it (or the keeper holds it) it is drawn at his feet, on the side he is
+  // moving to, computed from his drawn position, so the two share one interpolation and one glide and can never drift apart.
+  // A first touch, a tackle and a release are blended through one decaying offset, so the ball never snaps.
+  function glueBall(f, pl, fx, fy, dt, ffNow) {
+    const A = VS.at, held = !m.owner && m.held, cid = m.owner ? m.owner.id : held ? m.held.id : -1, car = cid >= 0 && pl[cid] && !pl[cid][6] ? pl[cid] : null; let bx = fx, by = fy, bz = f.b[2];
+    if (car) { const sp = Math.hypot(car[2], car[3]), fresh = A.id !== cid; let ux, uy;
+      if (sp > 0.6 && !held) { ux = car[2] / sp; uy = car[3] / sp; } else if (!fresh) { ux = A.dx; uy = A.dy; }
+      else { const p = m.players[cid]; ux = m.ball.x - p.x; uy = m.ball.y - p.y; const l = Math.hypot(ux, uy); if (l > 0.05) { ux /= l; uy /= l; } else { ux = car[0] < PITCH.w / 2 ? 1 : -1; uy = 0; } }
+      if (fresh) { A.dx = ux; A.dy = uy; } else { const k = 1 - Math.exp(-dt * (rm ? 30 : 9)); A.dx += (ux - A.dx) * k; A.dy += (uy - A.dy) * k; const l = Math.hypot(A.dx, A.dy); if (l > 0.2) { A.dx /= l; A.dy /= l; } else { A.dx = ux; A.dy = uy; } }
+      const run = Math.max(0, Math.min(1, (sp - 2) / 4)), fig = pr && !discs; A.ph += sp * dt * 2;
+      const d = held ? 0.55 : (fig ? 0.5 : 0.82) + (rm ? 0 : (fig ? 0.2 : 0.2) * run * (0.5 - 0.5 * Math.cos(A.ph)));   // a touch ahead and catch up, with his stride
+      const tx = car[0] + A.dx * d, ty = car[1] + A.dy * d;
+      if (fresh) { let ox = 0, oy = 0; if (!ffNow && A.lx != null) { ox = A.lx - tx; oy = A.ly - ty; const l = Math.hypot(ox, oy), k = l > 12 ? 0 : l > 3 ? 3 / l : 1; ox *= k; oy *= k; } A.o = [ox, oy, 0, 0]; A.id = cid; }
+      springStep(A.o, rm ? 40 : 24, dt); bx = tx + A.o[0]; by = ty + A.o[1]; if (held) bz = Math.min(bz, 0.4); }
+    else if (A.id >= 0) { A.id = -1;                                                              // released: the pass or shot leaves from the feet
+      if (!ffNow && A.lx != null) { const ox = A.lx - f.b[0], oy = A.ly - f.b[1]; if (ox * ox + oy * oy < 36) { VS.b.o = [ox, oy, 0, 0]; bx = A.lx; by = A.ly; } }
+      VS.kp = { x: bx, y: by, team: m.lastTeam, t: f.t }; }
+    A.lx = bx; A.ly = by; return [bx, by, bz]; }
   const goalSide = x => x < PITCH.w / 2 ? 0 : PITCH.w;
   function fxScan(nowT) {                          // turns new engine events (and possession changes) into short visual cues
     if (VS.fxEv > m.events.length) VS.fxEv = m.events.length;
@@ -3722,11 +3756,11 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const flat = !!pr, px = X(q[0], q[1]), gy = Y(q[0], q[1]), gk = q[7] === "GK", fill = gk ? (q[4] ? "#ff3d8b" : "#35c8f0") : q[4] ? col.away : col.home, ring = gk ? "#0b0f14" : q[4] ? col["away-ring"] : col["home-ring"];
     let rx = rs * (flat ? (W < 600 ? 1.16 : 1.02) : 1.05), ry = flat ? rs * 0.7 : rx; const sp = Math.hypot(q[2], q[3]), run = Math.max(0, Math.min(1, (sp - 4.2) / 3.5)), th = sp > 0.6 ? scrDir(q[0], q[1], q[2], q[3]) : null;
     if (th != null) { const old = VS.face[i]; VS.face[i] = old == null ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
-    let lift = rm ? 0 : run * Math.abs(Math.sin(phase[i] || 0)) * rs * 0.22, st = rm ? 1 : 1 + run * 0.12, sx = 1, sy = 1, ox = 0;
+    let lift = 0, st = 1, sx = 1, sy = 1, ox = 0;   // every disc keeps one size and stays on the grass (the sprint bob and stretch read as jitter); only a keeper's save moves it
     const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650), k = Math.sin(Math.PI * Math.min(1, a * 1.4)); sx = 1 + 0.55 * k; sy = 1 - 0.25 * k; ox = sv.side * rs * 0.9 * k; lift += rs * 0.25 * k; }
     g.globalAlpha = dim;
     const shA = 1 - Math.min(0.45, lift / rs * 0.6); g.globalAlpha = dim * shA; g.drawImage(SPR.shadow(), px + ox + rx * 0.14 - rx * 1.5, gy + ry * 0.3 - ry * 1.5, rx * 3, ry * 3); g.globalAlpha = dim;   // one soft, pre-blurred shadow
-    if (hold) { g.fillStyle = "rgba(255,255,255,.16)"; g.beginPath(); g.ellipse(px, gy, rx * 1.75, ry * 1.75, 0, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1.4, rs * 0.2); g.beginPath(); g.ellipse(px, gy, rx * 1.5, ry * 1.5, 0, 0, 7); g.stroke(); }
+    if (hold) { g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = Math.max(1.4, rs * 0.17); g.beginPath(); g.ellipse(px + ox, gy, rx * 1.42, ry * 1.42, 0, 0, 7); g.stroke(); }   // the one carrier mark: a thin ring
     const cy = gy - lift, fa = VS.face[i];
     if (fa != null && sp > 0.8) { const ca = Math.cos(fa), sa = Math.sin(fa), ex = px + ox + ca * rx * st, ey = cy + sa * ry * st, nl = rs * (0.42 + 0.18 * run), nw = rs * 0.34;   // facing notch on the rim, toward where he is running
       g.fillStyle = ring; g.globalAlpha = dim * Math.min(1, (sp - 0.8) / 2); g.beginPath(); g.moveTo(ex + ca * nl, ey + sa * nl * (flat ? 0.75 : 1)); g.lineTo(ex - sa * nw, ey + ca * nw * (flat ? 0.7 : 1)); g.lineTo(ex + sa * nw, ey - ca * nw * (flat ? 0.7 : 1)); g.closePath(); g.fill(); g.globalAlpha = dim; }
@@ -3787,7 +3821,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     // (the substitutes' row on the near touchline is gone: it overlapped the pitch edge; the bench lives in the Squad panel)
     { const [x, y] = f.ref, rs = r * S(x, y); if (pr && !discs) figure(X(x, y), Y(x, y), rs * 2.9, 0, "REF", "", 99, 0, 0, "ref"); else { const rx = rs * (pr ? .72 : .66), ry = pr ? rs * .5 : rx; g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(X(x, y) + rx * .15, Y(x, y) + ry * .3, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = "#0b0f14"; g.beginPath(); g.ellipse(X(x, y), Y(x, y), rx, ry, 0, 0, 7); g.fill(); g.strokeStyle = "#ffd21f"; g.lineWidth = Math.max(1, rs * .18); g.stroke(); } }
     const [bx, by, bz] = f.b; let near = -1, nd = 1e9; f.pl.forEach((q, i) => { if (q[6]) return; const d = Math.hypot(q[0] - bx, q[1] - by); if (d < nd) { nd = d; near = i; } });
-    const holder = live && m.owner && f.pl[m.owner.id] && !f.pl[m.owner.id][6] ? m.owner.id : (nd < 2.2 ? near : -1);
+    const cid = live ? (m.owner ? m.owner.id : m.held ? m.held.id : -1) : (nd < 1.6 && bz < 1 ? near : -1), holder = cid >= 0 && f.pl[cid] && !f.pl[cid][6] ? cid : -1;   // live: only the man who really has it (no ring hopping to whoever the ball flies past)
     const order = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]).sort((a, b) => Y(f.pl[a][0], f.pl[a][1]) - Y(f.pl[b][0], f.pl[b][1]));
     const ballY = Y(bx, by); let ballDrawn = false; const tops = [];
     const drawBall = () => { ballDrawn = true; const bs = S(bx, by), up = pr ? bz * sc * bs : bz * sc * .35, br = r * (.46 + bz * .035) * bs, gx0 = X(bx, by);
@@ -3807,8 +3841,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       else tops[i] = disc(q, i, rs, i === holder, nowT, dim); }
     if (!ballDrawn) drawBall();
     if (live && sc > 3 && VS.ff < 0.5) { const nm = q => q[9] ? q[9].replace(/^\S+\s/, "") : q[7] + " " + q[5];
-      if (holder >= 0) tag(nm(f.pl[holder]), X(f.pl[holder][0], f.pl[holder][1]), tops[holder] - 4 / camZ, true);
-      const lt = m.lastTouch; if (lt >= 0 && lt !== holder && f.pl[lt] && !f.pl[lt][6] && nowT - VS.ltT < 2200) tag(nm(f.pl[lt]), X(f.pl[lt][0], f.pl[lt][1]), tops[lt] - 4 / camZ, false); }
+      if (holder >= 0) { if (VS.lbId !== holder) { VS.lbId = holder; VS.lbS = nowT - (nowT - (VS.lbT || 0) < 700 ? 70 : 0); } VS.lbT = nowT; }   // one name on screen: the man on the ball; it fades in, and lingers briefly after he plays it
+      const li = VS.lbId, la = li >= 0 && f.pl[li] && !f.pl[li][6] ? Math.min(1, (nowT - VS.lbS) / 140) * (holder >= 0 ? 1 : Math.max(0, 1 - (nowT - VS.lbT) / 650)) : 0;
+      if (la > 0.02) { g.globalAlpha = rm ? 1 : la; tag(nm(f.pl[li]), X(f.pl[li][0], f.pl[li][1]), tops[li] - 4 / camZ, true); g.globalAlpha = 1; } else if (holder < 0) VS.lbId = -1; }
   }
   function draw(alpha) {
     const nowT = performance.now(), dt = Math.min(0.1, (nowT - (lastDrawT || nowT)) / 1000); lastDrawT = nowT;
@@ -3840,11 +3875,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (camZ > 1.01) { const vw = W / camZ, vh = H / camZ; ccx = Math.max(vw / 2, Math.min(W - vw / 2, camX)); ccy = Math.max(vh / 2, Math.min(H - vh / 2, camY + vh * 0.06)); cz = camZ; g.translate(W / 2, H / 2); g.scale(camZ, camZ); g.translate(-ccx, -ccy); }
     drawPitch();
     if (!rp && m.kicks !== trailK) { trailK = m.kicks; trail.push({ x: m.ball.x, y: m.ball.y, t: nowT, team: m.lastTeam }); if (trail.length > 8) trail.shift(); }
-    if (!rp && VS.ff < 0.5) { g.lineCap = "round";                       // faint lines along the last passes of the team on the ball
-      for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], c = trail[i]; if (a.team !== c.team || a.team < 0) continue; const age = (nowT - c.t) / (2200 / Math.max(1, speed / 2)); if (age > 1) continue;
-        const al = 0.34 * (1 - age) * (1 - age), rgb = c.team === 0 ? "244,247,255," : "255,170,150,"; g.strokeStyle = "rgba(" + rgb + al.toFixed(3) + ")"; g.lineWidth = Math.max(1, sc * 0.14);
-        g.setLineDash([sc * 0.5, sc * 0.45]); g.beginPath(); g.moveTo(X(a.x, a.y), Y(a.x, a.y)); g.lineTo(X(c.x, c.y), Y(c.x, c.y)); g.stroke(); g.setLineDash([]);
-        g.fillStyle = "rgba(" + rgb + (al * 1.6).toFixed(3) + ")"; g.beginPath(); g.arc(X(c.x, c.y), Y(c.x, c.y), Math.max(1.2, sc * 0.18), 0, 7); g.fill(); } }
+    if (!rp && VS.ff < 0.5 && VS.kp && VS.kp.team >= 0 && !rm) { const k = VS.kp, fly = !m.owner && !m.held && m.phase === "play" && !(m.shot && m.shot.live); if (fly) k.e = nowT;   // one faint line for the pass on its way; it fades as soon as the ball is controlled
+      const al = 0.26 * Math.min(1, (nowT - k.t) / 120) * (fly ? 1 : Math.max(0, 1 - (nowT - (k.e || k.t)) / 320)), x0 = X(k.x, k.y), y0 = Y(k.x, k.y), x1 = X(f.b[0], f.b[1]), y1 = Y(f.b[0], f.b[1]);
+      if (al > 0.01 && Math.hypot(x1 - x0, y1 - y0) > sc * 2.5) { g.lineCap = "round"; g.strokeStyle = "rgba(" + (k.team === 0 ? "244,247,255," : "255,200,185,") + al.toFixed(3) + ")"; g.lineWidth = Math.max(1, sc * 0.13); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); } }
     drawScene(f, !rp, nowT); if (!rp) drawFx(nowT, f);
     g.restore();
     { const bx = f.b[0], by = f.b[1], sx = (X(bx, by) - ccx) * cz + W / 2, sy = (Y(bx, by) - ccy) * cz + H / 2; occlude(nowT, sx, sy); }
@@ -5401,6 +5434,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         out.push({ t: a.t, cat: a.k.startsWith("wk") ? "Match" : "League", title: a.k === "wk_goal" ? `${a.txt.replace(" is off the mark.", "")} scores his first goal` : a.k.startsWith("wk") ? `${story}: ${a.txt}` : `Milestone: ${a.title}`, body: a.txt, go: "overview" }); }
       return out; }
     // ---- portal: what is waiting, next goals, trophy cabinet ----
+    // the board asks for one place better than the club's standing among its rivals; when every club starts level (no reputation gap at all) it asks for mid-table
+    const boardTarget = (rep0, order, c, n) => order.length > 1 && order.every(i => rep0[i] === rep0[order[0]]) ? Math.max(1, Math.ceil(n / 2)) : Math.max(1, Math.min(n, order.indexOf(c) + 2));
     function portal() { if (!X) return ""; const c = club(); if (c < 0) return ""; const E = ec(), t = X.now(), key = "fml-away-" + X.code() + "-" + me();
       if (awaySince == null) { awaySince = +lsGet(key, 0) || t - DAY; } lsSet(key, String(t));
       const res = Object.values(S().matches).filter(M => M.result && M.result.ev && (M.h === c || M.a === c) && M.result.ev.at > awaySince && M.result.ev.at <= t), ow = awaiting(), un = badge() - ow.length;
@@ -5413,7 +5448,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const away = `<section class="glassD p mkaway"><h3>Since you were away <small>${ago(awaySince)}</small></h3>${items.length ? `<ul>${items.join("")}</ul>` : `<p class="sub">All caught up. Set the team sheet for the next match, or check the academy.</p>`}</section>`;
       // next goals: the board's target for the season plus personal milestones in progress
       const n = X.curSeason(), SN = S().seasons[n], T = X.standings(n), pos = T.findIndex(x => x.i === c) + 1, rep0 = SN ? X.econ(SN.at).rep : E.rep; X.econ(t);
-      const order = rep0.map((r, i) => [r, i]).filter(x => !X.BIG() || T.some(y => y.i === x[1])).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[1]), exp = order.indexOf(c) + 1, target = Math.max(1, Math.min(T.length, exp + 1)), goals = [];
+      const order = rep0.map((r, i) => [r, i]).filter(x => !X.BIG() || T.some(y => y.i === x[1])).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[1]), exp = order.indexOf(c) + 1, target = boardTarget(rep0, order, c, T.length), goals = [];
       const goal = (title, sub, v, done) => goals.push(`<li class="${done ? "done" : ""}"><span><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="mkprog"><i style="transform:scaleX(${Math.max(0, Math.min(1, v)).toFixed(3)})"></i></span></li>`);
       if (SN) goal(`Board: finish ${target === 1 ? "first" : "in the top " + target}`, pos ? `You are ${pos}${CR.ordinal ? CR.ordinal(pos) : ""} now` : "No games yet", pos ? (T.length - pos + 1) / (T.length - target + 1) : 0, pos && pos <= target);
       const A = E.mk.acad[c]; if (A.lvl < 5) goal(`Academy level ${A.lvl + 1}`, A.up ? "Under construction" : fmt(UPC[A.lvl]) + " to build", A.up ? 0.6 : Math.min(0.95, E.cash[c] / UPC[A.lvl] * 0.5), false);
@@ -5541,7 +5576,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function init(ctx) { X = ctx; css();
       X.frontEl().addEventListener("input", e => { if (!e.target || e.target.id !== "mkdmin") return; draft = e.target.value; const t = Date.now(); if (thread && t - lastTyping > 1500) { lastTyping = t; X.typingSend({ u: me(), to: thread }); } });
       X.frontEl().addEventListener("keydown", e => { if (e.target && e.target.id === "mkdmin" && e.key === "Enter") { e.preventDefault(); const b = X.frontEl().querySelector("[data-o=mkdmsend]"); b && b.click(); } }); }
-    const debug = { state: t => X.econ(t).mk, deals: t => X.econ(t).mk.deals, sig: t => { const m = X.econ(t).mk; return JSON.stringify({ d: Object.values(m.deals).map(D => [D.oid, D.status, D.why, D.terms]).sort(), l: m.loans, y: m.youth, a: m.acad, w: m.wk, f: m.focus, yl: m.yloan, s: m.sellOn }); },
+    const debug = { target: () => { const c = club(), n = X.curSeason(), SN = S().seasons[n], T = X.standings(n), rep0 = SN ? X.econ(SN.at).rep : ec().rep, order = rep0.map((r, i) => [r, i]).filter(x => !X.BIG() || T.some(y => y.i === x[1])).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[1]); return boardTarget(rep0, order, c, T.length); }, state: t => X.econ(t).mk, deals: t => X.econ(t).mk.deals, sig: t => { const m = X.econ(t).mk; return JSON.stringify({ d: Object.values(m.deals).map(D => [D.oid, D.status, D.why, D.terms]).sort(), l: m.loans, y: m.youth, a: m.acad, w: m.wk, f: m.focus, yl: m.yloan, s: m.sellOn }); },
       feed: () => ec().mk.feed, club: () => club(), threads: () => mine(), willing: pid => willing(pid, club(), null), ceiling: n => { const L = LEGENDS.find(x => x[0] === n); return L ? ceilingOf(n, L[1]) : null; }, legends: () => LEGENDS.map(x => x.slice()), achievements: c => achievements(c).filter(a => a.t <= X.now()) };
     return { init, econ, GATE, click, onEvent, typing, badge, inbox, portal, profileActs, quickActs, ownActs, youthActs, isYouth, chip, ybadge, msgBtn, paintBadges, debug };
   })();
@@ -5666,7 +5701,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     // the league's entrants: the top clubs of last season's (top) table; in a league's first season the strongest squads
     function entrants(n) { const Gw = X.world(), k = sizeOf() / 4, rate = i => Math.round(X.CR().teamOvr(Gw, i) * 100) / 100;
       let ids; if (n > 0 && X.S().seasons[n - 1]) ids = X.standings(n - 1, null, 0).slice(0, k).map(x => x.i);
-      else ids = (X.BIG() ? X.divisionsOf(0)[0] : Gw.clubs.map((_, i) => i)).slice().sort((a, b) => rate(b) - rate(a) || a - b).slice(0, k);
+      else { const hu = i => X.S().equal && X.humanOf(i) ? 1 : 0;   // level start: nothing separates the clubs yet, so the first season's places go to clubs with a manager before computer-run ones
+        ids = (X.BIG() ? X.divisionsOf(0)[0] : Gw.clubs.map((_, i) => i)).slice().sort((a, b) => hu(b) - hu(a) || rate(b) - rate(a) || a - b).slice(0, k); }
       return ids.map(i => ({ id: i, rating: rate(i), cc: "POR", name: Gw.clubs[i].name })); }
     // match days: 20:00 Lisbon (an hour after that day's league round) on league days that carry no domestic cup tie (21:00)
     const DAYS = { 14: [1, 2, 4, 5, 6, 8, 9, 11, 12], 38: [2, 5, 8, 12, 15, 18, 21, 24, 27, 31] };
@@ -5913,6 +5949,540 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     return { core, NAME, CT_T, init, on, ensure, dress, squad: c => X ? JSON.parse(JSON.stringify(squad(X.S().seed, c))) : null, label, inbox, calDay, click, dash, dashOn: () => !!X && X.myClub() >= 0 && X.S().started, info, debug };
   })();
   if (typeof module !== "undefined" && module.exports) module.exports = FMCt; else window.FMCt = FMCt;
+  // ================= the online world: lobby, rooms, live scores, adverts, challenges and ladder, user-run competitions, profiles, setup assistant =================
+  // Two new event types only, so a league without them replays exactly as before:
+  //   "say"  { room, text }            a message in a chat room other than the league chat (which stays the old "chat" event)
+  //   "soc"  { act, ... }              everything else: advert, challenge, competition, feedback, profile, clip, club customisation
+  // The social state is a pure function of the league's "soc" events taken in (server time, event id) order: reduce(S). Nothing is stored.
+  // Money moves only inside the economy reducer (FMSoc.econ, called from econ() in online.js), which looks up each event's verdict in that
+  // same pure state, so every browser pays the same fees and prizes. Matches (challenges "X…", competition ties "U…") are derived from it too.
+  const FMSoc = (() => {
+    let X = null;
+    const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+    const h32 = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+    const MIN = 60000, AD_GAP = 10 * MIN, CH_EXP = 10 * MIN, CH_LEAD = 2 * MIN, NEAR = 25 * MIN, CUP_GAP = 2 * 3600e3, FEE_MAX = 250000;
+    const ROOMS = [["lobby", "Lobby"], ["market", "Market place"], ["tactics", "Tactics"], ["help", "Help"]], ROOMK = new Set(["market", "tactics", "help"]);
+    const ACTS = new Set(["advert", "unadvert", "chal", "chalyes", "chalno", "comp", "cinv", "cjoin", "cdecl", "cleave", "corg", "cstart", "ccancel", "fb", "bio", "clip", "unclip", "club"]);
+    const MONEY = new Set(["comp", "cjoin", "cleave", "ccancel"]);
+    const SPLITS = { "100": [100], "70-30": [70, 30], "60-30-10": [60, 30, 10] }, SPLITN = { "100": "Winner takes all", "70-30": "70% winner, 30% runner-up", "60-30-10": "60% / 30% / 10%" };
+    const FB = ["Sportsmanship", "Conduct", "Community spirit", "Helpfulness"];
+    const HEX = /^#[0-9a-f]{6}$/i;
+    const exp10 = x => (window.Sim && Sim.DM && Sim.DM.exp ? Sim.DM.exp : Math.exp)(x * 2.302585092994046);
+
+    // =============== events in ===============
+    function take(S, e) { const so = S.soc || (S.soc = { ev: [], say: [], cache: null });
+      if (!S.members[e.uid]) return;
+      if (e.type === "say") { if (!ROOMK.has(e.room) || typeof e.text !== "string" || !e.text.trim()) return;
+        so.say.push({ id: e.id, u: e.uid, room: e.room, text: e.text.slice(0, 300), at: e.at, rid: e.rid || 0 }); so.say.sort((x, y) => (x.rid || 0) - (y.rid || 0) || x.at - y.at); if (so.say.length > 400) so.say.shift(); return; }
+      if (e.type !== "soc" || typeof e.act !== "string" || !ACTS.has(e.act)) return; try { if (JSON.stringify(e).length > 4000) return; } catch (x) { return; }
+      so.ev.push(e); so.ev.sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)); so.cache = null;
+      if (MONEY.has(e.act)) S.raw.push(e);
+      if (e.act === "club" && X) X.resetWorld();
+      ensure(S); }
+
+    // =============== the pure social state ===============
+    const EMPTY = { ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {} };
+    function rr1(ids) { const a = ids.slice(); if (a.length % 2) a.push(null); const n = a.length, out = [];   // single round robin (circle method); null is a bye
+      for (let r = 0; r < n - 1; r++) { const rd = []; for (let i = 0; i < n / 2; i++) { const x = a[i], y = a[n - 1 - i]; if (x != null && y != null) rd.push(r % 2 ? [y, x] : [x, y]); } out.push(rd); a.splice(1, 0, a.pop()); } return out; }
+    function reduce(S) { const so = S && S.soc; if (!so) return EMPTY; const key = so.ev.length + "|" + S.seasons.length + "|" + Object.values(S.members).map(m => m.club).join(); if (so.cache && so.cache.key === key) return so.cache;
+      const club = u => S.members[u] ? S.members[u].club : -1, member = u => typeof u === "string" && !!S.members[u];
+      const out = { key, ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {}, lastAd: {} }, lastAd = out.lastAd, booked = {}, slots = [];
+      for (const SN of S.seasons) for (const k of SN.kickoffs || []) { slots.push(k); slots.push(k + CUP_GAP); }   // the scheduled league and cup slots: fixed when a season starts, so every device sees the same
+      const clash = (c, k) => slots.some(s => Math.abs(s - k) < NEAR) || (booked[c] || []).some(s => Math.abs(s - k) < NEAR), book = (c, k) => (booked[c] = booked[c] || []).push(k);
+      const no = (e, w) => { out.why[e.id] = w; };
+      for (const e of so.ev) { const u = e.uid, c = club(u), t = e.at, a = e.act, C = typeof e.ref === "string" ? out.comps[e.ref] : null;
+        if (a === "advert") { if (c < 0 || !int(e.pid, 0, 1e6) || !int(e.price, 1000, 5e8)) continue;
+          if (lastAd[u] != null && t - lastAd[u] < AD_GAP) { no(e, "One advert every ten minutes. Try again in " + Math.ceil((lastAd[u] + AD_GAP - t) / MIN) + " min."); continue; }
+          lastAd[u] = t; out.ads = out.ads.filter(x => !(x.u === u && x.pid === e.pid)); out.ads.push({ id: e.id, u, c, pid: e.pid, price: e.price, instant: !!e.instant, text: typeof e.text === "string" ? e.text.slice(0, 120) : "", at: t }); if (out.ads.length > 40) out.ads.shift(); }
+        else if (a === "unadvert") out.ads = out.ads.filter(x => !(x.id === e.ref && x.u === u));
+        else if (a === "chal") { if (c < 0 || !member(e.to) || e.to === u || club(e.to) < 0) continue;
+          for (const k in out.chal) { const Q = out.chal[k]; if (Q.status === "open" && Q.from === u && Q.to === e.to) Q.status = "replaced"; }
+          if (Object.values(out.chal).filter(Q => Q.from === u && Q.status === "open" && Q.exp > t).length >= 3) { no(e, "You already have three challenges waiting for an answer."); continue; }
+          out.chal[e.id] = { id: e.id, from: u, to: e.to, h: c, a: club(e.to), ranked: !!e.ranked, at: t, exp: t + CH_EXP, status: "open", why: "" }; }
+        else if (a === "chalyes" || a === "chalno") { const Q = typeof e.ref === "string" ? out.chal[e.ref] : null; if (!Q || Q.status !== "open") continue;
+          if (a === "chalno") { if (u === Q.to) Q.status = "declined"; else if (u === Q.from) Q.status = "withdrawn"; continue; }
+          if (u !== Q.to) continue; if (t > Q.exp) { Q.status = "expired"; continue; }
+          const k = t + CH_LEAD; if (clash(Q.h, k) || clash(Q.a, k)) { Q.status = "clash"; Q.why = "A scheduled match is too close to play this now."; no(e, Q.why); continue; }
+          Q.status = "accepted"; Q.mid = "X" + h32(Q.id).toString(36); Q.kickoff = k; book(Q.h, k); book(Q.a, k);
+          out.fixtures.push({ mid: Q.mid, h: Q.h, a: Q.a, kickoff: k, seed: h32(Q.id + "|" + e.id), soc: { k: "x", cid: Q.id, ranked: Q.ranked } }); }
+        else if (a === "comp") { const fmt = e.fmt === "league" ? "league" : "ko", max = fmt === "ko" ? ([4, 8, 16].includes(e.max) ? e.max : 8) : ([4, 6, 8].includes(e.max) ? e.max : 6), nm = typeof e.name === "string" ? e.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+          if (c < 0 || nm.length < 3 || !int(e.fee, 0, FEE_MAX) || !SPLITS[e.split]) continue;
+          if (Object.values(out.comps).some(Q => Q.owner === u && Q.status === "open")) { no(e, "Start or cancel your open competition first."); continue; }
+          const inv = {}; (Array.isArray(e.invites) ? e.invites.slice(0, 99) : []).forEach(v => { if (member(v) && v !== u) inv[v] = t; });
+          out.comps[e.id] = { id: e.id, pre: "U" + h32(e.id).toString(36), name: nm, fmt, max, fee: e.fee, split: e.split, open: !!e.open, pace: e.pace === 1440 ? 1440 : 30, owner: u, orgs: [u], invited: inv, declined: {}, entrants: [u], status: "open", at: t };
+          out.verdict[e.id] = { cid: e.id, pay: [[c, e.fee]] }; }
+        else if (["cinv", "cjoin", "cdecl", "cleave", "corg", "ccancel", "cstart"].includes(a) && !C) continue;
+        else if (a === "cinv") { if (C.status === "open" && C.orgs.includes(u) && member(e.to) && !C.entrants.includes(e.to) && C.invited[e.to] == null) C.invited[e.to] = t; }
+        else if (a === "cjoin") { if (C.status !== "open" || c < 0 || C.entrants.includes(u)) continue; if (C.entrants.length >= C.max) { no(e, "That competition is full."); continue; } if (!C.open && C.invited[u] == null) { no(e, "That competition is by invitation."); continue; }
+          C.entrants.push(u); delete C.declined[u]; out.verdict[e.id] = { cid: C.id, pay: [[c, C.fee]] }; }
+        else if (a === "cdecl") { if (C.status === "open" && C.invited[u] != null && !C.entrants.includes(u)) C.declined[u] = t; }
+        else if (a === "cleave") { if (C.status === "open" && C.entrants.includes(u) && u !== C.owner) { C.entrants = C.entrants.filter(v => v !== u); out.verdict[e.id] = { cid: C.id, pay: [[c, -C.fee]] }; } }
+        else if (a === "corg") { if (u === C.owner && member(e.to) && club(e.to) >= 0 && !C.orgs.includes(e.to) && C.orgs.length < 3 && C.status !== "cancelled") C.orgs.push(e.to); }
+        else if (a === "ccancel") { if (C.status === "open" && C.orgs.includes(u)) { C.status = "cancelled"; out.verdict[e.id] = { cid: C.id, pay: C.entrants.map(v => [club(v), -C.fee]) }; } }
+        else if (a === "cstart") { if (C.status !== "open" || !C.orgs.includes(u)) continue; const n = C.entrants.length; if (n < (C.fmt === "ko" ? 2 : 3)) { no(e, "Not enough entrants yet."); continue; }
+          const ids = C.entrants.map(club), rd = Sim.rng((h32(C.id) ^ 0x50C1A1) >>> 0); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rd() * (i + 1)), x = ids[i]; ids[i] = ids[j]; ids[j] = x; }
+          C.status = "live"; C.startAt = t; C.clubs = ids; C.pot = C.fee * n;
+          if (C.fmt === "ko") { let R = 0; while ((1 << R) < n) R++; const B = 1 << R, byes = B - n, rest = ids.slice(byes); C.R = R; C.first = [];
+            for (let i = 0; i < B / 2; i++) C.first.push(i < byes ? [ids[i], null] : [rest[(i - byes) * 2], rest[(i - byes) * 2 + 1]]); }
+          else { C.rounds = rr1(ids); C.R = C.rounds.length; }
+          let base = Math.ceil((t + 5 * MIN) / (5 * MIN)) * 5 * MIN; const step = C.pace * MIN, ks = () => Array.from({ length: C.R }, (_, r) => base + r * step);
+          for (let k = 0; k < 24 && ks().some(kk => ids.some(cl => clash(cl, kk))); k++) base += 30 * MIN;   // the first slot that keeps clear of league rounds, cup ties and the entrants' other matches
+          C.ks = ks(); for (const kk of C.ks) for (const cl of ids) book(cl, kk);
+          if (C.fmt === "league") C.rounds.forEach((rd2, r) => rd2.forEach(([h, a2], i) => out.fixtures.push({ mid: C.pre + "-" + r + "-" + i, h, a: a2, kickoff: C.ks[r], seed: h32(C.id + "|" + r + "|" + i), soc: { k: "u", cid: C.id, r, i } }))); }
+        else if (a === "fb") { if (member(e.to) && e.to !== u && Array.isArray(e.s) && e.s.length === 4 && e.s.every(v => int(v, 1, 5))) out.fb.push({ id: e.id, from: u, to: e.to, s: e.s.slice(), at: t }); }
+        else if (a === "bio") out.bio[u] = { text: typeof e.text === "string" ? e.text.slice(0, 300) : "", nat: typeof e.nat === "string" && /^[A-Za-z]{2}$/.test(e.nat) ? e.nat.toUpperCase() : "", fav: typeof e.fav === "string" ? e.fav.slice(0, 30) : "", at: t };
+        else if (a === "clip") { if (typeof e.mid !== "string" || !int(e.min, 0, 130)) continue; const L = out.clips[u] = out.clips[u] || []; if (L.length < 12) L.push({ id: e.id, mid: e.mid, min: e.min, note: typeof e.note === "string" ? e.note.slice(0, 80) : "", at: t }); }
+        else if (a === "unclip") { if (out.clips[u]) out.clips[u] = out.clips[u].filter(x => x.id !== e.ref); }
+        else if (a === "club") { if (c < 0) continue; const nm = typeof e.name === "string" ? e.name.replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24) : "";
+          out.custom[c] = { name: nm.length >= 3 ? nm : "", a: HEX.test(e.a) ? e.a.toLowerCase() : "", b: HEX.test(e.b) ? e.b.toLowerCase() : "", shape: Badge.SHAPES.includes(e.shape) ? e.shape : "", emblem: Badge.EMBLEMS.includes(e.emblem) ? e.emblem : "", at: t }; }
+      }
+      return (so.cache = out); }
+    // ---- competition structure, from the pure state plus the recorded results (optionally only those recorded by time `upto`) ----
+    const resOf = (M, upto) => M && M.result && (upto == null || (M.result.ev && M.result.ev.at <= upto)) ? M.result : null;
+    function tie(S, C, r, i, upto) { const mid = C.pre + "-" + r + "-" + i, M = S.matches[mid] || null; let x, y, after = 0;
+      if (r === 0) { x = C.first[i][0]; y = C.first[i][1]; } else { const p = tie(S, C, r - 1, 2 * i, upto), q = tie(S, C, r - 1, 2 * i + 1, upto); x = p.win; y = q.win; after = Math.max(p.at, q.at); }
+      const T = { r, i, mid, h: x, a: y, bye: r === 0 && y == null, M, win: -1, lose: -1, pens: null, at: 0, after }, res = resOf(M, upto);
+      if (T.bye) T.win = x; else if (res) { const [g0, g1] = res.score; if (g0 === g1) T.pens = X.cupPens(M); const hw = g0 > g1 || (T.pens && T.pens[0] > T.pens[1]); T.win = hw ? M.h : M.a; T.lose = hw ? M.a : M.h; T.at = res.ev ? res.ev.at : 0; }
+      return T; }
+    function tableOf(S, C, upto) { const T = C.clubs.map(i => ({ i, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 })), by = {}; T.forEach(x => by[x.i] = x); let left = 0;
+      C.rounds.forEach((rd, r) => rd.forEach((f, i) => { const M = S.matches[C.pre + "-" + r + "-" + i], res = resOf(M, upto); if (!res) { left++; return; } const [a, b] = res.score;
+        for (const [t, gf, ga] of [[by[M.h], a, b], [by[M.a], b, a]]) { t.p++; t.gf += gf; t.ga += ga; if (gf > ga) { t.w++; t.pts += 3; } else if (gf === ga) { t.d++; t.pts++; } else t.l++; } }));
+      T.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || x.i - y.i); return { T, left }; }
+    function placesOf(S, C, upto) {   // null until the competition is decided; then clubs by final place (losing semi-finalists share third)
+      if (C.status !== "live") return null;
+      if (C.fmt === "league") { const { T, left } = tableOf(S, C, upto); return left ? null : T.map(x => [x.i]); }
+      const F = tie(S, C, C.R - 1, 0, upto); if (F.win < 0) return null; const out = [[F.win]]; if (F.lose >= 0) out.push([F.lose]);
+      if (C.R >= 2) { const semi = [tie(S, C, C.R - 2, 0, upto), tie(S, C, C.R - 2, 1, upto)].map(t => t.lose).filter(x => x >= 0); if (semi.length) out.push(semi); }
+      return out; }
+    function prizes(C, places) { const sh = SPLITS[C.split], pot = C.pot, out = []; let paid = 0;
+      places.slice(0, sh.length).forEach((cl, k) => { const each = Math.floor(pot * sh[k] / 100 / cl.length); cl.forEach(c => { out.push([c, each, k + 1]); paid += each; }); });
+      if (out.length) out[0][1] += pot - paid; return out; }   // whatever is not handed out (rounding, or fewer finishers than shares) goes to the winner
+    const mkMatch = f => ({ mid: f.mid, h: f.h, a: f.a, kickoff: f.kickoff, seed: f.seed >>> 0, round: -1, soc: f.soc, inputs: [], sheets: {}, ready: {}, timeouts: [], result: null });
+    function ensure(S) { if (!S || !S.soc || !S.seed) return; const Rd = reduce(S);
+      for (const f of Rd.fixtures) if (!S.matches[f.mid] && f.h >= 0 && f.a >= 0 && f.h !== f.a) S.matches[f.mid] = mkMatch(f);
+      for (const C of Object.values(Rd.comps)) { if (C.status !== "live" || C.fmt !== "ko") continue;
+        for (let r = 0; r < C.R; r++) for (let i = 0; i < (1 << (C.R - 1 - r)); i++) { const mid = C.pre + "-" + r + "-" + i; if (S.matches[mid]) continue; const T = tie(S, C, r, i); if (T.bye || !(T.h >= 0) || !(T.a >= 0)) continue;
+          S.matches[mid] = mkMatch({ mid, h: T.h, a: T.a, kickoff: Math.max(C.ks[r], T.after ? T.after + 3 * MIN : 0), seed: h32(C.id + "|" + r + "|" + i), soc: { k: "u", cid: C.id, r, i } }); } } }   // a later round waits at least three minutes after the ties that feed it
+    const roundName = (C, r) => { if (C.fmt === "league") return "round " + (r + 1); const k = C.R - 1 - r; return k === 0 ? "final" : k === 1 ? "semi-final" : k === 2 ? "quarter-final" : "round " + (r + 1); };
+    function label(M) { const Rd = reduce(X.S()); if (M.soc.k === "x") return M.soc.ranked ? "Ranked challenge" : "Challenge"; const C = Rd.comps[M.soc.cid]; return C ? C.name + " · " + roundName(C, M.soc.r) : "Competition"; }
+
+    // =============== the money part: lives inside one econ() run ===============
+    function econ(E) { const payouts = [], fees = [], done = {};
+      function take(e, c, t) { const V = reduce(X.S()).verdict[e.id]; if (!V || !V.pay) return;
+        for (const [cl, amt] of V.pay) { if (!(cl >= 0) || E.cash[cl] == null) continue; E.cash[cl] -= amt; fees.push({ t, club: cl, amt, cid: V.cid }); } }
+      function result(e, t) { const S = X.S(), M = S.matches[e.mid]; if (!M || !M.soc || M.soc.k !== "u" || done[M.soc.cid]) return; const C = reduce(S).comps[M.soc.cid]; if (!C) return;
+        const pl = placesOf(S, C, t); if (!pl) return; done[C.id] = true; for (const [cl, amt, place] of prizes(C, pl)) { if (E.cash[cl] == null) continue; E.cash[cl] += amt; payouts.push({ t, club: cl, amt, place, cid: C.id }); } }
+      return { take, result, view: () => ({ payouts: payouts.slice(), fees: fees.slice() }) }; }
+
+    // =============== views ===============
+    const S = () => X.S(), me = () => X.uid(), club = () => X.myClub(), ec = () => X.econ(X.now()), W = () => X.world(), Rd = () => reduce(S());
+    const cr = (c, sz) => X.crest(c, sz).replace('class="crest"', `class="flcr" style="width:${sz}px;height:${Math.round(sz * 1.2)}px"`);   // the page's .crest rule fixes a size; ours is the one asked for
+    const mgr = u => (S().members[u] || {}).name || "Manager", clubOfU = u => S().members[u] ? S().members[u].club : -1;
+    const cname = c => c >= 0 && W().clubs[c] ? W().clubs[c].name : "–", fmt = v => CR.fmt(v);
+    const ago = t => { const s = Math.max(0, X.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + "m ago" : s < 86400 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; };
+    const hhmm = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (x) { return d; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (x) {} };
+    const lk = k => "fml-so-" + k + "-" + X.code() + "-" + me();
+    const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)) : "";
+    // ---- presence ----
+    const STAT = { online: "Online", away: "Away", busy: "Busy", offline: "Offline" };
+    const status = () => { const s = lsGet("fml-status", "online"); return STAT[s] && s !== "offline" ? s : "online"; };
+    function statusOf(u) { if (u === me()) return status(); const o = X.online()[u]; if (!o || o.lg !== X.code()) return X.hasNet() ? "offline" : "online"; return STAT[o.st] && o.st !== "offline" ? o.st : "online"; }
+    function natOf(u) { const b = Rd().bio[u]; if (b && b.nat) return b.nat; const p = X.tzPos((S().members[u] || {}).tz || ""); return p && p.cc ? String(p.cc).toUpperCase() : ""; }
+    const liveNow = () => Object.values(S().matches).filter(M => !M.result && X.now() >= M.kickoff && X.phaseOf(M) === "live");
+    function counts() { const mem = Object.keys(S().members); return { n: mem.filter(u => statusOf(u) !== "offline").length, m: mem.length, live: liveNow().length }; }
+    // ---- adverts ----
+    function ads() { const E = ec(); return Rd().ads.filter(a => E.owner[a.pid] === a.c && E.players[a.pid]).sort((x, y) => y.at - x.at); }
+    const auctionOf = (E, pid) => Object.values(E.auctions).find(a => a.pid === pid && !a.done && a.kind === "transfer" && a.buy > 0);
+    // ---- ladder (display only): Elo from ranked challenge results, in kick-off order ----
+    function elo() { const R = {}, P = {}, rows = Object.values(S().matches).filter(M => M.soc && M.soc.k === "x" && M.soc.ranked && M.result).sort((a, b) => a.kickoff - b.kickoff || (a.mid < b.mid ? -1 : 1));
+      for (const M of rows) { const ra = R[M.h] == null ? 1000 : R[M.h], rb = R[M.a] == null ? 1000 : R[M.a], [g0, g1] = M.result.score, s = g0 > g1 ? 1 : g0 < g1 ? 0 : 0.5, ea = 1 / (1 + exp10((rb - ra) / 400)), d = Math.round(24 * (s - ea));
+        R[M.h] = ra + d; R[M.a] = rb - d; P[M.h] = (P[M.h] || 0) + 1; P[M.a] = (P[M.a] || 0) + 1; }
+      return Object.keys(R).map(c => ({ club: +c, r: R[c], p: P[c] })).sort((x, y) => y.r - x.r || x.club - y.club); }
+    // ---- feedback: one rating per rater and target, and only after the two have met in a match or done a deal ----
+    function met(a, b, t) { const ca = clubOfU(a), cb = clubOfU(b); if (ca < 0 || cb < 0) return false;
+      if (Object.values(S().matches).some(M => M.result && M.result.ev && M.result.ev.at <= t && ((M.h === ca && M.a === cb) || (M.h === cb && M.a === ca)))) return true;
+      return (ec().mk.feed || []).some(f => f.t <= t && ((f.from === ca && f.to === cb) || (f.from === cb && f.to === ca))); }
+    function feedback(u) { const seen = {}, L = []; for (const f of Rd().fb) { if (f.to !== u || seen[f.from] || !met(f.from, u, f.at)) continue; seen[f.from] = true; L.push(f); }
+      const n = L.length, avg = [0, 1, 2, 3].map(k => n ? Math.round(L.reduce((s, f) => s + f.s[k], 0) / n * 10) / 10 : 0), mean = f => (f.s[0] + f.s[1] + f.s[2] + f.s[3]) / 4;
+      return { n, pos: L.filter(f => mean(f) >= 3).length, neg: L.filter(f => mean(f) < 3).length, avg, score: n ? Math.round(L.reduce((s, f) => s + mean(f), 0) / n * 20) : 0, by: L.map(f => f.from) }; }
+    // ---- competitions as shown ----
+    function compView(C) { const pl = C.status === "live" ? placesOf(S(), C) : null; return Object.assign({}, C, { status: pl ? "done" : C.status, places: pl ? pl.flat() : [], placeGroups: pl || [] }); }
+    const comps = () => { const o = {}; for (const C of Object.values(Rd().comps)) o[C.id] = compView(C); return o; };
+    // ---- setup assistant: every step is read from the real state ----
+    function steps() { const c = club(), E = c >= 0 ? ec() : null, R0 = Rd(), u = me(), done = {
+        guide: lsGet(lk("guide"), "") === "1", club: !!R0.custom[c] || lsGet(lk("clubok"), "") === "1", skill: !!E && (Object.keys(E.skills[c] || {}).length > 0 || !!E.learning[c]),
+        squad: lsGet(lk("squad"), "") === "1", sheet: c >= 0 && (S().plans[c] || []).length > 0,
+        opp: c >= 0 && (Object.values(S().matches).some(M => (M.h === c || M.a === c) && (M.mid[0] === "F" || M.mid[0] === "X")) || Object.values(R0.chal).some(Q => Q.from === u || (Q.to === u && Q.status === "accepted"))),
+        comp: Object.values(R0.comps).some(C => C.entrants.includes(u) && C.status !== "cancelled") };
+      const L = [["guide", "Read the welcome guide", "Two minutes on how this world works."], ["club", "Customise your club", "Name, colours and crest."], ["skill", "Choose a starting skill", "Your first manager skill is learned at once."],
+        ["squad", "Review your squad", "Look through the players you start with."], ["sheet", "Set your team sheet", "Pick the eleven and a formation, then save."], ["opp", "Find an opponent", "Challenge a manager who is online, or play a computer club."], ["comp", "Join or create a competition", "Cups and mini-leagues run by managers."]];
+      let open = true; return L.map(([k, title, txt]) => { const s = { k, title, txt, done: !!done[k], locked: !open }; if (!done[k]) open = false; return s; }); }
+    // ---- news ----
+    function ticker() { const R0 = Rd(), E = ec(), out = [];
+      Object.values(R0.comps).sort((a, b) => b.at - a.at).slice(0, 4).forEach(C0 => { const C = compView(C0);
+        out.push(["COMPETITION", C.status === "done" ? `${cname(C.places[0])} win ${C.name}` + (C.pot ? ` · prize fund ${fmt(C.pot)}` : "") : C.status === "live" ? `${C.name} is under way · ${C.clubs.length} clubs` : C.status === "cancelled" ? `${C.name} was cancelled` : `${mgr(C.owner)} created ${C.name} · ${C.fmt === "ko" ? "knockout" : "mini-league"} for ${C.max} · entry ${C.fee ? fmt(C.fee) : "free"}`]); });
+      Object.values(R0.chal).filter(Q => Q.status === "accepted").sort((a, b) => b.kickoff - a.kickoff).slice(0, 3).forEach(Q => { const M = S().matches[Q.mid]; out.push(["CHALLENGE", M && M.result ? `${cname(Q.h)} ${M.result.score[0]}–${M.result.score[1]} ${cname(Q.a)}${Q.ranked ? " · ranked" : ""}` : `${cname(Q.h)} v ${cname(Q.a)} · ${hhmm(Q.kickoff)}${Q.ranked ? " · ranked" : ""}`]); });
+      R0.ads.forEach(a => { if (E.owner[a.pid] === a.c || !E.players[a.pid]) return; const x = E.log.filter(l => l.pid === a.pid && l.from === a.c && l.t >= a.at && l.to >= 0)[0]; if (x) out.push(["ADVERT SOLD", `${E.players[a.pid].name} joins ${cname(x.to)}${x.price ? " for " + fmt(x.price) : ""}`]); });
+      return out; }
+    function inbox(c) { if (!X || c < 0) return []; const R0 = Rd(), u = me(), out = [], E = ec();
+      for (const C of Object.values(R0.comps)) { const V = compView(C);
+        if (C.status === "open" && C.invited[u] != null && !C.entrants.includes(u) && C.declined[u] == null) out.push({ t: C.invited[u], cat: "League", title: `${mgr(C.owner)} invited ${cname(c)} to enter ${C.name}`,
+          body: `${esc(C.name)} is a ${C.fmt === "ko" ? "knockout cup" : "mini-league"} for up to ${C.max} clubs. Entry fee ${C.fee ? fmt(C.fee) : "none"}; prize fund ${fmt(C.fee * C.max)} if it fills (${esc(SPLITN[C.split].toLowerCase())}). <span class="flacts"><button class="go" data-o="flcjoin" data-id="${esc(C.id)}" ${E.cash[c] < C.fee ? "disabled" : ""}>Accept</button><button data-o="flcdecl" data-id="${esc(C.id)}">Decline</button><button data-o="mkdm" data-u="${esc(C.owner)}">Discuss</button></span>`, go: "flcomps" });
+        if (V.status !== "open" && V.status !== "cancelled" && C.entrants.includes(u)) out.push({ t: C.startAt, cat: "League", title: `${C.name} has started`, body: `${C.clubs.length} clubs, first matches at ${hhmm(C.ks[0])}. Your ties are on the competition page and in your fixtures.`, go: "flcomps" });
+        if (C.status === "cancelled" && C.entrants.includes(u)) out.push({ t: C.at + 1, cat: "League", title: `${C.name} was cancelled`, body: C.fee ? "Your entry fee was returned." : "", go: "flcomps" }); }
+      for (const p of E.soc.payouts) if (p.club === c) { const C = R0.comps[p.cid]; out.push({ t: p.t, cat: "League", title: `Prize money: ${fmt(p.amt)} from ${C ? C.name : "a competition"}`, body: `You finished ${["first", "second", "third"][p.place - 1] || "in the prizes"}.`, go: "flcomps" }); }
+      for (const Q of Object.values(R0.chal)) if (Q.to === u && Q.status === "open" && Q.exp > X.now()) out.push({ t: Q.at, cat: "Match", title: `${mgr(Q.from)} challenges you to a ${Q.ranked ? "ranked match" : "friendly"}`,
+        body: `${esc(cname(Q.h))} v ${esc(cname(Q.a))}. It kicks off two minutes after you accept. <span class="flacts"><button class="go" data-o="flchalyes" data-id="${esc(Q.id)}">Accept</button><button data-o="flchalno" data-id="${esc(Q.id)}">Decline</button></span>`, go: "fllobby" });
+      const fb = feedback(u); if (fb.n) out.push({ t: Math.max(...R0.fb.filter(f => f.to === u && fb.by.includes(f.from)).map(f => f.at)), cat: "League", title: `You have feedback from ${fb.n} manager${fb.n > 1 ? "s" : ""}`, body: `Overall score ${fb.score}/100.`, go: "flme" });
+      return out; }
+    let toastN = -1, toastT = 0, toastD = 0;
+    function toast() { if (!X || club() < 0 || X.RO()) return; let n = 0; try { n = X.unread(); } catch (x) { return; } const was = toastN; toastN = n; if (was < 0 || n <= was || X.screen() === "inbox") return;
+      let el = document.getElementById("fltoast"); if (!el) { el = document.createElement("button"); el.id = "fltoast"; el.type = "button"; el.setAttribute("aria-live", "polite"); document.body.appendChild(el);
+        el.onclick = () => { el.classList.remove("on"); const b = X.frontEl().querySelector("[data-o=inbox]"); if (b && X.frontEl().classList.contains("on")) b.click(); }; }
+      el.textContent = `You have ${n} unread news item${n === 1 ? "" : "s"}`; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 6000); }
+
+    // =============== live score feed: other people's matches, replayed in a background thread up to the shared clock ===============
+    let fw = null, fwTried = false; const fst = {}, fsent = {}, fbusy = {}, fnames = {};
+    function worker() { if (fwTried) return fw; fwTried = true;
+      try { const src = document.getElementById("simsrc").textContent, url = URL.createObjectURL(new Blob([src + `\nconst MM = {}; onmessage = e => { const d = e.data; if (d.drop) { delete MM[d.mid]; return; } let x = MM[d.mid];
+          if (d.seed != null) x = MM[d.mid] = { sig: d.sig, mm: Sim.createMatch(d.seed, d.script, d.opts), h: null }; if (!x || x.sig !== d.sig) { postMessage({ mid: d.mid, need: true }); return; }
+          const mm = x.mm; let n = 0, target = 0; for (;;) { let el = d.el; if (x.h != null) { const th = x.h / d.rate; if (el > th) el = Math.max(th, el - d.ht); } target = Math.floor(el * d.rate);
+            if (mm.phase === "full" || mm.tick >= target || n >= 60000) break; mm.step(); n++; if (x.h == null && mm.events.length && mm.events[mm.events.length - 1].type === "half") x.h = mm.tick; }
+          postMessage({ mid: d.mid, sig: x.sig, tick: mm.tick, phase: mm.phase, score: mm.score.slice(), more: mm.phase !== "full" && mm.tick < target, h: x.h,
+            ev: mm.events.filter(v => v.type === "goal" || v.type === "owngoal" || v.type === "red" || v.type === "half" || v.type === "full").map(v => ({ t: v.t, type: v.type, team: v.team, num: v.num, name: v.name || "" })) }); };`], { type: "text/javascript" }));
+        fw = new Worker(url); fw.onmessage = e => { const d = e.data; fbusy[d.mid] = false; if (d.need) { delete fsent[d.mid]; return feedPoll(); } fst[d.mid] = d; if (d.more) feedPoll(); else paintFeed(); }; fw.onerror = () => { fw = null; }; } catch (x) { fw = null; }
+      return fw; }
+    const feedSig = M => JSON.stringify([!!M.sheets[0], !!M.sheets[1], (X.planFor(M, 0) || {}).at, (X.planFor(M, 1) || {}).at, M.inputs.length, M.kickoff]);
+    function feedList() { const c = club(), hum = M => (X.humanOf(M.h) ? 1 : 0) + (X.humanOf(M.a) ? 1 : 0), mine = M => M.h === c || M.a === c ? 1 : 0;
+      return liveNow().sort((a, b) => mine(b) - mine(a) || hum(b) - hum(a) || a.kickoff - b.kickoff || (a.mid < b.mid ? -1 : 1)).slice(0, 12); }
+    function feedPoll() { if (X.screen() !== "fllobby" || !worker()) return; const t = X.now(), L = feedList(), keep = new Set(L.map(M => M.mid));
+      for (const mid in fsent) if (!keep.has(mid) && !(S().matches[mid] && !S().matches[mid].result)) { fw.postMessage({ mid, drop: true }); delete fsent[mid]; }
+      for (const M of L) { if (fbusy[M.mid]) continue; const sig = feedSig(M); let el = t - M.kickoff; for (const x of M.timeouts) el -= Math.min(X.TO, Math.max(0, t - x.at));
+        const msg = { mid: M.mid, sig, el, rate: X.RATE, ht: X.HT };
+        if (fsent[M.mid] !== sig) { try { const o = X.optsFor(M); msg.seed = M.seed; msg.script = X.scriptFor(M); msg.opts = o; fnames[M.mid] = o.squads.map(q => { const m = {}; q.players.concat(q.bench || []).forEach(p => m[p.num] = p.name); return m; }); } catch (x) { continue; } fsent[M.mid] = sig; }
+        fbusy[M.mid] = true; fw.postMessage(msg); } }
+    function feedRows() { const t = X.now(), out = [], Ms = Object.values(S().matches).filter(M => t >= M.kickoff && (!M.result || t - (M.result.ev ? M.result.ev.at : M.kickoff) < 20 * MIN) && t - M.kickoff < 90 * MIN);
+      for (const M of Ms) { const base = { mid: M.mid, comp: X.compOf(M), h: M.h, a: M.a }, st = fst[M.mid], real = gt => M.kickoff + gt / X.PACE * 1000;
+        out.push(Object.assign({ k: "kick", score: "0–0", player: "", min: 0, at: M.kickoff }, base));
+        if (st && st.sig === fsent[M.mid]) { const sc = [0, 0];
+          for (const e of st.ev) { const mn = Math.floor(e.t / 60) + 1, nm = e.name || ((fnames[M.mid] || [])[e.team] || {})[e.num] || "";
+            if (e.type === "goal" || e.type === "owngoal") { sc[e.team]++; out.push(Object.assign({ k: "goal", score: sc.join("–"), player: nm + (e.type === "owngoal" ? " (own goal)" : ""), min: mn, at: real(e.t) + 1 }, base)); }
+            else if (e.type === "red") out.push(Object.assign({ k: "red", score: sc.join("–"), player: nm, min: mn, at: real(e.t) + 1, team: e.team }, base));
+            else if (e.type === "half") out.push(Object.assign({ k: "ht", score: sc.join("–"), player: "", min: 45, at: real(e.t) + 2 }, base));
+            else if (e.type === "full" && !M.result) out.push(Object.assign({ k: "ft", score: sc.join("–"), player: "", min: 90, at: real(e.t) + 3 }, base)); } }
+        if (M.result) out.push(Object.assign({ k: "ft", score: M.result.score.join("–"), player: "", min: 90, at: (M.result.ev ? M.result.ev.at : M.kickoff) + 4 }, base)); }
+      return out.sort((x, y) => y.at - x.at || (x.mid < y.mid ? -1 : 1)).slice(0, 60); }
+    const FK = { kick: "Kick off", goal: "Goal", red: "Red card", ht: "Half-time", ft: "Full time" };
+    function feedHTML() { const rows = feedRows(), Gw = W(), more = liveNow().length - feedList().length;
+      if (!rows.length) return `<p class="sub flempty">No matches in progress. League rounds, cup ties, challenges and competition matches appear here goal by goal while they are played.</p>`;
+      return `<div class="flfeedwrap"><table class="tbl flfeed"><thead><tr><th>Event</th><th class="flc">Competition</th><th class="r">Home</th><th>Score</th><th>Away</th><th class="flp">Player</th><th class="r">Min</th></tr></thead><tbody>${rows.map(r =>
+        `<tr class="clk flrow k-${r.k}" data-o="enter" data-mid="${esc(r.mid)}" data-k="${r.k}" tabindex="0"><td><i class="fldot"></i>${FK[r.k]}</td><td class="flc">${esc(r.comp)}</td><td class="r">${esc(Gw.clubs[r.h].name)}</td><td><b class="flsc">${r.score}</b></td><td>${esc(Gw.clubs[r.a].name)}</td><td class="flp">${esc(r.player)}</td><td class="r">${r.k === "kick" ? hhmm(r.at) : r.min + "'"}</td></tr>`).join("")}</tbody></table></div>${more > 0 ? `<p class="sub">${more} more match${more > 1 ? "es" : ""} in progress without live detail. Their results appear at full time.</p>` : ""}<p class="sub">Tap a row to watch that match.</p>`; }
+    const feedReady = () => { const L = feedList(); return L.length > 0 && !!fw && L.every(M => fst[M.mid] && fst[M.mid].sig === fsent[M.mid] && !fst[M.mid].more && !fbusy[M.mid]); };
+
+    // =============== screens ===============
+    let tab = "lobby", room = "lobby", say = "", typingAt = {}, lastTyping = 0, compSel = null, compNew = false, profU = null, setupSel = "", poll = 0, sqv = "general", sqSort = { k: "pos", d: 1 }, lastClip = null;
+    const badge = () => { if (!X || club() < 0) return 0; const u = me(), R0 = Rd(), t = X.now(); return Object.values(R0.chal).filter(Q => Q.to === u && Q.status === "open" && Q.exp > t).length + Object.values(R0.comps).filter(C => C.status === "open" && C.invited[u] != null && !C.entrants.includes(u) && C.declined[u] == null).length; };
+    function subnav() { const st = steps(), nd = st.filter(s => s.done).length, b = badge();
+      return `<div class="fmsub flsub"><span class="fmclub">Lobby</span>${[["lobby", "Chat & live scores" + (b ? " · " + b : "")], ["find", "Opponents"], ["comps", "Competitions"], ["rank", "Rankings"], ["me", "My profile"], ["setup", nd < 7 ? `Setup ${nd}/7` : "Setup ✓"]].map(([k, l]) => `<button class="cl ${tab === k ? "on" : ""}" data-o="fltab" data-k="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`; }
+    const headHTML = () => { const c = counts(); return `<span class="flon"><i class="fldot st-online"></i><b>${c.n} online of ${c.m}</b> manager${c.m === 1 ? "" : "s"}</span><span class="fllive"><b>${c.live}</b> match${c.live === 1 ? "" : "es"} in progress</span>
+      <span class="flstat" role="group" aria-label="Your status">${["online", "away", "busy"].map(k => `<button data-o="flstatus" data-k="${k}" aria-pressed="${status() === k}"><i class="fldot st-${k}"></i>${STAT[k]}</button>`).join("")}</span>`; };
+    function mgrsHTML() { const rank = { online: 0, busy: 1, away: 2, offline: 3 }, L = Object.entries(S().members).map(([u, x]) => ({ u, x, st: statusOf(u) })).sort((a, b) => rank[a.st] - rank[b.st] || (a.x.name < b.x.name ? -1 : 1));
+      return L.map(({ u, x, st }) => `<button class="flmgr st-${st}" data-o="flprof" data-u="${esc(u)}" title="${STAT[st]}"><i class="fldot st-${st}"></i><span class="flfl">${flag(natOf(u))}</span><span><b>${esc(x.name)}${u === me() ? " (you)" : ""}</b><small>${x.club >= 0 ? esc(cname(x.club)) : "No club yet"} · ${STAT[st]}</small></span></button>`).join(""); }
+    function chalCard(Q) { const u = me(), t = X.now(), M = Q.mid ? S().matches[Q.mid] : null, inc = Q.to === u;
+      const head = `<b>${inc ? esc(mgr(Q.from)) + " challenges you" : "You challenged " + esc(mgr(Q.to))}</b><small>${Q.ranked ? "Ranked match · counts for the ladder" : "Friendly"} · ${esc(cname(Q.h))} v ${esc(cname(Q.a))}</small>`;
+      if (Q.status === "open") return `<article class="flchal" data-id="${esc(Q.id)}"><span>${head}<small>Kicks off two minutes after it is accepted · ${Math.max(1, Math.ceil((Q.exp - t) / MIN))} min left to answer</small></span><span class="flacts">${inc ? `<button class="go" data-o="flchalyes" data-id="${esc(Q.id)}">Accept</button><button data-o="flchalno" data-id="${esc(Q.id)}">Decline</button>` : `<button data-o="flchalno" data-id="${esc(Q.id)}">Withdraw</button>`}</span></article>`;
+      return `<article class="flchal on" data-id="${esc(Q.id)}"><span>${head}<small>${M && t < M.kickoff ? "Accepted · kick-off " + hhmm(M.kickoff) + " (in " + X.fmtT(M.kickoff - t) + ")" : "Being played now"}</small></span><span class="flacts"><button class="go" data-o="enter" data-mid="${esc(Q.mid)}">${M && t < M.kickoff ? "Go to the match" : "Manage the match"}</button></span></article>`; }
+    function pinsHTML() { const u = me(), t = X.now(), R0 = Rd(), E = ec(), c = club();
+      if (room === "lobby") { const L = Object.values(R0.chal).filter(Q => (Q.to === u || Q.from === u) && ((Q.status === "open" && Q.exp > t) || (Q.status === "accepted" && S().matches[Q.mid] && !S().matches[Q.mid].result && t < Q.kickoff + 17 * MIN))); return L.map(chalCard).join(""); }
+      if (room !== "market") return "";
+      const list = ads().map(a => { const p = E.players[a.pid], au = auctionOf(E, a.pid), own = a.u === u;
+        return `<article class="flad" data-id="${esc(a.id)}"><span class="flap">${X.face(a.pid, a.c, 40)}</span><span><b><button class="plink" data-o="player" data-pid="${a.pid}">${esc(p.name)}</button> · ${fmt(a.price)}${a.instant && au ? " · instant buy" : ""}</b><small>${p.pos} · ${p.age} yrs · rating ${CR.R(CR.ovr(p))} · ${esc(cname(a.c))} · ${esc(mgr(a.u))} · ${ago(a.at)}</small></span>
+          <span class="flacts">${own ? `<button data-o="fladdel" data-id="${esc(a.id)}">Take down</button>` : (a.instant && au ? `<button class="go" data-o="flbuy" data-aid="${esc(au.aid)}" data-id="${esc(a.id)}" ${c < 0 || E.cash[c] < au.buy ? "disabled" : ""}>Buy now ${fmt(au.buy)}</button>` : "") + (c >= 0 ? `<button data-o="mkoffer" data-pid="${a.pid}">Make an offer</button>` : "")}</span></article>`; }).join("");
+      return list || `<p class="sub flempty">No adverts yet. Post one for a player you would sell.</p>`; }
+    function adForm() { const u = me(), t = X.now(), R0 = Rd(), E = ec(), c = club(); if (room !== "market" || c < 0 || X.RO()) return "";
+      const mine = c >= 0 ? E.squads[c].map(id => E.players[id]).sort((a, b) => CR.ovr(b) - CR.ovr(a)) : [], last = R0.lastAd[u], wait = last != null ? last + AD_GAP - t : 0;
+      return `<div class="fladform"><h4>Post an advert</h4><div class="flform"><label>Player<select id="fladpid">${mine.map(p => `<option value="${p.id}">${esc(p.name)} · ${p.pos} · ${CR.R(CR.ovr(p))}</option>`).join("")}</select></label>
+          <label>Asking price (€)<input type="number" id="fladprice" min="1000" step="1000" value="${mine[0] ? Math.max(10000, Math.round(CR.value(mine[0]) * 0.1 / 1000) * 1000) : 10000}" inputmode="numeric"></label><label class="flchk"><input type="checkbox" id="fladinst"> Instant buy at this price</label>
+          <button class="go" data-o="fladpost" ${wait > 0 ? "disabled" : ""}>${wait > 0 ? "Next advert in " + Math.ceil(wait / MIN) + " min" : "Post advert"}</button></div><p class="sub">One advert every ten minutes. Instant buy opens a transfer auction with that buy-now price; it needs more than 16 players in your squad.</p></div>`; }
+    function msgsHTML() { const L = room === "lobby" ? S().chat.slice(-40).map(c => ({ name: c.name, text: c.text, at: c.at })) : ((S().soc || {}).say || []).filter(m => m.room === room).slice(-40).map(m => ({ name: mgr(m.u), text: m.text, at: m.at, u: m.u }));
+      const tips = { lobby: "Say hello to the league.", market: "Talk transfers here. Adverts are pinned above.", tactics: "Share formations, ask what beat you.", help: "New here? Ask anything; someone will know." };
+      return L.length ? L.map(m => `<div class="flm${m.name === mgr(me()) && (m.u == null || m.u === me()) ? " me" : ""}"><b>${esc(m.name)}</b><span>${esc(m.text)}</span><small>${hhmm(m.at)}</small></div>`).join("") : `<p class="sub flempty">${tips[room]}</p>`; }
+    function lobby() { X.setScreen("fllobby"); tab = "lobby";
+      const st0 = steps(), nd0 = st0.filter(x => x.done).length;
+      X.ofront("fllobby", subnav() + (nd0 < 7 && club() >= 0 && !X.RO() ? `<section class="glassD p flnudge"><span><b>New here?</b> The setup assistant walks you through your first seven steps. ${nd0} of 7 done.</span><button class="go" data-o="fltab" data-k="setup">${nd0 ? "Continue setup" : "Start setup"}</button></section>` : "") + `<section class="glassD p flhead">${headHTML()}</section>
+        <div class="flgrid"><section class="glassD p flchat"><div class="flrooms" role="tablist" aria-label="Chat rooms">${ROOMS.map(([k, l]) => `<button role="tab" data-o="flroom" data-k="${k}" aria-selected="${room === k}" class="${room === k ? "on" : ""}">${l}</button>`).join("")}</div>
+          ${adForm()}<div class="flpins">${pinsHTML()}</div><div class="flmsgs" aria-live="polite">${msgsHTML()}</div><p class="fltyping" aria-live="polite"></p>
+          <form class="flcompose" onsubmit="return false"><input type="text" id="flsay" maxlength="300" autocomplete="off" placeholder="Message ${esc(ROOMS.find(r => r[0] === room)[1])}" aria-label="Message ${esc(ROOMS.find(r => r[0] === room)[1])}" value="${esc(say)}"><button class="go" data-o="flsend">Send</button></form></section>
+          <section class="glassD p flmgrbox"><h3>Managers <small class="flcount"></small></h3><div class="flmgrs">${mgrsHTML()}</div></section></div>
+        <section class="glassD p flfeedbox"><h3>Live scores</h3><div class="flfeedc">${feedHTML()}</div></section>`, true);
+      scrollMsgs(); feedPoll(); clearInterval(poll); poll = setInterval(() => { if (!X || X.screen() !== "fllobby") return clearInterval(poll); try { X.settle(); } catch (x) {} feedPoll(); paint(); }, 3000); }
+    const q = s => X.frontEl().querySelector(s);
+    function scrollMsgs() { const el = q(".flmsgs"); if (el) el.scrollTop = el.scrollHeight; }
+    function paintFeed() { if (!X || X.screen() !== "fllobby") return; const el = q(".flfeedc"); if (el) { const h = feedHTML(); if (el.dataset.h !== String(h.length) + h.slice(-200)) { el.innerHTML = h; el.dataset.h = String(h.length) + h.slice(-200); } } const hd = q(".flhead"); if (hd) hd.innerHTML = headHTML(); }
+    function paint(msgs) { if (!X || X.screen() !== "fllobby") return; const m = q(".flmgrs"); if (m) m.innerHTML = mgrsHTML(); paintFeed();
+      const act = document.activeElement, busy = act && /^(INPUT|SELECT|TEXTAREA)$/.test(act.tagName) && act.closest(".flpins"), p = q(".flpins"); if (p && !busy) p.innerHTML = pinsHTML();
+      if (msgs) { const el = q(".flmsgs"); if (el) { const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 40; el.innerHTML = msgsHTML(); if (end) scrollMsgs(); } } showTyping(); }
+    function showTyping() { const el = X && q(".fltyping"); if (!el) return; const who = Object.keys(typingAt).filter(k => k.startsWith(room + "|") && Date.now() - typingAt[k] < 3000).map(k => mgr(k.slice(room.length + 1)));
+      el.textContent = who.length ? who.join(", ") + (who.length > 1 ? " are" : " is") + " typing a message…" : ""; el.classList.toggle("on", who.length > 0); }
+    function typing(p) { if (!X || !p || typeof p.room !== "string" || typeof p.u !== "string" || p.u === me() || !S().members[p.u]) return; typingAt[p.room + "|" + p.u] = Date.now(); showTyping(); setTimeout(showTyping, 3200); }
+    // ---- opponents ----
+    function find() { X.setScreen("flfind"); tab = "find"; const u = me(), c = club(), R0 = Rd(), t = X.now(), E = elo(), eo = cl => { const r = E.find(x => x.club === cl); return r ? r.r : 1000; };
+      const rank = { online: 0, busy: 1, away: 2, offline: 3 }, L = Object.entries(S().members).filter(([v, x]) => v !== u && x.club >= 0).map(([v, x]) => ({ v, x, st: statusOf(v) })).sort((a, b) => rank[a.st] - rank[b.st] || eo(b.x.club) - eo(a.x.club));
+      const open = Object.values(R0.chal).filter(Q => (Q.to === u || Q.from === u) && ((Q.status === "open" && Q.exp > t) || (Q.status === "accepted" && S().matches[Q.mid] && !S().matches[Q.mid].result && t < Q.kickoff + 17 * MIN)));
+      const rows = L.map(({ v, x, st }) => { const off = st === "offline", pend = open.some(Q => Q.from === u && Q.to === v && Q.status === "open");
+        return `<div class="flopp st-${st}"><button class="flmgr st-${st}" data-o="flprof" data-u="${esc(v)}">${cr(x.club, 36)}<span><b>${esc(x.name)} ${flag(natOf(v))}</b><small><i class="fldot st-${st}"></i>${STAT[st]} · ${esc(cname(x.club))} · ladder ${eo(x.club)}</small></span></button>
+          <span class="flacts">${pend ? `<em class="sub">Challenge sent</em>` : `<button class="go" data-o="flchal" data-u="${esc(v)}" data-r="0" ${off || c < 0 ? "disabled" : ""}>Challenge</button><button data-o="flchal" data-u="${esc(v)}" data-r="1" ${off || c < 0 ? "disabled" : ""}>Ranked</button>`}</span></div>`; }).join("");
+      X.ofront("fllobby", subnav() + `<div class="flcols"><section class="glassD p"><h3>Find an opponent</h3><p class="sub">Challenge a manager who is online. Once accepted the match kicks off in two minutes. A friendly changes nothing but fitness; a ranked match also moves both of you on the ladder, never in the league table.</p>
+        ${open.length ? `<div class="flpins">${open.map(chalCard).join("")}</div>` : ""}<div class="flopps">${rows || `<p class="sub flempty">No other managers have a club yet. Share the league code from the League screen.</p>`}</div>
+        ${c >= 0 && !X.RO() ? `<div class="flacts flend"><button data-o="friendlyai">Practice match v a computer club<small>Kicks off in 30 seconds</small></button></div>` : ""}</section>
+        <section class="glassD p flnarrow"><h3>Matches you can watch</h3><div class="flfeedc">${feedHTML()}</div></section></div>`, true); }
+    // ---- rankings ----
+    function rankings() { X.setScreen("flrank"); tab = "rank"; const E = elo(), c = club(), Gw = W(), T = X.standings(X.curSeason());
+      const lad = E.length ? `<table class="tbl flladder"><thead><tr><th>#</th><th>Manager</th><th>Club</th><th class="r">Played</th><th class="r">Rating</th></tr></thead><tbody>${E.map((r, k) => { const hu = X.humanOf(r.club); return `<tr data-club="${r.club}" class="${r.club === c ? "me" : ""}"><td>${k + 1}</td><td>${hu ? `<button class="plink" data-o="flprof" data-u="${esc(hu)}">${esc(mgr(hu))}</button>` : "–"}</td><td>${cr(r.club, 20)} ${esc(cname(r.club))}</td><td class="r">${r.p}</td><td class="r"><b>${r.r}</b></td></tr>`; }).join("")}</tbody></table>` : `<p class="sub flempty">Nobody is on the ladder yet. Play a ranked challenge from Opponents to open it.</p>`;
+      X.ofront("fllobby", subnav() + `<div class="flcols"><section class="glassD p"><h3>Challenge ladder</h3><p class="sub">Everyone starts on 1000. Ranked challenge results move the two managers up and down; it is separate from the league table.</p>${lad}</section>
+        <section class="glassD p"><h3>League table · season ${X.curSeason() + 1}</h3><table class="tbl"><thead><tr><th>#</th><th>Club</th><th class="r">P</th><th class="r">GD</th><th class="r">Pts</th></tr></thead><tbody>${T.map((x, k) => `<tr class="${x.i === c ? "me" : ""}"><td>${k + 1}</td><td>${cr(x.i, 20)} ${esc(Gw.clubs[x.i].name)}</td><td class="r">${x.p}</td><td class="r">${x.gf - x.ga}</td><td class="r"><b>${x.pts}</b></td></tr>`).join("")}</tbody></table>
+        <div class="flacts flend"><button data-o="stats">Player stats ›</button><button data-o="cup">Cup ›</button></div></section></div>`, true); }
+    // ---- competitions ----
+    const STN = { open: "Open for entries", live: "Under way", done: "Finished", cancelled: "Cancelled" };
+    function compCard(C) { const u = me(); return `<button class="flcomp st-${C.status}" data-o="flcomp" data-id="${esc(C.id)}"><span><b>${esc(C.name)}</b><small>${C.fmt === "ko" ? "Knockout cup" : "Mini-league"} · ${C.entrants.length}/${C.max} clubs · entry ${C.fee ? fmt(C.fee) : "free"} · organiser ${esc(mgr(C.owner))}</small></span><em>${STN[C.status]}${C.status === "done" ? " · " + esc(cname(C.places[0])) : ""}${C.status === "open" && C.invited[u] != null && !C.entrants.includes(u) && C.declined[u] == null ? ' · <i class="badge">Invited</i>' : ""}</em></button>`; }
+    function compsScreen() { X.setScreen("flcomps"); tab = "comps"; const L = Object.values(comps()).sort((a, b) => b.at - a.at), c = club(), u = me(), E = ec();
+      if (compNew) { const others = Object.entries(S().members).filter(([v, x]) => v !== u && x.club >= 0), opt = (v, l, on) => `<option value="${v}" ${on ? "selected" : ""}>${l}</option>`;
+        return X.ofront("fllobby", subnav() + `<section class="glassD p flnew"><h3>Create a competition</h3><div class="flform">
+          <label>Name<input type="text" id="flcname" maxlength="40" placeholder="Winter Cup"></label>
+          <label>Format<select id="flcfmt">${opt("ko", "Knockout cup", true)}${opt("league", "Mini-league (everyone plays everyone once)")}</select></label>
+          <label>Clubs (at most)<select id="flcmax">${[4, 6, 8, 16].map(n => opt(n, n, n === 8)).join("")}</select></label>
+          <label>Entry fee (€, up to ${fmt(FEE_MAX)})<input type="number" id="flcfee" min="0" max="${FEE_MAX}" step="1000" value="10000" inputmode="numeric"></label>
+          <label>Prize fund split<select id="flcsplit">${Object.keys(SPLITS).map(k => opt(k, SPLITN[k], k === "70-30")).join("")}</select></label>
+          <label>Rounds<select id="flcpace">${opt(30, "Tonight: a round every 30 minutes", true)}${opt(1440, "One round a day at this time")}</select></label>
+          <label class="flchk"><input type="checkbox" id="flcopen"> Any manager can enter (otherwise by invitation only)</label></div>
+          <h4>Invite managers</h4><div class="flinv">${others.map(([v, x]) => `<label class="flchk"><input type="checkbox" class="flcinv" value="${esc(v)}"> ${esc(x.name)} · ${esc(cname(x.club))}</label>`).join("") || `<p class="sub">No other managers yet.</p>`}</div>
+          <p class="sub">You enter your own competition and pay the fee now (you have ${fmt(E.cash[c] || 0)}). The prize fund is every entry fee; it is paid out the moment the last match is recorded. A knockout takes 6 or 16 as 8 or 16; a mini-league takes 4, 6 or 8.</p>
+          <div class="flacts"><button class="go" data-o="flccreate">Create competition</button><button data-o="flcback">Cancel</button></div></section>`, true); }
+      if (compSel && comps()[compSel]) return compPage(comps()[compSel]);
+      const mineOpen = L.some(C => C.owner === u && C.status === "open");
+      X.ofront("fllobby", subnav() + `<section class="glassD p"><h3>Competitions run by managers</h3><p class="sub">Any manager can run a knockout cup or a mini-league: set an entry fee, invite managers, start it when the field is in. Matches are played live like any other, at slots that keep clear of league rounds.</p>
+        ${c >= 0 && !X.RO() ? `<div class="flacts"><button class="go" data-o="flcnew" ${mineOpen ? "disabled" : ""}>Create a competition</button>${mineOpen ? `<em class="sub">Start or cancel your open competition first.</em>` : ""}</div>` : ""}
+        <div class="flcomps">${L.map(compCard).join("") || `<p class="sub flempty">No competitions yet. Create the first one.</p>`}</div></section>`, true); }
+    function fixRow(M, extra) { const Gw = W(), t = X.now(), ph = X.phaseOf(M), c = club(), mine = M.h === c || M.a === c;
+      return `<div class="flfix${mine ? " me" : ""}"><span>${cr(M.h, 20)} ${esc(Gw.clubs[M.h].name)}</span><b>${M.result ? M.result.score.join("–") + (extra || "") : ph === "live" ? "LIVE" : hhmm(M.kickoff)}</b><span>${cr(M.a, 20)} ${esc(Gw.clubs[M.a].name)}</span>${M.result ? `<button data-o="enter" data-mid="${esc(M.mid)}">Replay</button>` : ph === "live" || mine || M.kickoff - t < 10 * MIN ? `<button class="${mine ? "go" : ""}" data-o="enter" data-mid="${esc(M.mid)}">${mine ? "Play" : "Watch"}</button>` : `<i></i>`}</div>`; }
+    function compPage(C) { const u = me(), c = club(), E = ec(), Gw = W(), isOrg = C.orgs.includes(u), inIt = C.entrants.includes(u), inv = C.invited[u] != null && !inIt, pot = C.status === "open" ? C.fee * C.entrants.length : C.pot, SS = S(); let body = "";
+      const ent = C.entrants.map(v => `<span class="flent">${clubOfU(v) >= 0 ? cr(clubOfU(v), 22) : ""}<span><b>${esc(cname(clubOfU(v)))}</b><small>${esc(mgr(v))}${C.orgs.includes(v) ? " · organiser" : ""}</small></span>${C.status === "open" && u === C.owner && !C.orgs.includes(v) ? `<button data-o="flcorg" data-u="${esc(v)}" data-id="${esc(C.id)}">Make co-organiser</button>` : ""}</span>`).join("");
+      if (C.status === "open") { const pend = Object.keys(C.invited).filter(v => !C.entrants.includes(v)), can = Object.entries(SS.members).filter(([v, x]) => x.club >= 0 && !C.entrants.includes(v) && C.invited[v] == null);
+        body = `<h4>Entered (${C.entrants.length}/${C.max})</h4><div class="flents">${ent}</div>${pend.length ? `<h4>Invited</h4><p class="sub">${pend.map(v => esc(mgr(v)) + (C.declined[v] != null ? " (declined)" : "")).join(", ")}</p>` : ""}
+          <div class="flacts">${!inIt && c >= 0 && (C.open || inv) ? `<button class="go" data-o="flcjoin" data-id="${esc(C.id)}" ${C.entrants.length >= C.max || E.cash[c] < C.fee ? "disabled" : ""}>${inv ? "Accept invitation" : "Enter"} · ${C.fee ? fmt(C.fee) : "free"}</button>` : ""}${inv && C.declined[u] == null ? `<button data-o="flcdecl" data-id="${esc(C.id)}">Decline</button>` : ""}${!inIt ? `<button data-o="mkdm" data-u="${esc(C.owner)}">Discuss with ${esc(mgr(C.owner))}</button>` : ""}
+            ${inIt && u !== C.owner ? `<button data-o="flcleave" data-id="${esc(C.id)}">Withdraw (fee returned)</button>` : ""}${isOrg ? `<button class="go" data-o="flcstart" data-id="${esc(C.id)}" ${C.entrants.length < (C.fmt === "ko" ? 2 : 3) ? "disabled" : ""}>Start the competition</button><button data-o="flccancel" data-id="${esc(C.id)}">Cancel it</button>` : ""}</div>
+          ${isOrg && can.length ? `<h4>Invite another manager</h4><div class="flacts">${can.map(([v, x]) => `<button data-o="flcinv" data-u="${esc(v)}" data-id="${esc(C.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""}${!inIt && c >= 0 && E.cash[c] < C.fee ? `<p class="sub">You have ${fmt(E.cash[c])}: not enough for the entry fee.</p>` : ""}`; }
+      else if (C.status === "cancelled") body = `<p class="sub">This competition was cancelled before it started. Entry fees were returned.</p>`;
+      else if (C.fmt === "ko") { const cols = []; for (let r = 0; r < C.R; r++) { const ties = []; for (let i = 0; i < (1 << (C.R - 1 - r)); i++) { const T = tie(SS, C, r, i), nm = x => x >= 0 && x != null ? `${cr(x, 18)} ${esc(Gw.clubs[x].name)}` : `<i class="sub">to be decided</i>`;
+            ties.push(T.bye ? `<div class="fltie bye"><span>${nm(T.h)}</span><small>bye</small></div>` : T.M ? `<div class="fltie">${fixRow(T.M, T.pens ? ` (${T.pens.join("–")} pens)` : "")}</div>` : `<div class="fltie"><span>${nm(T.h)}</span><span>${nm(T.a)}</span></div>`); }
+          cols.push(`<div class="flround"><h4>${roundName(C, r).replace(/^./, m => m.toUpperCase())} <small>${hhmm(C.ks[r])}${C.pace === 1440 ? " · " + new Date(C.ks[r]).toLocaleDateString([], { weekday: "short" }) : ""}</small></h4>${ties.join("")}</div>`); }
+        body = `<div class="flbracket">${cols.join("")}</div>`; }
+      else { const { T } = tableOf(SS, C); body = `<table class="tbl"><thead><tr><th>#</th><th>Club</th><th class="r">P</th><th class="r">W</th><th class="r">D</th><th class="r">L</th><th class="r">GD</th><th class="r">Pts</th></tr></thead><tbody>${T.map((x, k) => `<tr class="${x.i === c ? "me" : ""}"><td>${k + 1}</td><td>${cr(x.i, 20)} ${esc(Gw.clubs[x.i].name)}</td><td class="r">${x.p}</td><td class="r">${x.w}</td><td class="r">${x.d}</td><td class="r">${x.l}</td><td class="r">${x.gf - x.ga}</td><td class="r"><b>${x.pts}</b></td></tr>`).join("")}</tbody></table>
+          ${C.rounds.map((rd, r) => `<h4>Round ${r + 1} <small>${hhmm(C.ks[r])}</small></h4>` + rd.map((f, i) => { const M = SS.matches[C.pre + "-" + r + "-" + i]; return M ? fixRow(M) : ""; }).join("")).join("")}`; }
+      const pz = C.status === "done" ? E.soc.payouts.filter(p => p.cid === C.id) : [];
+      X.ofront("fllobby", subnav() + `<section class="glassD p flcpage"><div class="flchead"><button class="cl" data-o="flcback">‹ Competitions</button><h2>${esc(C.name)}</h2><em class="flst st-${C.status}">${STN[C.status]}</em></div>
+        <div class="flkpis"><span><small>Format</small><b>${C.fmt === "ko" ? "Knockout cup" : "Mini-league"}</b></span><span><small>Entry fee</small><b>${C.fee ? fmt(C.fee) : "Free"}</b></span><span><small>Prize fund</small><b>${fmt(pot || 0)}</b></span><span><small>Split</small><b>${esc(SPLITN[C.split])}</b></span><span><small>Organisers</small><b>${C.orgs.map(v => esc(mgr(v))).join(", ")}</b></span></div>
+        ${C.status === "done" ? `<p class="flwin">${cr(C.places[0], 28)} <b>${esc(cname(C.places[0]))}</b> won it.${pz.length ? " Prizes: " + pz.map(p => esc(cname(p.club)) + " " + fmt(p.amt)).join(", ") + "." : ""}</p>` : ""}${body}${C.status !== "open" && C.clubs ? `<h4>Field</h4><div class="flents">${ent}</div>` : ""}</section>`, true); }
+    // ---- manager profile ----
+    function activity(u) { const c = clubOfU(u), R0 = Rd(), out = [], Gw = W(), E = ec();
+      Object.values(S().matches).filter(M => M.result && M.result.ev && (M.h === c || M.a === c)).sort((a, b) => b.result.ev.at - a.result.ev.at).slice(0, 6).forEach(M => { const us = M.h === c ? 0 : 1, sc = M.result.score; out.push({ t: M.result.ev.at, txt: `${sc[us] > sc[1 - us] ? "Beat" : sc[us] < sc[1 - us] ? "Lost to" : "Drew with"} ${Gw.clubs[us ? M.h : M.a].name} ${sc[us]}–${sc[1 - us]} (${X.compOf(M).toLowerCase()})` }); });
+      (E.mk.feed || []).filter(f => f.from === c || f.to === c).slice(-4).forEach(f => out.push({ t: f.t, txt: f.to === c ? `Signed ${E.players[f.pid].name} from ${cname(f.from)}` : `Sold ${E.players[f.pid].name} to ${cname(f.to)}` }));
+      Object.values(R0.comps).forEach(C => { if (C.owner === u) out.push({ t: C.at, txt: `Created the competition ${C.name}` }); else if (C.entrants.includes(u)) out.push({ t: C.invited[u] || C.at, txt: `Entered ${C.name}` }); });
+      R0.ads.filter(a => a.u === u).forEach(a => E.players[a.pid] && out.push({ t: a.at, txt: `Advertised ${E.players[a.pid].name} for ${fmt(a.price)}` }));
+      (R0.clips[u] || []).forEach(k => out.push({ t: k.at, txt: `Saved a clip` + (k.note ? `: ${k.note}` : "") }));
+      return out.sort((a, b) => b.t - a.t).slice(0, 12); }
+    function profile(u) { u = S().members[u] ? u : me(); X.setScreen("flprof"); profU = u; tab = u === me() ? "me" : "prof"; const x = S().members[u] || {}, c = x.club, R0 = Rd(), E = ec(), own = u === me(), b = R0.bio[u] || {}, st = statusOf(u), fb = feedback(u), Gw = W();
+      const jn = X.joinedAt(u), sk = c >= 0 ? E.skills[c] || {} : {}, ln = c >= 0 ? E.learning[c] : null, ach = c >= 0 ? FMMk.debug.achievements(c) : [], clips = R0.clips[u] || [], act = activity(u), el = elo().find(r => r.club === c);
+      const canRate = !own && club() >= 0 && met(me(), u, X.now()), rated = fb.by.includes(me()), note = lsGet(lk("note-" + u), "");
+      const skills = Object.keys(X.SK).map(k => `<span class="flskill${sk[k] ? " on" : ""}"><b>${esc(X.SK[k][0])}</b><i>${"●".repeat(sk[k] || 0)}${"○".repeat(5 - (sk[k] || 0))}</i>${ln && ln.k === k ? `<small>learning · ${X.fmtT(ln.ends - X.now())}</small>` : ""}</span>`).join("");
+      X.ofront("fllobby", subnav() + `<div class="flprofile"><section class="glassD p flphead">${c >= 0 ? cr(c, 84) : ""}<div><h2>${esc(x.name || "Manager")} <span class="flfl">${flag(natOf(u))}</span></h2><p>${c >= 0 ? esc(Gw.clubs[c].name) : "No club yet"} · <i class="fldot st-${st}"></i>${STAT[st]}${u === S().owner ? " · commissioner" : ""}</p>
+          <div class="flkpis"><span><small>Nationality</small><b>${natOf(u) || "–"}</b></span><span><small>Favourite club</small><b>${esc(b.fav || "–")}</b></span><span><small>Joined</small><b>${jn ? new Date(jn).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "–"}</b></span><span><small>Last seen</small><b>${st !== "offline" ? "Online now" : X.lastSeen(u) ? ago(X.lastSeen(u)) : "–"}</b></span><span><small>Ladder</small><b>${el ? el.r : 1000}</b></span><span><small>Feedback</small><b>${fb.n ? fb.score + "/100" : "–"}</b></span></div>
+          ${!own && c >= 0 ? `<div class="flacts"><button data-o="mkdm" data-u="${esc(u)}">Message</button><button data-o="club" data-c="${c}">Club ›</button><button class="go" data-o="flchal" data-u="${esc(u)}" data-r="0" ${st === "offline" || club() < 0 ? "disabled" : ""}>Challenge</button></div>` : ""}</div></section>
+        <section class="glassD p"><h3>Statement</h3>${own && !X.RO() ? `<div class="flform"><label>About you and how you play<textarea id="flbio" maxlength="300" rows="3" placeholder="Say something about your club and your football">${esc(b.text || "")}</textarea></label><label>Favourite club<input type="text" id="flfav" maxlength="30" value="${esc(b.fav || "")}"></label><label>Nationality (two letters, e.g. PT)<input type="text" id="flnat" maxlength="2" value="${esc(b.nat || natOf(u))}" style="text-transform:uppercase"></label><button class="go" data-o="flbiosave">Save profile</button></div>` : `<p class="flbio">${b.text ? esc(b.text) : `<span class="sub">${esc(x.name || "This manager")} has not written a statement yet.</span>`}</p>`}</section>
+        <section class="glassD p"><h3>Feedback <small>${fb.n} rating${fb.n === 1 ? "" : "s"} · ${fb.pos} positive · ${fb.neg} negative</small></h3><div class="flfbs">${FB.map((l, k) => `<span><small>${l}</small><b>${fb.n ? fb.avg[k].toFixed(1) : "–"}</b><i class="flbar"><i style="transform:scaleX(${fb.n ? fb.avg[k] / 5 : 0})"></i></i></span>`).join("")}<span class="flscore"><small>Overall</small><b>${fb.n ? fb.score : "–"}</b></span></div>
+          ${own ? `<p class="sub">Managers you have played or done a deal with can rate you once.</p>` : rated ? `<p class="sub">You have rated ${esc(x.name)}.</p>` : canRate && !X.RO() ? `<div class="flform flfbform">${FB.map((l, k) => `<label>${l}<select id="flfb${k}">${[5, 4, 3, 2, 1].map(v => `<option value="${v}" ${v === 4 ? "selected" : ""}>${v} · ${["poor", "below par", "fair", "good", "excellent"][v - 1]}</option>`).join("")}</select></label>`).join("")}<button class="go" data-o="flfb" data-u="${esc(u)}">Leave feedback</button></div>` : `<p class="sub">You can rate ${esc(x.name || "a manager")} once you have played a match or done a deal together.</p>`}</section>
+        <section class="glassD p"><h3>Skills</h3><div class="flskills">${c >= 0 ? skills : `<p class="sub">No club yet.</p>`}</div>${own ? `<div class="flacts flend"><button data-o="skills">Learn a skill ›</button></div>` : ""}</section>
+        <section class="glassD p"><h3>Achievements <small>${ach.length}</small></h3>${ach.length ? `<div class="flach">${ach.slice(-12).reverse().map(a => `<span><b>${esc(a.title)}</b><small>${esc(a.txt || "")}</small></span>`).join("")}</div>` : `<p class="sub flempty">None yet. First wins, clean sheets and trophies show up here.</p>`}</section>
+        <section class="glassD p"><h3>Favourite clips</h3>${clips.length ? clips.map(k => { const M = S().matches[k.mid]; return M ? `<div class="flclip"><button class="go" data-o="flclipgo" data-mid="${esc(k.mid)}" data-min="${k.min}">▶ ${k.min}'</button><span><b>${esc(Gw.clubs[M.h].name)} ${M.result ? M.result.score.join("–") : "v"} ${esc(Gw.clubs[M.a].name)}</b><small>${esc(k.note || X.compOf(M))}</small></span>${own ? `<button data-o="flclipdel" data-id="${esc(k.id)}" aria-label="Remove clip">✕</button>` : ""}</div>` : ""; }).join("") : `<p class="sub flempty">${own ? "Bookmark a moment of a finished match below: it replays from that minute." : "No clips saved."}</p>`}
+          ${own && !X.RO() ? (() => { const ms = Object.values(S().matches).filter(M => M.result && (M.h === c || M.a === c)).sort((a, b) => b.kickoff - a.kickoff).slice(0, 12); return ms.length ? `<div class="flform"><label>Match<select id="flclmid">${ms.map(M => `<option value="${esc(M.mid)}">${esc(Gw.clubs[M.h].name)} ${M.result.score.join("–")} ${esc(Gw.clubs[M.a].name)}</option>`).join("")}</select></label><label>Minute<input type="number" id="flclmin" min="0" max="95" value="1" inputmode="numeric"></label><label>Note<input type="text" id="flclnote" maxlength="80" placeholder="What to look at"></label><button data-o="flclipadd">Save clip</button></div>` : ""; })() : ""}</section>
+        <section class="glassD p"><h3>Activity</h3>${act.length ? `<ul class="flact">${act.map(a => `<li><span>${esc(a.txt)}</span><small>${ago(a.t)}</small></li>`).join("")}</ul>` : `<p class="sub flempty">Nothing yet.</p>`}</section>
+        <section class="glassD p"><h3>Notes <small>private · kept on this device only</small></h3><div class="flform"><label>${own ? "Notes to yourself" : "Your notes about " + esc(x.name || "this manager")}<textarea id="flnote" rows="3" maxlength="1000" placeholder="Only you can read this">${esc(note)}</textarea></label><button data-o="flnotesave" data-u="${esc(u)}">Save note</button></div></section></div>`, true); }
+    // ---- setup assistant ----
+    const GUIDE = [["One world, real time", "Your club lives in a league with other managers. League rounds kick off at 19:00 Lisbon time; everything else happens whenever you are online."],
+      ["The lobby", "Chat rooms, who is online, and every match in progress goal by goal. Tap a live score to watch that match."],
+      ["Your squad", "Players have a contract, a wage, fitness and morale. Train up to three times a day; pick your eleven and a formation on the team sheet."],
+      ["The market", "Buy and sell through auctions or direct offers to another manager. Advertise a player in the Market place room."],
+      ["Playing", "Challenge anyone who is online for a friendly or a ranked match, and enter cups and mini-leagues that managers run themselves."],
+      ["Money", "Income arrives once a day and grows with results. Wages leave every day. Entry fees and prize money for competitions go through your bank."]];
+    function setup() { X.setScreen("flsetup"); tab = "setup"; const st = steps(), c = club(), nd = st.filter(s => s.done).length, cur = st.find(s => !s.done); let panel = "";
+      if (setupSel === "guide") panel = `<section class="glassD p flguide"><h3>Welcome guide</h3>${GUIDE.map(([h, t]) => `<div><b>${h}</b><p>${t}</p></div>`).join("")}<div class="flacts"><button class="go" data-o="flguideok">Got it</button></div></section>`;
+      if (setupSel === "club" && c >= 0) { const C = W().clubs[c], cu = Rd().custom[c] || {}, opt = (v, on) => `<option value="${v}" ${on ? "selected" : ""}>${v ? v.replace(/^./, m => m.toUpperCase()) : "Keep the current one"}</option>`;
+        panel = `<section class="glassD p flclub"><h3>Customise your club</h3><div class="flclprev">${cr(c, 96)}</div><div class="flform"><label>Club name<input type="text" id="flclname" maxlength="24" value="${esc(C.name)}"></label>
+          <label>Main colour<input type="color" id="flcla" value="${esc(HEX.test(C.kit.a) ? C.kit.a : "#1f5fbf")}"></label><label>Second colour<input type="color" id="flclb" value="${esc(HEX.test(C.kit.b) ? C.kit.b : "#ffffff")}"></label>
+          <label>Crest shape<select id="flclshape">${[""].concat(Badge.SHAPES).map(v => opt(v, v === (cu.shape || ""))).join("")}</select></label><label>Crest emblem<select id="flclemb">${[""].concat(Badge.EMBLEMS).map(v => opt(v, v === (cu.emblem || ""))).join("")}</select></label></div>
+          <p class="sub">The crest is drawn by the game's badge generator from the name, the colours and the shape you choose. Everyone in the league sees the change.</p><div class="flacts"><button class="go" data-o="flclsave">Save club</button><button data-o="flclkeep">Keep it as it is</button></div></section>`; }
+      const acts = { guide: ["flguide", "Open the guide"], club: ["flstep", "Customise"], skill: ["skills", "Choose a skill"], squad: ["flstep", "Open the squad"], sheet: ["sheet", "Open the team sheet"], opp: ["flfind", "Find an opponent"], comp: ["flcomps", "See competitions"] };
+      X.ofront("fllobby", subnav() + `<div class="flcols flsetup"><section class="glassD p"><h3>Setup assistant <small>${nd} of 7 done</small></h3><span class="flbar big"><i style="transform:scaleX(${nd / 7})"></i></span>
+        <ol class="flsteps">${st.map((s, i) => `<li class="flstep${s.done ? " done" : ""}${s.locked ? " locked" : ""}${cur === s ? " cur" : ""}" data-k="${s.k}"><i class="flnum">${s.done ? "✓" : i + 1}</i><span><b>${s.title}</b><small>${s.locked ? "Finish the step before this one first." : s.txt}</small></span><button class="${cur === s ? "go" : ""}" data-o="${acts[s.k][0]}" data-k="${s.k}" ${s.locked || c < 0 ? "disabled" : ""}>${s.done ? "Again" : acts[s.k][1]}</button></li>`).join("")}</ol>
+        ${nd === 7 ? `<p class="flwin"><b>All set.</b> You know your way around. Good luck out there.</p>` : ""}</section>${panel}</div>`, true); }
+    // ---- squad views ----
+    const SQV = [["general", "General"], ["contract", "Contract"], ["technical", "Technical"], ["physical", "Physical"], ["goalkeeping", "Goalkeeping"], ["season", "Season stats"], ["youth", "Youth"]];
+    const sqTabs = () => `<div class="flsqv" role="group" aria-label="Squad view">${SQV.map(([k, l]) => `<button data-o="flsqv" data-k="${k}" aria-pressed="${sqv === k}">${l}</button>`).join("")}</div>`;
+    const sqOn = () => sqv !== "general";
+    function squad() { X.setScreen("squad"); const c = club(), t = X.now(), E = ec(), Gw = W(), st = X.seasonStats(X.curSeason()), PO = { GK: 0, LB: 1, CB: 2, RB: 3, DM: 4, CM: 5, AM: 6, LW: 7, RW: 8, ST: 9 };
+      const ids = sqv === "youth" ? (E.mk.youth[c] || []) : E.squads[c].filter(id => sqv !== "goalkeeping" || E.players[id].pos === "GK"), at = v => v == null ? "–" : (Math.round(v * 10) / 10).toFixed(1);
+      const rows = ids.map(id => { const p = E.players[id], s = st[id] || { apps: 0, g: 0, a: 0, avg: 0 }, f = E.form(id), d = E.cend[id] == null || E.cend[id] === Infinity ? 999 : Math.ceil((E.cend[id] - t) / 864e5), o = E.out(id);
+        return Object.assign({ id, p, pos: PO[p.pos] == null ? 6 : PO[p.pos], name: p.name, age: p.age, ovr: CR.ovr(p), pot: p.pot || CR.ovr(p), wage: E.wage[id] || 0, val: CR.value(p), con: d, lock: E.locks[c].has(id) ? 1 : 0, cnd: f[0], mor: f[1], apps: s.apps, g: s.g, a: s.a, avg: s.apps ? s.avg : 0, fit: o ? (o.inj ? "Injured " + o.inj + " d" : "Banned " + o.ban) : "Available", foc: E.mk.focus[id] || "balanced" }, p.a); });
+      const num = k => [k, Sim.ATTR_NAMES[k], r => `<b class="flat ${r[k] >= 14 ? "hi" : r[k] >= 11 ? "" : "lo"}">${at(r[k])}</b>`], base = [["pos", "Pos", r => `<b class="posb g${Sim.group(r.p.pos)}">${r.p.pos}</b>`], ["name", "Name", r => `<span class="nm">${X.face(r.id, c, 26)} ${esc(r.p.name)}${FMMk.ybadge(r.id)}</span>`], ["age", "Age", r => r.age]];
+      const rt = ["ovr", "Rating", r => `<b class="rt3 ${X.tierOf(CR.R(r.ovr))}">${CR.R(r.ovr)}</b>`];
+      const COLS = { contract: base.concat([["wage", "Wage", r => fmt(r.wage) + "/day"], ["con", "Contract", r => r.con >= 999 ? "–" : r.con + " d"], ["lock", "Locked", r => r.lock ? "Yes" : "No"], ["val", "Value", r => fmt(r.val)], ["fit", "Status", r => esc(r.fit)]]),
+        technical: base.concat([rt, num("sho"), num("pas"), num("dri"), num("tac"), num("hea")]), physical: base.concat([rt, num("pac"), num("sta"), ["cnd", "Condition", r => Math.round(r.cnd * 100) + "%"], ["mor", "Morale", r => (r.mor >= 0 ? "+" : "") + Math.round(r.mor * 100)], ["fit", "Status", r => esc(r.fit)]]),
+        goalkeeping: base.concat([rt, num("kee"), num("pas"), num("hea"), num("pac"), ["apps", "Apps", r => r.apps]]), season: base.concat([["apps", "Apps", r => r.apps], ["g", "Gls", r => r.g], ["a", "Ast", r => r.a], ["avg", "Av rat", r => r.apps ? r.avg.toFixed(2) : "–"], ["cnd", "Condition", r => Math.round(r.cnd * 100) + "%"]]),
+        youth: base.concat([rt, ["pot", "Potential", r => CR.R(r.pot)], ["foc", "Focus", r => esc(String(r.foc).replace(/^./, m => m.toUpperCase()))], ["val", "Value", r => fmt(r.val)]]) }[sqv];
+      const K = sqSort.k; rows.sort((x, y) => ((x[K] > y[K]) - (x[K] < y[K])) * sqSort.d || x.pos - y.pos || x.id - y.id);
+      X.ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[c].name)}</span><b class="cl on">Squad</b><button class="cl" data-o="dynamics">Dynamics</button><button class="cl" data-o="sheet">Tactics</button><button class="cl" data-o="market">Transfers</button><span class="fill"></span><span class="cl">${rows.length} player${rows.length === 1 ? "" : "s"} · ${SQV.find(v => v[0] === sqv)[1].toLowerCase()} view</span></div>${sqTabs()}
+        <section class="glassD p sq"><table class="tbl sqt flsqt"><thead><tr>${COLS.map(([k, l]) => `<th><button class="srt" data-o="flsqsort" data-k="${k}" aria-sort="${sqSort.k === k ? (sqSort.d > 0 ? "ascending" : "descending") : "none"}">${l}${sqSort.k === k ? (sqSort.d > 0 ? " ▴" : " ▾") : ""}</button></th>`).join("")}</tr></thead>
+          <tbody>${rows.map(r => `<tr class="clk" data-o="player" data-pid="${r.id}" tabindex="0">${COLS.map(([k, , f]) => `<td>${f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+          ${rows.length ? "" : `<p class="sub flempty">${sqv === "youth" ? "No academy players yet. Graduates arrive at the start of each season." : "No players in this view."}</p>`}<p class="sub">Attributes run from 1 to 20. Click a player for his profile; switch back to General for the full list.</p></section>`, true); }
+    // ---- dock: one tap to the lobby from every screen ----
+    function dock() { if (!X || club() < 0 || /^fl/.test(X.screen())) return ""; const c = counts(), b = badge(); return `<button class="fldock" data-o="fllobby" aria-label="Open the lobby"><i class="fldot st-online"></i><span><b>Lobby</b><small>${c.n} online · ${c.live} live</small></span>${b ? `<i class="badge">${b}</i>` : ""}</button>`; }
+
+    // =============== clicks (online.js forwards every data-o that starts with "fl") ===============
+    const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+    const rer = () => { const s = X.screen(); if (s === "fllobby") paint(true); else if (s === "flfind") find(); else if (s === "flcomps") compsScreen(); else if (s === "flrank") rankings(); else if (s === "flprof") profile(profU); else if (s === "flsetup") setup(); };
+    async function soc(act, d) { if (X.RO()) { note("This is a saved world. Nothing in it can be changed."); return null; } return X.emit("soc", Object.assign({ act }, d || {})); }
+    async function click(o, b) { const c = club(), d = b.dataset;
+      if (o === "fllobby") { lobby(); return true; }
+      if (o === "fltab") { const k = d.k; compSel = null; compNew = false; setupSel = ""; if (k === "lobby") lobby(); else if (k === "find") find(); else if (k === "comps") compsScreen(); else if (k === "rank") rankings(); else if (k === "me") profile(me()); else setup(); return true; }
+      if (o === "flfind") { find(); return true; } if (o === "flcomps") { compSel = null; compNew = false; compsScreen(); return true; } if (o === "flme") { profile(me()); return true; }
+      if (o === "flstatus") { lsSet("fml-status", STAT[d.k] ? d.k : "online"); X.trackWorld(); paint(); return true; }
+      if (o === "flroom") { room = d.k; say = ""; lobby(); return true; }
+      if (o === "flsend") { const i = document.getElementById("flsay"), tx = (i ? i.value : say).trim(); if (!tx) return true; if (X.RO()) { note("This is a saved world. Nothing in it can be changed."); return true; } say = ""; if (i) i.value = "";
+        await (room === "lobby" ? X.emit("chat", { text: tx.slice(0, 200) }) : X.emit("say", { room, text: tx.slice(0, 300) })); paint(true); scrollMsgs(); const j = document.getElementById("flsay"); j && j.focus(); return true; }
+      if (o === "fladpost") { const pid = +val("fladpid"), price = Math.round(+val("fladprice") / 1000) * 1000, inst = !!(document.getElementById("fladinst") || {}).checked; if (!(price >= 1000)) { note("Set an asking price first."); return true; } b.disabled = true;
+        const r = await soc("advert", { pid, price, instant: inst }); if (!r) return true; const ok = Rd().ads.some(a => a.id === r.id);
+        if (ok && inst) { const E = ec(); if (!auctionOf(E, pid)) { if (E.squads[c].length > 16 && !Object.values(E.auctions).some(a => a.pid === pid && !a.done)) await X.emit("list", { pid, start: Math.max(1000, Math.round(price * 0.8 / 1000) * 1000), buy: price }); else note("Advert posted, without instant buy: you need more than 16 players to open an auction."); } }
+        note(ok ? "Advert posted in the Market place." : Rd().why[r.id] || "That advert could not be posted."); lobby(); return true; }
+      if (o === "fladdel") { await soc("unadvert", { ref: d.id }); paint(true); return true; }
+      if (o === "flbuy") { if (X.RO()) return true; b.disabled = true; const pid = (Rd().ads.find(a => a.id === d.id) || {}).pid; await X.emit("buynow", { aid: d.aid }); const E = ec(); note(pid != null && E.owner[pid] === c ? E.players[pid].name + " is yours." : "That did not go through."); paint(true); return true; }
+      if (o === "flchal") { b.disabled = true; const r = await soc("chal", { to: d.u, ranked: d.r === "1" }); if (r) note(Rd().chal[r.id] ? "Challenge sent to " + mgr(d.u) + ". They have ten minutes to answer." : Rd().why[r.id] || "That challenge could not be sent."); rer(); return true; }
+      if (o === "flchalyes" || o === "flchalno") { b.disabled = true; const r = await soc(o === "flchalyes" ? "chalyes" : "chalno", { ref: d.id }), Q = Rd().chal[d.id];
+        if (r && o === "flchalyes") note(Q && Q.status === "accepted" ? "Accepted. Kick-off at " + hhmm(Q.kickoff) + "." : (Q && Q.why) || "That challenge is no longer open."); if (/^fl/.test(X.screen())) rer(); else lobby(); return true; }
+      if (o === "flcnew") { compNew = true; compsScreen(); return true; }
+      if (o === "flcback") { compNew = false; compSel = null; compsScreen(); return true; }
+      if (o === "flcomp") { compSel = d.id; compNew = false; compsScreen(); return true; }
+      if (o === "flccreate") { const name = val("flcname").trim(), fee = Math.round(+val("flcfee") || 0), fmt2 = val("flcfmt"), E = ec(); let max = +val("flcmax"); if (fmt2 === "ko" && max === 6) max = 8; if (fmt2 === "league" && max === 16) max = 8;
+        if (name.length < 3) { note("Give the competition a name of at least three letters."); return true; } if (!int(fee, 0, FEE_MAX)) { note("The entry fee can be up to " + fmt(FEE_MAX) + "."); return true; } if (E.cash[c] < fee) { note("You have " + fmt(E.cash[c]) + ": not enough for your own entry fee."); return true; }
+        b.disabled = true; const r = await soc("comp", { name, fmt: fmt2, max, fee, split: val("flcsplit"), pace: +val("flcpace"), open: !!(document.getElementById("flcopen") || {}).checked, invites: [...X.frontEl().querySelectorAll(".flcinv:checked")].map(i => i.value) });
+        if (r && Rd().comps[r.id]) { compNew = false; compSel = r.id; note("Competition created. Start it when the field is in."); } else if (r) note(Rd().why[r.id] || "That competition could not be created."); compsScreen(); return true; }
+      if (["flcjoin", "flcdecl", "flcleave", "flcstart", "flccancel", "flcorg", "flcinv"].includes(o)) { const id = d.id || compSel, C = Rd().comps[id]; if (!C) return true; if (o === "flcjoin" && ec().cash[c] < C.fee) { note("You have " + fmt(ec().cash[c]) + ": not enough for the entry fee."); return true; }
+        b.disabled = true; const r = await soc(o.slice(2), Object.assign({ ref: id }, d.u ? { to: d.u } : {})), C2 = Rd().comps[id];
+        if (r) note(o === "flcjoin" ? (C2.entrants.includes(me()) ? "You are in. " + (C.fee ? fmt(C.fee) + " entry fee paid." : "") : Rd().why[r.id] || "You could not enter.") : o === "flcdecl" ? "Invitation declined." : o === "flcleave" ? "Withdrawn. Your fee was returned." : o === "flcstart" ? (C2.status === "live" ? "Started. First matches at " + hhmm(C2.ks[0]) + "." : Rd().why[r.id] || "It could not be started.") : o === "flccancel" ? "Cancelled. Fees were returned." : o === "flcorg" ? mgr(d.u) + " is now a co-organiser." : mgr(d.u) + " invited.");
+        if (X.screen() === "inbox") { const i = X.frontEl().querySelector("[data-o=inbox]"); i && i.click(); } else { compSel = o === "flccancel" ? null : id; compsScreen(); } return true; }
+      if (o === "flprof") { profile(d.u); return true; }
+      if (o === "flbiosave") { await soc("bio", { text: val("flbio").slice(0, 300), fav: val("flfav").slice(0, 30), nat: val("flnat").toUpperCase() }); note("Profile saved."); profile(me()); return true; }
+      if (o === "flfb") { b.disabled = true; await soc("fb", { to: d.u, s: [0, 1, 2, 3].map(k => +val("flfb" + k) || 3) }); note("Feedback left."); profile(d.u); return true; }
+      if (o === "flnotesave") { lsSet(lk("note-" + d.u), val("flnote").slice(0, 1000)); note("Note saved on this device."); return true; }
+      if (o === "flclipadd") { const mid = val("flclmid"); if (!S().matches[mid]) return true; await soc("clip", { mid, min: Math.max(0, Math.min(95, Math.round(+val("flclmin") || 0))), note: val("flclnote").slice(0, 80) }); note("Clip saved."); profile(me()); return true; }
+      if (o === "flclipdel") { await soc("unclip", { ref: d.id }); profile(me()); return true; }
+      if (o === "flclipgo") { const mid = d.mid, M = S().matches[mid]; if (!M || !M.result) { note("That match has not been recorded yet."); return true; } lastClip = [mid, +d.min]; X.enter(mid, +d.min); return true; }
+      if (o === "flguide") { setupSel = "guide"; setup(); return true; }
+      if (o === "flguideok") { lsSet(lk("guide"), "1"); setupSel = ""; setup(); return true; }
+      if (o === "flstep") { if (d.k === "club") { setupSel = "club"; setup(); } else if (d.k === "squad") { lsSet(lk("squad"), "1"); X.squadScreen(); } return true; }
+      if (o === "flclkeep") { lsSet(lk("clubok"), "1"); setupSel = ""; setup(); return true; }
+      if (o === "flclsave") { const nm = val("flclname").replace(/\s+/g, " ").trim(); if (nm.length < 3) { note("The club name needs at least three letters."); return true; }
+        if (W().clubs.some((x, i) => i !== c && i >= 0 && x && x.name.toLowerCase() === nm.toLowerCase())) { note("Another club already has that name."); return true; }
+        b.disabled = true; await soc("club", { name: nm, a: val("flcla"), b: val("flclb"), shape: val("flclshape"), emblem: val("flclemb") }); note("Club saved."); setupSel = ""; setup(); return true; }
+      if (o === "flsqv") { sqv = SQV.some(v => v[0] === d.k) ? d.k : "general"; sqSort = { k: "pos", d: 1 }; lsSet("fml-sqv", sqv); X.squadScreen(); return true; }
+      if (o === "flsqsort") { const k = d.k; sqSort = { k, d: sqSort.k === k ? -sqSort.d : (["pos", "name", "age", "con"].includes(k) ? 1 : -1) }; X.squadScreen(); return true; }
+      return false; }
+    function onEvent(e) { if (!X) return; const scr = X.screen();
+      if (e.type === "say" || e.type === "chat") { if (scr === "fllobby") paint(true); return; }
+      if (!["soc", "result", "deal", "list", "buynow", "bid", "match", "ready", "join", "pick"].includes(e.type)) return;
+      if (e.type === "soc" || e.type === "result" || e.type === "deal") { clearTimeout(toastD); toastD = setTimeout(toast, 350); }   // one count after a burst of events (a whole round being recorded), not one per event
+      const act = document.activeElement, typingNow = act && /^(INPUT|SELECT|TEXTAREA)$/.test(act.tagName) && X.frontEl().contains(act);
+      if (scr === "fllobby") paint(e.type === "soc"); else if (/^fl/.test(scr) && !typingNow && (e.type === "soc" || e.type === "result")) rer(); }
+    function onPresence() { if (X && X.screen() === "fllobby") paint(); else if (X && X.screen() === "flfind" && !(document.activeElement && /^(INPUT|SELECT)$/.test(document.activeElement.tagName))) find(); }
+    function dress(Gw, S0) { if (!Gw || !S0 || !S0.soc) return Gw; const cu = reduce(S0).custom;
+      for (const k of Object.keys(cu).map(Number).sort((a, b) => a - b)) { const C = Gw.clubs[k], x = cu[k]; if (!C) continue;
+        if (x.name && !Gw.clubs.some((o, i) => i !== k && o && o.name.toLowerCase() === x.name.toLowerCase())) { C.name = x.name; C.short = x.name.replace(/[^\p{L}]/gu, "").slice(0, 3).toUpperCase() || C.short; }
+        if (x.a || x.b) C.kit = Object.assign({}, C.kit, x.a ? { a: x.a } : {}, x.b ? { b: x.b } : {}); }
+      return Gw; }
+    const crestSpec = c => { if (!X) return null; const so = X.S().soc; if (!so) return null; const x = reduce(X.S()).custom[c]; return x && (x.shape || x.emblem) ? Object.assign({}, x.shape ? { shape: x.shape } : {}, x.emblem ? { emblem: x.emblem } : {}) : null; };
+    function css() { if (document.getElementById("flcss")) return; const s = document.createElement("style"); s.id = "flcss"; s.textContent = `
+      .front.fm .flsub { flex-wrap: wrap; } .front.fm .fldot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #6b7785; vertical-align: baseline; flex: none; }
+      .front.fm .fldot.st-online { background: #4ade80; } .front.fm .fldot.st-away { background: #e8b04a; } .front.fm .fldot.st-busy { background: #f87171; } .front.fm .fldot.st-offline { background: #6b7785; }
+      .front.fm .flhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-bottom: 12px; font-variant-numeric: tabular-nums; } .front.fm .flhead .flstat { margin-left: auto; display: flex; gap: 6px; }
+      .front.fm .flstat button, .front.fm .flrooms button, .front.fm .flsqv button { min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 14px; background: rgba(255,255,255,.06); display: inline-flex; align-items: center; }
+      .front.fm .flstat button[aria-pressed=true], .front.fm .flrooms button.on, .front.fm .flsqv button[aria-pressed=true] { background: rgba(127,179,255,.24); box-shadow: inset 0 0 0 1px rgba(127,179,255,.6); }
+      .front.fm .flgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; margin-bottom: 12px; align-items: start; } .front.fm .flcols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      .front.fm .flrooms { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; } .front.fm .flrooms button { white-space: nowrap; flex: none; }
+      .front.fm .flpins { display: grid; gap: 8px; margin-bottom: 10px; } .front.fm .flpins:empty { display: none; }
+      .front.fm .flmsgs { height: 300px; overflow-y: auto; display: grid; align-content: start; gap: 6px; padding-right: 4px; overscroll-behavior: contain; }
+      .front.fm .flm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); } .front.fm .flm.me { background: rgba(127,179,255,.14); }
+      .front.fm .flm b { font-size: 13px; color: #9cc4ff; } .front.fm .flm span { overflow-wrap: anywhere; } .front.fm .flm small, .front.fm .flmgr small, .front.fm .flchal small, .front.fm .flad small, .front.fm .flcomp small, .front.fm .flent small { color: var(--ink3, #9aa6b2); font-size: 12px; font-variant-numeric: tabular-nums; }
+      .front.fm .fltyping { min-height: 20px; margin: 6px 0; font-size: 13px; color: var(--ink3, #9aa6b2); opacity: 0; transition: opacity .2s ease-out; } .front.fm .fltyping.on { opacity: 1; }
+      .front.fm .flcompose { display: flex; gap: 8px; } .front.fm .flcompose input { flex: 1; min-width: 0; min-height: 48px; border-radius: 14px; padding: 0 14px; background: rgba(255,255,255,.07); border: .5px solid rgba(255,255,255,.18); color: inherit; font: inherit; } .front.fm .flcompose button { min-height: 48px; padding: 0 18px; border-radius: 14px; }
+      .front.fm .flmgrs { display: grid; gap: 4px; max-height: 420px; overflow-y: auto; } .front.fm .flmgr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; min-height: 48px; padding: 4px 8px; border-radius: 12px; background: none; border: 0; box-shadow: none; width: 100%; }
+      .front.fm .flmgr span:last-child { display: grid; min-width: 0; } .front.fm .flmgr b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .front.fm .flmgr.st-offline { opacity: .55; } .front.fm .flfl { font-size: 18px; }
+      .front.fm .flchal, .front.fm .flad { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(232,176,74,.12); box-shadow: inset 0 0 0 1px rgba(232,176,74,.4); } .front.fm .flad { grid-template-columns: 40px minmax(0, 1fr) auto; background: rgba(255,255,255,.06); box-shadow: none; }
+      .front.fm .flchal > span:first-child, .front.fm .flad > span:nth-child(2) { display: grid; min-width: 0; } .front.fm .flchal.on { background: rgba(74,222,128,.12); box-shadow: inset 0 0 0 1px rgba(74,222,128,.4); }
+      .front.fm .flacts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .front.fm .flacts button, .front.fm .flform button { min-height: 44px; padding: 0 14px; border-radius: 12px; } .front.fm .flacts button small { display: block; font-weight: 500; font-size: 12px; opacity: .8; } .front.fm .flend { margin-top: 12px; }
+      .front.fm .iread .flacts { display: flex; margin-top: 12px; }
+      .front.fm .flform { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; margin: 10px 0; } .front.fm .flform label { display: grid; gap: 4px; font-size: 13px; color: var(--ink3, #9aa6b2); }
+      .front.fm .flform input:not([type=checkbox]), .front.fm .flform select, .front.fm .flform textarea { min-height: 44px; border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.07); border: .5px solid rgba(255,255,255,.18); color: var(--ink, #e8edf2); font: inherit; width: 100%; box-sizing: border-box; } .front.fm .flform input[type=color] { padding: 4px; }
+      .front.fm .flform select option { color: #111; } .front.fm .flchk { display: flex !important; align-items: center; gap: 8px; min-height: 44px; color: inherit !important; font-size: 14px !important; } .front.fm .flchk input { width: 20px; height: 20px; flex: none; }
+      .front.fm .fladform { padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); margin-bottom: 10px; } .front.fm .fladform h4 { margin: 0; } .front.fm .flinv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 12px; }
+      .front.fm .flfeedwrap { overflow-x: auto; } .front.fm .flfeed { width: 100%; font-variant-numeric: tabular-nums; } .front.fm .flfeed td, .front.fm .flfeed th { padding: 9px 8px; white-space: nowrap; } .front.fm .flfeed .r { text-align: right; } .front.fm .flfeed tr.clk { cursor: pointer; }
+      .front.fm .flfeed .k-goal td:first-child { color: #4ade80; font-weight: 700; } .front.fm .flfeed .k-goal .fldot { background: #4ade80; } .front.fm .flfeed .k-red td:first-child { color: #f87171; font-weight: 700; } .front.fm .flfeed .k-red .fldot { background: #f87171; } .front.fm .flfeed .k-ft .fldot { background: #9cc4ff; } .front.fm .flsc { font-size: 15px; }
+      .front.fm .flnudge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; } .front.fm .flnudge button { min-height: 44px; padding: 0 16px; border-radius: 12px; } .front.fm .flnarrow .flfeed .flc, .front.fm .flnarrow .flfeed .flp { display: none; } .front.fm .flempty { padding: 14px 0; } .front.fm .flopp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: .5px solid rgba(255,255,255,.1); } .front.fm .flopp .flmgr { grid-template-columns: 36px minmax(0, 1fr); }
+      .front.fm .flladder td, .front.fm .flcols .tbl td { padding: 9px 8px; } .front.fm .tbl tr.me td { background: rgba(127,179,255,.12); } .front.fm .tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
+      .front.fm .flcomps { display: grid; gap: 8px; margin-top: 12px; } .front.fm .flcomp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; min-height: 56px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.06); } .front.fm .flcomp span { display: grid; } .front.fm .flcomp em { font-style: normal; font-size: 13px; color: var(--ink3, #9aa6b2); }
+      .front.fm .flcomp.st-live em, .front.fm .flst.st-live { color: #4ade80; } .front.fm .flcomp.st-done em, .front.fm .flst.st-done { color: #e8b04a; } .front.fm .flst { font-style: normal; font-weight: 700; margin-left: auto; }
+      .front.fm .flchead { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; } .front.fm .flchead h2 { margin: 0; } .front.fm .flchead .cl { min-height: 44px; }
+      .front.fm .flkpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; } .front.fm .flkpis span { display: grid; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); } .front.fm .flkpis small { color: var(--ink3, #9aa6b2); font-size: 12px; } .front.fm .flkpis b { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .front.fm .flents { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0 12px; } .front.fm .flent { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); } .front.fm .flent span { display: grid; } .front.fm .flent button { min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 13px; }
+      .front.fm .flbracket { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 6px; } .front.fm .flround { display: grid; gap: 8px; align-content: space-around; } .front.fm .flround h4 { margin: 0 0 4px; } .front.fm .flround h4 small, .front.fm h3 small { font-weight: 500; font-size: 12px; color: var(--ink3, #9aa6b2); margin-left: 6px; }
+      .front.fm .fltie { display: grid; gap: 4px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.05); } .front.fm .fltie.bye { opacity: .7; }
+      .front.fm .flfix { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; font-variant-numeric: tabular-nums; } .front.fm .flfix.me b { color: #9cc4ff; } .front.fm .flfix button { min-height: 44px; padding: 0 12px; border-radius: 10px; } .front.fm .fltie .flfix { grid-template-columns: minmax(0, 1fr) auto; } .front.fm .fltie .flfix b { grid-row: 1 / 3; grid-column: 2; } .front.fm .fltie .flfix button { grid-column: 1 / -1; }
+      .front.fm .flcr { display: inline-block; vertical-align: middle; flex: none; } .front.fm .flfix span, .front.fm .fltie > span { display: flex; align-items: center; gap: 6px; min-width: 0; } .front.fm .flfix span:nth-of-type(2) { justify-content: flex-start; }
+      .front.fm .flwin { padding: 12px 14px; border-radius: 14px; background: rgba(232,176,74,.14); margin: 10px 0; }
+      .front.fm .flprofile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; } .front.fm .flphead { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; } .front.fm .flphead h2 { margin: 0; } .front.fm .flphead p { margin: 4px 0; color: var(--ink3, #9aa6b2); }
+      .front.fm .flfbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; } .front.fm .flfbs span { display: grid; gap: 2px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.05); } .front.fm .flfbs small { font-size: 12px; color: var(--ink3, #9aa6b2); } .front.fm .flfbs b { font-size: 20px; font-variant-numeric: tabular-nums; } .front.fm .flscore b { color: #4ade80; }
+      .front.fm .flbar { display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; } .front.fm .flbar i { display: block; height: 100%; background: #7fb3ff; transform-origin: left; } .front.fm .flbar.big { height: 8px; margin: 8px 0 14px; } .front.fm .flbar.big i { background: #4ade80; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+      .front.fm .flskills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .front.fm .flskill { display: grid; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); opacity: .6; } .front.fm .flskill.on { opacity: 1; } .front.fm .flskill i { font-style: normal; letter-spacing: 2px; color: #7fb3ff; } .front.fm .flskill small { font-size: 12px; color: #e8b04a; }
+      .front.fm .flach { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; } .front.fm .flach span { display: grid; padding: 8px 10px; border-radius: 12px; background: rgba(232,176,74,.12); } .front.fm .flach small { font-size: 12px; color: var(--ink3, #9aa6b2); }
+      .front.fm .flclip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; } .front.fm .flclip span { display: grid; } .front.fm .flclip button { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 12px; font-variant-numeric: tabular-nums; } .front.fm .flclip small { font-size: 12px; color: var(--ink3, #9aa6b2); }
+      .front.fm .flact { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .front.fm .flact li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; } .front.fm .flact small { color: var(--ink3, #9aa6b2); font-size: 12px; }
+      .front.fm .flsteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .front.fm .flstep { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.05); } .front.fm .flstep span { display: grid; } .front.fm .flstep small { color: var(--ink3, #9aa6b2); font-size: 13px; }
+      .front.fm .flstep button { min-height: 44px; padding: 0 14px; border-radius: 12px; } .front.fm .flnum { font-style: normal; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: rgba(255,255,255,.1); font-variant-numeric: tabular-nums; }
+      .front.fm .flstep.done .flnum { background: #4ade80; color: #08210f; } .front.fm .flstep.cur { box-shadow: inset 0 0 0 1px rgba(127,179,255,.6); background: rgba(127,179,255,.1); } .front.fm .flstep.locked { opacity: .5; }
+      .front.fm .flguide div { margin-bottom: 10px; } .front.fm .flguide p { margin: 2px 0 0; color: var(--ink2, #c5ced8); } .front.fm .flclprev { display: grid; place-items: center; padding: 8px; }
+      .front.fm .flsqv { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; padding: 2px; scrollbar-width: none; } .front.fm .flsqv button { flex: none; white-space: nowrap; }
+      .front.fm .flat { font-variant-numeric: tabular-nums; font-weight: 600; } .front.fm .flat.hi { color: #4ade80; } .front.fm .flat.lo { color: var(--ink3, #9aa6b2); } .front.fm .flsqt td, .front.fm .flsqt th { white-space: nowrap; text-align: left; } .front.fm .flsqt th .srt { text-align: left; justify-content: flex-start; } .front.fm .fldock .badge { position: static; margin-left: 2px; } .front.fm .sq { overflow-x: auto; }
+      .front.fm .fldock { position: fixed; right: 16px; bottom: 44px; z-index: 6; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 16px 6px 14px; border-radius: 24px; text-align: left; background: rgba(22,32,52,.82); border: .5px solid rgba(255,255,255,.2); box-shadow: 0 12px 30px rgba(0,0,0,.4); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); }
+      .front.fm .fldock span { display: grid; line-height: 1.15; } .front.fm .fldock small { font-size: 12px; color: var(--ink3, #9aa6b2); font-variant-numeric: tabular-nums; } .front.fm .fldock:active { transform: scale(.97); }
+      #fltoast { position: fixed; top: 14px; right: 14px; z-index: 30; min-height: 48px; padding: 10px 18px; border-radius: 16px; border: .5px solid rgba(255,255,255,.22); background: rgba(22,32,52,.9); color: #e8edf2; font: 600 14px Barlow, system-ui, sans-serif; box-shadow: 0 14px 36px rgba(0,0,0,.45); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); opacity: 0; transform: translateY(-12px); pointer-events: none; transition: opacity .3s ease-out, transform .3s cubic-bezier(.2,.8,.2,1); }
+      #fltoast.on { opacity: 1; transform: none; pointer-events: auto; }
+      .front.fm.light .flm, .front.fm.light .flad, .front.fm.light .flcomp, .front.fm.light .flkpis span, .front.fm.light .flent, .front.fm.light .fltie, .front.fm.light .flstep, .front.fm.light .flfbs span, .front.fm.light .flskill { background: rgba(15,39,64,.06); } .front.fm.light .flm b { color: #1d4f9c; }
+      .front.fm.light .flform input:not([type=checkbox]), .front.fm.light .flform select, .front.fm.light .flform textarea, .front.fm.light .flcompose input { background: rgba(15,39,64,.05); border-color: rgba(15,39,64,.2); color: #10233a; } .front.fm.light .fldock { background: rgba(255,255,255,.86); color: #10233a; border-color: rgba(15,39,64,.2); }
+      .front.fm.light .flfeed .k-goal td:first-child, .front.fm.light .flscore b, .front.fm.light .flat.hi { color: #16803c; }
+      @media (max-width: 900px) { .front.fm .flgrid, .front.fm .flcols, .front.fm .flprofile { grid-template-columns: minmax(0, 1fr); } .front.fm .flsub { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .front.fm .flsub > * { flex: none; } .front.fm .flmgrs { grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); overflow-x: auto; max-height: none; } .front.fm .flhead .flstat { margin-left: 0; width: 100%; } .front.fm .flstat button { flex: 1; justify-content: center; }
+        .front.fm .flfeed .flc, .front.fm .flfeed .flp { display: none; } .front.fm .flfeed td, .front.fm .flfeed th { padding: 10px 5px; font-size: 13px; white-space: normal; } .front.fm .flmsgs { height: 240px; } .front.fm .fldock { right: 10px; bottom: 96px; }
+        .front.fm .flchal, .front.fm .flad, .front.fm .flopp, .front.fm .flcomp { grid-template-columns: minmax(0, 1fr); } .front.fm .flad { grid-template-columns: 40px minmax(0, 1fr); } .front.fm .flad .flacts { grid-column: 1 / -1; } .front.fm .flphead { grid-template-columns: 1fr; justify-items: start; } .front.fm .flstep { grid-template-columns: 36px minmax(0, 1fr); } .front.fm .flstep button { grid-column: 1 / -1; } #fltoast { left: 12px; right: 12px; top: 10px; } }
+      @media (prefers-reduced-motion: reduce) { #fltoast, .front.fm .fltyping, .front.fm .flbar.big i { transition: none; } .front.fm .fldock:active { transform: none; } }
+      @media (prefers-reduced-transparency: reduce) { .front.fm .fldock, #fltoast { backdrop-filter: none; -webkit-backdrop-filter: none; background: #162034; } }`; document.head.appendChild(s); }
+    function init(ctx) { X = ctx; css(); const v = lsGet("fml-sqv", "general"); sqv = SQV.some(x => x[0] === v) ? v : "general";
+      X.frontEl().addEventListener("input", e => { if (!e.target || e.target.id !== "flsay") return; say = e.target.value; const t = Date.now(); if (t - lastTyping > 1500) { lastTyping = t; X.typingSend({ u: me(), room }); } });
+      X.frontEl().addEventListener("keydown", e => { if (e.target && e.target.id === "flsay" && e.key === "Enter") { e.preventDefault(); const b = q("[data-o=flsend]"); b && b.click(); } }); }
+    const debug = { me: () => me(), sig: () => { const R0 = Rd(), E = ec(); return JSON.stringify({ ads: ads().map(a => [a.id, a.pid, a.price, a.instant]), chal: Object.values(R0.chal).map(Q => [Q.id, Q.status, Q.mid || "", Q.kickoff || 0]), comps: Object.values(comps()).map(C => [C.id, C.name, C.status, C.entrants, C.orgs, C.clubs || [], C.ks || [], C.places]),
+        elo: elo(), fb: Object.keys(S().members).sort().map(u => [u, feedback(u)]), bio: R0.bio, clips: R0.clips, custom: R0.custom, pay: E.soc.payouts, fees: E.soc.fees, say: ((S().soc || {}).say || []).map(m => [m.room, m.text]) }); },
+      online: () => counts(), steps, ads, why: id => Rd().why[id] || "", elo, comps, feedback, ticker, feed: feedRows, feedReady, profile: u => profile(u), lastClip: () => lastClip, retrack: () => X.trackWorld(), crest: c => X.crest(c, 40), sqview: k => { sqv = k; X.squadScreen(); }, reduce: () => Rd() };
+    return { init, take, ensure, econ, label, click, onEvent, onPresence, typing, status, dress, crestSpec, dock, ticker, inbox, badge, sqTabs, sqOn, squad, debug };
+  })();
+  window.FMSoc = FMSoc;
   // ================= online: friends' leagues, timed live matches (event-sourced; lockstep replay of the deterministic engine) =================
   const Online = (() => {
     const DRILLS = [ // Top Eleven-style training: each session costs condition and builds attributes; three sessions a day
@@ -5964,7 +6534,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       take(Object.assign({}, r.data, { at: Date.parse(r.created_at), rid: r.id }), quiet); if (late && REB.has(r.data.type) && !rb) rb = setTimeout(rebuild, 0); };
     // Every device must end in the same state, so events count in the server's order (row id), never in the order they happened to arrive here.
     // When one arrives late (a live push lost while the phone slept, another player's row still in flight), the league is rebuilt in server order.
-    const REB = new Set(["create", "join", "pick", "start", "season", "match", "ready", "loc", "timeout"]);   // the rare events whose effect depends on order; the rest are made order-proof where they are taken
+    const REB = new Set(["create", "join", "pick", "start", "season", "match", "ready", "loc", "timeout", "soc"]);   // the rare events whose effect depends on order; the rest are made order-proof where they are taken
     let rebuilds = 0;
     function rebuild() { rb = 0; rebuilds++; const evs = events.slice().sort((a, b) => (a.rid || 0) - (b.rid || 0)), old = S.matches, mine = myClub();
       S = fresh(); events = []; seen = new Set(); evs.forEach(e => take(e, true)); if (myClub() !== mine) W0 = null;
@@ -5981,7 +6551,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         sb = sb || window.supabase.createClient(CFG.url, CFG.key);
         await pull(true);
         const nudge = () => pull().catch(() => {});   // a broadcast only says "something new": the rows themselves always come from the database
-        chan = sb.channel("fml-" + code, { config: { broadcast: { self: false } } }).on("postgres_changes", { event: "INSERT", schema: "public", table: "fml_events", filter: "world=eq." + code }, p => { if (p.new && (p.new.world == null || p.new.world === code)) rowTake(p.new); }).on("broadcast", { event: "new" }, nudge).on("broadcast", { event: "typing" }, p => FMMk.typing(p && p.payload)).subscribe(st => { if (st === "SUBSCRIBED") setTimeout(nudge, 3000); });
+        chan = sb.channel("fml-" + code, { config: { broadcast: { self: false } } }).on("postgres_changes", { event: "INSERT", schema: "public", table: "fml_events", filter: "world=eq." + code }, p => { if (p.new && (p.new.world == null || p.new.world === code)) rowTake(p.new); }).on("broadcast", { event: "new" }, nudge).on("broadcast", { event: "typing" }, p => { FMMk.typing(p && p.payload); FMSoc.typing(p && p.payload); }).subscribe(st => { if (st === "SUBSCRIBED") setTimeout(nudge, 3000); });
         poll = setInterval(() => pull().then(() => settle()).catch(() => {}), 20000);
         try { if (BOT) throw 0; trackWorld(); if (S.members[uid] && !hideLoc() && S.members[uid].tz !== myTz()) emit("loc", { tz: myTz(), hide: false }).catch(() => {}); } catch (x) {}   // safety net: anything the live channel dropped arrives within 20 seconds
       } else {
@@ -6001,6 +6571,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       return e;
     }
     // ---- world state = reduce(events) ----
+    const EQ_T = Date.UTC(2026, 11, 7, 13, 10);
     const fresh = () => ({ members: {}, seed: 0, started: false, kickoffs: [], seasons: [], matches: {}, plans: {}, raw: [], t0: 0, chat: [], owner: null });
     let S = fresh();
     function take(e, quiet) {
@@ -6009,7 +6580,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (e.mid != null && (typeof e.mid !== "string" || !/^[A-Za-z0-9-]{1,24}$/.test(e.mid))) return; if (e.pid != null && !int(e.pid, 0, 1e6)) return; if (e.aid != null && (typeof e.aid !== "string" || !ID.test(e.aid))) return;
       if (e.amount != null && !(Number.isFinite(e.amount) && e.amount > 0 && e.amount < 1e9)) return; if (e.side != null && !int(e.side, 0, 1)) return; if (e.team != null && !int(e.team, 0, 1)) return;
       seen.add(e.id); events.push(e);
-      if (e.type === "create" && !S.owner) { S.owner = e.uid; S.seed = e.seed; S.t0 = e.at; S.size = e.size === 100 ? 100 : 8; }
+      if (e.type === "create" && !S.owner) { S.owner = e.uid; S.seed = e.seed; S.t0 = e.at; S.size = e.size === 100 ? 100 : 8; S.equal = e.at >= EQ_T; }   // level start for leagues created from 7 Dec 2026 12:00 UTC: same money, same ground, balanced squads
       else if (e.type === "join" && S.owner && (S.members[e.uid] || Object.keys(S.members).length < (S.size === 100 ? 100 : 20))) { S.members[e.uid] = Object.assign(S.members[e.uid] || { club: -1 }, { name: String(e.name || "Manager").slice(0, 24) }); if (typeof e.tz === "string") S.members[e.uid].tz = e.tz.slice(0, 40); }
       else if (e.type === "loc" && S.members[e.uid]) S.members[e.uid].tz = e.hide ? "" : String(e.tz || "").slice(0, 40);
       else if (e.type === "pick" && !S.started && S.members[e.uid] && e.club >= 0 && e.club < (S.size || 8) && !Object.values(S.members).some(x => x.club === e.club)) S.members[e.uid].club = e.club;
@@ -6024,6 +6595,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         S.seasons.push({ n: e.n, at: e.at, kickoffs: e.kickoffs }); S.raw.push(e); ensureFixtures(); }   // a new season: new fixtures; the economy ages the squads at this moment
       else if (e.type === "chat") { S.chat.push({ name: (S.members[e.uid] || {}).name || "Guest", text: String(e.text || "").slice(0, 200), at: e.at, rid: e.rid || 0 }); S.chat.sort((x, y) => (x.rid || 0) - (y.rid || 0) || x.at - y.at); if (S.chat.length > 60) S.chat.shift(); }
       else if (["list", "bid", "buynow", "lock", "learn", "train", "deal", "academy"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }   // deal, academy: manager-to-manager market and youth academy (market.part.js)
+      else if (e.type === "say" || e.type === "soc") FMSoc.take(S, e);   // the online world: rooms, adverts, challenges, competitions, profiles (fml.part.js)
       else if (e.type === "dm") { if (S.members[e.uid] && typeof e.to === "string" && S.members[e.to] && e.to !== e.uid && typeof e.text === "string" && e.text.trim()) (S.dms = S.dms || []).push({ id: e.id, from: e.uid, to: e.to, text: e.text.slice(0, 500), at: e.at, rid: e.rid || 0 }); }
       else if (e.type === "plan") { if (clubOf(e.uid) === e.club && Array.isArray(e.order)) { const P = S.plans[e.club] = S.plans[e.club] || []; P.push({ at: e.at, rid: e.rid || 0, order: e.order.slice(0, 30), tactic: e.tactic || {} }); P.sort((x, y) => x.at - y.at || (x.rid || 0) - (y.rid || 0)); } }
       else if (e.type === "result") { const M = S.matches[e.mid]; if (!M || !Array.isArray(e.score) || e.score.length !== 2 || !e.score.every(x => int(x, 0, 30)) || !Number.isFinite(e.hash) || e.at < M.kickoff + 90 * 60 / PACE * 1000) return;   // a match cannot be over sooner than its 90 minutes take to play
@@ -6031,14 +6603,16 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         const first = !M.result || (e.rid && M.result.rid && e.rid < M.result.rid);   // two devices can record the same match: the earliest row in the server log wins on every device
         if (first) { const swapped = !!M.result; if (M.result) { const o = M.result.ev; S.raw = S.raw.filter(x => x !== o); } M.result = { score: e.score.slice(), hash: e.hash, by: e.uid, st, rid: e.rid || 0, ev: e }; S.raw.push(e);
           if (M.cup) { if (swapped && !rb && !RO) rb = setTimeout(rebuild, 0); ensureCup(); }
-          if (M.ct) { if (swapped && !rb && !RO) rb = setTimeout(rebuild, 0); FMCt.ensure(); } }   // continental cup: a result can decide a group or a knockout tie   // a cup result decides who plays the next round; if an earlier row replaces it, later rounds are redrawn in server order
+          if (M.ct) { if (swapped && !rb && !RO) rb = setTimeout(rebuild, 0); FMCt.ensure(); }
+          if (M.soc) { if (swapped && !rb && !RO) rb = setTimeout(rebuild, 0); FMSoc.ensure(S); } }   // continental cup: a result can decide a group or a knockout tie   // a cup result decides who plays the next round; if an earlier row replaces it, later rounds are redrawn in server order
         if (M.result.ev !== e && M.result.hash !== e.hash) M.result.disputed = true; }
       if (!quiet && screen === "lobby" && !(document.activeElement && document.activeElement.id === "ochat" && e.type !== "chat")) { const f = document.activeElement && document.activeElement.id === "ochat"; lobby(); if (f) { const i = document.getElementById("ochat"); i && i.focus(); } }
       if (!quiet && screen === "market" && ["bid", "list", "buynow", "lock"].includes(e.type)) market();
       if (!quiet && window.FMMk) try { FMMk.onEvent(e); } catch (x) {}
+      if (!quiet && window.FMSoc) try { FMSoc.onEvent(e); } catch (x) {}
     }
     const clubOf = u => S.members[u] ? S.members[u].club : -1, myClub = () => clubOf(uid), humanOf = c => Object.keys(S.members).find(u => S.members[u].club === c);
-    const world = () => W0 || (W0 = FMCt.dress(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8 })));   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
+    const world = () => W0 || (W0 = FMSoc.dress(FMCt.dress(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal })), S));   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
     const BIG = () => (S.size || 8) === 100, DIVN = ["Primeira Liga", "Segunda Liga", "Liga 3", "Campeonato de Portugal", "Liga Regional"];
     // divisions (big leagues): 5 x 20. Season 1 follows the generated strength order; afterwards the top 3 go up and the bottom 3 go down
     const divCache = {};
@@ -6053,7 +6627,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const roundsOf = () => BIG() ? 38 : world().fixtures.length;
     const townOf = c => world().clubs[c].town || (CR.CLUBS[c] ? townOf(c) : world().clubs[c].name);
     // league fixtures become matches once the league has started: one round per day at the agreed kick-off times
-    function ensureFixtures() { if (!S.started) return; ensureCup(); FMCt.ensure(); const Gw = world(), nR = Gw.fixtures.length;
+    function ensureFixtures() { FMSoc.ensure(S); if (!S.started) return; ensureCup(); FMCt.ensure(); const Gw = world(), nR = Gw.fixtures.length;
       if (BIG()) { for (const SN of S.seasons) divisionsOf(SN.n).forEach((ids, d) => { const R = CR.roundRobin(ids); R.forEach((rd, r) => rd.forEach((f, i) => { const mid = "L" + SN.n + "-" + r + "-" + d + "-" + i;
           if (!S.matches[mid]) S.matches[mid] = { mid, h: f.h, a: f.a, kickoff: SN.kickoffs[r], seed: (S.seed + SN.n * 1000003 + r * 7919 + (d * 10 + i) * 104729) >>> 0, round: r, div: d, season: SN.n, inputs: [], sheets: {}, ready: {}, timeouts: [], result: null }; })); }); return; }
       for (const SN of S.seasons) Gw.fixtures.forEach((_, r) => Gw.fixtures[(r + 3 * SN.n) % nR].forEach((f, i) => { const mid = "L" + SN.n + "-" + r + "-" + i, sw = SN.n % 2 === 1;
@@ -6083,7 +6657,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       for (const SN of S.seasons) { if (!cupOn(SN.n)) continue; const D = cupDraw(SN.n);
         for (let r = 0; r < D.R; r++) for (let i = 0; i < (1 << (D.R - 1 - r)); i++) { const mid = "C" + SN.n + "-" + r + "-" + i; if (S.matches[mid]) continue; const T = cupTie(SN.n, r, i); if (T.bye || !(T.h >= 0) || !(T.a >= 0)) continue;
           S.matches[mid] = { mid, h: T.h, a: T.a, kickoff: SN.kickoffs[D.days[r]] + CUP_GAP, seed: (S.seed + SN.n * 1000003 + (r + 61) * 7919 + i * 104729 + 0x2545F491) >>> 0, round: -2, cup: { n: SN.n, r, i }, inputs: [], sheets: {}, ready: {}, timeouts: [], result: null }; } } }
-    const compOf = M => M.ct ? FMCt.label(M) : M.cup ? "Cup · " + cupRound(M.cup.n, M.cup.r).toLowerCase() : M.round < 0 ? "Friendly" : "Round " + (M.round + 1);
+    const compOf = M => M.soc ? FMSoc.label(M) : M.ct ? FMCt.label(M) : M.cup ? "Cup · " + cupRound(M.cup.n, M.cup.r).toLowerCase() : M.round < 0 ? "Friendly" : "Round " + (M.round + 1);
     const curSeason = () => Math.max(0, S.seasons.length - 1);
     const seasonDone = n => { const L = Object.values(S.matches).filter(M => M.season === n); return L.length > 0 && L.every(M => M.result); };
     function ladder(n, upto) { return BIG() ? divisionsOf(n).flatMap((_, d) => standings(n, upto, d)) : standings(n, upto); }   // every club, best division first
@@ -6108,6 +6682,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       for (const id in P) { owner[id] = P[id].club; wage[id] = CR.wage(P[id]); if (P[id].club >= 0) cend[id] = t0 + 28 * DAY; }
       const human = c => humanOf(c) != null, lvl = (c, k) => skills[c][k] || 0, bill = c => squads[c].reduce((s, id) => s + wage[id], 0);
       const MK = FMMk.econ({ P, owner, wage, cend, cash, squads, locks, log, Gw, human, seed: S.seed, matches: () => S.matches, move: (a, b, c) => move(a, b, c), openA: x => openA(x), repAt: x => repAt(x), groups: n => BIG() ? divisionsOf(n) : [Gw.clubs.map((_, i) => i)] });   // direct deals, loans, academy (market.part.js)
+      const SOC = FMSoc.econ({ cash });   // entry fees and prize money of user-run competitions (fml.part.js)
       const endA = a => a.over != null ? a.over : Math.max(a.base, a.first ? a.first + DAY : 0, a.last ? a.last + MIN5 : 0), openA = pid => Object.values(A).find(a => a.pid === pid && !a.done);
       const minBid = a => { const tb = a.bids[a.bids.length - 1]; return a.kind === "transfer" ? (tb ? Math.ceil(tb.amount * 1.05 / 1000) * 1000 : a.start) : (tb ? Math.ceil(tb.amount * 1.05 / 100) * 100 : CR.wage(P[a.pid])); };
       const move = (pid, from, to) => { if (from >= 0) { squads[from] = squads[from].filter(x => x !== pid); locks[from].delete(pid); } if (to >= 0) squads[to].push(pid); owner[pid] = to; };
@@ -6143,6 +6718,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         for (let c = 0; c < nC; c++) if (learning[c] && learning[c].ends <= tt) { skills[c][learning[c].k] = lvl(c, learning[c].k) + 1; learning[c] = null; } };
       const repAt = tt => { const sn = S.seasons.filter(x => x.at <= tt), rep = [];
         for (let k = sn.length - 1; k >= 0; k--) { const T = ladder(sn[k].n, tt); if (T.some(x => x.p)) { T.forEach((x, r) => rep[x.i] = 1 - r / (nC - 1)); return rep; } }
+        if (S.equal) { for (let i = 0; i < nC; i++) rep[i] = 0.5; return rep; }   // level start: no club is bigger than another until results say so
         Gw.clubs.map((_, i) => [CR.teamOvr(Gw, i), i]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).forEach((o, r) => rep[o[1]] = 1 - r / (nC - 1)); return rep; };
       const items = S.raw.filter(e => e.at <= t).map(e => ({ t: e.at, e })); for (let k = 1; t0 && t0 + k * DAY <= t && k < 400; k++) items.push({ t: t0 + k * DAY, day: k });
       items.sort((x, y) => x.t - y.t || (x.day ? -1 : y.day ? 1 : x.e.id < y.e.id ? -1 : 1));
@@ -6156,7 +6732,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
             if (cash[c] < 0 && squads[c].length > 11) { const pid = squads[c].filter(id => !openA(id) && !MK.loaned(id)).sort((x, y) => CR.value(P[y]) - CR.value(P[x]))[0]; if (pid != null) { cash[c] += feeOf(P[pid]); move(pid, c, -1); delete cend[pid]; log.push({ t: it.t, pid, from: c, to: -1, price: feeOf(P[pid]), kind: "administration" }); } } }
           continue; }
         if (it.e.type === "season") { newSeason(it.e, it.t); continue; }
-        if (it.e.type === "result") { const M = S.matches[it.e.mid]; if (!M || !Array.isArray(it.e.st)) continue; const [g0, g1] = it.e.score, played = new Set();
+        if (it.e.type === "result") { SOC.result(it.e, it.t); const M = S.matches[it.e.mid]; if (!M || !Array.isArray(it.e.st)) continue; const [g0, g1] = it.e.score, played = new Set();
           if (M.round >= 0) for (const club of [M.h, M.a]) for (const pid of squads[club]) if (ban[pid] > 0) ban[pid]--;   // a suspension is served when his club plays its next league match
           for (const [pid, , , , , fl] of it.e.st) { if (!fl || P[pid] == null) continue; const days = fl >> 3, cl = owner[pid];
             if (days) { injU[pid] = Math.max(injU[pid] || 0, it.t + days * DAY * (1 - 0.1 * (cl >= 0 ? lvl(cl, "physio") : 0))); medlog.push({ t: it.t, pid, kind: "inj", days }); }
@@ -6167,6 +6743,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
             if (gf > ga) pay(club, it.t, 40000, "Win bonus"); else if (gf === ga) pay(club, it.t, 15000, "Draw bonus"); if (ga === 0) pay(club, it.t, 10000, "Clean sheet"); if (prepAt(club, M.kickoff)) pay(club, it.t, 10000, "Prepared for the match"); }
           continue; }
         const e = it.e, c = clubOf(e.uid); if (c < 0) continue;
+        if (e.type === "soc") { SOC.take(e, c, it.t); continue; }
         if (e.type === "deal" || e.type === "academy") { MK.take(e, c, it.t); continue; }
         if (e.type === "list") { if (owner[e.pid] === c && !openA(e.pid) && squads[c].length > 16 && !MK.loaned(e.pid) && !MK.isYouth(e.pid)) { const aid = "T" + e.pid + "-" + e.at; A[aid] = { aid, kind: "transfer", pid: e.pid, seller: c, base: e.at + DAY, at: e.at, start: Math.max(1000, Math.round(e.start) || 0), buy: Math.round(e.buy) || 0, bids: [] }; } }
         else if (e.type === "bid") { let a = e.aid ? A[e.aid] : openA(e.pid), fresh2 = false; if (!a && !e.aid && P[e.pid] && owner[e.pid] === -1) { a = { aid: "W" + e.pid + "-" + e.at, kind: "wage", pid: e.pid, seller: -1, base: 0, at: e.at, bids: [] }; fresh2 = true; }
@@ -6183,7 +6760,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       }
       advance(t);
       for (const a of Object.values(A)) { a.ends = endA(a); a.min = minBid(a); }
-      const r = { out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, mk: MK.view(t), players: P, season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      const r = { out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, mk: MK.view(t), soc: SOC.view(), players: P, season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     const planFor = (M, t) => (S.plans[t ? M.a : M.h] || []).filter(p => p.at <= M.kickoff - 2000).pop();
@@ -6480,7 +7057,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       for (const M of Object.values(S.matches)) { if ((n != null && M.season !== n) || M.round < 0 || !M.result || !M.result.st) continue;
         for (const [pid, team, g, a, r] of M.result.st) { const x = agg[pid] || (agg[pid] = { pid, club: -1, apps: 0, g: 0, a: 0, rs: 0 }); x.apps++; x.g += g; x.a += a; x.rs += r / 10; x.club = team ? M.a : M.h; } }
       for (const x of Object.values(agg)) x.avg = x.rs / x.apps; return agg; }
-    const crest = (c, s) => { const C = world().clubs[c], k = C.kit, h = 0; return Badge.svg({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0 }, s).replace("<svg ", '<svg class="crest" '); };
+    const crest = (c, s) => { const C = world().clubs[c], k = C.kit, h = 0; return Badge.svg(Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0 }, FMSoc.crestSpec(c)), s).replace("<svg ", '<svg class="crest" '); };
     const face = (pid, c, s) => { const k = world().clubs[c >= 0 ? c : 0].kit, sk = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"][pid % 6], hair = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"][(pid >> 2) % 6];
       return `<svg viewBox="0 0 60 60" width="${s}" height="${s}" aria-hidden="true"><defs><linearGradient id="fg${pid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ea"/><stop offset="1" stop-color="#9eacb6"/></linearGradient></defs><rect width="60" height="60" fill="url(#fg${pid})"/><path d="M6 60 Q9 41 30 39 Q51 41 54 60Z" fill="${k.a}"/><path d="M23 40 L30 48 L37 40" fill="${k.b}"/><rect x="25" y="31" width="10" height="11" fill="${sk}"/><ellipse cx="30" cy="24" rx="11" ry="13" fill="${sk}"/><path d="M18.5 22 Q19 9 30 9 Q42 9 41.5 22 Q38 14 30 15 Q22 14 18.5 22Z" fill="${hair}"/></svg>`; };
     const cup = (col, s) => `<svg viewBox="0 0 40 52" width="${s}" height="${s * 1.3}" aria-hidden="true"><path d="M8 4 h24 v10 q0 14 -12 17 q-12 -3 -12 -17z" fill="${col}"/><path d="M8 8 q-7 0 -6 7 q1 7 9 8 M32 8 q7 0 6 7 q-1 7 -9 8" fill="none" stroke="${col}" stroke-width="3"/><rect x="17" y="31" width="6" height="8" fill="${col}"/><rect x="10" y="39" width="20" height="8" rx="1.5" fill="#3b2a1a"/><path d="M12 8 q2 12 8 16" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/></svg>`;
@@ -6491,13 +7068,13 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const ago = t => { const s = Math.max(0, now() - t) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + "m ago" : s < 86400 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago"; };
     const fmFull = 1, navOk = (k, mine) => mine >= 0 ? !(RO && k === "world") : k === "lobby" || k === "cup" || k === "ctcup" || k === "calendar";   // without a club: the league, its cup and its calendar; a saved world never opens the live map
     function fmNav(active) { const Gw = world(), mine = myClub(), nx = Object.values(S.matches).filter(M => !M.result && (M.h === mine || M.a === mine)).sort((a, b) => a.kickoff - b.kickoff)[0], d = new Date(now());
-      const mkb = mine >= 0 ? FMMk.badge() : 0, tabs = [["overview", "Home"], ["inbox", "Inbox" + (mine >= 0 && unread() ? " " + unread() : "")], ["mkmsg", "Messages" + (mkb ? " " + mkb : "")], ["squad", "Squad"], ["sheet", "Tactics"], ["market", "Recruitment"], ["training", "Training"], ["mkacad", "Academy"], ["calendar", "Calendar"], ["cup", "Cup"], ["ctcup", "Continental"], ["club", "Club"], ["stats", "Stats"], ["world", "World"], ["lobby", "League"]];
-      const TT = { overview: Gw.clubs[mine] ? Gw.clubs[mine].name : "Portal", inbox: "Inbox", squad: "Squad", sheet: "Tactics", market: "Transfers", training: "Training", skills: "Skills", calendar: "Calendar", cup: "Cup", ctcup: FMCt.NAME, club: "Club", stats: "Stats", world: "World", lobby: "League", mkmsg: "Messages", mkacad: "Academy" };
+      const mkb = mine >= 0 ? FMMk.badge() : 0, tabs = [["overview", "Home"], ["inbox", "Inbox" + (mine >= 0 && unread() ? " " + unread() : "")], ["mkmsg", "Messages" + (mkb ? " " + mkb : "")], ["fllobby", "Lobby" + (mine >= 0 && FMSoc.badge() ? " " + FMSoc.badge() : "")], ["squad", "Squad"], ["sheet", "Tactics"], ["market", "Recruitment"], ["training", "Training"], ["mkacad", "Academy"], ["calendar", "Calendar"], ["cup", "Cup"], ["ctcup", "Continental"], ["club", "Club"], ["stats", "Stats"], ["world", "World"], ["lobby", "League"]];
+      const TT = { overview: Gw.clubs[mine] ? Gw.clubs[mine].name : "Portal", inbox: "Inbox", squad: "Squad", sheet: "Tactics", market: "Transfers", training: "Training", skills: "Skills", calendar: "Calendar", cup: "Cup", ctcup: FMCt.NAME, club: "Club", stats: "Stats", world: "World", lobby: "League", mkmsg: "Messages", mkacad: "Academy", fllobby: "Lobby" };
       return `<header class="fmtop" role="navigation" data-title="${esc(TT[active] || "")}"><span class="fmlogo">${mine >= 0 ? crest(mine, 34) : ""}</span><nav aria-label="Sections">${tabs.map(([k, l]) => `<button data-o="${k}" class="${active === k ? "on" : ""}" ${navOk(k, mine) ? "" : "disabled"} aria-current="${active === k ? "page" : "false"}" title="${esc(l)}">${ico(k)}<span>${l}</span></button>`).join("")}</nav>
         <span class="fmdate"><b>${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" }).toUpperCase()}</b><small>${nx ? esc(Gw.clubs[nx.h === mine ? nx.a : nx.h].name) + (nx.kickoff - now() < 864e5 ? " today" : " " + when(nx.kickoff)) : "No upcoming fixtures"}</small></span>
         <button class="fmtheme" data-o="theme" aria-label="Switch to the ${themeOf() === "light" ? "blue" : "white"} theme" title="${themeOf() === "light" ? "Blue" : "White"} theme">${themeOf() === "light" ? "☾" : "☀"}<span>${themeOf() === "light" ? "Blue theme" : "White theme"}</span></button><span class="fmclock">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>${nx ? `<button class="fmgo" data-o="enter" data-mid="${nx.mid}">Continue ▸</button>` : `<span></span>`}</header>`
         + phoneBar(active, tabs, mine); }
-    const ICO = { mkmsg: "M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 5v2h10V9zm0 4v2h7v-2z", mkacad: "M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 17c0-3.9 3.1-7 7-7s7 3.1 7 7zm12.5-15.5 1-2 1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4z", cup: "M3 5h8v2H3zm0 12h8v2H3zm8-11h2v5h8v2h-8v5h-2z", calendar: "M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5zm2 2v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-8 4v2h2v-2zm4 0v2h2v-2z", world: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.2 1.5 2.1 3.6 2.4 6H9.6c.3-2.4 1.2-4.5 2.4-6zM4.1 13h3.5c.1 1.9.5 3.6 1.2 5a8 8 0 0 1-4.7-5zm0-2a8 8 0 0 1 4.7-5c-.7 1.4-1.1 3.1-1.2 5zm5.5 2h4.8c-.2 2.3-1.1 4.4-2.4 5.9-1.3-1.5-2.2-3.6-2.4-5.9zm6.8 0h3.5a8 8 0 0 1-4.7 5c.7-1.4 1.1-3.1 1.2-5zm0-2c-.1-1.9-.5-3.6-1.2-5a8 8 0 0 1 4.7 5z", overview: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z", squad: "M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 2.7-6 6-6s6 2.7 6 6zm12.5 0c0-1.9-.7-3.6-1.8-4.9A5 5 0 0 1 22 19v1z",
+    const ICO = { fllobby: "M3 4h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H3zm16 5h2v9h-2v3l-4-3H9v-2h10z", mkmsg: "M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 5v2h10V9zm0 4v2h7v-2z", mkacad: "M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 17c0-3.9 3.1-7 7-7s7 3.1 7 7zm12.5-15.5 1-2 1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4z", cup: "M3 5h8v2H3zm0 12h8v2H3zm8-11h2v5h8v2h-8v5h-2z", calendar: "M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5zm2 2v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-8 4v2h2v-2zm4 0v2h2v-2z", world: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.2 1.5 2.1 3.6 2.4 6H9.6c.3-2.4 1.2-4.5 2.4-6zM4.1 13h3.5c.1 1.9.5 3.6 1.2 5a8 8 0 0 1-4.7-5zm0-2a8 8 0 0 1 4.7-5c-.7 1.4-1.1 3.1-1.2 5zm5.5 2h4.8c-.2 2.3-1.1 4.4-2.4 5.9-1.3-1.5-2.2-3.6-2.4-5.9zm6.8 0h3.5a8 8 0 0 1-4.7 5c.7-1.4 1.1-3.1 1.2-5zm0-2c-.1-1.9-.5-3.6-1.2-5a8 8 0 0 1 4.7 5z", overview: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z", squad: "M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 2.7-6 6-6s6 2.7 6 6zm12.5 0c0-1.9-.7-3.6-1.8-4.9A5 5 0 0 1 22 19v1z",
       sheet: "M4 3h16v18H4zM8 7h2v2H8zm6 0h2v2h-2zM8 15h2v2H8zm6 0h2v2h-2zM11 11h2v2h-2z", market: "M10.5 4a6.5 6.5 0 1 0 4 11.6l4.4 4.4 1.4-1.4-4.4-4.4A6.5 6.5 0 0 0 10.5 4zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z",
       lobby: "M7 4h10v3a5 5 0 0 1-4 4.9V15h3v2H8v-2h3v-3.1A5 5 0 0 1 7 7zM4 5h2v2a2 2 0 0 1-2-2zm16 0a2 2 0 0 1-2 2V5zM7 19h10v2H7z", more: "M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
       inbox: "M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm0 2.9V17h14V9.9l-7 4.5z", training: "M13 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9.8 8.9 7 22h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 12v-2a5.2 5.2 0 0 1-4.4-2.4l-1-1.6a2 2 0 0 0-1.7-1c-.3 0-.5 0-.8.1L6 7.3V12h2V8.6z", skills: "M12 3l9 5-9 5-9-5zm-6 8.2V15c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-3.8l-6 3.3z", club: "M4 20V10l8-6 8 6v10h-5v-5H9v5z", stats: "M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z" };
@@ -6512,10 +7089,11 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       Object.values(S.matches).filter(M => M.result).sort((a, b) => b.kickoff - a.kickoff).slice(0, 8).forEach(M => { const [x, y] = M.result.score; items.push(["RESULT", `${Gw.clubs[M.h].name} ${x}–${y} ${Gw.clubs[M.a].name}`]); });
       ec.log.filter(x => x.to >= 0 && x.kind !== "retired" && !x.ret && !x.hide && x.kind !== "swap").slice(-5).reverse().forEach(x => { const p = ec.players[x.pid]; if (p) items.push([x.mk ? "DONE DEAL" : "TRANSFER", `${p.name} joins ${Gw.clubs[x.to].name}${x.kind === "loan" ? " on loan" : ""}${x.price ? " for " + CR.fmt(x.price) : ""}`]); });
       Object.values(S.matches).filter(M => !M.result && M.kickoff > now()).sort((a, b) => a.kickoff - b.kickoff).slice(0, 4).forEach(M => items.push(["NEXT", `${Gw.clubs[M.h].name} v ${Gw.clubs[M.a].name} · ${when(M.kickoff)}`]));
+      try { FMSoc.ticker().forEach(x => items.push(x)); } catch (x) {}
       if (!items.length) return ""; const row = items.map(([k, v]) => `<span><b>${k}</b>${esc(v)}</span>`).join("");
       return `<div class="ticker fmticker" aria-label="League news"><div>${row}${row}</div></div>`; }
     function ofront(active, html, wide) { const same = frontEl.dataset.scr === active; frontEl.classList.toggle("ro", !!RO);
-      front(fmNav(active) + (RO ? `<div class="robanner" role="status"><b>Saved world · read-only</b><span>League ${esc(code)} as it stood on ${new Date(RO.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}. You can look at everything and replay matches; nothing can be changed.</span><button data-o="leave">Close</button></div>` : "") + html + tickerHTML()); frontEl.dataset.scr = active; if (!same) frontEl.scrollTop = 0; frontEl.classList.add("fm"); frontEl.classList.toggle("wide", !!wide); frontEl.classList.toggle("light", themeOf() === "light");
+      front(fmNav(active) + (RO ? `<div class="robanner" role="status"><b>Saved world · read-only</b><span>League ${esc(code)} as it stood on ${new Date(RO.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}. You can look at everything and replay matches; nothing can be changed.</span><button data-o="leave">Close</button></div>` : "") + html + FMSoc.dock() + tickerHTML()); frontEl.dataset.scr = active; if (!same) frontEl.scrollTop = 0; frontEl.classList.add("fm"); frontEl.classList.toggle("wide", !!wide); frontEl.classList.toggle("light", themeOf() === "light");
       if (typeof echarts !== "undefined") frontEl.querySelectorAll("[data-pz]").forEach(el => { const d = JSON.parse(el.dataset.pz); el.innerHTML = ""; const c = echarts.init(el, null, { renderer: "svg" });   // Apache ECharts polar chart; the plain SVG stays if the library is missing
         c.setOption({ animationDuration: 500, textStyle: { fontFamily: "Barlow, system-ui" }, tooltip: { backgroundColor: "#0b0f14", borderColor: "#2a3440", textStyle: { color: "#e8edf2", fontSize: 12 }, formatter: p => p.name + ": better than " + p.value + "% of his position" }, polar: { radius: ["8%", "72%"] }, angleAxis: { type: "category", data: d.map(x => x[0]), startAngle: 90, axisLine: { lineStyle: { color: "rgba(255,255,255,.25)" } }, axisTick: { show: false }, axisLabel: { color: "#d8dee6", fontSize: 10.5 } }, radiusAxis: { min: 0, max: 100, interval: 25, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: "rgba(255,255,255,.12)" } } },
           series: [{ type: "bar", coordinateSystem: "polar", barCategoryGap: "6%", data: d.map(x => ({ value: Math.max(4, x[1]), name: x[0], itemStyle: { color: x[2] } })), label: { show: true, position: "middle", color: "#fff", fontSize: 10, fontWeight: 700, formatter: p => d[p.dataIndex][1] } }] }); }); }
@@ -6526,9 +7104,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const hideLoc = () => { try { return store.getItem("fml-hideloc") === "1"; } catch (x) { return false; } };
     let wch = null, online = {}, globe = null;
     function trackWorld() {                              // one shared presence channel for every league: who is online right now, and roughly where
-      if (!sb || !CFG) return; const me = { u: uid, n: name || "Manager", tz: hideLoc() ? "" : myTz(), lg: code || "", c: myClub() >= 0 && code ? world().clubs[myClub()].short : "" };
+      if (!sb || !CFG) return; const me = { u: uid, n: name || "Manager", tz: hideLoc() ? "" : myTz(), lg: code || "", c: myClub() >= 0 && code ? world().clubs[myClub()].short : "", st: FMSoc.status() };
       if (!wch) { wch = sb.channel("fml-world", { config: { presence: { key: uid } } });
-        wch.on("presence", { event: "sync" }, () => { const st = wch.presenceState(); online = {}; for (const k in st) { const x = st[k][0]; if (x && x.u) online[x.u] = x; } if (screen === "world") drawGlobe(); })
+        wch.on("presence", { event: "sync" }, () => { const st = wch.presenceState(); online = {}; for (const k in st) { const x = st[k][0]; if (x && x.u) online[x.u] = x; } if (screen === "world") drawGlobe(); try { FMSoc.onPresence(); } catch (x) {} })
           .subscribe(async st2 => { if (st2 === "SUBSCRIBED") await wch.track(me); }); }
       else wch.track(me).catch(() => {}); }
     function tzPos(tz) { const z = GEO.tz[tz]; return z ? { lat: z[0], lon: z[1], cc: z[2], city: tz.split("/").pop().replace(/_/g, " ") } : null; }
@@ -6698,13 +7276,13 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       return `<svg viewBox="0 0 180 176" class="radar" role="img" aria-label="Attribute shape">${[5, 10, 15, 20].map(v => `<polygon points="${ks.map((_, i) => pt(i, v).join(",")).join(" ")}" fill="none" stroke="rgba(255,255,255,${v === 20 ? .25 : .1})"/>`).join("")}
         <polygon points="${ks.map((k, i) => pt(i, p.a[k]).join(",")).join(" ")}" fill="rgba(91,143,216,.45)" stroke="#7fb3ff" stroke-width="2"/>${ks.map((k, i) => { const [x, y] = pt(i, 24); return `<text x="${x}" y="${y + 3}" text-anchor="middle">${k.toUpperCase()}</text>`; }).join("")}</svg>`; }
     // ---------- squad list ----------
-    function squadScreen() { screen = "squad"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby(); const st = seasonStats(curSeason()), plan = (S.plans[club] || []).slice(-1)[0], order = orderOf(Gw, club, plan, t);
+    function squadScreen() { screen = "squad"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby(); if (FMSoc.sqOn()) return FMSoc.squad(); const st = seasonStats(curSeason()), plan = (S.plans[club] || []).slice(-1)[0], order = orderOf(Gw, club, plan, t);
       const rows = ec.squads[club].map(id => { const p = ec.players[id], s = st[id] || { apps: 0, g: 0, a: 0, avg: 0 }, d = ec.cend[id] == null || ec.cend[id] === Infinity ? 999 : Math.ceil((ec.cend[id] - t) / 864e5), k = order.indexOf(id);
         const fo = ec.form(id); return { cnd: fo[0], mor: fo[1], p, id, pos: POSO[p.pos] == null ? 6 : POSO[p.pos], age: p.age, ovr: CR.ovr(p), pot: p.pot || CR.ovr(p), apps: s.apps, g: s.g, a: s.a, avg: s.apps ? s.avg : 0, val: CR.value(p), wage: ec.wage[id] || 0, con: d, sel: k < 11 ? "XI" : k < 16 ? "SUB" : "", lock: ec.locks[club].has(id) }; });
       const K = squadSort.k; rows.sort((x, y) => ((x[K] > y[K]) - (x[K] < y[K])) * squadSort.d || x.pos - y.pos);
       const H = [["sel", ""], ["pos", "Pos"], ["name", "Name"], ["age", "Age"], ["ovr", "Rating"], ["pot", "Pot"], ["apps", "Apps"], ["g", "Gls"], ["a", "Ast"], ["avg", "Av rat"], ["val", "Value"], ["wage", "Wage"], ["con", "Contract"], ["cnd", "Cond"], ["mor", "Mor"]];
       const tot = rows.reduce((s, r) => s + r.wage, 0), avgAge = rows.reduce((s, r) => s + r.age, 0) / rows.length, avgO = rows.reduce((s, r) => s + r.ovr, 0) / rows.length;
-      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><b class="cl on">Squad</b><button class="cl" data-o="dynamics">Dynamics</button><button class="cl" data-o="sheet">Tactics</button><button class="cl" data-o="market">Transfers</button><span class="fill"></span><span class="cl">${rows.length} players · avg age ${avgAge.toFixed(1)} · avg rating ${CR.R(avgO)} · wages ${CR.fmt(tot)}/day</span></div>
+      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><b class="cl on">Squad</b><button class="cl" data-o="dynamics">Dynamics</button><button class="cl" data-o="sheet">Tactics</button><button class="cl" data-o="market">Transfers</button><span class="fill"></span><span class="cl">${rows.length} players · avg age ${avgAge.toFixed(1)} · avg rating ${CR.R(avgO)} · wages ${CR.fmt(tot)}/day</span></div>${FMSoc.sqTabs()}
         <section class="glassD p sq"><table class="tbl sqt"><thead><tr>${H.map(([k, l]) => `<th><button class="srt" data-o="ssort" data-k="${k === "name" ? "pos" : k}" aria-sort="${squadSort.k === k ? (squadSort.d > 0 ? "ascending" : "descending") : "none"}">${l}${squadSort.k === k ? (squadSort.d > 0 ? " ▴" : " ▾") : ""}</button></th>`).join("")}</tr></thead>
           <tbody>${rows.map(r => { const o = CR.R(r.ovr); return `<tr class="clk" data-o="player" data-pid="${r.id}" tabindex="0"><td><span class="selb ${r.sel.toLowerCase()}">${r.sel}</span></td><td><b class="posb g${Sim.group ? Sim.group(r.p.pos) : ""}">${r.p.pos}</b></td><td class="nm"><span>${face(r.id, club, 26)} ${esc(r.p.name)}${FMMk.ybadge(r.id)}${sttOf(ec, r.id)}${r.lock ? ' <small title="Contract locked">🔒</small>' : ""}${shortlist.has(r.id) ? " ★" : ""}</span></td><td>${r.age}</td><td><b class="rt3 ${tierOf(o)}">${o}</b></td><td>${CR.R(r.pot)}</td><td>${r.apps}</td><td>${r.g}</td><td>${r.a}</td><td>${r.apps ? `<b class="rt2" style="background:${r.avg >= 7.5 ? "#2e7d32" : r.avg >= 6.8 ? "#5d6b3a" : "#7a3a2a"}">${r.avg.toFixed(2)}</b>` : "–"}</td><td>${CR.fmt(r.val)}</td><td>${CR.fmt(r.wage)}</td><td class="${r.con <= 3 ? "warn" : ""}">${r.con >= 999 ? "–" : r.con + " d"}</td><td><span class="cbar sm"><i style="width:${Math.round(r.cnd * 100)}%;background:${condCol(r.cnd)}"></i></span> ${Math.round(r.cnd * 100)}%</td><td title="${moodOf(r.mor)[0]}">${moodOf(r.mor)[1]}</td></tr>`; }).join("")}</tbody></table>
           <p class="sub">Click a player for his profile. XI and SUB come from your team sheet; change them under Tactics. Contracts last 28 days; under 4 days left is shown in orange.</p></section>`, true); }
@@ -6717,7 +7295,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       for (const id of ec.squads[club]) { const d = ec.cend[id]; if (d != null && d !== Infinity && d - t < 3 * 864e5 && d > t) out.push({ t: d - 3 * 864e5, cat: "Contracts", title: `${ec.players[id].name}'s contract ends in ${Math.ceil((d - t) / 36e5)} hours`, body: ec.locks[club].has(id) ? "Locked: he renews automatically." : "Lock him to renew without an auction, or rivals can outbid you.", go: "player", pid: id }); }
       const L = ec.learning[club]; if (L) out.push({ t: t - 1, cat: "Training", title: `Learning ${SK[L.k] ? SK[L.k][0] : L.k}`, body: "Ready in " + fmtT(L.ends - t) + ".", go: "skills" });
       for (const A of Object.values(ec.auctions)) if (!A.done && A.bids.some(b => b.club === club)) { const tb = A.bids[A.bids.length - 1]; if (tb.club !== club) out.push({ t: tb.at || t, cat: "Transfers", title: `You've been outbid for ${ec.players[A.pid].name}`, body: `${Gw.clubs[tb.club].name} offered ${CR.fmt(tb.amount)}. Ends in ${fmtT(A.ends - t)}.`, go: "market" }); }
-      FMMg.inbox(club).forEach(i => out.push(i)); FMMk.inbox(club).forEach(i => out.push(i)); FMCt.inbox(club).forEach(i => out.push(i));
+      FMMg.inbox(club).forEach(i => out.push(i)); FMMk.inbox(club).forEach(i => out.push(i)); FMCt.inbox(club).forEach(i => out.push(i)); FMSoc.inbox(club).forEach(i => out.push(i));
       S.chat.slice(-5).forEach(c => out.push({ t: c.at, cat: "League", title: `${c.name}: ${c.text}`, body: "", go: "lobby" }));
       return out.sort((a, b) => b.t - a.t).slice(0, 60); }
     let inboxSel = 0, inboxCat = "All";
@@ -6850,7 +7428,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function introTick(on) { const el = document.getElementById("intro"); if (!el || !cur || !cur.intro) return; const show = on && !cur.intro.off; if (el.classList.contains("on") !== show) el.classList.toggle("on", show); if (!show) return;
       const e = (performance.now() - cur.intro.t0) / 1000, cyc = 4 + 8 * 2.4, x = e % cyc, step = x < 4 ? 0 : 1 + Math.floor((x - 4) / 2.4);
       if (step !== cur.intro.step) { cur.intro.step = step; el.querySelectorAll("[data-step]").forEach(n => n.classList.toggle("cur", +n.dataset.step === step)); } }
-    function enter(mid) { const M = S.matches[mid]; if (!M) return; const Gw = world(), mine = myClub(), rep = RO || (M.result && now() > M.kickoff + 30 * 60000) ? Date.now() : 0, side = rep ? -1 : M.h === mine ? 0 : M.a === mine ? 1 : -1;   // a finished match is watched again from kick-off, as a spectator
+    function enter(mid, fromMin) { const M = S.matches[mid]; if (!M) return; const Gw = world(), mine = myClub(), rep = RO || (M.result && now() > M.kickoff + 30 * 60000) || (fromMin != null && M.result) ? Date.now() - (fromMin > 0 ? 5000 + fromMin * 60 / PACE * 1000 : 0) : 0, side = rep ? -1 : M.h === mine ? 0 : M.a === mine ? 1 : -1;   // a finished match is watched again from kick-off, as a spectator
       if (side >= 0 && now() < M.kickoff - 3000 && !M.sheets[side]) emit("sheet", { mid, side });   // "I'm in the dugout": without it the assistant makes the substitutions
       cur = { M, side, built: false, rep }; screen = "match"; clearInterval(timer); closeFront(); if (G) G.live = null;
       document.body.classList.add("online"); ME = side < 0 ? 0 : side; NAMES[0] = Gw.clubs[M.h].name; NAMES[1] = Gw.clubs[M.a].name; flip = false; setSides(true);
@@ -6984,7 +7562,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       try {
         if (o.startsWith("mg") && await FMMg.click(o, b)) return;
         if (o.startsWith("mk") && await FMMk.click(o, b)) return;
-        if (o.startsWith("ct") && await FMCt.click(o, b)) return;   // continental cup screens and draw ceremony (continental.part.js)
+        if (o.startsWith("ct") && await FMCt.click(o, b)) return;
+        if (o.startsWith("fl") && await FMSoc.click(o, b)) return;   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
         if (o === "create" || o === "join") { const c = o === "create" ? Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("") : (document.getElementById("ocode").value || "").trim().toUpperCase();
@@ -7082,8 +7661,11 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });   // continental cup + home dashboard
     FMMk.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, crest, face, ofront, curSeason, seasonDone, standings, BIG, divOf, cupDraw, cupWinner, emit, player, lastPlayer: () => lastPid,
       typingSend: p => { try { if (chan && sb) chan.send({ type: "broadcast", event: "typing", payload: p }); } catch (x) {} }, setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
+    FMSoc.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, crest, face, ofront, emit, phaseOf, compOf, fmtT, curSeason, seasonStats, standings, scriptFor, optsFor, planFor, enter, settle, squadScreen, tierOf, cupPens, unread, SK, PACE, RATE, HT, TO,
+      online: () => online, tzPos, trackWorld, hasNet: () => !!(sb && CFG), RO: () => !!RO, resetWorld: () => { W0 = null; ecache = null; }, joinedAt: u => { const e = events.find(x => x.type === "join" && x.uid === u); return e ? e.at : 0; }, lastSeen: u => events.reduce((m, x) => x.uid === u && x.at > m ? x.at : m, 0),
+      typingSend: p => { try { if (chan && sb) chan.send({ type: "broadcast", event: "typing", payload: p }); } catch (x) {} }, setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
     const boot = async () => { const st = new URLSearchParams(location.search).get("settle"); if (st) return settleOnly(st); await acctInit(); if (acctRestored && screen === "" && frontEl.querySelector("h1")) title();   /* new phone: show "Back to league" from the account */ const q = new URLSearchParams(location.search).get("league"); if (q) { home(); const i = document.getElementById("ocode"); if (i) i.value = q.toUpperCase(); } };
-    return { get zoom() { return zoom; }, get alpha() { if (!cur) return 0; if (sh && !cur.solo) return cur.win ? cur.vacc || 0 : 0; return m && m.phase !== "full" && m.tick === cur.tgt && !cur.hold ? cur.fr || 0 : 0; }, get auth() { return cur && sh ? au() : null; }, get reel() { return reelOn; }, setReel, get holding() { return !!(cur && cur.hold); }, get side() { return cur ? cur.side : -1; }, get last() { try { return store.getItem("fml-last") || ""; } catch (x) { return ""; } }, econ, ready, timeout, settle, pump, send, back, boot, home, get on() { return !!cur; }, get state() { return S; }, get code() { return code; }, simulate, simulateAsync, _emit: emit, _pull: () => pull(), get _rebuilds() { return rebuilds; } };
+    return { get zoom() { return zoom; }, get alpha() { if (!cur) return 0; if (sh && !cur.solo) return cur.win ? cur.vacc || 0 : 0; return m && m.phase !== "full" && m.tick === cur.tgt && !cur.hold ? cur.fr || 0 : 0; }, get auth() { return cur && sh ? au() : null; }, get reel() { return reelOn; }, setReel, get holding() { return !!(cur && cur.hold); }, get side() { return cur ? cur.side : -1; }, get last() { try { return store.getItem("fml-last") || ""; } catch (x) { return ""; } }, econ, ready, timeout, settle, pump, send, back, boot, home, get on() { return !!cur; }, get state() { return S; }, get code() { return code; }, simulate, simulateAsync, _emit: emit, _pull: () => pull(), _Sim: Sim, _sim: { scriptFor, optsFor }, _world: world, _teamOvr: c => CR.teamOvr(world(), c), _capOf: c => capOf(c, econ(now())), _boardTarget: () => FMMk.debug.target(), get _rebuilds() { return rebuilds; } };
   })();
   Online.boot();
   window.__online = Online;
