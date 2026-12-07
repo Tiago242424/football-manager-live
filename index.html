@@ -8281,7 +8281,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (lim - m.tick > 15000) cur.skipTo = lim === sh.tick ? lim : lim - 1500;   // far behind (joined late, or the tab was asleep): jump to the present, do not replay old highlights
       if (m.tick < cur.skipTo) { const to = Math.min(cur.skipTo, lim); while (m.tick < to && n < 30000 && m.phase !== "full") { m.step(); track(); n++; } cur.win = null; cur.vacc = 0; return n + 201; }
       const r = cur.reels.find(x => x.b > m.tick), inWin = !!r && m.tick >= r.a; let want;
-      if (inWin) { const slow = r.shots.some(k => m.tick > k - 30 && m.tick < k + 45); cur.vacc = (cur.vacc || 0) + dt * 50 * (slow ? 0.9 : 1.5); want = Math.floor(cur.vacc); cur.vacc -= want; }
+      if (inWin) { const slow = r.shots.some(k => m.tick > k - 30 && m.tick < k + 45); cur.vacc = (cur.vacc || 0) + dt * 50 * (slow ? 0.8 : 1.0); want = Math.floor(cur.vacc); cur.vacc -= want; }
       else { cur.vacc = 0; want = Math.min(150, (r ? r.a : 1e9) - m.tick); }
       want = Math.min(want, lim - m.tick); if (typeof bcHold === "function" && bcHold()) { want = 0; cur.vacc = 0; }   // a replay is on screen: the screen's copy waits (it is behind the shared clock), so no live play is missed
       while (n < want && m.phase !== "full") { if (n >= want - 1) prev = snap(); m.step(); track(); n++; }
