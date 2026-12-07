@@ -3888,7 +3888,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   // moving to, computed from his drawn position, so the two share one interpolation and one glide and can never drift apart.
   // A first touch, a tackle and a release are blended through one decaying offset, so the ball never snaps.
   function glueBall(f, pl, fx, fy, dt, ffNow) {
-    if (m.engine >= 9 && !(!m.owner && m.held)) return [fx, fy, f.b[2]];   // engine 9 moves the ball in real touches: draw it where it is
+    if (m.engine >= 9 && !(!m.owner && m.held)) {   // engine 9 moves the ball in real touches: keep the touch rhythm but draw it close to the carrier's feet
+      const c9 = m.owner && pl[m.owner.id] && !pl[m.owner.id][6] ? pl[m.owner.id] : null; if (!c9) return [fx, fy, f.b[2]];
+      const ex = fx - c9[0], ey = fy - c9[1], d9 = Math.hypot(ex, ey); if (d9 < 0.75) return [fx, fy, f.b[2]];
+      const k9 = Math.min(1.35, 0.75 + (d9 - 0.75) * 0.25) / d9; return [c9[0] + ex * k9, c9[1] + ey * k9, f.b[2]]; }
     const A = VS.at, held = !m.owner && m.held, cid = m.owner ? m.owner.id : held ? m.held.id : -1, car = cid >= 0 && pl[cid] && !pl[cid][6] ? pl[cid] : null; let bx = fx, by = fy, bz = f.b[2];
     if (car) { const sp = Math.hypot(car[2], car[3]), fresh = A.id !== cid; let ux, uy;
       if (sp > 0.6 && !held) { ux = car[2] / sp; uy = car[3] / sp; } else if (!fresh) { ux = A.dx; uy = A.dy; }
