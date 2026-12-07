@@ -4687,7 +4687,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       <div class="menu tiles">${has ? tile("go", 'data-f="cont"', I.cont, "Continue", esc(me().name) + " · round " + Math.min(G.round + 1, G.fixtures.length)) : ""}${ll ? tile(has ? "" : "go", 'data-o="resume"', I.lg, "Back to league " + esc(ll), "Your online league") : ""}${tile(has || ll ? "" : "go", 'data-f="new"', I.nw, "New career", "Choose your club")}${tile("", 'data-o="open"', I.on, "Play online", "Friends' league · 19:00 daily")}${tile("", 'data-f="how"', I.how, "How to play", "Two minutes")}</div></div>
       <aside class="tonight" aria-label="Tonight"><span class="eyebrow">Next round</span><div class="ko"><b>19:00</b><span>Lisbon · in ${until}</span></div>
         ${ll ? `<div class="krow"><span>Your league</span><b>${esc(ll)}</b></div>` : `<div class="krow"><span>No league yet</span><b>Play online to join one</b></div>`}
-        <div class="wn"><b>What's new</b><ul><li>Headers matter: strong headers attack corners, and defenders mark zones (from 7 Dec, 18:00).</li><li>Save and load tactic presets on the Tactics screen.</li><li>Drawn set pieces and team plays that the engine follows.</li></ul></div></aside></div>`);
+        <div class="wn"><b>What's new</b><ul><li>New home screen, Taça Atlântica with a live draw, and a smoother match view.</li><li>Make offers to other managers and chat with them in Messages.</li><li>Youth academy: every club gets a wonderkid at 17.</li><li>From 10 Dec, 18:00: shouts, one-tap tweaks and box runs.</li></ul></div></aside></div>`);
   }
   function how() {
     front(`<span class="eyebrow">How to play</span><h2>Your first season</h2><div class="how">
