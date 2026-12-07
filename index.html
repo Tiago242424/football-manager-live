@@ -986,7 +986,7 @@
   <button data-sp="64" aria-pressed="false">64×</button>
   <span class="sep"></span>
   <button id="cam" aria-pressed="true" aria-label="Switch between stadium and top-down view">3D</button>
-  <button id="disc" aria-label="Show players as discs or as figures">Discs</button>
+  <button id="disc" hidden aria-hidden="true" tabindex="-1" style="display:none">Discs</button>
   <button id="st" aria-expanded="false" aria-controls="sheet">Team</button>
   <button id="anb" aria-label="Open match analysis">Analysis</button>
   <button id="pnl" aria-label="Show or hide the statistics and radar panels">Panels</button>
@@ -3623,7 +3623,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   let follow = false, camX = null, camY = null, camZ = 1, replay = null, celeb = null, confetti = [], lastDrawT = 0; const REC = [], phase = [], SKIN = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"], HAIR = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"];
   try { follow = localStorage.getItem("fm-follow") === "1"; } catch (x) {}   // wide view of the whole pitch unless the manager chose the follow camera
   const hsh2 = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
-  let discs = true; try { discs = localStorage.getItem("fm-disc") !== "0"; } catch (x) {}
+  let discs = true;   // players are always drawn as discs
   let trail = [], trailK = -1, curSquads = null, seed = 20261201, m, prev, acc = 0, last = 0, speed = 1, paused = false, seenEv = 0, lastHud = "";
   const snap = () => ({ b: { ...m.ball }, r: { ...m.ref }, p: m.players.map(p => [p.x, p.y]) });
   function start(s, script, squads, weatherName, home) { trail = []; trailK = -1; REC.length = 0; replay = null; celeb = null; camX = null; seed = s >>> 0; curSquads = squads || curSquads; const o = curSquads ? { squads: curSquads } : {}; if (weatherName) o.weather = weatherName; if (home != null) o.home = home; m = createMatch(seed, script, o); prev = snap(); acc = 0; seenEv = 0; lastHud = ""; }
@@ -8889,7 +8889,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   anEl.addEventListener("click", e => { if (e.target.id === "anx") anOpen(false); });
   anEl.addEventListener("change", e => { if (e.target.id === "anheat") { anHeat = e.target.value; e.target.blur(); anRender(); } });
   addEventListener("keydown", e => { if (e.key === "Escape" && anEl.classList.contains("on")) anOpen(false); });
-  { const db = document.getElementById("disc"), lab = () => { db.textContent = discs ? "Discs" : "Figures"; db.setAttribute("aria-pressed", discs); }; lab(); db.onclick = () => { discs = !discs; try { localStorage.setItem("fm-disc", discs ? "1" : "0"); } catch (e) {} lab(); }; }
+  { const db = document.getElementById("disc"), lab = () => { db.textContent = discs ? "Discs" : "Figures"; db.setAttribute("aria-pressed", discs); }; lab(); db.onclick = null; }
   // ---------- match HUD: scoreboard with goal band, statistics and 2D radar panels, goal card, two-voice commentary, ask-the-assistant panel ----------
   const h2 = document.getElementById("h2"), gband = document.getElementById("h2g"), gcard = document.getElementById("gcard"), advEl = document.getElementById("adv"), advB = document.getElementById("advb"), comm2 = document.getElementById("comm2"), rc = document.getElementById("h2rc").getContext("2d");
   const VOICES = ["RUI", "MARTA"]; let gbandT = 0, gcardT = 0, comm2T = 0, h2off = { st: false, ra: false }, advView = null;
