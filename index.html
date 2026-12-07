@@ -367,6 +367,8 @@
   .front.fm .lbcols:not(:has(.lbmain > *)) { grid-template-columns: minmax(0, 1fr); } .front.fm .lbmain:not(:has(> *)) { display: none; }
   .front.fm .lbpick .clubs { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
   .front.fm .lbpick .club { min-height: 0; padding: 12px 14px; gap: 2px; border-radius: 16px; }
+  .front.fm .lbtake .sub, .front.fm .lbinvite .sub { margin: 0 0 12px; max-width: 70ch; } .front.fm .lbtake .club .lbtk { font-weight: 700; opacity: 1; margin-top: 4px; } .front.fm .lbtake .club[disabled] { opacity: .55; }
+  .front.fm .lbinv { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; margin: 0 0 12px; } .front.fm .lbinv b { font-size: 22px; letter-spacing: .08em; font-variant-numeric: tabular-nums; } .front.fm .lblink { font-size: 13px; opacity: .8; overflow-wrap: anywhere; min-width: 0; user-select: all; }
   .front.fm .lbpick .club b { font-size: 16px; } .front.fm .lbpick .club .mini { font-size: 12px; opacity: .75; }
   @media (max-width: 560px) { .front.fm .lbpick .clubs { grid-template-columns: 1fr 1fr; } }
   .front.fm.light :is(.lbshare, .lbacts .menu, .mkempty div, .lobby .ocard .menu) button:not(.go) { background: rgba(15,39,64,.06); border: .5px solid rgba(15,39,64,.16); color: var(--ink); }
@@ -5243,7 +5245,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       function take(e, c, t) {
         if (e.type === "deal") { const act = e.act, D = typeof e.ref === "string" ? deals[e.ref] : null, note = w => { notes[e.id] = w; if (D) D.hist.push({ act, by: c, at: t, ok: false, why: w, id: e.id }); };
           if (act === "offer") { const pid = e.pid, s = owner[pid]; if (!int(pid, 0, 1e6) || !P[pid]) return;
-            if (!(s >= 0) || s === c || !E.human(s)) return note("He does not play for another manager's club."); if (loans[pid]) return note("He is out on loan.");
+            if (!(s >= 0) || s === c || !E.human(s, t)) return note("He does not play for another manager's club."); if (loans[pid]) return note("He is out on loan.");
             const T = parse(e, c, pid); if (!T) return note("Those terms are not valid.");
             for (const o in deals) { const Q = deals[o]; if (Q.status === "open" && Q.buyer === c && Q.pid === pid) { Q.status = "replaced"; Q.why = "A newer offer replaced it."; } }
             deals[e.id] = { oid: e.id, pid, buyer: c, seller: s, terms: T, by: c, at: t, last: t, exp: t + EXP, status: "open", why: "", hist: [{ act, by: c, at: t, terms: T, ok: true, id: e.id }] }; return; }
@@ -5263,8 +5265,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           if (yloan[pid]) return;
           if (a === "promote") { if (squads[c].length >= MAXSQ) return; youth[c] = youth[c].filter(x => x !== pid); yset.delete(pid); squads[c].push(pid); cend[pid] = t + 28 * DAY; wage[pid] = CR.wage(P[pid]); ylog.push({ t, club: c, pid, kind: "promote" }); return; }
           if (a === "release") { youth[c] = youth[c].filter(x => x !== pid); yset.delete(pid); owner[pid] = -1; delete cend[pid]; ylog.push({ t, club: c, pid, kind: "release" }); log.push({ t, pid, from: c, to: -1, price: 0, kind: "released", mk: 1 }); return; }
-          if (a === "yloan") { const d = [7, 14, 28].includes(e.days) ? e.days : 14; yloan[pid] = { until: t + d * DAY, to: aiClub(pid), at: t }; ylog.push({ t, club: c, pid, kind: "yloan", days: d }); } } }
-      const aiClub = pid => { const ai = Gw.clubs.map((_, i) => i).filter(i => !E.human(i)); return ai.length ? ai[(pid * 7) % ai.length] : 0; };
+          if (a === "yloan") { const d = [7, 14, 28].includes(e.days) ? e.days : 14; yloan[pid] = { until: t + d * DAY, to: aiClub(pid, t), at: t }; ylog.push({ t, club: c, pid, kind: "yloan", days: d }); } } }
+      const aiClub = (pid, t) => { const ai = Gw.clubs.map((_, i) => i).filter(i => !E.human(i, t)); return ai.length ? ai[(pid * 7) % ai.length] : 0; };
       function advance(tt) {
         for (const L of Object.values(loans).filter(L => L.until <= tt).sort((a, b) => a.until - b.until || a.pid - b.pid)) { if (owner[L.pid] === L.to) { E.move(L.pid, L.to, L.from); log.push({ t: L.until, pid: L.pid, from: L.to, to: L.from, price: 0, kind: "loanret", mk: 1, ret: 1 }); } delete loans[L.pid]; }
         for (let c = 0; c < nC; c++) { const A = acad[c]; if (A.up && A.up.ends <= tt) { A.lvl++; ylog.push({ t: A.up.ends, club: c, kind: "level", lvl: A.lvl }); A.up = null; } }
@@ -5280,7 +5282,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         for (const pid of squads[c]) if (wk[pid]) { const n = (apps[pid] || []).filter(x => x > tt - 7 * DAY).length; grow(pid, base * 1.6 * (n ? 1 + 0.4 * Math.min(3, n) : 0.15), focus[pid]); } }   // a wonderkid who never plays stalls
       function season(e, tt) { for (const L of Object.values(loans).sort((a, b) => a.pid - b.pid)) { if (owner[L.pid] === L.to) { E.move(L.pid, L.to, L.from); log.push({ t: tt, pid: L.pid, from: L.to, to: L.from, price: 0, kind: "loanret", mk: 1, ret: 1 }); } delete loans[L.pid]; }
         for (const pid in yloan) delete yloan[pid]; }
-      const yOn = (e, c) => e.at >= GATE && E.human(c), extra = c => Math.floor((acad[c].lvl - 1) / 2), qual = c => 0.35 * (acad[c].lvl - 1);
+      const yOn = (e, c) => e.at >= GATE && E.human(c, e.at), extra = c => Math.floor((acad[c].lvl - 1) / 2), qual = c => 0.35 * (acad[c].lvl - 1);
       function addYouth(c, id, n, tt) { if (!(id >= 900000) && P[id].pot > 17) P[id] = Object.assign({}, P[id], { pot: 17 }); youth[c].push(id); yset.add(id); delete cend[id]; ylog.push({ t: tt, club: c, pid: id, kind: "intake", n }); }
       function ageOut(tt) { for (let c = 0; c < nC; c++) for (const id of youth[c].slice()) if (P[id] && P[id].age >= 20 && !yloan[id]) { youth[c] = youth[c].filter(x => x !== id); yset.delete(id);
           if (squads[c].length < MAXSQ) { squads[c].push(id); cend[id] = tt + 28 * DAY; wage[id] = CR.wage(P[id]); ylog.push({ t: tt, club: c, pid: id, kind: "promote", auto: 1 }); } else { owner[id] = -1; ylog.push({ t: tt, club: c, pid: id, kind: "release", auto: 1 }); } } }
@@ -5291,7 +5293,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
             for (const q of Sim.ATTRS) a[q] = Math.max(1, Math.round((ceil[q] - (q === "kee" && pos !== "GK" ? 0 : 4.2 + rr() * 1.6)) * 5) / 5);   // aged 17 he is well below his ceiling and grows towards it
             const p = { id, name: nm, age: 17, pos, a, club: c, num: 0, st: { apps: 0, g: 0, a: 0, rs: 0, rn: 0 }, wk: arch, ceil }; p.pot = Math.round(Math.min(19.8, Math.max(18.4, CR.ovr({ pos, a: ceil }))) * 10) / 10;
             P[id] = p; owner[id] = c; wage[id] = CR.wage(p); wk[id] = { pid: id, home: c, arch, label, at: tt, n };
-            if (E.human(c)) { addYouth(c, id, n, tt); focus[id] = { keeper: "keeper", striker: "attack", winger: "physical", playmaker: "creative", warrior: "defence", defender: "defence" }[arch]; } else { squads[c].push(id); cend[id] = tt + 28 * DAY; } }); }); }
+            if (E.human(c, tt)) { addYouth(c, id, n, tt); focus[id] = { keeper: "keeper", striker: "attack", winger: "physical", playmaker: "creative", warrior: "defence", defender: "defence" }[arch]; } else { squads[c].push(id); cend[id] = tt + 28 * DAY; } }); }); }
       const onPlay = (pid, tt) => { if (wk[pid]) (apps[pid] = apps[pid] || []).push(tt); };
       function view(t) { const dv = {}; for (const o in deals) { const D = deals[o]; dv[o] = Object.assign({}, D, { status: D.status === "open" && t > D.exp ? "expired" : D.status, why: D.status === "open" && t > D.exp ? "Nobody answered within 48 hours." : D.why }); }
         const wv = {}; for (const id in wk) wv[id] = Object.assign({}, wk[id], { club: owner[id] });
@@ -5400,7 +5402,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function goalsOf(pid) { let apps = 0, g = 0, first = null, firstG = null, ten = null; const ms = Object.values(S().matches).filter(M => M.result && M.result.st && M.result.ev).sort((a, b) => a.result.ev.at - b.result.ev.at || (a.mid < b.mid ? -1 : 1));
       for (const M of ms) { const r = M.result.st.find(x => x[0] === pid); if (!r) continue; apps++; if (first == null) first = { t: M.result.ev.at, M }; if (r[2]) { if (firstG == null) firstG = { t: M.result.ev.at, M }; const g0 = g; g += r[2]; if (g0 < 10 && g >= 10) ten = { t: M.result.ev.at }; } }
       return { apps, g, first, firstG, ten }; }
-    function achievements(c, E) { E = E || ec(); const out = [], add = (k, t, title, txt) => out.push({ k, t, title, txt }), ms = Object.values(S().matches).filter(M => M.result && M.result.ev && (M.h === c || M.a === c)).sort((a, b) => a.result.ev.at - b.result.ev.at);
+    function achievements(c, E) { E = E || ec(); const out = [], s0 = X.clubSince ? X.clubSince(c) : 0, add = (k, t, title, txt) => { if (t >= s0) out.push({ k, t, title, txt }); }, ms = Object.values(S().matches).filter(M => M.result && M.result.ev && M.result.ev.at >= s0 && (M.h === c || M.a === c)).sort((a, b) => a.result.ev.at - b.result.ev.at);
       let w = 0, cs = 0, bw = 0, bcs = 0, firstW = null, firstCS = null, w3 = null, cs3 = null, w5 = null;
       for (const M of ms) { const [a, b] = M.result.score, us = M.h === c ? a : b, th = M.h === c ? b : a, t = M.result.ev.at; if (us > th) { w++; if (!firstW) firstW = t; } else w = 0; if (th === 0) { cs++; if (!firstCS) firstCS = t; } else cs = 0; if (w >= 3 && !w3) w3 = t; if (w >= 5 && !w5) w5 = t; if (cs >= 3 && !cs3) cs3 = t; }
       if (firstW) add("win1", firstW, "First win", "The first of many."); if (firstCS) add("cs1", firstCS, "First clean sheet", "Nothing got past the defence."); if (w3) add("win3", w3, "Three wins in a row", "A winning run."); if (cs3) add("cs3", cs3, "Three clean sheets in a row", "A wall at the back."); if (w5) add("win5", w5, "Five wins in a row", "Unstoppable.");
@@ -5701,7 +5703,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     // the league's entrants: the top clubs of last season's (top) table; in a league's first season the strongest squads
     function entrants(n) { const Gw = X.world(), k = sizeOf() / 4, rate = i => Math.round(X.CR().teamOvr(Gw, i) * 100) / 100;
       let ids; if (n > 0 && X.S().seasons[n - 1]) ids = X.standings(n - 1, null, 0).slice(0, k).map(x => x.i);
-      else { const hu = i => X.S().equal && X.humanOf(i) ? 1 : 0;   // level start: nothing separates the clubs yet, so the first season's places go to clubs with a manager before computer-run ones
+      else { const s0 = (X.S().seasons[n] || {}).at || 0, hu = i => X.S().equal && X.humanAt(i, s0) ? 1 : 0;   // a manager who takes a club over later does not change the draw   // level start: nothing separates the clubs yet, so the first season's places go to clubs with a manager before computer-run ones
         ids = (X.BIG() ? X.divisionsOf(0)[0] : Gw.clubs.map((_, i) => i)).slice().sort((a, b) => hu(b) - hu(a) || rate(b) - rate(a) || a - b).slice(0, k); }
       return ids.map(i => ({ id: i, rating: rate(i), cc: "POR", name: Gw.clubs[i].name })); }
     // match days: 20:00 Lisbon (an hour after that day's league round) on league days that carry no domestic cup tie (21:00)
@@ -5985,21 +5987,21 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const EMPTY = { ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {} };
     function rr1(ids) { const a = ids.slice(); if (a.length % 2) a.push(null); const n = a.length, out = [];   // single round robin (circle method); null is a bye
       for (let r = 0; r < n - 1; r++) { const rd = []; for (let i = 0; i < n / 2; i++) { const x = a[i], y = a[n - 1 - i]; if (x != null && y != null) rd.push(r % 2 ? [y, x] : [x, y]); } out.push(rd); a.splice(1, 0, a.pop()); } return out; }
-    function reduce(S) { const so = S && S.soc; if (!so) return EMPTY; const key = so.ev.length + "|" + S.seasons.length + "|" + Object.values(S.members).map(m => m.club).join(); if (so.cache && so.cache.key === key) return so.cache;
-      const club = u => S.members[u] ? S.members[u].club : -1, member = u => typeof u === "string" && !!S.members[u];
+    function reduce(S) { const so = S && S.soc; if (!so) return EMPTY; const key = so.ev.length + "|" + S.seasons.length + "|" + Object.values(S.members).map(m => m.since ? m.club + "@" + m.since : m.club).join(); if (so.cache && so.cache.key === key) return so.cache;
+      const club = (u, tt) => S.members[u] && !(S.members[u].since > tt) ? S.members[u].club : -1, member = u => typeof u === "string" && !!S.members[u];   // the club he ran at that moment (late join: none before his take-over)
       const out = { key, ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {}, lastAd: {} }, lastAd = out.lastAd, booked = {}, slots = [];
       for (const SN of S.seasons) for (const k of SN.kickoffs || []) { slots.push(k); slots.push(k + CUP_GAP); }   // the scheduled league and cup slots: fixed when a season starts, so every device sees the same
       const clash = (c, k) => slots.some(s => Math.abs(s - k) < NEAR) || (booked[c] || []).some(s => Math.abs(s - k) < NEAR), book = (c, k) => (booked[c] = booked[c] || []).push(k);
       const no = (e, w) => { out.why[e.id] = w; };
-      for (const e of so.ev) { const u = e.uid, c = club(u), t = e.at, a = e.act, C = typeof e.ref === "string" ? out.comps[e.ref] : null;
+      for (const e of so.ev) { const u = e.uid, t = e.at, c = club(u, t), a = e.act, C = typeof e.ref === "string" ? out.comps[e.ref] : null;
         if (a === "advert") { if (c < 0 || !int(e.pid, 0, 1e6) || !int(e.price, 1000, 5e8)) continue;
           if (lastAd[u] != null && t - lastAd[u] < AD_GAP) { no(e, "One advert every ten minutes. Try again in " + Math.ceil((lastAd[u] + AD_GAP - t) / MIN) + " min."); continue; }
           lastAd[u] = t; out.ads = out.ads.filter(x => !(x.u === u && x.pid === e.pid)); out.ads.push({ id: e.id, u, c, pid: e.pid, price: e.price, instant: !!e.instant, text: typeof e.text === "string" ? e.text.slice(0, 120) : "", at: t }); if (out.ads.length > 40) out.ads.shift(); }
         else if (a === "unadvert") out.ads = out.ads.filter(x => !(x.id === e.ref && x.u === u));
-        else if (a === "chal") { if (c < 0 || !member(e.to) || e.to === u || club(e.to) < 0) continue;
+        else if (a === "chal") { if (c < 0 || !member(e.to) || e.to === u || club(e.to, t) < 0) continue;
           for (const k in out.chal) { const Q = out.chal[k]; if (Q.status === "open" && Q.from === u && Q.to === e.to) Q.status = "replaced"; }
           if (Object.values(out.chal).filter(Q => Q.from === u && Q.status === "open" && Q.exp > t).length >= 3) { no(e, "You already have three challenges waiting for an answer."); continue; }
-          out.chal[e.id] = { id: e.id, from: u, to: e.to, h: c, a: club(e.to), ranked: !!e.ranked, at: t, exp: t + CH_EXP, status: "open", why: "" }; }
+          out.chal[e.id] = { id: e.id, from: u, to: e.to, h: c, a: club(e.to, t), ranked: !!e.ranked, at: t, exp: t + CH_EXP, status: "open", why: "" }; }
         else if (a === "chalyes" || a === "chalno") { const Q = typeof e.ref === "string" ? out.chal[e.ref] : null; if (!Q || Q.status !== "open") continue;
           if (a === "chalno") { if (u === Q.to) Q.status = "declined"; else if (u === Q.from) Q.status = "withdrawn"; continue; }
           if (u !== Q.to) continue; if (t > Q.exp) { Q.status = "expired"; continue; }
@@ -6018,10 +6020,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           C.entrants.push(u); delete C.declined[u]; out.verdict[e.id] = { cid: C.id, pay: [[c, C.fee]] }; }
         else if (a === "cdecl") { if (C.status === "open" && C.invited[u] != null && !C.entrants.includes(u)) C.declined[u] = t; }
         else if (a === "cleave") { if (C.status === "open" && C.entrants.includes(u) && u !== C.owner) { C.entrants = C.entrants.filter(v => v !== u); out.verdict[e.id] = { cid: C.id, pay: [[c, -C.fee]] }; } }
-        else if (a === "corg") { if (u === C.owner && member(e.to) && club(e.to) >= 0 && !C.orgs.includes(e.to) && C.orgs.length < 3 && C.status !== "cancelled") C.orgs.push(e.to); }
-        else if (a === "ccancel") { if (C.status === "open" && C.orgs.includes(u)) { C.status = "cancelled"; out.verdict[e.id] = { cid: C.id, pay: C.entrants.map(v => [club(v), -C.fee]) }; } }
+        else if (a === "corg") { if (u === C.owner && member(e.to) && club(e.to, t) >= 0 && !C.orgs.includes(e.to) && C.orgs.length < 3 && C.status !== "cancelled") C.orgs.push(e.to); }
+        else if (a === "ccancel") { if (C.status === "open" && C.orgs.includes(u)) { C.status = "cancelled"; out.verdict[e.id] = { cid: C.id, pay: C.entrants.map(v => [club(v, t), -C.fee]) }; } }
         else if (a === "cstart") { if (C.status !== "open" || !C.orgs.includes(u)) continue; const n = C.entrants.length; if (n < (C.fmt === "ko" ? 2 : 3)) { no(e, "Not enough entrants yet."); continue; }
-          const ids = C.entrants.map(club), rd = Sim.rng((h32(C.id) ^ 0x50C1A1) >>> 0); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rd() * (i + 1)), x = ids[i]; ids[i] = ids[j]; ids[j] = x; }
+          const ids = C.entrants.map(v => club(v, t)), rd = Sim.rng((h32(C.id) ^ 0x50C1A1) >>> 0); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rd() * (i + 1)), x = ids[i]; ids[i] = ids[j]; ids[j] = x; }
           C.status = "live"; C.startAt = t; C.clubs = ids; C.pot = C.fee * n;
           if (C.fmt === "ko") { let R = 0; while ((1 << R) < n) R++; const B = 1 << R, byes = B - n, rest = ids.slice(byes); C.R = R; C.first = [];
             for (let i = 0; i < B / 2; i++) C.first.push(i < byes ? [ids[i], null] : [rest[(i - byes) * 2], rest[(i - byes) * 2 + 1]]); }
@@ -6539,7 +6541,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function rebuild() { rb = 0; rebuilds++; const evs = events.slice().sort((a, b) => (a.rid || 0) - (b.rid || 0)), old = S.matches, mine = myClub();
       S = fresh(); events = []; seen = new Set(); evs.forEach(e => take(e, true)); if (myClub() !== mine) W0 = null;
       for (const k in old) { const M = S.matches[k]; if (M && !M.result && old[k].err) M.err = old[k].err; }
-      if (cur && cur.M && S.matches[cur.M.mid]) cur.M = S.matches[cur.M.mid]; if (screen === "lobby") lobby(); }   // the server's timestamp is the only one trusted
+      if (cur && cur.M && S.matches[cur.M.mid]) cur.M = S.matches[cur.M.mid]; if (screen === "lobby" || (mine >= 0 && myClub() < 0 && screen && screen !== "home" && !cur)) lobby(); }   // the server's timestamp is the only one trusted
     async function pull(quiet) {   // asks again for anything newer than 30 s: a row numbered earlier can still be committing, and must not be skipped for ever
       let after = pullCur, held = false; const edge = now() - 30000;
       for (;;) { const { data, error } = await sb.from("fml_events").select("id,data,created_at").eq("world", code).gt("id", after).order("id").limit(1000); if (error) throw new Error(error.message);
@@ -6584,20 +6586,22 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       else if (e.type === "join" && S.owner && (S.members[e.uid] || Object.keys(S.members).length < (S.size === 100 ? 100 : 20))) { S.members[e.uid] = Object.assign(S.members[e.uid] || { club: -1 }, { name: String(e.name || "Manager").slice(0, 24) }); if (typeof e.tz === "string") S.members[e.uid].tz = e.tz.slice(0, 40); }
       else if (e.type === "loc" && S.members[e.uid]) S.members[e.uid].tz = e.hide ? "" : String(e.tz || "").slice(0, 40);
       else if (e.type === "pick" && !S.started && S.members[e.uid] && e.club >= 0 && e.club < (S.size || 8) && !Object.values(S.members).some(x => x.club === e.club)) S.members[e.uid].club = e.club;
+      else if (e.type === "pick" && S.started) { const m = S.members[e.uid];   // late join: a member without a club takes over a computer-run club; the row's server time is kept, and nothing before it changes
+        if (m && m.club < 0 && e.at >= LATE_T && int(e.club, 0, (S.size || 8) - 1) && !humanOf(e.club)) { ensureFixtures(); if (!busyTill(e.club, e.at)) { m.club = e.club; m.since = e.at; if (e.uid === uid) W0 = null; } } }
       else if (e.type === "start" && e.uid === S.owner && !S.started && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) { S.started = true; S.kickoffs = e.kickoffs; S.seasons = [{ n: 0, at: e.at, kickoffs: e.kickoffs }]; ensureFixtures(); }
-      else if (e.type === "match" && e.mid && e.mid[0] === "F" && !S.matches[e.mid] && int(e.h, 0, 7) && int(e.a, 0, 7) && e.h !== e.a && clubOf(e.uid) === e.h && Number.isFinite(e.kickoff) && e.kickoff >= e.at + 5000 && e.kickoff <= e.at + 10 * 60000 && Number.isFinite(e.seed)) S.matches[e.mid] = { mid: e.mid, h: e.h, a: e.a, kickoff: e.kickoff, seed: e.seed >>> 0, round: -1, inputs: [], sheets: {}, ready: {}, timeouts: [], result: null };
-      else if (e.type === "sheet") { const M = S.matches[e.mid]; if (M && e.at <= M.kickoff - 2000 && clubOf(e.uid) === (e.side ? M.a : M.h)) M.sheets[e.side] = true; }
-      else if (e.type === "input") { const M = S.matches[e.mid]; if (M && int(e.tick, 0, 4e5) && typeof e.key === "string" && ["formation", "oop", "mentality", "press", "tempo", "width", "passing", "focus", "counter", "line", "marking", "tackling", "sub", "corner", "fk", "plays", "calm", "talk", "shout", "tweak", "boxruns"].includes(e.key) && (e.key !== "talk" || M.inputs.filter(i => i.key === "talk" && i.team === e.team).length < 2) && (e.key !== "shout" || M.inputs.filter(i => i.key === "shout" && i.team === e.team).length < 24) && (e.key !== "tweak" || M.inputs.filter(i => i.key === "tweak" && i.team === e.team).length < 60) && JSON.stringify(e.value === undefined ? null : e.value).length < 600 && M.inputs.length < 400 && clubOf(e.uid) === (e.team ? M.a : M.h)) { M.inputs.push({ tick: e.tick, team: e.team, key: e.key, value: e.value, id: e.id }); M.inputs.sort((a, b) => a.tick - b.tick || (a.id < b.id ? -1 : 1)); if (cur && cur.M === M) onInput(e); } }
-      else if (e.type === "ready") { const M = S.matches[e.mid]; if (M && !M.result && e.at < M.kickoff - 3000 && clubOf(e.uid) === (e.side ? M.a : M.h)) { M.ready[e.side] = e.at; const hb = humanOf(M.h), ab = humanOf(M.a);
+      else if (e.type === "match" && e.mid && e.mid[0] === "F" && !S.matches[e.mid] && int(e.h, 0, 7) && int(e.a, 0, 7) && e.h !== e.a && clubAt(e.uid, e.at) === e.h && Number.isFinite(e.kickoff) && e.kickoff >= e.at + 5000 && e.kickoff <= e.at + 10 * 60000 && Number.isFinite(e.seed)) S.matches[e.mid] = { mid: e.mid, h: e.h, a: e.a, kickoff: e.kickoff, seed: e.seed >>> 0, round: -1, inputs: [], sheets: {}, ready: {}, timeouts: [], result: null };
+      else if (e.type === "sheet") { const M = S.matches[e.mid]; if (M && e.at <= M.kickoff - 2000 && clubAt(e.uid, e.at) === (e.side ? M.a : M.h)) M.sheets[e.side] = true; }
+      else if (e.type === "input") { const M = S.matches[e.mid]; if (M && int(e.tick, 0, 4e5) && typeof e.key === "string" && ["formation", "oop", "mentality", "press", "tempo", "width", "passing", "focus", "counter", "line", "marking", "tackling", "sub", "corner", "fk", "plays", "calm", "talk", "shout", "tweak", "boxruns"].includes(e.key) && (e.key !== "talk" || M.inputs.filter(i => i.key === "talk" && i.team === e.team).length < 2) && (e.key !== "shout" || M.inputs.filter(i => i.key === "shout" && i.team === e.team).length < 24) && (e.key !== "tweak" || M.inputs.filter(i => i.key === "tweak" && i.team === e.team).length < 60) && JSON.stringify(e.value === undefined ? null : e.value).length < 600 && M.inputs.length < 400 && clubAt(e.uid, M.kickoff) === (e.team ? M.a : M.h)) { M.inputs.push({ tick: e.tick, team: e.team, key: e.key, value: e.value, id: e.id }); M.inputs.sort((a, b) => a.tick - b.tick || (a.id < b.id ? -1 : 1)); if (cur && cur.M === M) onInput(e); } }
+      else if (e.type === "ready") { const M = S.matches[e.mid]; if (M && !M.result && e.at < M.kickoff - 3000 && clubAt(e.uid, e.at) === (e.side ? M.a : M.h)) { M.ready[e.side] = e.at; const hb = humanAt(M.h, e.at), ab = humanAt(M.a, e.at);
           if ((M.ready[0] || !hb) && (M.ready[1] || !ab)) M.kickoff = Math.min(M.kickoff, Math.max(M.ready[0] || 0, M.ready[1] || 0) + 10000); } }   // both ready: kick off in 10 seconds
-      else if (e.type === "timeout") { const M = S.matches[e.mid]; if (M && e.at > M.kickoff && clubOf(e.uid) === (e.side ? M.a : M.h) && !M.timeouts.some(x => x.side === e.side)) { M.timeouts.push({ side: e.side, at: e.at }); M.timeouts.sort((a, b) => a.at - b.at); } }
+      else if (e.type === "timeout") { const M = S.matches[e.mid]; if (M && e.at > M.kickoff && clubAt(e.uid, M.kickoff) === (e.side ? M.a : M.h) && !M.timeouts.some(x => x.side === e.side)) { M.timeouts.push({ side: e.side, at: e.at }); M.timeouts.sort((a, b) => a.at - b.at); } }
       else if (e.type === "season" && e.uid === S.owner && S.started && e.n === S.seasons.length && seasonDone(e.n - 1) && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) {
         S.seasons.push({ n: e.n, at: e.at, kickoffs: e.kickoffs }); S.raw.push(e); ensureFixtures(); }   // a new season: new fixtures; the economy ages the squads at this moment
       else if (e.type === "chat") { S.chat.push({ name: (S.members[e.uid] || {}).name || "Guest", text: String(e.text || "").slice(0, 200), at: e.at, rid: e.rid || 0 }); S.chat.sort((x, y) => (x.rid || 0) - (y.rid || 0) || x.at - y.at); if (S.chat.length > 60) S.chat.shift(); }
       else if (["list", "bid", "buynow", "lock", "learn", "train", "deal", "academy"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }   // deal, academy: manager-to-manager market and youth academy (market.part.js)
       else if (e.type === "say" || e.type === "soc") FMSoc.take(S, e);   // the online world: rooms, adverts, challenges, competitions, profiles (fml.part.js)
       else if (e.type === "dm") { if (S.members[e.uid] && typeof e.to === "string" && S.members[e.to] && e.to !== e.uid && typeof e.text === "string" && e.text.trim()) (S.dms = S.dms || []).push({ id: e.id, from: e.uid, to: e.to, text: e.text.slice(0, 500), at: e.at, rid: e.rid || 0 }); }
-      else if (e.type === "plan") { if (clubOf(e.uid) === e.club && Array.isArray(e.order)) { const P = S.plans[e.club] = S.plans[e.club] || []; P.push({ at: e.at, rid: e.rid || 0, order: e.order.slice(0, 30), tactic: e.tactic || {} }); P.sort((x, y) => x.at - y.at || (x.rid || 0) - (y.rid || 0)); } }
+      else if (e.type === "plan") { if (clubAt(e.uid, e.at) === e.club && Array.isArray(e.order)) { const P = S.plans[e.club] = S.plans[e.club] || []; P.push({ at: e.at, rid: e.rid || 0, order: e.order.slice(0, 30), tactic: e.tactic || {} }); P.sort((x, y) => x.at - y.at || (x.rid || 0) - (y.rid || 0)); } }
       else if (e.type === "result") { const M = S.matches[e.mid]; if (!M || !Array.isArray(e.score) || e.score.length !== 2 || !e.score.every(x => int(x, 0, 30)) || !Number.isFinite(e.hash) || e.at < M.kickoff + 90 * 60 / PACE * 1000) return;   // a match cannot be over sooner than its 90 minutes take to play
         const st = Array.isArray(e.st) && e.st.length <= 40 && e.st.every(x => Array.isArray(x) && x.length === 5 && int(x[0], 0, 1e6) && int(x[1], 0, 1) && int(x[2], 0, 15) && int(x[3], 0, 15) && int(x[4], 10, 100)) ? e.st : [];
         const first = !M.result || (e.rid && M.result.rid && e.rid < M.result.rid);   // two devices can record the same match: the earliest row in the server log wins on every device
@@ -6612,6 +6616,12 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (!quiet && window.FMSoc) try { FMSoc.onEvent(e); } catch (x) {}
     }
     const clubOf = u => S.members[u] ? S.members[u].club : -1, myClub = () => clubOf(uid), humanOf = c => Object.keys(S.members).find(u => S.members[u].club === c);
+    // Late join (from 7 Dec 2026 13:45 UTC): a member can take over a computer-run club after the league has started. His membership keeps the moment (since);
+    // everything that replays history asks "who ran this club at time t?", so the club stays computer-run before that moment on every device.
+    const LATE_T = Date.UTC(2026, 11, 7, 13, 45), TAKE_HOLD = 25 * 60000;   // a club in a live match can be taken over 25 minutes after kick-off
+    const sinceOf = u => (S.members[u] && S.members[u].since) || 0, clubAt = (u, t) => { const m = S.members[u]; return m && m.club >= 0 && !(m.since > t) ? m.club : -1; };
+    const humanAt = (c, t) => Object.keys(S.members).find(u => S.members[u].club === c && !(S.members[u].since > t)), clubSince = c => { const u = humanOf(c); return u ? sinceOf(u) : 0; };
+    const busyTill = (c, t) => { let r = 0; for (const k in S.matches) { const M = S.matches[k]; if ((M.h === c || M.a === c) && t >= M.kickoff && t < M.kickoff + TAKE_HOLD) r = Math.max(r, M.kickoff + TAKE_HOLD); } return r; };
     const world = () => W0 || (W0 = FMSoc.dress(FMCt.dress(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal })), S));   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
     const BIG = () => (S.size || 8) === 100, DIVN = ["Primeira Liga", "Segunda Liga", "Liga 3", "Campeonato de Portugal", "Liga Regional"];
     // divisions (big leagues): 5 x 20. Season 1 follows the generated strength order; afterwards the top 3 go up and the bottom 3 go down
@@ -6680,7 +6690,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const recov = c => (0.05 + 0.01 * ((skills[c] || {}).physio || 0)) / 3600e3, cAt = (pid, tt) => { if (cond[pid] == null) return [1, 0]; const dt = tt - ct[pid], c = owner[pid] >= 0 ? owner[pid] : 0; return [Math.min(1, cond[pid] + recov(c) * dt), mor[pid] * (window.Sim && Sim.DM ? Sim.DM : Math).exp(-dt / (36 * 3600e3))]; };
       const touch = (pid, tt, dc, dm) => { const [c0, m0] = cAt(pid, tt); cond[pid] = Math.max(0.3, Math.min(1, c0 + dc)); mor[pid] = Math.max(-1, Math.min(1, m0 + dm)); ct[pid] = tt; };
       for (const id in P) { owner[id] = P[id].club; wage[id] = CR.wage(P[id]); if (P[id].club >= 0) cend[id] = t0 + 28 * DAY; }
-      const human = c => humanOf(c) != null, lvl = (c, k) => skills[c][k] || 0, bill = c => squads[c].reduce((s, id) => s + wage[id], 0);
+      const human = (c, tt) => humanAt(c, tt) != null, lvl = (c, k) => skills[c][k] || 0, bill = c => squads[c].reduce((s, id) => s + wage[id], 0);
       const MK = FMMk.econ({ P, owner, wage, cend, cash, squads, locks, log, Gw, human, seed: S.seed, matches: () => S.matches, move: (a, b, c) => move(a, b, c), openA: x => openA(x), repAt: x => repAt(x), groups: n => BIG() ? divisionsOf(n) : [Gw.clubs.map((_, i) => i)] });   // direct deals, loans, academy (market.part.js)
       const SOC = FMSoc.econ({ cash });   // entry fees and prize money of user-run competitions (fml.part.js)
       const endA = a => a.over != null ? a.over : Math.max(a.base, a.first ? a.first + DAY : 0, a.last ? a.last + MIN5 : 0), openA = pid => Object.values(A).find(a => a.pid === pid && !a.done);
@@ -6724,7 +6734,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       items.sort((x, y) => x.t - y.t || (x.day ? -1 : y.day ? 1 : x.e.id < y.e.id ? -1 : 1));
       for (const it of items) { advance(it.t);
         if (it.day) { const rep = repAt(it.t);                                    // once a day: income by reputation, wages, contract expiries, administration
-          for (let c = 0; c < nC; c++) { if (!human(c)) { for (const pid of squads[c]) if (cend[pid] <= it.t) cend[pid] += 28 * DAY; continue; }
+          for (let c = 0; c < nC; c++) { if (!human(c, it.t)) { for (const pid of squads[c]) if (cend[pid] <= it.t) cend[pid] += 28 * DAY; continue; }
             const w = bill(c); income[c] = Math.round((100000 + 200000 * rep[c]) * (1 + 0.05 * lvl(c, "management") + 0.03 * lvl(c, "infrastructure"))); cash[c] += income[c] - w - Math.max(0, w - WAGE_SOFT); lastTick[c] = it.t;
             MK.day(c, it.t);   // academy growth
             for (const pid of squads[c].slice()) if (cend[pid] <= it.t) { if (locks[c].has(pid) || P[pid].age <= 19 || MK.loaned(pid)) cend[pid] += 28 * DAY;
@@ -6739,10 +6749,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
             if (M.round >= 0) { if (fl & 4) { ban[pid] = (ban[pid] || 0) + 1; medlog.push({ t: it.t, pid, kind: "red" }); } else if (fl & 3) { yc[pid] = (yc[pid] || 0) + (fl & 3); if (yc[pid] >= 3) { yc[pid] -= 3; ban[pid] = (ban[pid] || 0) + 1; medlog.push({ t: it.t, pid, kind: "yel" }); } } } }
           for (const [pid, team, , , r10] of it.e.st) { if (P[pid] == null) continue; played.add(pid); MK.onPlay(pid, it.t); const d = team ? g1 - g0 : g0 - g1; touch(pid, it.t, -0.26, (d > 0 ? 0.22 : d < 0 ? -0.18 : 0.03) + (r10 >= 75 ? 0.1 : r10 < 60 ? -0.08 : 0)); }
           for (const club of [M.h, M.a]) for (const pid of squads[club] || []) if (!played.has(pid)) touch(pid, it.t, 0, -0.06);   // left out: a little unhappy
-          if (M.round >= 0 && M.kickoff >= OBJ_T) for (const [club, gf, ga] of [[M.h, g0, g1], [M.a, g1, g0]]) { if (!human(club)) continue;   // match objectives: win bonus, clean sheet, and a prepared team
+          if (M.round >= 0 && M.kickoff >= OBJ_T) for (const [club, gf, ga] of [[M.h, g0, g1], [M.a, g1, g0]]) { if (!human(club, M.kickoff)) continue;   // match objectives: win bonus, clean sheet, and a prepared team
             if (gf > ga) pay(club, it.t, 40000, "Win bonus"); else if (gf === ga) pay(club, it.t, 15000, "Draw bonus"); if (ga === 0) pay(club, it.t, 10000, "Clean sheet"); if (prepAt(club, M.kickoff)) pay(club, it.t, 10000, "Prepared for the match"); }
           continue; }
-        const e = it.e, c = clubOf(e.uid); if (c < 0) continue;
+        const e = it.e, c = clubAt(e.uid, it.t); if (c < 0) continue;
         if (e.type === "soc") { SOC.take(e, c, it.t); continue; }
         if (e.type === "deal" || e.type === "academy") { MK.take(e, c, it.t); continue; }
         if (e.type === "list") { if (owner[e.pid] === c && !openA(e.pid) && squads[c].length > 16 && !MK.loaned(e.pid) && !MK.isYouth(e.pid)) { const aid = "T" + e.pid + "-" + e.at; A[aid] = { aid, kind: "transfer", pid: e.pid, seller: c, base: e.at + DAY, at: e.at, start: Math.max(1000, Math.round(e.start) || 0), buy: Math.round(e.buy) || 0, bids: [] }; } }
@@ -6861,11 +6871,22 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const showDiv = BIG() ? (pickDiv != null ? pickDiv : mine >= 0 ? divOf(0, mine) : 0) : 0, divTabs = BIG() ? `<div class="pat divtabs" role="group" aria-label="Division">${DIVN.map((d, k) => `<button data-o="pickdiv" data-d="${k}" aria-pressed="${k === showDiv}">${d}</button>`).join("")}</div>` : "";
       const clubs = Gw ? Gw.clubs.map((c, i) => { if (BIG() && divOf(0, i) !== showDiv) return ""; const u = humanOf(i); return `<button class="club card" data-o="pick" data-i="${i}" aria-pressed="${mine === i}" ${u && u !== uid || S.started ? "disabled" : ""}><b>${esc(c.name)}</b><span class="mini">${u ? esc(S.members[u].name) : "AI manager"} · rating ${CR.R(CR.teamOvr(Gw, i))}</span></button>`; }).join("") : "";
       const others = mem.filter(([u, x]) => u !== uid && x.club >= 0);
+      // late join: a member without a club in a league that is under way takes over a computer-run club as it stands
+      const freeClubs = Gw && S.started ? Gw.clubs.map((_, i) => i).filter(i => !humanOf(i)) : [], link = location.origin + location.pathname + "?league=" + code;
+      const takeHTML = (() => { if (!S.started || mine >= 0 || RO || !S.members[uid]) return "";
+        if (!freeClubs.length) return `<section class="glassD p lbpick lbtake"><h3>League is full</h3><p class="sub">Every club in this league already has a manager, so there is no club left to take over. You can still follow the fixtures, the table and the chat, or ask the commissioner to start a new league.</p></section>`;
+        const t = now(), ec = econ(t), n = curSeason(), open = t >= LATE_T, ordn = k => k + (k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th"), tabs = {}, tabOf = d => tabs[d] || (tabs[d] = BIG() ? standings(n, null, d) : standings(n));
+        const tDiv = BIG() ? (pickDiv != null ? pickDiv : divOf(n, freeClubs[0])) : 0, tTabs = BIG() ? `<div class="pat divtabs" role="group" aria-label="Division">${DIVN.map((d, k) => `<button data-o="pickdiv" data-d="${k}" aria-pressed="${k === tDiv}">${d}</button>`).join("")}</div>` : "";
+        const rate = i => { const v = ec.squads[i].map(id => CR.ovr(ec.players[id])).sort((x, y) => y - x).slice(0, 11); return v.length ? CR.R(v.reduce((s, x) => s + x, 0) / v.length) : "–"; };
+        const cards = freeClubs.filter(i => !BIG() || divOf(n, i) === tDiv).map(i => { const pos = tabOf(BIG() ? divOf(n, i) : 0).findIndex(x => x.i === i) + 1, bt = busyTill(i, t);
+          return `<button class="club card" data-o="pick" data-i="${i}" ${bt || !open ? "disabled" : ""}><b>${esc(Gw.clubs[i].name)}</b><span class="mini">${pos ? ordn(pos) : "–"} in the table · rating ${rate(i)} · ${CR.fmt(ec.cash[i])}</span><span class="mini lbtk">${bt ? "Playing now · opens " + new Date(bt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Take over ›"}</span></button>`; }).join("");
+        return `<section class="glassD p lbpick lbtake"><h3>Take over a club</h3><p class="sub">This league is already under way. Choose one of the computer-run clubs below and it is yours exactly as it stands today: its squad, cash, fixtures and place in the table. Your line-up and tactics count for every match that kicks off after you take over. A club that is playing right now opens 25 minutes after its kick-off.${open ? "" : " Taking over a club opens on " + when(LATE_T) + "."}</p>${tTabs}<div class="clubs">${cards || '<p class="mini">No computer-run club in this division. Try another division.</p>'}</div></section>`; })();
+      const inviteHTML = isOwner && !RO && Gw ? `<section class="glassD p lbinvite"><h3>Invite a friend</h3><p class="sub">${!S.started ? "Friends join with the league code or the link below, then pick a club." : freeClubs.length ? "The league has started, but friends can still join: they take over one of the " + freeClubs.length + " computer-run club" + (freeClubs.length === 1 ? "" : "s") + " as it stands." : "Every club has a manager now, so the league is full."}</p><p class="lbinv"><span>Code <b>${esc(code)}</b></span><span class="lblink">${esc(link)}</span></p><div class="menu">${navigator.share ? `<button class="go" data-o="share">Send the invite</button>` : ""}<button class="${navigator.share ? "" : "go"}" data-o="copy">Copy invite link</button></div></section>` : "";
       ofront("lobby", `<div class="lobby"><section class="glassD p lbhead"><div class="lbcode"><span class="eyebrow">${BIG() ? "Big league" : "League"} code</span><b>${esc(code)}</b></div><div class="lbshare">${navigator.share ? `<button class="go" data-o="share">Invite friends</button>` : ""}${S.started ? `<button data-o="cal">Add matches to calendar</button>` : ""}<button data-o="export">Download world</button><button data-o="copy">Copy invite link</button></div>
         <p class="lbmem"><span>${mem.length} manager${mem.length === 1 ? "" : "s"}</span>${mem.map(([u, x]) => `<i${u === uid ? ' class="me"' : ""}>${esc(x.name)}${u === S.owner ? " · commissioner" : ""}</i>`).join("")}<small>${S.started ? "The league is under way." : "Pick a club each, then the commissioner starts the league."}</small></p></section>
-        ${!S.started ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
+        ${takeHTML}${mine < 0 ? "" : inviteHTML}${!S.started ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
         ${S.started || mine < 0 ? "" : `<div class="menu">${isOwner ? `<button class="go" data-o="start">Start the league<small>Round 1 at 19:00 Lisbon</small></button>` : ""}${others.map(([u, x]) => `<button data-o="friendly" data-u="${u}">Friendly v ${esc(x.name)}<small>5 minutes to set up, or sooner when both are ready</small></button>`).join("")}<button data-o="friendlyai">Friendly v an AI club<small>Kicks off in 30 seconds</small></button></div>`}
-        ${!S.started ? "</section>" : ""}<div class="lbcols"><div class="lbmain">
+        ${!S.started ? "</section>" : ""}${mine < 0 ? inviteHTML : ""}<div class="lbcols"><div class="lbmain">
         ${(() => { if (!S.started) return "";  if (seasonDone(curSeason())) return preSeason(curSeason(), true);
           const preC = preSeasonOf() >= 0 ? preSeason(preSeasonOf(), false) : "";
           const nx = ms.find(M => !M.result && mineM(M)); if (!nx) return preC; const ph = phaseOf(nx), opp = nx.h === mine ? nx.a : nx.h, u = humanOf(opp);
@@ -7140,7 +7161,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         g.fillStyle = x.on ? col : "rgba(200,205,215,.7)"; g.beginPath(); g.arc(px, py, rr, 0, 7); g.fill(); g.strokeStyle = "rgba(8,14,26,.9)"; g.lineWidth = 1.2 * dpr; g.stroke();
         if (x.mine) { g.font = `600 ${11 * dpr}px Barlow, system-ui`; const tx = x.name + (x.club ? " · " + x.club : ""), tw = g.measureText(tx).width; g.fillStyle = "rgba(8,14,26,.78)"; g.fillRect(px + 8 * dpr, py - 9 * dpr, tw + 10 * dpr, 17 * dpr); g.fillStyle = "#eef4fb"; g.fillText(tx, px + 13 * dpr, py + 3.5 * dpr); } } }
     // ---------- club overview ----------
-    function overview(c) { if (c == null && FMCt.dashOn()) return FMCt.dash();   // own club: the home dashboard (continental.part.js); another club, or "Club profile": this page
+    function overview(c) { if (c == null && myClub() < 0) return lobby(); if (c == null && FMCt.dashOn()) return FMCt.dash();   // own club: the home dashboard (continental.part.js); another club, or "Club profile": this page
       screen = "overview"; clearInterval(timer); const Gw = world(), mine = myClub(); c = c == null ? mine : c; const C = Gw.clubs[c], t = now(), ec = econ(t), n = curSeason(), T = standings(n), pos = T.findIndex(x => x.i === c) + 1, me2 = T[pos - 1];
       const ms = Object.values(S.matches).filter(M => M.round >= 0 && M.season === n && (M.h === c || M.a === c)).sort((a, b) => a.kickoff - b.kickoff), played = ms.filter(M => M.result);
       const form = played.slice(-5).map(M => { const [a, b] = M.result.score, x = M.h === c ? a - b : b - a; return x > 0 ? "W" : x < 0 ? "L" : "D"; });
@@ -7571,7 +7592,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           if (o === "create") await emit("create", { seed: (hashStr(c) ^ Date.now()) >>> 0, size: b.dataset.size === "100" ? 100 : 8 }); else if (!S.owner) { err = "No league with that code was found."; return home(); }
           await emit("join", { name: name || "Manager", tz: hideLoc() ? "" : myTz() }); return myClub() >= 0 && S.started ? overview() : lobby(); }
         if (o === "resume") { S = fresh(); let last = ""; try { last = store.getItem("fml-last") || ""; } catch (x) {} await connect(last); if (!S.owner || !S.members[uid]) { err = "That league could not be found from this device."; return home(); } return myClub() >= 0 && S.started ? overview() : lobby(); }
-        if (o === "pick") { await emit("pick", { club: +b.dataset.i }); W0 = null; return lobby(); }
+        if (o === "pick") { const late = S.started, c = +b.dataset.i; b.disabled = true; await emit("pick", { club: c }); W0 = null; ecache = null;
+          if (late) { if (myClub() === c) { note("You are the new manager of " + world().clubs[c].name + "."); return overview(); } const bt = busyTill(c, now()); note(bt ? world().clubs[c].name + " are playing right now. You can take over from " + new Date(bt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "." : humanOf(c) ? "Another manager took that club a moment ago. Choose another." : "That club could not be taken over. Try again."); }
+          return lobby(); }
         if (o === "nextseason") { const n = S.seasons.length; await emit("season", { n, kickoffs: Array.from({ length: roundsOf() }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) }); return lobby(); }
         if (o === "start") { await emit("start", { kickoffs: Array.from({ length: roundsOf() }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) }); return lobby(); }
         if (o === "friendly" || o === "friendlyai") { const opp = o === "friendly" ? clubOf(b.dataset.u) : (() => { const ec2 = econ(now()), str = c => { const v = Object.values(ec2.players).filter(q => ec2.owner[q.id] === c).map(q => Sim.overall(q.pos, q.a)).sort((x, y) => y - x).slice(0, 11); return v.reduce((x, y) => x + y, 0) / (v.length || 1); }, me2 = str(myClub());
@@ -7657,9 +7680,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     document.getElementById("lobby").onclick = back; document.getElementById("readyb").onclick = ready; document.getElementById("tob").onclick = timeout;
     FMMg.init({ S: () => S, nEvents: () => events.length, code: () => code, now, world, econ, planFor, orderOf, tacRate, fitOf, roleSet, seasonStats, standings, BIG, divisionsOf, curSeason, seasonDone, myClub, humanOf, crest, face, engOf, scriptFor, optsFor, compOf, when, cupDraw, cupOn, cupRound, CUPNAME, ofront, lobby, cupScreen,
       setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
-    FMCt.init({ S: () => S, nEvents: () => events.length, code: () => code, now, world, econ, standings, BIG, divisionsOf, divOf, curSeason, seasonDone, myClub, humanOf, crest, cup, ofront, phaseOf, compOf, when, fmtT, leagueName, CUPNAME, orderOf, inboxItems, unread, settle, ICO, RO: () => !!RO, CR: () => CR, portal: () => FMMk.portal(),
+    FMCt.init({ S: () => S, nEvents: () => events.length, code: () => code, now, world, econ, standings, BIG, divisionsOf, divOf, curSeason, seasonDone, myClub, humanOf, humanAt, crest, cup, ofront, phaseOf, compOf, when, fmtT, leagueName, CUPNAME, orderOf, inboxItems, unread, settle, ICO, RO: () => !!RO, CR: () => CR, portal: () => FMMk.portal(),
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });   // continental cup + home dashboard
-    FMMk.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, crest, face, ofront, curSeason, seasonDone, standings, BIG, divOf, cupDraw, cupWinner, emit, player, lastPlayer: () => lastPid,
+    FMMk.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, clubSince, crest, face, ofront, curSeason, seasonDone, standings, BIG, divOf, cupDraw, cupWinner, emit, player, lastPlayer: () => lastPid,
       typingSend: p => { try { if (chan && sb) chan.send({ type: "broadcast", event: "typing", payload: p }); } catch (x) {} }, setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
     FMSoc.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, crest, face, ofront, emit, phaseOf, compOf, fmtT, curSeason, seasonStats, standings, scriptFor, optsFor, planFor, enter, settle, squadScreen, tierOf, cupPens, unread, SK, PACE, RATE, HT, TO,
       online: () => online, tzPos, trackWorld, hasNet: () => !!(sb && CFG), RO: () => !!RO, resetWorld: () => { W0 = null; ecache = null; }, joinedAt: u => { const e = events.find(x => x.type === "join" && x.uid === u); return e ? e.at : 0; }, lastSeen: u => events.reduce((m, x) => x.uid === u && x.at > m ? x.at : m, 0),
