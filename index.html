@@ -498,6 +498,11 @@
   .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); border-radius: 16px; padding: 6px 12px; font-size: 13px; font-weight: 600;
     white-space: nowrap; opacity: 0; transition: opacity .25s cubic-bezier(.23,1,.32,1); pointer-events: none; }
   .toast.on { opacity: 1; }
+  .duelcap { display: none; position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 170px); z-index: 6; transform: translate(-50%, 6px); opacity: 0; pointer-events: none; align-items: stretch; max-width: 92vw; transition: opacity .18s ease-out, transform .25s cubic-bezier(.23,1,.32,1); }
+  body.inmatch .duelcap { display: flex; } .duelcap.on { opacity: 1; transform: translate(-50%, 0); } .duelcap i { width: 5px; border-radius: 3px 0 0 3px; }
+  .duelcap span { padding: 6px 12px; background: rgba(8,12,18,.8); color: #fff; border-radius: 0 6px 6px 0; font: 700 14px/1.2 Barlow, system-ui; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 760px) { .duelcap { bottom: calc(env(safe-area-inset-bottom, 0px) + 176px); } .duelcap span { font-size: 13px; } }
+  @media (prefers-reduced-motion: reduce) { .duelcap, .duelcap.on { transition: opacity .15s linear; transform: translate(-50%, 0); } }
   .sheet { position: fixed; right: 14px; top: 64px; bottom: 78px; width: 340px; border-radius: 26px; padding: 18px; overflow: auto;
     transform: translateX(calc(100% + 24px)); opacity: 0; visibility: hidden; transition: transform .38s cubic-bezier(.32,.72,0,1), opacity .3s, visibility 0s .38s; }
   .sheet.on { transform: none; opacity: 1; visibility: visible; transition: transform .38s cubic-bezier(.32,.72,0,1), opacity .3s; }
@@ -1003,6 +1008,7 @@
 <div class="e7p glass" id="e7p" role="dialog" aria-label="Touchline"></div>
 <div class="an" id="an" role="dialog" aria-label="Match analysis"></div>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+<div class="duelcap" id="duelcap" aria-hidden="true"></div>
 <div class="qtac glass" id="qtac" role="group" aria-label="Team mentality"><button data-m="-1">Defend</button><button data-m="0" class="on">Balanced</button><button data-m="1">Attack</button></div>
 <aside class="live glass" id="live" aria-label="Live match centre"><header><b>MATCH CENTRE</b><button id="livex" aria-label="Hide the match centre">–</button></header><div id="livebody"></div></aside>
 <div class="talk" id="talk" role="dialog" aria-modal="true" aria-label="Team talk"></div>
@@ -3825,7 +3831,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const snowy = wx === "snow", wet = wx === "rain";
     g.fillStyle = hg ? "#03060d" : pr ? (matchMedia("(prefers-color-scheme: dark)").matches ? "#0a120d" : "#26302b") : col.bg; g.fillRect(0, 0, W, H);
     if (hg) { g.drawImage(hg.img, hg.ox, hg.oy, hg.w * hg.s0, hg.h * hg.s0);
-      if (celeb && hg.top > 20) { const a = (performance.now() - celeb.t0) / 2800, amp = (celeb.team === 0 ? 7 : 2.5) * Math.max(0, 1 - a * 0.6) * hg.s0, tt = performance.now() / 1000, sw = 14;   // the crowd jumps: the stands are redrawn in narrow strips that bounce out of step with each other
+      if (celeb && hg.top > 20) { const a = (performance.now() - celeb.t0) / celeb.dur, amp = (celeb.team === 0 ? 7 : 2.5) * Math.max(0, 1 - a * 0.6) * hg.s0, tt = performance.now() / 1000, sw = 14;   // the crowd jumps: the stands are redrawn in narrow strips that bounce out of step with each other
         for (let sx = 0; sx < hg.w; sx += sw) { const off = -Math.abs(Math.sin(tt * 9 + sx * 0.37)) * amp; g.drawImage(hg.img, sx, 0, sw, hg.top, hg.ox + sx * hg.s0, hg.oy + off, sw * hg.s0 + 0.6, hg.top * hg.s0); } } g.fillStyle = "rgba(0,0,0,.085)"; for (let i = 1; i < 6; i += 2) quad(0, i * PITCH.h / 6, PITCH.w, (i + 1) * PITCH.h / 6); } else
     if (pr) { drawStands(g); g.fillStyle = "#2f6b2c"; quad(-2, -2, PITCH.w + 2, PITCH.h + 2); }
     if (!hg) { const bands = 18, bw = PITCH.w / bands, GA = pr ? "#3f8a3a" : col["grass-a"], GB = pr ? "#357b31" : col["grass-b"];
@@ -3889,9 +3895,17 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   // A first touch, a tackle and a release are blended through one decaying offset, so the ball never snaps.
   function glueBall(f, pl, fx, fy, dt, ffNow) {
     if (m.engine >= 9 && !(!m.owner && m.held)) {   // engine 9 moves the ball in real touches: keep the touch rhythm but draw it close to the carrier's feet
-      const c9 = m.owner && pl[m.owner.id] && !pl[m.owner.id][6] ? pl[m.owner.id] : null; if (!c9) return [fx, fy, f.b[2]];
-      const ex = fx - c9[0], ey = fy - c9[1], d9 = Math.hypot(ex, ey); if (d9 < 0.75) return [fx, fy, f.b[2]];
-      const k9 = Math.min(1.35, 0.75 + (d9 - 0.75) * 0.25) / d9; return [c9[0] + ex * k9, c9[1] + ey * k9, f.b[2]]; }
+      const c9 = m.owner && pl[m.owner.id] && !pl[m.owner.id][6] ? pl[m.owner.id] : null, A9 = VS.at, G9 = VS.g9 || (VS.g9 = { id: -2, o: [0, 0, 0, 0], ux: 1, uy: 0, pop: 0 }), id9 = c9 ? m.owner.id : -1; let tx9 = fx, ty9 = fy, bz9 = f.b[2];
+      if (c9) { const ex = fx - c9[0], ey = fy - c9[1], d9 = Math.hypot(ex, ey), sp9 = Math.hypot(c9[2], c9[3]);   // never under the disc (0.62 m out at least), never more than 1.35 m away
+        if (d9 > 0.12) { G9.ux = ex / d9; G9.uy = ey / d9; } else if (sp9 > 0.6 && G9.id !== id9) { G9.ux = c9[2] / sp9; G9.uy = c9[3] / sp9; }
+        const r9 = d9 < 0.62 ? 0.62 : d9 < 0.75 ? d9 : Math.min(1.35, 0.75 + (d9 - 0.75) * 0.25); tx9 = c9[0] + G9.ux * r9; ty9 = c9[1] + G9.uy * r9; }
+      if (G9.id !== id9) {                           // the ball changed feet (or ran loose): start from where it was drawn and blend over about 120 ms, so it never jumps
+        if (G9.id !== -2 && !ffNow && A9.lx != null) { let ox = A9.lx - tx9, oy = A9.ly - ty9; const l = Math.hypot(ox, oy), k = l > 9 ? 0 : l > 3.2 ? 3.2 / l : 1; G9.o = [ox * k, oy * k, 0, 0]; } else G9.o = [0, 0, 0, 0];
+        if (id9 < 0 && G9.id >= 0) VS.kp = m.pending && A9.lx != null ? { x: A9.lx, y: A9.ly, team: m.lastTeam, t: f.t } : null;
+        G9.id = id9; }
+      springStep(G9.o, rm ? 70 : 34, dt); const bx9 = tx9 + G9.o[0], by9 = ty9 + G9.o[1];
+      if (G9.pop && !rm) { const u = (f.t - G9.pop) / 380; if (u >= 1) G9.pop = 0; else bz9 += 0.9 * Math.sin(Math.PI * u); }   // a heavy touch pops up off his foot
+      VS.bd9 = c9 ? Math.hypot(bx9 - c9[0], by9 - c9[1]) : -1; A9.id = -1; A9.lx = bx9; A9.ly = by9; return [bx9, by9, bz9]; }
     const A = VS.at, held = !m.owner && m.held, cid = m.owner ? m.owner.id : held ? m.held.id : -1, car = cid >= 0 && pl[cid] && !pl[cid][6] ? pl[cid] : null; let bx = fx, by = fy, bz = f.b[2];
     if (car) { const sp = Math.hypot(car[2], car[3]), fresh = A.id !== cid; let ux, uy;
       if (sp > 0.6 && !held) { ux = car[2] / sp; uy = car[3] / sp; } else if (!fresh) { ux = A.dx; uy = A.dy; }
@@ -3915,18 +3929,72 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (e.type === "shot" || e.type === "header") VS.fx.push({ k: "shot", t0: nowT, x0: b.x, y0: b.y, team: e.team });
       else if (e.type === "save" && pl) VS.fx.push({ k: "save", t0: nowT, id: pl.id, side: Math.sign((b.y - pl.y) || 1) });
       else if (e.type === "offside" && pl) VS.fx.push({ k: "off", t0: nowT, x: pl.x });
+      else if (e.type === "block" && pl) { const sh = VS.fx.filter(x => x.k === "shot").pop(); if (sh && nowT - sh.t0 < 900) { sh.stop = [pl.x, pl.y]; sh.stopT = nowT; } VS.fx.push({ k: "thud", t0: nowT, a: pl.id }); duelSay(pickOne(["Blocked by " + duelNm(pl), duelNm(pl) + " throws himself in the way", duelNm(pl) + " gets a body on it"]), pl.team, 2, nowT); if (typeof bcThud === "function") bcThud(0.5); }
       else if (e.type === "goal" || e.type === "owngoal") { const gx = goalSide(b.x); VS.fx.push({ k: "net", t0: nowT, gx, y: Math.max(PITCH.h / 2 - 3.2, Math.min(PITCH.h / 2 + 3.2, b.y)) }); VS.flash = nowT; } }
     const o = m.owner ? m.owner.id : -1;
     if (o >= 0 && o !== VS.own) { const a = VS.own >= 0 ? m.players[VS.own] : null, p = m.players[o];
-      if (!quiet && a && p && a.team !== p.team && Math.hypot(a.x - p.x, a.y - p.y) < 3.2) VS.fx.push({ k: "tackle", t0: nowT, x: (a.x + p.x) / 2, y: (a.y + p.y) / 2 }); }
+      if (!quiet && !(m.engine >= 9) && a && p && a.team !== p.team && Math.hypot(a.x - p.x, a.y - p.y) < 3.2) VS.fx.push({ k: "tackle", t0: nowT, x: (a.x + p.x) / 2, y: (a.y + p.y) / 2 }); }
+    duelScan(nowT, quiet || paused || !!celeb);
     if (o >= 0) { VS.own = o; VS.ownTeam = m.players[o].team; }
     if (m.lastTouch !== VS.lt) { VS.lt = m.lastTouch; VS.ltT = nowT; }
     VS.fx = VS.fx.filter(x => nowT - x.t0 < 1900); }
+  // ---- duels (engine 9): how the ball is won and lost. Read from the match state only (owner, last touch, the engine's own counters); nothing is written back ----
+  const duelNm = p => p ? (p.name ? p.name.replace(/^\S+\s/, "") : "No. " + p.num) : "", duelBox = x => Math.min(x, PITCH.w - x) < 24;
+  function duelSay(text, team, prio, nowT) {       // one short lower-third line, at most one every 2.5 s; a turnover near either box may replace a lesser line
+    const el = document.getElementById("duelcap"); if (!el || replay) return; const C = VS.cap || (VS.cap = { t: -1e9, p: 0 });
+    if (nowT - C.t < 2500 && !(prio > C.p && nowT - C.t > 700)) return; C.t = nowT; C.p = prio; C.off = nowT + 2300;
+    el.innerHTML = '<i style="background:' + (team ? col.away : col.home) + '"></i><span>' + esc(text) + "</span>"; el.classList.add("on"); }
+  function duelNear(p, r) { let best = null, bd = r; for (const q of m.players) { if (q.off || q.team === p.team) continue; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; } } return best; }
+  function duelScan(nowT, quiet) {
+    { const C = VS.cap, el = C && C.off && (nowT > C.off || VS.ff > 0.5 || replay) ? document.getElementById("duelcap") : null; if (el) { el.classList.remove("on"); C.off = 0; } }
+    const x9 = m.x9; if (!(m.engine >= 9) || !x9) return; const D = VS.du || (VS.du = { m: null, emp: 0 }), s2 = a => a[0] + a[1], o = m.owner ? m.owner.id : -1;
+    const c = [s2(x9.int), s2(x9.bft), s2(m.stats.dribbles), s2(m.stats.fouls), m.wonAt];
+    if (D.m !== m) { D.m = m; D.c = c; D.o = o; D.lt = m.lastTouch; return; }
+    const c0 = D.c, po = D.o, b = m.ball; D.c = c; D.o = o; D.lt = m.lastTouch; if (quiet) return;
+    const lt = m.lastTouch >= 0 ? m.players[m.lastTouch] : null, vic = po >= 0 ? m.players[po] : null, hot = duelBox(b.x), dir = (a, q) => { const dx = q.x - a.x, dy = q.y - a.y, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+    const tick = (pw, ooh) => { if (typeof bcOK !== "function" || !bcOK()) return; if (ooh) bcNoise(AC.currentTime, 0.75, "bandpass", 520, 780, 3, 0.2, 0.1); else bcThud(pw); };
+    if (c[3] !== c0[3] && vic) { const off = duelNear(vic, 5);                                   // foul on the man with the ball
+      if (off) { VS.fx.push({ k: "foul", t0: nowT, a: off.id, b: vic.id }); duelSay(pickOne([duelNm(off) + " brings down " + duelNm(vic), "Foul by " + duelNm(off) + " on " + duelNm(vic), duelNm(vic) + " is clipped by " + duelNm(off)]), off.team, hot ? 2 : 1, nowT); tick(0.45); } }
+    else if (c[0] !== c0[0] && lt) { const k = VS.kp, ps = VS.lt >= 0 && m.players[VS.lt] && m.players[VS.lt].team !== lt.team ? m.players[VS.lt] : null;   // interception: the pass line turns red and breaks where he read it
+      VS.fx.push({ k: "icp", t0: nowT, a: lt.id, x: b.x, y: b.y, x0: k ? k.x : ps ? ps.x : b.x, y0: k ? k.y : ps ? ps.y : b.y, team: lt.team }); VS.kp = null;
+      duelSay(pickOne(ps ? [duelNm(lt) + " cuts out " + duelNm(ps) + "'s pass", duelNm(lt) + " reads it", "Intercepted by " + duelNm(lt)] : [duelNm(lt) + " reads it", "Intercepted by " + duelNm(lt)]), lt.team, hot ? 2 : 1, nowT); tick(0.12); }
+    else if (c[4] !== c0[4] && vic && lt && lt.team !== vic.team) { const clean = o === lt.id, d = dir(lt, vic);   // a tackle: won cleanly, or a foot in and the ball runs loose
+      VS.fx.push({ k: "won", t0: nowT, a: lt.id, b: vic.id, dx: d[0], dy: d[1], team: lt.team, clean }); VS.duc = { x: (lt.x + vic.x) / 2, y: (lt.y + vic.y) / 2, t: nowT };
+      duelSay(pickOne(clean ? [duelNm(lt) + " robs " + duelNm(vic), duelNm(lt) + " wins it off " + duelNm(vic), "Clean tackle by " + duelNm(lt)] : [duelNm(lt) + " gets a foot in", duelNm(lt) + " pokes it away from " + duelNm(vic), duelNm(vic) + " is dispossessed"]), lt.team, hot ? 2 : 1, nowT); tick(clean ? 0.4 : 0.28); }
+    else if (c[1] !== c0[1] && lt) { if (VS.g9) VS.g9.pop = nowT; VS.fx.push({ k: "heavy", t0: nowT, a: lt.id });   // a heavy first touch
+      duelSay(pickOne(["Heavy touch from " + duelNm(lt), duelNm(lt) + " can't control it", "It gets away from " + duelNm(lt)]), lt.team, hot ? 2 : 1, nowT); }
+    else if (c[2] !== c0[2] && o >= 0) { const at = m.players[o], df = duelNear(at, 4.5);        // the take-on is won: he is past his man
+      if (df) { VS.fx.push({ k: "beat", t0: nowT, a: at.id, b: df.id }); VS.duc = { x: at.x, y: at.y, t: nowT }; const nearG = Math.abs(bcAtk(at.team) - at.x) < 26;
+        duelSay(pickOne([duelNm(at) + " skips past " + duelNm(df), duelNm(at) + " beats " + duelNm(df), duelNm(at) + " leaves " + duelNm(df) + " behind"]), at.team, nearG ? 2 : 1, nowT); if (nearG) tick(0, true); } }
+    if (o >= 0 && m.owner.dir != null && nowT - D.emp > 1100) { const at = m.players[o], df = duelNear(at, 2.4);   // a take-on is under way: mark the two men for a moment
+      if (df) { D.emp = nowT; VS.fx.push({ k: "duel", t0: nowT, a: at.id, b: df.id }); VS.duc = { x: (at.x + df.x) / 2, y: (at.y + df.y) / 2, t: nowT }; } } }
+  function duelPose(f, nowT) {                     // drawn only: the tackler lunges through, the loser stumbles back a step, the interceptor snaps to the ball, a fouled man goes down
+    if (rm || !VS.fx.length) return f; let pl = null; const mv = (id, dx, dy, drop) => { if (!f.pl[id]) return; if (!pl) pl = f.pl.slice(); const q = pl[id].slice(); q[0] += dx; q[1] += dy; if (drop) q[10] = drop; pl[id] = q; };
+    for (const x of VS.fx) { const a = (nowT - x.t0) / 1000; if (a < 0) continue;
+      if (x.k === "won" && a < 0.55) { const u = Math.sin(Math.PI * Math.min(1, a / 0.3)), v = Math.sin(Math.PI * Math.min(1, a / 0.55)); mv(x.a, x.dx * 0.7 * u, x.dy * 0.7 * u); mv(x.b, x.dx * 0.9 * v, x.dy * 0.9 * v); }
+      else if (x.k === "icp" && a < 0.2 && f.pl[x.a]) { const q = f.pl[x.a], dx = x.x - q[0], dy = x.y - q[1], l = Math.hypot(dx, dy) || 1, u = Math.sin(Math.PI * a / 0.2) * Math.min(0.45, l); mv(x.a, dx / l * u, dy / l * u); }
+      else if (x.k === "foul" && a < 0.9) mv(x.b, 0, 0, a < 0.12 ? a / 0.12 : a < 0.6 ? 1 : (0.9 - a) / 0.3); }
+    return pl ? { t: f.t, pl, b: f.b, ref: f.ref } : f; }
+  function duelFx(x, a, f) {                       // the cues on the grass for those moments
+    if (rm) return; const R = q => Math.max(3.2, sc * .95) * S(q[0], q[1]), ring = (q, k, colr, al, lw) => { const r0 = R(q) * k; g.strokeStyle = colr; g.globalAlpha = Math.max(0, al); g.lineWidth = Math.max(1.2, R(q) * lw); g.beginPath(); g.ellipse(X(q[0], q[1]), Y(q[0], q[1]), r0, r0 * (pr ? 0.7 : 1), 0, 0, 7); g.stroke(); g.globalAlpha = 1; };
+    const A = f.pl[x.a], B = x.b != null ? f.pl[x.b] : null; if (!A) return;
+    if (x.k === "duel" && a < 0.35) { const u = a / 0.35, k = 1.5 + 0.45 * Math.sin(Math.PI * u); ring(A, k, "#fff", 0.6 * (1 - u), 0.13); if (B) ring(B, k, "#fff", 0.6 * (1 - u), 0.13); }
+    else if (x.k === "won" && a < 0.5) { const u = a / 0.5, e = 1 - (1 - u) * (1 - u); ring(A, 1.3 + 1.5 * e, x.team ? col.away : col.home, 0.95 * (1 - u), 0.3); ring(A, 1.2 + 1.1 * e, "#fff", 0.7 * (1 - u), 0.1); }
+    else if (x.k === "beat" && a < 0.45) { const sp = Math.hypot(A[2], A[3]); if (sp > 1) { const ux = A[2] / sp, uy = A[3] / sp, u = a / 0.45; g.lineCap = "round"; g.strokeStyle = "#fff";
+        for (let j = -1; j <= 1; j++) { const ox = -uy * j * 0.45, oy = ux * j * 0.45, n0 = 0.9, n1 = 0.9 + (2.6 - Math.abs(j) * 0.8) * Math.sin(Math.PI * Math.min(1, u * 1.3));
+          g.globalAlpha = 0.6 * (1 - u); g.lineWidth = Math.max(1.2, R(A) * (j ? 0.14 : 0.2)); g.beginPath(); g.moveTo(X(A[0] - ux * n0 + ox, A[1] - uy * n0 + oy), Y(A[0] - ux * n0 + ox, A[1] - uy * n0 + oy)); g.lineTo(X(A[0] - ux * n1 + ox, A[1] - uy * n1 + oy), Y(A[0] - ux * n1 + ox, A[1] - uy * n1 + oy)); g.stroke(); } g.globalAlpha = 1; } }
+    else if (x.k === "icp" && a < 0.7) { const u = a / 0.7, dx = x.x - x.x0, dy = x.y - x.y0, l = Math.hypot(dx, dy);
+      if (l > 2.5) { const cut = Math.max(0, 1 - 1.6 / l), mx = x.x0 + dx * cut, my = x.y0 + dy * cut, nx = -dy / l * 0.55, ny = dx / l * 0.55; g.lineCap = "round"; g.strokeStyle = "#ff4d4d"; g.globalAlpha = 0.85 * (1 - u); g.lineWidth = Math.max(1.4, sc * 0.17);
+        g.beginPath(); g.moveTo(X(x.x0, x.y0), Y(x.x0, x.y0)); g.lineTo(X(mx, my), Y(mx, my)); g.moveTo(X(mx + nx, my + ny), Y(mx + nx, my + ny)); g.lineTo(X(mx - nx, my - ny), Y(mx - nx, my - ny)); g.stroke(); g.globalAlpha = 1; }
+      if (a < 0.4) ring(A, 1.25 + 0.9 * (a / 0.4), x.team ? col.away : col.home, 0.9 * (1 - a / 0.4), 0.22); }
+    else if (x.k === "thud" && a < 0.38) { const u = a / 0.38; ring(A, 1.2 + 1.0 * u, "#0b0f14", 0.7 * (1 - u), 0.34); ring(A, 1.2 + 1.0 * u, "#fff", 0.9 * (1 - u), 0.12); }
+    else if (x.k === "heavy" && a < 0.3) ring(A, 1.3 + 0.5 * (a / 0.3), "#ffd21f", 0.7 * (1 - a / 0.3), 0.12);
+    else if (x.k === "foul" && a < 0.5) { const on = Math.floor(a / 0.125) % 2 === 0; if (on) for (const q of [A, B]) { if (!q) continue; g.fillStyle = "#fff"; g.globalAlpha = 0.55; g.beginPath(); g.ellipse(X(q[0], q[1]), Y(q[0], q[1]), R(q) * 1.05, R(q) * 1.05 * (pr ? 0.7 : 1), 0, 0, 7); g.fill(); g.globalAlpha = 1; } } }
   function converge(f, nowT) {                     // goal: the scorer's team-mates run to him (drawn only; the match itself is untouched)
-    const c = VS.conv; if (!c || rm) return f; const a = (nowT - c.t0) / 1000; if (a > 4.6) { VS.conv = null; return f; }
+    const c = VS.conv; if (!c || rm) return f; const a = (nowT - c.t0) / 1000, L = c.long; if (a > (L ? 6.6 : 4.6)) { VS.conv = null; return f; }
     const env = (u, up, hold, down) => u < up ? 0.5 - 0.5 * Math.cos(Math.PI * u / up) : u < hold ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (u - hold) / down)), s0 = f.pl[c.id]; if (!s0) return f;
-    const ws = env(a, 1.5, 3.4, 1.2), w = env(Math.max(0, a - 0.45), 1.3, 2.95, 1.2), s = s0.slice();   // the scorer peels away toward the corner flag; team-mates chase him and pile on
-    if (c.tx != null) { s[0] = s0[0] + (c.tx - s0[0]) * ws; s[1] = s0[1] + (c.ty - s0[1]) * ws; s[2] = (c.tx - s0[0]) * (a < 1.5 ? 1 : 0) * 0.6; s[3] = (c.ty - s0[1]) * (a < 1.5 ? 1 : 0) * 0.6; }
+    const ws = L ? env(a, 2.5, 5.6, 1.0) : env(a, 1.5, 3.4, 1.2), w = L ? env(Math.max(0, a - 0.6), 2.2, 5.0, 1.0) : env(Math.max(0, a - 0.45), 1.3, 2.95, 1.2), s = s0.slice(), rt = L ? 2.5 : 1.5, rk = L ? 0.4 : 0.6;   // the scorer peels away toward the corner flag; team-mates chase him and pile on
+    if (c.tx != null) { s[0] = s0[0] + (c.tx - s0[0]) * ws; s[1] = s0[1] + (c.ty - s0[1]) * ws; s[2] = (c.tx - s0[0]) * (a < rt ? 1 : 0) * rk; s[3] = (c.ty - s0[1]) * (a < rt ? 1 : 0) * rk; }
     let n = 0; const pl = f.pl.map((q, i) => { if (i === c.id) return s; if (q[4] !== c.team || q[7] === "GK" || q[6]) return q; const ang = (n++) * 0.83 + 0.4, rr = 1.1 + (n % 3) * 0.6, k = w * 0.9, r2 = q.slice();
       r2[0] = q[0] + (s[0] + Math.cos(ang) * rr - q[0]) * k; r2[1] = q[1] + (s[1] + Math.sin(ang) * rr - q[1]) * k; r2[2] = (s[0] - q[0]) * Math.max(0, 1 - a / 2.6); r2[3] = (s[1] - q[1]) * Math.max(0, 1 - a / 2.6); return r2; });
     return { t: f.t, pl, b: f.b, ref: f.ref }; }
@@ -3944,7 +4012,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     let rx = rs * (flat ? (W < 600 ? 1.16 : 1.02) : 1.05), ry = flat ? rs * 0.7 : rx; const sp = Math.hypot(q[2], q[3]), run = Math.max(0, Math.min(1, (sp - 4.2) / 3.5)), th = sp > 0.6 ? scrDir(q[0], q[1], q[2], q[3]) : null;
     if (th != null) { const old = VS.face[i]; VS.face[i] = old == null ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
     let lift = 0, st = 1, sx = 1, sy = 1, ox = 0;   // every disc keeps one size and stays on the grass (the sprint bob and stretch read as jitter); only a keeper's save moves it
-    const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650), k = Math.sin(Math.PI * Math.min(1, a * 1.4)); ox = sv.side * rs * 0.6 * k; }   // simple save: a short sideways step, no stretch
+    const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650), k = Math.sin(Math.PI * Math.min(1, a * 1.4)); ox = sv.side * rs * 0.6 * k; }
+    if (q[10] && !rm) { sx = 1 + 0.14 * q[10]; sy = 1 - 0.42 * q[10]; }   // simple save: a short sideways step, no stretch
     g.globalAlpha = dim;
     const shA = 1 - Math.min(0.45, lift / rs * 0.6); g.globalAlpha = dim * shA; g.drawImage(SPR.shadow(), px + ox + rx * 0.14 - rx * 1.5, gy + ry * 0.3 - ry * 1.5, rx * 3, ry * 3); g.globalAlpha = dim;   // one soft, pre-blurred shadow
     if (hold) { g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = Math.max(1.4, rs * 0.17); g.beginPath(); g.ellipse(px + ox, gy, rx * 1.42, ry * 1.42, 0, 0, 7); g.stroke(); }   // the one carrier mark: a thin ring
@@ -3962,11 +4031,12 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     g.fillStyle = strong ? "rgba(6,10,16,.78)" : "rgba(6,10,16,.5)"; g.beginPath(); g.roundRect(lx - pad, ly - hh + 4 / camZ, tw + pad * 2, hh, hh / 2); g.fill(); g.fillStyle = strong ? "#fff" : "rgba(255,255,255,.82)"; g.fillText(text, lx, ly); }
   function drawFx(nowT, f) {                        // shot streaks, tackle bursts, net ripples, offside flags (all short and driven by events)
     for (const x of VS.fx) { const a = (nowT - x.t0) / 1000;
-      if (x.k === "shot" && a < 0.75 && !rm) { const bx = f.b[0], by = f.b[1], up = (pr ? f.b[2] * sc * S(bx, by) : 0), x1 = X(bx, by), y1 = Y(bx, by) - up, x0 = X(x.x0, x.y0), y0 = Y(x.x0, x.y0), k = 1 - a / 0.75;
+      if (x.k === "shot" && a < 0.75 && !rm && !(x.stop && nowT - x.stopT > 260)) { const bx = x.stop ? x.stop[0] : f.b[0], by = x.stop ? x.stop[1] : f.b[1], up = (pr ? f.b[2] * sc * S(bx, by) : 0), x1 = X(bx, by), y1 = Y(bx, by) - up, x0 = X(x.x0, x.y0), y0 = Y(x.x0, x.y0), k = 1 - a / 0.75;
         const tx = x1 + (x0 - x1) * Math.min(1, 0.55 + a), ty = y1 + (y0 - y1) * Math.min(1, 0.55 + a), gr = g.createLinearGradient(tx, ty, x1, y1); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(255,250,225," + (0.75 * k).toFixed(3) + ")");
         g.strokeStyle = gr; g.lineCap = "round"; g.lineWidth = Math.max(2, sc * 0.42 * S(bx, by)); g.beginPath(); g.moveTo(tx, ty); g.lineTo(x1, y1); g.stroke(); }
       else if (x.k === "tackle" && a < 0.4) { const k = a / 0.4, cx = X(x.x, x.y), cy = Y(x.x, x.y) - sc * 0.6 * S(x.x, x.y), r0 = sc * S(x.x, x.y) * (0.7 + k * (rm ? 0 : 1.1)); g.strokeStyle = "rgba(255,255,255," + (0.85 * (1 - k)).toFixed(3) + ")"; g.lineWidth = Math.max(1.2, sc * 0.16); g.lineCap = "round";
         g.beginPath(); for (let j = 0; j < 7; j++) { const an = j * 0.898 + 0.3; g.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0 * 0.7); g.lineTo(cx + Math.cos(an) * r0 * 1.55, cy + Math.sin(an) * r0 * 1.08); } g.stroke(); }
+      else if (x.k === "duel" || x.k === "won" || x.k === "beat" || x.k === "icp" || x.k === "thud" || x.k === "heavy" || x.k === "foul") duelFx(x, a, f);
       else if (x.k === "net" && a < 1.3) { const d = x.gx ? 1 : -1, k = a / 1.3; for (let j = 0; j < (rm ? 1 : 3); j++) { const kk = Math.max(0, k - j * 0.14); if (kk <= 0) continue; const nx = x.gx + d * (0.9 + kk * 1.1), cx = X(nx, x.y), cy = Y(nx, x.y) - 1.1 * sc * S(nx, x.y), rr = sc * S(nx, x.y) * (0.6 + kk * 3.2);
           g.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - kk)).toFixed(3) + ")"; g.lineWidth = Math.max(1, sc * 0.14); g.beginPath(); g.ellipse(cx, cy, rr * 0.45, rr, 0, 0, 7); g.stroke(); } }
       else if (x.k === "off" && a < 1.8) { const fy = -1.4, fx = Math.max(1, Math.min(PITCH.w - 1, x.x)), bx0 = X(fx, fy), by0 = Y(fx, fy), hgt = sc * S(fx, fy) * 2.4, raise = rm ? 1 : Math.min(1, a / 0.18), wv = rm ? 0 : Math.sin(a * 14) * 0.18;
@@ -4036,7 +4106,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const nowT = performance.now(), dt = Math.min(0.1, (nowT - (lastDrawT || nowT)) / 1000); lastDrawT = nowT;
     const raw = frameSnap(paused ? 1 : alpha), live = smoothFrame(raw, dt); fxScan(nowT); bcFrame(nowT, dt);
     if (!replay && (!REC.length || nowT - REC[REC.length - 1].t > 33)) { REC.push(BC.dive ? bcKeeper(live, nowT) : live); while (REC.length && nowT - REC[0].t > 7000) REC.shift(); }
-    let f = bcKeeper(converge(live, nowT), nowT), rp = null;
+    let f = duelPose(bcKeeper(converge(live, nowT), nowT), nowT), rp = null;
     if (replay) { const F = replay.frames, t0r = F[0].t, span = F[F.length - 1].t - t0r, tt = t0r + (nowT - replay.t0) * replay.rate; let k = replay.k || 0; while (k + 1 < F.length && F[k + 1].t <= tt) k++; replay.k = k;   // played by recorded time, so a slow device replays at the same pace
       if (tt > t0r + span || !span) replay = null; else { f = F[k]; rp = (tt - t0r) / span; } }
     if (!rp) f.pl.forEach((q, i) => { phase[i] = (phase[i] || 0) + Math.hypot(q[2], q[3]) * dt * 2.2 * Math.min(4, speed); });
@@ -4052,6 +4122,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const lk = rm || rp != null ? 0 : 0.5; VS.blv[0] += ((m.ball.vx || 0) - VS.blv[0]) * (1 - Math.exp(-dt * 2.2)); VS.blv[1] += ((m.ball.vy || 0) - VS.blv[1]) * (1 - Math.exp(-dt * 2.2));
     let lx = f.b[0] + Math.max(-12, Math.min(12, VS.blv[0] * lk)), ly = f.b[1] + Math.max(-8, Math.min(8, VS.blv[1] * lk * 0.6));
     if (setP) { lx += (goalSide(f.b[0]) - lx) * 0.35; ly += (PITCH.h / 2 - ly) * 0.35; }
+    if (follow && !rm && rp == null && VS.duc && nowT - VS.duc.t < 600) { const k = 0.3 * Math.sin(Math.PI * (nowT - VS.duc.t) / 600); lx += (VS.duc.x - lx) * k; ly += (VS.duc.y - ly) * k; }   // a small ease toward the duel
     if (celeb && VS.conv && f.pl[VS.conv.id] && rp == null) { lx = f.pl[VS.conv.id][0]; ly = f.pl[VS.conv.id][1]; }
     if (D.lx != null && (D.hold || rp != null || !(celeb && VS.conv && f.pl[VS.conv.id]))) { lx = D.lx; ly = D.ly; }
     const txS = X(Math.max(0, Math.min(PITCH.w, lx)), Math.max(0, Math.min(PITCH.h, ly))), tyS = Y(Math.max(0, Math.min(PITCH.w, lx)), Math.max(0, Math.min(PITCH.h, ly))), C = VS.cam;
@@ -4076,14 +4147,16 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     drawCeleb(nowT, dt); bcOverlay(nowT, rp);
   }
   function drawCeleb(nowT, dt) {                    // GOOOL! banner and confetti in the scoring team's colours
-    if (!celeb) return; const a = (nowT - celeb.t0) / 2800; if (a > 1) { celeb = null; return; }
+    if (!celeb) return; const a = (nowT - celeb.t0) / celeb.dur; if (a > 1) { celeb = null; return; }
     const c1 = celeb.team ? col.away : col.home, c2 = celeb.team ? col["away-ring"] : col["home-ring"];
     for (const p of confetti) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.r += p.vr * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-4, -2, 8, 4); g.restore(); }
   }
-  function celebrate(e) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; celeb = { t0: performance.now(), team: e.team, name: e.name, min: Math.max(1, Math.ceil(e.t / 60)) };
-    { const sp = m.players.find(p => p.team === e.team && p.num === e.num && !p.off) || (m.lastTouch >= 0 ? m.players[m.lastTouch] : null); VS.conv = null; if (sp && e.type === "goal") { const gx = bcAtk(sp.team), cx0 = gx ? gx - 2.5 : 2.5, cy0 = sp.y < PITCH.h / 2 ? 2.5 : PITCH.h - 2.5, dx = cx0 - sp.x, dy = cy0 - sp.y, l = Math.hypot(dx, dy), k = l > 16 ? 16 / l : 1; VS.conv = { t0: performance.now(), id: sp.id, team: sp.team, tx: sp.x + dx * k, ty: sp.y + dy * k }; } }
+  function celebrate(e) { const hold = speed <= 1 && bcCanHold();   // where the view can wait (highlights, or a solo match at normal speed) the celebration runs about 6.5 s and the view waits behind it, as it does for a replay; in a full live view it keeps the short timing so no live play is covered
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { if (hold) BC.rmHold = [performance.now() + 1500, performance.now() + 3500]; return; }   // reduced motion: the scorer card and a short hold only
+    celeb = { t0: performance.now(), team: e.team, name: e.name, min: Math.max(1, Math.ceil(e.t / 60)), long: hold, dur: hold ? 6600 : 2800 };
+    { const sp = m.players.find(p => p.team === e.team && p.num === e.num && !p.off) || (m.lastTouch >= 0 ? m.players[m.lastTouch] : null); VS.conv = null; if (sp && e.type === "goal") { const gx = bcAtk(sp.team), cx0 = gx ? gx - 2.5 : 2.5, cy0 = sp.y < PITCH.h / 2 ? 2.5 : PITCH.h - 2.5, dx = cx0 - sp.x, dy = cy0 - sp.y, l = Math.hypot(dx, dy), k = l > 16 ? 16 / l : 1; VS.conv = { t0: performance.now(), id: sp.id, team: sp.team, tx: sp.x + dx * k, ty: sp.y + dy * k, long: hold }; } }
     const c1 = e.team ? col.away : col.home, c2 = e.team ? col["away-ring"] : col["home-ring"]; confetti = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - .5) * W * 0.6, y: H * 0.3, vx: (Math.random() - .5) * 520, vy: -200 - Math.random() * 380, r: Math.random() * 6, vr: (Math.random() - .5) * 12, c: Math.random() < .5 ? c1 : c2 }));
-    const frames = REC.filter(fr => fr.t >= performance.now() - 4000); if (frames.length > 8) setTimeout(() => { if (m && m.phase !== "full" && !replay) replay = { frames, t0: performance.now(), rate: 0.5, kind: "goal", hold: bcCanHold() }; }, 4500); }   // the last four seconds again, at half speed, from the goal-line camera
+    const frames = REC.filter(fr => fr.t >= performance.now() - 4000); if (frames.length > 8) setTimeout(() => { if (m && m.phase !== "full" && !replay) replay = { frames, t0: performance.now(), rate: 0.5, kind: "goal", hold: bcCanHold() }; }, hold ? 6500 : 4500); }   // the last four seconds again, at half speed, from the goal-line camera
   const scEl = document.getElementById("sc"), clk = document.getElementById("clk"), toast = document.getElementById("toast"), sheet = document.getElementById("sheet");
   const EV = { sub: "Substitution", goal: "Goal", owngoal: "Own goal", yellow: "Yellow card", red: "Red card", injury: "Injury", penalty: "Penalty", offside: "Offside", half: "Half-time", full: "Full time" };
   const RS = { throw: "Throw-in", corner: "Corner", goalkick: "Goal kick", freekick: "Free kick", penalty: "Penalty", kickoff: "Kick-off" };
@@ -8387,7 +8460,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function view() {                                   // moves the screen's copy of the match; returns how many ticks it stepped
       const tp = performance.now(), dt = Math.min(0.1, (tp - (cur.vt || tp)) / 1000); cur.vt = tp; let n = 0;
       const lim = sh.phase === "full" || sh.tick === cur.h ? sh.tick : sh.tick - 500;
-      if (lim - m.tick > 15000) { const tg = lim === sh.tick ? lim : lim - 1500, gr = cur.reels.find(x => x.goal && x.b > m.tick && x.a < tg); cur.skipTo = gr ? Math.max(m.tick, gr.a) : tg; }   // far behind (joined late, or the tab was asleep): jump to the present, do not replay old highlights
+      if (lim - m.tick > 15000) { const tg = lim === sh.tick ? lim : lim - 1500, gr = cur.reels.find(x => x.goal && x.b > m.tick && x.a < tg); cur.skipTo = gr ? Math.max(m.tick, gr.a) : tg; }   // far behind: jump forward, but never past a goal   // far behind (joined late, or the tab was asleep): jump to the present, do not replay old highlights
       if (m.tick < cur.skipTo) { const to = Math.min(cur.skipTo, lim); while (m.tick < to && n < 30000 && m.phase !== "full") { m.step(); track(); n++; } cur.win = null; cur.vacc = 0; return n + 201; }
       const behind = lim - m.tick > 6000, r = cur.reels.find(x => x.b > m.tick && (x.goal || !behind || m.tick >= x.a)), inWin = !!r && m.tick >= r.a; let want;
       if (inWin) { const slow = r.shots.some(k => m.tick > k - 30 && m.tick < k + 45); cur.vacc = (cur.vacc || 0) + dt * 50 * (slow ? 0.8 : 1.0); want = Math.floor(cur.vacc); cur.vacc -= want; }
@@ -8635,7 +8708,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       o.frequency.value = 2850; lfo.frequency.value = 36; lg.gain.value = 140; lfo.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.08, t0 + 0.02); g.gain.setValueAtTime(0.08, t0 + len - 0.05); g.gain.linearRampToValueAtTime(0, t0 + len);
       o.connect(g).connect(bcOut()); o.start(t0); lfo.start(t0); o.stop(t0 + len + 0.05); lfo.stop(t0 + len + 0.05); } }
   function soundFor(e) { if (!AC) return; const now2 = performance.now();
-    if (/goal/.test(e.type)) { roarUntil = now2 + 5000; crowdTo(0.95, 0.04); } else if (e.type === "save" || e.type === "shot" || e.type === "penalty") { roarUntil = Math.max(roarUntil, now2 + 1500); crowdTo(0.5, 0.06); }
+    if (/goal/.test(e.type)) { roarUntil = now2 + 7000; crowdTo(0.95, 0.04); } else if (e.type === "save" || e.type === "shot" || e.type === "penalty") { roarUntil = Math.max(roarUntil, now2 + 1500); crowdTo(0.5, 0.06); }
     else if (e.type === "half") whistle(2); else if (e.type === "full") whistle(3); }
   function crowdTick() { if (!AC || !m) return; const playing = !paused && m.phase !== "full" && document.body.classList.contains("match") !== false && !(typeof Online !== "undefined" && Online.holding && m.tick === 0);
     if (performance.now() < roarUntil) return; const near = m.ball ? Math.abs(m.ball.x - Sim.PITCH.w / 2) / (Sim.PITCH.w / 2) : 0; crowdTo(playing ? 0.1 + 0.32 * bcDanger() + 0 * near : 0.04, 0.6); }
@@ -8652,7 +8725,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const bcAtk = team => (team === 0) === (m.half === 1) ? PITCH.w : 0;          // the goal line this team attacks in this half
   const bcSkip = () => typeof Online !== "undefined" && Online.on ? document.body.classList.contains("idle") : VS.ff > 0.5;   // quiet play is being skipped
   const bcCanHold = () => typeof Online !== "undefined" && Online.on ? Online.canHold : true;
-  function bcHold() { return !!(replay && replay.hold); }                         // a replay is on screen and the match view waits for it
+  function bcHold() { const t = performance.now(); return !!(replay && replay.hold) || !!(celeb && celeb.long && t - celeb.t0 > 2500) || !!(BC.rmHold && t > BC.rmHold[0] && t < BC.rmHold[1]); }                         // a replay is on screen and the match view waits for it
   function bcDirect(f, rp, nowT, tz, setP) {        // per-shot direction: high and wide for the build-up, push in through the final third, tight on the strike
     const out = { z: tz, lx: null, ly: null, roll: 0, k: 1, hold: false }; if (rm || !pr) return out;
     const bx = f.b[0], by = f.b[1], gx = goalSide(bx), dG = Math.hypot(gx - bx, (PITCH.h / 2 - by) * 0.6), reel = typeof Online !== "undefined" && Online.zoom > 0, sa = BC.shot ? (nowT - BC.shot.t0) / 1000 : 9;
@@ -8731,7 +8804,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const bcShort = t => { const w = String(NAMES[t] || "").split(/\s+/).filter(x => !/^(de|da|do|dos|das|fc|cf|sc|cd)$/i.test(x)); return (w.length > 1 ? w[0][0] + w[w.length - 1].slice(0, 2) : (w[0] || "").slice(0, 3)).toUpperCase(); };
   function bcScorer(e) { const el = bcEl("bcgoal"); if (!el) return; const kc = e.team ? col.away : col.home, min = Math.max(1, Math.ceil(e.t / 60)), n = (m.ps[e.name] || {}).g || 0, own = e.type === "owngoal", L = [flip ? 1 : 0, flip ? 0 : 1];
     el.innerHTML = `<i class="n" style="background:${kc};color:${lumOf(kc) > 150 ? "#0b0f14" : "#fff"}">${own ? "OG" : e.num || "⚽"}</i><div class="w"><small>${own ? "Own goal" : n >= 3 ? "Hat-trick" : n === 2 ? "Second goal" : "Goal"} · ${min}'</small><b>${esc(own ? NAMES[e.team] : sur(e.name) || NAMES[e.team])}</b><span>${esc(NAMES[e.team])}${e.assist ? " · assist " + esc(sur(e.assist)) : ""}</span></div><div class="s"><small>${bcShort(L[0])}</small><b>${bcScore()}</b><small>${bcShort(L[1])}</small></div>`;
-    bcShow("bcgoal", 5200); }
+    bcShow("bcgoal", !rm && speed <= 1 && bcCanHold() ? 7000 : 5200); }
   function bcFT() { const el = bcEl("bcft"); if (!el) return; const L = [flip ? 1 : 0, flip ? 0 : 1]; el.innerHTML = `<small>Full time</small><div><span><i style="background:${L[0] ? col.away : col.home}"></i>${esc(NAMES[L[0]])}</span><b>${bcScore()}</b><span>${esc(NAMES[L[1]])}<i style="background:${L[1] ? col.away : col.home}"></i></span></div><em>xG ${m.stats.xg[L[0]].toFixed(2)} · ${m.stats.xg[L[1]].toFixed(2)}</em>`; bcShow("bcft", 4200); }
   // ---- procedural sound: everything is synthesised; nothing is sampled ----
   function bcOut() { if (!BC.out) { BC.out = AC.createGain(); BC.out.gain.value = muted ? 0 : BC.vol; const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 4; BC.out.connect(cp).connect(AC.destination); if (window.__bcTap) try { window.__bcTap(AC, cp); } catch (x) {}   /* test hook: lets the recording harness capture the mix */
@@ -9063,7 +9136,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const r = advAnswer(advView), ql = QS.find(x => x[0] === advView)[1]; advEl._act = r.act || null; advEl.innerHTML = `<header><b>GET ADVICE</b><button data-a="x" aria-label="Close">✕</button></header><small>${ql}</small><p>${esc(r.text)}</p><div class="aa">${r.label ? `<button class="go" data-a="do">${r.label}</button>` : ""}<button data-a="back">Other questions</button></div>`; }
   advB.onclick = () => { const on = !advEl.classList.contains("on"); advView = null; if (on) { advRender(); coachEl.classList.remove("on"); } advEl.classList.toggle("on", on); };
   advEl.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a; if (a === "x") return advEl.classList.remove("on"); if (a === "back") { advView = null; return advRender(); } if (a === "do") { if (advEl._act) advEl._act(); return advEl.classList.remove("on"); } advView = a; advRender(); });
-  window.__fm = { setLook, get cam3d() { return cam3d; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click() };
+  window.__fm = { setLook, get cam3d() { return cam3d; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get VS() { return VS; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click() };
 })();
 </script>
 <script>(() => { const d = document.querySelector(".dock"); if (!d) return; const f = () => d.classList.toggle("end", d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); d.addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); setTimeout(f, 500); })();   /* phone: fade the bar's edge only while more buttons are off to the right */</script>
