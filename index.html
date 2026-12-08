@@ -1062,7 +1062,7 @@
 <div class="qtac glass" id="qtac" role="group" aria-label="Team mentality"><button data-m="-1">Defend</button><button data-m="0" class="on">Balanced</button><button data-m="1">Attack</button></div>
 <aside class="live glass" id="live" aria-label="Live match centre"><header><b>MATCH CENTRE</b><button id="livex" aria-label="Hide the match centre">–</button></header><div id="livebody"></div></aside>
 <div class="talk" id="talk" role="dialog" aria-modal="true" aria-label="Team talk"></div>
-<div class="intro" id="intro" aria-live="polite"></div><div class="reelbar" id="reelbar" aria-live="off"></div><div class="idlec glass" id="idlec" aria-live="off"></div><div class="cstrip" id="cstrip" aria-hidden="true"><span>Quiet play · skipping ahead</span><i></i></div><div class="wxchip" id="wxchip" aria-hidden="true"></div><div class="cview" id="cview" role="dialog" aria-label="View options"></div><div class="camhint" id="camhint" role="status">New: 2D classic view — tap the camera button</div>
+<div class="intro" id="intro" aria-live="polite"></div><div class="reelbar" id="reelbar" aria-live="off"></div><div class="idlec glass" id="idlec" aria-live="off"></div><div class="cstrip" id="cstrip" aria-hidden="true"><span>Quiet play · run of play</span><i></i></div><div class="wxchip" id="wxchip" aria-hidden="true"></div><div class="cview" id="cview" role="dialog" aria-label="View options"></div><div class="camhint" id="camhint" role="status">New: 2D classic view — tap the camera button</div>
 <div class="bcbar" id="bcbar" aria-hidden="true"><b id="bcx0">0.00</b><span class="bp"><i id="bcp0"></i><i id="bcp1"></i></span><b id="bcx1">0.00</b><em>xG</em></div><div class="bcflash" id="bcflash" aria-live="polite"></div><div class="bcadd" id="bcadd" aria-live="polite"></div><div class="bcgoal" id="bcgoal" aria-live="polite"></div><div class="bcft" id="bcft" aria-live="polite"></div>
 <div class="comm glass" id="comm" aria-live="off"></div><div class="comm glass c2" id="comm2" aria-live="off"></div>
 <div class="h2" id="h2"><div class="h2g" id="h2g"><span id="h2gt"></span><b>GOOOL</b><small id="h2gs"></small></div>
@@ -8650,20 +8650,32 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function timeout() { if (cur && cur.side >= 0 && now() > cur.M.kickoff && au().phase !== "full" && !cur.M.timeouts.some(x => x.side === cur.side)) emit("timeout", { mid: cur.M.mid, side: cur.side }); }
     const au = () => sh && !(cur && cur.solo) ? sh : m;   // the copy that is on the shared clock right now
     const kindOf = (A, e) => e.type === "penalty" ? "Penalty" : e.type === "red" ? "Red card" : /corner/.test(A.via || "") ? "Corner" : e.type === "header" || /cross/.test(A.via || "") ? "Down the flank" : A.wonTeam === e.team && A.time - A.wonAt < 9 ? "Counter-attack" : e.d > 22 ? "Long shot" : "Passing move";
-    function scan(A) {                                  // every real chance in the match becomes a highlight: nine game seconds of build-up, the shot, and what follows
-      while (cur.shEv < A.events.length) { const e = A.events[cur.shEv++], k = A.tick, L = cur.reels[cur.reels.length - 1], big = /goal/.test(e.type), shot = (e.type === "shot" || e.type === "header") && e.onT, other = e.type === "penalty" || e.type === "red";
-        if (!big && !shot && !other) continue;
-        if (hlLevel === "key" && !big && !other && !(e.d == null ? e.type === "header" : e.d <= 14)) continue;   // Key moments: goals, penalties, red cards and only the clearest chances
-        if (L && k - 450 <= L.b + 150) { L.b = Math.max(L.b, k + (big ? 330 : 190)); if (big) L.goal = true; if (shot) L.shots.push(k); }
-        else cur.reels.push({ a: Math.max(0, k - 450), b: k + (big ? 330 : 190), team: e.team, goal: big, kind: kindOf(A, e), shots: shot ? [k] : [] }); } }
+    function scan(A) {                                  // highlights: every real chance (extended adds the build-up to any attempt, big chances, offsides in the final third, dangerous set pieces, take-ons into the box); about eight game seconds before the key moment, two after
+      const add = (k, team, v, kind, shot, goal) => { const L = cur.reels[cur.reels.length - 1], a = Math.max(0, k - (v > 1 ? 450 : 380)), b = k + (goal ? 330 : 100);
+        if (L && a <= L.b + 100) { L.b = Math.max(L.b, b); L.kb = Math.max(L.kb, k); L.v = Math.max(L.v, v); if (goal) L.goal = true; if (shot) L.shots.push(k); if (v > 1 && L.v0 < 2) { L.kind = kind; L.team = team; L.v0 = 2; } }
+        else cur.reels.push({ a, b, kb: k, v, v0: v, team, goal, kind, shots: shot ? [k] : [] }); };
+      const ext = hlLevel !== "key", st = A.stats, bx = A.ball, nearGoal = bx && Math.min(bx.x, 105 - bx.x) < 35;
+      if (ext) { const c = st.corners[0] + st.corners[1], dw = A.x9 ? A.x9.drW[0] + A.x9.drW[1] : 0;
+        if (cur.cn != null && c > cur.cn) add(A.tick + 150, st.corners[0] > (cur.c0 || 0) ? 0 : 1, 1, "Corner", false, false);
+        if (cur.dw != null && dw > cur.dw && bx && Math.min(bx.x, 105 - bx.x) < 18 && Math.abs(bx.y - 34) < 21) add(A.tick, A.x9.drW[0] > (cur.dw0 || 0) ? 0 : 1, 1, "Take-on", false, false);
+        cur.cn = c; cur.c0 = st.corners[0]; cur.dw = dw; cur.dw0 = A.x9 ? A.x9.drW[0] : 0; }
+      while (cur.shEv < A.events.length) { const e = A.events[cur.shEv++], k = A.tick, big = /goal/.test(e.type), att = e.type === "shot" || e.type === "header", shot = att && e.onT, other = e.type === "penalty" || e.type === "red";
+        const xg = st.xg[0] + st.xg[1], dx = att ? xg - (cur.xg || 0) : 0; if (att) cur.xg = xg;
+        if (big || other) { add(k, e.team, big ? 3 : 2, kindOf(A, e), false, big); continue; }
+        if (hlLevel === "key") { if (shot && (e.d == null ? e.type === "header" : e.d <= 14)) add(k, e.team, 2, kindOf(A, e), true, false); continue; }   // Key moments: goals, penalties, red cards and only the clearest chances
+        if (att) add(k, e.team, shot || dx >= 0.15 ? 2 : 1, dx >= 0.15 && !shot ? "Big chance" : kindOf(A, e), true, false);
+        else if (e.type === "offside" && nearGoal) add(k, e.team, 1, "Offside", false, false);
+        else if (e.type === "wall") add(k, 1 - e.team, 1, "Free kick", false, false); } }
     function view() {                                   // moves the screen's copy of the match; returns how many ticks it stepped
       const tp = performance.now(), dt = Math.min(0.1, (tp - (cur.vt || tp)) / 1000); cur.vt = tp; let n = 0;
       const lim = sh.phase === "full" || sh.tick === cur.h ? sh.tick : sh.tick - 500;
       if (lim - m.tick > 15000) { const tg = lim === sh.tick ? lim : lim - 1500, gr = cur.reels.find(x => x.goal && x.b > m.tick && x.a < tg); cur.skipTo = gr ? Math.max(m.tick, gr.a) : tg; }   // far behind: jump forward, but never past a goal   // far behind (joined late, or the tab was asleep): jump to the present, do not replay old highlights
       if (m.tick < cur.skipTo) { const to = Math.min(cur.skipTo, lim); while (m.tick < to && n < 30000 && m.phase !== "full") { m.step(); track(); n++; } cur.win = null; cur.vacc = 0; return n + 201; }
-      const behind = lim - m.tick > 6000, r = cur.reels.find(x => x.b > m.tick && (x.goal || !behind || m.tick >= x.a)), inWin = !!r && m.tick >= r.a; let want;
-      if (inWin) { const slow = r.shots.some(k => m.tick > k - 30 && m.tick < k + 45); cur.vacc = (cur.vacc || 0) + dt * 50 * (slow ? 0.8 : 1.0); want = Math.floor(cur.vacc); cur.vacc -= want; }
-      else { cur.vacc = 0; want = Math.min(150, (r ? r.a : 1e9) - m.tick); }
+      const gap = lim - m.tick, behind = gap > 6000, late = gap > 3000;   // late: skip the lesser reels (set pieces, blocked or wide efforts) and cut tails short; far behind: only goals
+      for (const x of cur.reels) if (!x.goal && x.b > m.tick && m.tick > x.kb + 50 && gap > 1800) x.b = m.tick;
+      const r = cur.reels.find(x => x.b > m.tick && (x.goal || (!behind && (!late || x.v > 1)) || m.tick >= x.a)), inWin = !!r && m.tick >= r.a; let want;
+      if (inWin) { const slow = r.shots.some(k => m.tick > k - 30 && m.tick < k + 45); cur.vacc = (cur.vacc || 0) + dt * 50 * (slow ? 0.8 : r.v > 1 ? 1.0 : 1.3); want = Math.floor(cur.vacc); cur.vacc -= want; cur.qx = 0; }
+      else { const qx = gap > 9000 ? 40 : gap > 3000 ? 14 + (gap - 3000) / 230 : 14; cur.qx = qx; cur.vacc = (cur.vacc || 0) + dt * 50 * qx; want = Math.floor(cur.vacc); cur.vacc -= want; want = Math.min(want, (r ? r.a : 1e9) - m.tick); }   // quiet play: a followable run of play at about 14x (the shared clock runs ~9x), faster only when far behind the shared clock
       want = Math.min(want, lim - m.tick); if (typeof bcHold === "function" && bcHold()) { want = 0; cur.vacc = 0; }   // a replay is on screen: the screen's copy waits (it is behind the shared clock), so no live play is missed
       while (n < want && m.phase !== "full") { if (n >= want - 1) prev = snap(); m.step(); track(); n++; }
       cur.win = inWin ? r : null; return n; }
@@ -8680,7 +8692,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         const key = r.a + "|" + mn + "|" + cur.line; if (key !== cur.rk) { cur.rk = key; reelEl.innerHTML = `<div><span class="rc r${r.team === ME ? "me" : "op"}">${r.kind === "Red card" ? "Incident" : "Attack"} · ${esc(NAMES[r.team])}</span><span class="rc">${r.kind}</span><span class="rc mn">${mn}'</span></div><p>${esc(cur.line || "Here comes a chance…")}</p>`; } }
       else if (idle) { cur.lo = -1; cur.line = ""; const st = m.stats, pt = st.poss[0] + st.poss[1] || 1, p0 = Math.round(st.poss[0] / pt * 100), key = mn + "|" + m.score.join() + "|" + p0;
         if (key !== cur.ik) { cur.ik = key; 
-          idleEl.innerHTML = `<b>${mn}'</b><span>Quiet play · skipping to the next chance</span><span class="in">${p0}% · shots ${st.shots[0]}–${st.shots[1]} · ${100 - p0}%</span>`; } } }
+          idleEl.innerHTML = `<b>${mn}'</b><span>Run of play · ${Math.round(cur.qx || 14)}×</span><span class="in">${p0}% · shots ${st.shots[0]}–${st.shots[1]} · ${100 - p0}%</span>`; } } }
     function setReel(v) { reelOn = v; try { store.setItem("fml-reel", v ? "1" : "0"); } catch (x) {} if (cur && cur.built && (sh || m).phase !== "full") { cur.built = false; build(); } reelUI(); }
     function pump() {                                   // called every frame while an online match is on screen
       if (!cur) return false; const M = cur.M, t = cur.rep ? M.kickoff - 5000 + (Date.now() - cur.rep) : now();
@@ -8693,9 +8705,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (sh && !cur.solo && target - m.tick > 15000) cur.solo = true;   // far behind (joined late, or the tab was asleep): the screen itself runs to the present first, and highlights resume once the second copy has caught up
       const A = au();
       if (cur.fresh) { cur.fresh = false; cEl.classList.remove("on"); cur.skipTo = sh ? Math.max(cur.resume || 0, target - 1500) : 0; }
-      while (A.phase !== "full" && A.tick < target && n < 30000) { if (A === m) { if (m.tick >= target - 1) prev = snap(); m.step(); track(); } else { A.step(); if (A.events.length > cur.shEv) scan(A); } n++;
+      while (A.phase !== "full" && A.tick < target && n < 30000) { if (A === m) { if (m.tick >= target - 1) prev = snap(); m.step(); track(); } else { A.step(); scan(A); } n++;
         if (cur.h == null && A.events.length && A.events[A.events.length - 1].type === "half") { cur.h = A.tick; target = tickAt(M, t); cur.fr = tFrac; } }
-      if (sh && cur.solo) { if (m.phase === "full") { sh = null; cur.solo = false; } else if (m.tick >= target) { let k = 0; while (sh.tick < m.tick && k < 6000) { sh.step(); if (sh.events.length > cur.shEv) scan(sh); k++; } if (sh.tick >= m.tick) cur.solo = false; } }
+      if (sh && cur.solo) { if (m.phase === "full") { sh = null; cur.solo = false; } else if (m.tick >= target) { let k = 0; while (sh.tick < m.tick && k < 6000) { sh.step(); scan(sh); k++; } if (sh.tick >= m.tick) cur.solo = false; } }
       else if (sh) n = view();   // the half-time whistle starts a two-minute real break
       const pz = pausedBy(M, t), brk = cur.h != null && m.tick === cur.h && m.phase !== "full" && !pz && tickAt(M, t + 500) === cur.h;
       if (pz) { cEl.textContent = "Time-out · " + NAMES[pz.side] + " · " + fmtT(pz.at + TO - t); cEl.classList.add("on"); cur.hold = true; }
@@ -8876,7 +8888,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     FMCampus.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, crest, ofront, emit, phaseOf, fmtT, curSeason, seasonDone, standings, online: () => online, trackWorld: () => trackWorld(), inMatch: () => !!cur, RO: () => !!RO,
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });
     const boot = async () => { const st = new URLSearchParams(location.search).get("settle"); if (st) return settleOnly(st); await acctInit(); if (acctRestored && screen === "" && frontEl.querySelector("h1")) title();   /* new phone: show "Back to league" from the account */ const q = new URLSearchParams(location.search).get("league"); if (q) { home(); const i = document.getElementById("ocode"); if (i) i.value = q.toUpperCase(); } };
-    return { get zoom() { return zoom; }, get alpha() { if (!cur) return 0; if (sh && !cur.solo) return cur.win ? cur.vacc || 0 : 0; return m && m.phase !== "full" && m.tick === cur.tgt && !cur.hold ? cur.fr || 0 : 0; }, get auth() { return cur && sh ? au() : null; }, get reel() { return reelOn; }, setReel, get level() { return reelOn ? hlLevel : "full"; }, setLevel(v) { if (v === "full") return setReel(false); hlLevel = v === "key" ? "key" : "ext"; try { store.setItem("fml-hl", hlLevel); } catch (x) {} if (!reelOn) return setReel(true); if (cur && cur.built && (sh || m).phase !== "full") { cur.built = false; build(); } }, get canHold() { return !!(sh && cur && !cur.solo); }, get ctx() { return cur && cur.M ? { cup: !!cur.M.cup, soc: !!cur.M.soc, friendly: String(cur.M.mid || "")[0] === "F", kickoff: cur.M.kickoff } : null; }, get holding() { return !!(cur && cur.hold); }, get side() { return cur ? cur.side : -1; }, get last() { try { return store.getItem("fml-last") || ""; } catch (x) { return ""; } }, econ, ready, timeout, settle, pump, send, back, boot, home, get on() { return !!cur; }, get state() { return S; }, get code() { return code; }, simulate, simulateAsync, _emit: emit, _pull: () => pull(), _Sim: Sim, _sim: { scriptFor, optsFor }, _world: world, _teamOvr: c => CR.teamOvr(world(), c), _capOf: c => capOf(c, econ(now())), _boardTarget: () => FMMk.debug.target(), get _rebuilds() { return rebuilds; } };
+    return { get zoom() { return zoom; }, get alpha() { if (!cur) return 0; if (sh && !cur.solo) return Math.min(1, cur.vacc || 0); return m && m.phase !== "full" && m.tick === cur.tgt && !cur.hold ? cur.fr || 0 : 0; }, get auth() { return cur && sh ? au() : null; }, get reel() { return reelOn; }, setReel, get level() { return reelOn ? hlLevel : "full"; }, setLevel(v) { if (v === "full") return setReel(false); hlLevel = v === "key" ? "key" : "ext"; try { store.setItem("fml-hl", hlLevel); } catch (x) {} if (!reelOn) return setReel(true); if (cur && cur.built && (sh || m).phase !== "full") { cur.built = false; build(); } }, get fast() { return !!(cur && sh && !cur.solo && !cur.win && (cur.qx || 0) > 24); }, get canHold() { return !!(sh && cur && !cur.solo); }, get ctx() { return cur && cur.M ? { cup: !!cur.M.cup, soc: !!cur.M.soc, friendly: String(cur.M.mid || "")[0] === "F", kickoff: cur.M.kickoff } : null; }, get holding() { return !!(cur && cur.hold); }, get side() { return cur ? cur.side : -1; }, get last() { try { return store.getItem("fml-last") || ""; } catch (x) { return ""; } }, econ, ready, timeout, settle, pump, send, back, boot, home, get on() { return !!cur; }, get state() { return S; }, get code() { return code; }, simulate, simulateAsync, _emit: emit, _pull: () => pull(), _Sim: Sim, _sim: { scriptFor, optsFor }, _world: world, _teamOvr: c => CR.teamOvr(world(), c), _capOf: c => capOf(c, econ(now())), _boardTarget: () => FMMk.debug.target(), get _rebuilds() { return rebuilds; } };
   })();
   Online.boot();
   window.__online = Online;
@@ -8925,7 +8937,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     vol: 0.8, out: null, nb: null, mur: null, dng: 0, shots: [[], []] };
   try { const v = parseFloat(localStorage.getItem("fml-vol")); if (v >= 0 && v <= 1) BC.vol = v; } catch (x) {}
   const bcAtk = team => (team === 0) === (m.half === 1) ? PITCH.w : 0;          // the goal line this team attacks in this half
-  const bcSkip = () => typeof Online !== "undefined" && Online.on ? document.body.classList.contains("idle") : VS.ff > 0.5;   // quiet play is being skipped
+  const bcSkip = () => typeof Online !== "undefined" && Online.on ? Online.fast : VS.ff > 0.5;   // quiet play is being skipped
   const bcCanHold = () => typeof Online !== "undefined" && Online.on ? Online.canHold : true;
   function bcHold() { const t = performance.now(); return !!(replay && replay.hold) || !!(celeb && celeb.long && t - celeb.t0 > 2500) || !!(BC.rmHold && t > BC.rmHold[0] && t < BC.rmHold[1]); }                         // a replay is on screen and the match view waits for it
   function bcDirect(f, rp, nowT, tz, setP) {        // per-shot direction: high and wide for the build-up, push in through the final third, tight on the strike
@@ -9061,7 +9073,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       g.font = "800 " + (W < 600 ? 12 : 14) + "px Barlow, system-ui"; const tw = g.measureText(lab).width; g.fillStyle = "rgba(8,12,18,.78)"; g.beginPath(); g.roundRect(x0, y0 - 18, tw + 54, 26, 6); g.fill();
       g.fillStyle = "#e5484d"; g.beginPath(); g.arc(x0 + 13, y0 - 5, 4.5, 0, 7); g.fill(); g.fillStyle = "#fff"; g.fillText(lab, x0 + 24, y0); g.fillStyle = "rgba(255,255,255,.6)"; g.fillText("½×", x0 + tw + 30, y0);
       g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(0, H - bh, W, 3); g.fillStyle = "#fff"; g.fillRect(0, H - bh, W * rp, 3); }
-    { const cs = classic && BC.skip && !rp && m.phase !== "full"; if (cs !== BC.cs) { BC.cs = cs; document.body.classList.toggle("cskip", cs); } if (classic) { if (nowT - (BC.cmT || 0) > 600) { BC.cmT = nowT; cMeasure(); } BC.ffOn = BC.skip && !rp; BC.wipe = 0; BC.ffa = 0; return; } }   // Classic camera: quiet play shows as a slim strip under the score bar (no wipe, no dial on the pitch)
+    { const cs = classic && (BC.skip || (typeof Online !== "undefined" && Online.on && document.body.classList.contains("idle"))) && !rp && m.phase !== "full"; if (cs !== BC.cs) { BC.cs = cs; document.body.classList.toggle("cskip", cs); } if (classic) { if (nowT - (BC.cmT || 0) > 600) { BC.cmT = nowT; cMeasure(); } BC.ffOn = BC.skip && !rp; BC.wipe = 0; BC.ffa = 0; return; } }   // Classic camera: quiet play shows as a slim strip under the score bar (no wipe, no dial on the pitch)
     const ffOn = BC.skip && !rp; if (ffOn !== BC.ffOn) { BC.ffOn = ffOn; BC.wipe = nowT; }
     if (!rm && BC.wipe && nowT - BC.wipe < 480) { const a = (nowT - BC.wipe) / 480, e = 1 - (1 - a) ** 3, bw = W * 0.42, x = -bw - H * 0.4 + e * (W + bw * 2 + H * 0.4);
       g.fillStyle = "rgba(9,14,22,.62)"; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + bw, 0); g.lineTo(x + bw - H * 0.4, H); g.lineTo(x - H * 0.4, H); g.closePath(); g.fill();
