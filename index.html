@@ -707,6 +707,47 @@
   body:has(.h2g.on) .reelbar, body:has(.h2g.on) .idlec, body:has(.gcard.on) .idlec, body:has(.gcard.on) .reelbar { opacity: 0 !important; }   /* the goal band and card own the top while a goal is shown */
   .reelbar, .idlec { transition: opacity .25s cubic-bezier(.23,1,.32,1); }
   /* match view: a panel that would cover the ball fades out of the way (opacity only), and is solid again on hover or focus */
+  /* Classic camera: nothing sits on the pitch. Panels, the goal card and the quiet-play pill are off; captions take the slot beside the scoreboard, commentary the lower third under the pitch */
+  body.classic #h2, body.classic .gcard, body.classic .idlec { display: none !important; }
+  body.classic .score, body.classic .bcbar { margin-top: env(safe-area-inset-top, 0px); }
+  body.classic .dock { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  body.classic .comm { left: calc(12px + env(safe-area-inset-left, 0px)) !important; right: auto !important; top: auto !important; bottom: var(--cl-lb, 84px) !important; transform: none !important; width: min(46vw, 540px); max-width: none !important; height: var(--cl-lh, 40px); box-sizing: border-box; padding: 3px 10px !important; overflow: hidden; font: 600 12.5px/1.3 Barlow, system-ui !important; border-left-width: 6px !important; background: #e8eeeb !important; z-index: 5; text-wrap: auto; }
+  body.classic .comm.c2 { z-index: 6; } body.classic .comm small { display: inline; margin-right: 6px; }
+  body.classic.cl-rot .comm { left: calc(10px + env(safe-area-inset-left, 0px)) !important; width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
+  body.classic .bcflash { top: calc(10px + env(safe-area-inset-top, 0px)); } body.classic .bcflash i { width: 5px; } body.classic .bcflash b { padding: 8px 12px; background: #080c12; font: italic 900 15px/1 Barlow, system-ui; white-space: nowrap; }
+  body.classic .duelcap { bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px)); } body.classic .duelcap span { background: #080c12; font-size: 13px; padding: 7px 10px; }
+  body.classic.cl-rot .bcbar { top: var(--cl-st, 61px); margin-top: 0; } body.classic.cl-rot .bcflash, body.classic.cl-rot .duelcap { top: calc(var(--cl-st, 61px) - 3px); } body.classic.cl-rot .bcflash b { font-size: 13.5px; padding: 7px 10px; }
+  body.classic .bcadd { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); flex-direction: row; gap: 8px; padding: 5px 12px; } body.classic .bcadd b { font-size: 24px; }
+  body.classic.cl-rot .bcadd { top: calc(var(--cl-st, 61px) - 2px); right: 8px; gap: 5px; padding: 2px 7px; } body.classic.cl-rot .bcadd b { font-size: 17px; } body.classic.cl-rot .bcadd small { font-size: 8px; max-width: 38px; }
+  body.classic .bcgoal { bottom: var(--cl-lb, 84px); height: var(--cl-lh, 40px); width: min(540px, calc(100% - 20px)); border-radius: 8px; background: #080c12; }
+  body.classic .bcgoal .n { min-width: 46px; font-size: 22px; } body.classic .bcgoal .w { flex-direction: row; align-items: center; gap: 8px; padding: 0 10px; } body.classic .bcgoal .w small { flex: none; font-size: 10px; } body.classic .bcgoal .w b { font-size: 17px; flex: 0 1 auto; min-width: 0; } body.classic .bcgoal .w span { flex: 1 1 0; min-width: 0; font-size: 12px; }
+  body.classic .bcgoal .s { padding: 0 10px; } body.classic .bcgoal .s b { font-size: 19px; }
+  body.classic.online.reel .reelbar { display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 4px; top: auto; bottom: var(--cl-lb, 84px); left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); transform: none; width: min(46vw, 540px); height: var(--cl-lh, 40px); overflow: hidden; animation: none; }
+  body.classic .reelbar .rc { flex: none; margin: 0; } body.classic .reelbar p { flex: 0 1 auto; min-width: 0; margin: 0; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 6px; }
+  body.classic.cl-rot.online.reel .reelbar { bottom: auto; top: calc(var(--cl-st, 61px) - 1px); left: 50%; right: auto; transform: translateX(-50%); width: calc(100% - 20px); height: 24px; justify-content: center; } body.classic.cl-rot .reelbar p { display: none; } body.classic.cl-rot .reelbar .rc { background: #0a101c; }
+  body.classic .qtac { left: calc(10px + env(safe-area-inset-left, 0px)) !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; transform: none !important; } body.classic .qtac button { padding: 0 9px; font-size: 12.5px; }
+  body.classic .qtac { padding: 3px; } body.classic .qtac button { min-height: 38px; padding: 0 5px !important; font-size: 12px !important; }
+  body.classic.cl-wide .comm { bottom: auto !important; top: calc(10px + env(safe-area-inset-top, 0px)) !important; left: auto !important; right: calc(14px + env(safe-area-inset-right, 0px)) !important; width: min(380px, calc(50vw - 270px)); height: 48px; }
+  body.classic.cl-wide .bcbar { left: calc(var(--cl-sr, 360px) + 12px); transform: none; }   /* wide desktop, one top row: score bar, xG (or the highlight chips), a caption slot, commentary */
+  body.classic.cl-wide.online.reel .reelbar { justify-content: flex-start; bottom: auto; top: calc(9px + env(safe-area-inset-top, 0px)); left: calc(var(--cl-sr, 360px) + 12px); right: calc(26px + min(380px, 50vw - 270px)); transform: none; width: auto; height: 34px; box-sizing: border-box; padding: 0 6px; border-radius: 8px; background: #0a101c; }
+  body.classic.cl-wide .bcflash, body.classic.cl-wide .duelcap { left: auto; right: calc(26px + min(380px, 50vw - 270px)); top: calc(11px + env(safe-area-inset-top, 0px)); transform: translate(0, 5px); max-width: 300px; } body.classic.cl-wide .bcflash.on, body.classic.cl-wide .duelcap.on { transform: none; }
+  body.classic.cl-wide .bcgoal { bottom: auto; top: calc(7px + env(safe-area-inset-top, 0px)); height: 46px; left: calc(var(--cl-sr, 360px) + 12px); right: calc(26px + min(380px, 50vw - 270px)); width: auto; transform: translate(0, 8px); } body.classic.cl-wide .bcgoal.on { transform: none; }
+  body.classic .reelbar > div { display: flex; flex: none; gap: 4px; white-space: nowrap; }
+  body.classic .duelcap { z-index: 7; }
+  body.classic.cl-tight .qtac { bottom: auto !important; top: calc(10px + env(safe-area-inset-top, 0px)); left: auto !important; right: calc(14px + env(safe-area-inset-right, 0px)); }
+  body.classic.cl-rot .qtac { left: calc(10px + env(safe-area-inset-left, 0px)) !important; bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; top: auto; right: auto; } body.classic.cl-rot .qtac button { padding: 0 11px !important; font-size: 13px !important; min-height: 40px; }
+  body.classic .advb { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } body.classic.cl-rot .advb { bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.classic.cl-wide.reel .wxchip, body.classic.cl-wide:has(.bcgoal.on) .wxchip { display: none !important; } body.classic.cl-rot:has(.duelcap.on) .reelbar, body.classic.cl-rot:has(.bcflash.on) .reelbar { opacity: 0 !important; }
+  .cstrip, .wxchip { display: none; position: fixed; box-sizing: border-box; align-items: center; pointer-events: none; color: #fff; text-transform: uppercase; white-space: nowrap; }
+  body.classic.inmatch.cskip .cstrip { display: flex; z-index: 6; left: var(--cl-sl, 14px); top: var(--cl-st, 66px); width: var(--cl-sw, 340px); height: var(--cl-sh, 16px); justify-content: center; gap: 6px; padding: 0 8px 2px; border-radius: 0 0 6px 6px; background: #0b1622; font: 800 10px/1 Barlow, system-ui; letter-spacing: .1em; overflow: hidden; }
+  body.classic.cl-rot .cstrip { border-radius: 8px; }
+  .cstrip i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,.16); } .cstrip i::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(90deg, transparent, #7dd3fc 50%, #fff); animation: clrun 1.1s linear infinite; }
+  @keyframes clrun { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+  body.classic.inmatch .wxchip.on { display: flex; z-index: 5; left: var(--cl-wl, 370px); top: var(--cl-wt, 24px); height: 22px; gap: 5px; padding: 0 8px; border-radius: 6px; background: rgba(8,12,18,.86); font: 700 10.5px/1 Barlow, system-ui; letter-spacing: .08em; }
+  .wxchip svg { width: 12px; height: 12px; flex: none; }
+  body.classic .score .num.bump { animation: clbump .75s cubic-bezier(.34,1.56,.64,1); position: relative; z-index: 1; }
+  @keyframes clbump { 0% { transform: scale(1); } 30% { transform: scale(1.16); box-shadow: 0 0 0 3px #ffd21f, 0 6px 18px rgba(0,0,0,.4); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,210,31,0); } }
+  @media (prefers-reduced-motion: reduce) { .cstrip i::after { animation: none; width: 100%; opacity: .5; } body.classic .score .num.bump { animation: none; } }
   #h2st, #h2ra, #qtac, #advb, #comm, .dock { transition: opacity .25s cubic-bezier(.23,1,.32,1); }
   .ballunder { opacity: .2 !important; } .ballunder:hover, .ballunder:focus-within { opacity: 1 !important; }
   @media (prefers-reduced-motion: reduce) { #h2st, #h2ra, #qtac, #advb, #comm, .dock { transition: none; } }
@@ -1012,7 +1053,7 @@
 <div class="qtac glass" id="qtac" role="group" aria-label="Team mentality"><button data-m="-1">Defend</button><button data-m="0" class="on">Balanced</button><button data-m="1">Attack</button></div>
 <aside class="live glass" id="live" aria-label="Live match centre"><header><b>MATCH CENTRE</b><button id="livex" aria-label="Hide the match centre">–</button></header><div id="livebody"></div></aside>
 <div class="talk" id="talk" role="dialog" aria-modal="true" aria-label="Team talk"></div>
-<div class="intro" id="intro" aria-live="polite"></div><div class="reelbar" id="reelbar" aria-live="off"></div><div class="idlec glass" id="idlec" aria-live="off"></div>
+<div class="intro" id="intro" aria-live="polite"></div><div class="reelbar" id="reelbar" aria-live="off"></div><div class="idlec glass" id="idlec" aria-live="off"></div><div class="cstrip" id="cstrip" aria-hidden="true"><span>Quiet play · skipping ahead</span><i></i></div><div class="wxchip" id="wxchip" aria-hidden="true"></div>
 <div class="bcbar" id="bcbar" aria-hidden="true"><b id="bcx0">0.00</b><span class="bp"><i id="bcp0"></i><i id="bcp1"></i></span><b id="bcx1">0.00</b><em>xG</em></div><div class="bcflash" id="bcflash" aria-live="polite"></div><div class="bcadd" id="bcadd" aria-live="polite"></div><div class="bcgoal" id="bcgoal" aria-live="polite"></div><div class="bcft" id="bcft" aria-live="polite"></div>
 <div class="comm glass" id="comm" aria-live="off"></div><div class="comm glass c2" id="comm2" aria-live="off"></div>
 <div class="h2" id="h2"><div class="h2g" id="h2g"><span id="h2gt"></span><b>GOOOL</b><small id="h2gs"></small></div>
@@ -3742,7 +3783,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const NAMES = ["Vale Azul", "Serra Coral"];
 
   let W = 0, H = 0, rot = false, sc = 1, ox = 0, oy = 0;
-  let cam3d = true, kitCols = null, crowdCols = ["#1f5fbf", "#f4f7ff"], awayCrowd = ["#e8735a", "#3a1410"], wx = "clear", bg = null, flakes = [];
+  let cam3d = true, classic = false, kitCols = null, crowdCols = ["#1f5fbf", "#f4f7ff"], awayCrowd = ["#e8735a", "#3a1410"], wx = "clear", bg = null, flakes = [];
   let pr = null;                                   // projection parameters
   // ---------- Blender-rendered stadium backdrops: the pitch is drawn into the photo through its ground-plane homography ----------
   let stadium = { short: "", side: null, goal: null }, hg = null;
@@ -3763,8 +3804,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const c = ap(52.5, 34), c1 = ap(53.5, 34); sc = Math.hypot(c1[0] - c[0], c1[1] - c[1]) * (rot ? 1.25 : 1.15);
       hg = { ap, img: bd.img, s0, ox: ox2, oy: oy2, w: j.w, h: j.h, lines: !!j.lines, top: Math.min(by0, j.pts["0,0"][1], j.pts["105,0"][1]) - j.h * 0.035 }; pr = { lat: 1, dep: 1, k: 0, base: sc, nearY: H, farY: 0, cx: W / 2 }; bg = null; return; }
     if (!cam3d) { const pw = rot ? PITCH.h : PITCH.w, ph = rot ? PITCH.w : PITCH.h, margin = 3;
-      sc = Math.min(aw / (pw + margin * 2), ah / (ph + margin * 2)); ox = padS + (aw - pw * sc) / 2; oy = padT + (ah - ph * sc) / 2; pr = null;
-      if (W >= 900 && ox < 262) { const room = W - 12 - pw * sc; if (room >= 262) ox = 262; else { sc = Math.min(sc, (W - 274) / (pw + margin)); ox = 262; oy = padT + (ah - ph * sc) / 2; } } }   // keep the pitch clear of the Statistics and Radar panels
+      sc = Math.min(aw / (pw + margin * 2), ah / (ph + margin * 2)); ox = padS + (aw - pw * sc) / 2; oy = padT + (ah - ph * sc) / 2; pr = null; if (classic) classicFit(pw, ph);
+      if (!classic && W >= 900 && ox < 262) { const room = W - 12 - pw * sc; if (room >= 262) ox = 262; else { sc = Math.min(sc, (W - 274) / (pw + margin)); ox = 262; oy = padT + (ah - ph * sc) / 2; } } }   // keep the pitch clear of the Statistics and Radar panels
     else {                                         // broadcast camera: tilted, from the side (behind the goal when the phone is upright)
       const lat = rot ? PITCH.h : PITCH.w, dep = rot ? PITCH.w : PITCH.h, k = rot ? 1.15 : 0.75, tiltV = rot ? 0.78 : 0.5, standH = rot ? 0.12 : 0.2;
       const base = Math.min(aw / (lat * 1.06), (ah * (1 - standH)) / (dep * tiltV + 4)), nearY = padT + ah - 6, farY = nearY - dep * tiltV * base;
@@ -3829,20 +3870,21 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const dpr = Math.min(devicePixelRatio || 1, 2.5), c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
     const real = g; const k = c.getContext("2d"); k.setTransform(dpr, 0, 0, dpr, 0, 0); g = k;
     const snowy = wx === "snow", wet = wx === "rain";
-    g.fillStyle = hg ? "#03060d" : pr ? (matchMedia("(prefers-color-scheme: dark)").matches ? "#0a120d" : "#26302b") : col.bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = hg ? "#03060d" : pr ? (matchMedia("(prefers-color-scheme: dark)").matches ? "#0a120d" : "#26302b") : classic ? "#123f24" : col.bg; g.fillRect(0, 0, W, H);
     if (hg) { g.drawImage(hg.img, hg.ox, hg.oy, hg.w * hg.s0, hg.h * hg.s0);
       if (celeb && hg.top > 20) { const a = (performance.now() - celeb.t0) / celeb.dur, amp = (celeb.team === 0 ? 7 : 2.5) * Math.max(0, 1 - a * 0.6) * hg.s0, tt = performance.now() / 1000, sw = 14;   // the crowd jumps: the stands are redrawn in narrow strips that bounce out of step with each other
         for (let sx = 0; sx < hg.w; sx += sw) { const off = -Math.abs(Math.sin(tt * 9 + sx * 0.37)) * amp; g.drawImage(hg.img, sx, 0, sw, hg.top, hg.ox + sx * hg.s0, hg.oy + off, sw * hg.s0 + 0.6, hg.top * hg.s0); } } g.fillStyle = "rgba(0,0,0,.085)"; for (let i = 1; i < 6; i += 2) quad(0, i * PITCH.h / 6, PITCH.w, (i + 1) * PITCH.h / 6); } else
     if (pr) { drawStands(g); g.fillStyle = "#2f6b2c"; quad(-2, -2, PITCH.w + 2, PITCH.h + 2); }
-    if (!hg) { const bands = 18, bw = PITCH.w / bands, GA = pr ? "#3f8a3a" : col["grass-a"], GB = pr ? "#357b31" : col["grass-b"];
+    if (!hg) { const bands = 18, bw = PITCH.w / bands, GA = pr ? "#3f8a3a" : classic ? "#2c8f47" : col["grass-a"], GB = pr ? "#357b31" : classic ? "#237a3b" : col["grass-b"];
     for (let i = 0; i < bands; i++) { g.fillStyle = i % 2 ? GA : GB; quad(i * bw, 0, (i + 1) * bw + 0.05, PITCH.h); }
     if (pr) { let sd = 9; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647; g.fillStyle = "rgba(0,0,0,.05)"; for (let i = 0; i < 900; i++) { const x = rr() * PITCH.w, y = rr() * PITCH.h; g.fillRect(X(x, y), Y(x, y), 2 * S(x, y), 1); }
       const cx = X(PITCH.w / 2, PITCH.h / 2), cy = Y(PITCH.w / 2, PITCH.h / 2), lg = g.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.65); lg.addColorStop(0, "rgba(255,255,230,.10)"); lg.addColorStop(0.6, "rgba(0,0,0,0)"); lg.addColorStop(1, "rgba(0,0,0,.28)"); g.fillStyle = lg; g.fillRect(0, 0, W, H); } }
     if (hg && (snowy || wet)) { g.fillStyle = snowy ? "rgba(236,242,255,.2)" : "rgba(10,20,30,.1)"; quad(-1, -1, PITCH.w + 1, PITCH.h + 1); } else
+    if (classic && (snowy || wet)) { g.fillStyle = snowy ? "rgba(236,242,255,.22)" : "rgba(8,22,40,.14)"; quad(0, 0, PITCH.w, PITCH.h); } else   // Classic camera: an even tint, no speckle under the names
     if (snowy || wet) { let sd = 3; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647; g.fillStyle = snowy ? "rgba(240,246,255,.42)" : "rgba(120,160,190,.12)";
       for (let i = 0; i < (snowy ? 1600 : 500); i++) { const x = rr() * PITCH.w, y = rr() * PITCH.h, s2 = (snowy ? 2.6 : 3.5) * S(x, y) * sc / 4; g.fillRect(X(x, y), Y(x, y), s2 * (1 + rr() * 2), s2); } }
     if (!(hg && hg.lines)) {
-    g.strokeStyle = col.line; g.lineWidth = Math.max(1, sc * .14); g.lineCap = "round";
+    g.strokeStyle = classic ? "rgba(255,255,255,.94)" : col.line; g.lineWidth = Math.max(1, sc * (classic ? .2 : .14)); g.lineCap = "round";
     const w = PITCH.w, h = PITCH.h, cc = h / 2;
     rect(0, 0, w, h); line(w / 2, 0, w / 2, h); arc(w / 2, cc, 9.15, 0, Math.PI * 2);
     for (const s of [0, 1]) {
@@ -3861,7 +3903,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     g = real; bg = { c, w: W, h: H }; g.drawImage(c, 0, 0, W, H);
   }
   function weather() {                             // falling rain or snow, drawn over everything
-    if (wx === "clear" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (wx === "clear" || classic || matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // Classic camera: no streaks across the flat pitch (it shows a small weather chip instead)
     const snow = wx === "snow", n = snow ? 140 : 110;
     while (flakes.length < n) flakes.push({ x: Math.random() * W, y: Math.random() * H, v: snow ? 0.6 + Math.random() * 0.9 : 7 + Math.random() * 5, s: snow ? 1 + Math.random() * 2.2 : 0 });
     g.fillStyle = "rgba(255,255,255,.85)"; g.strokeStyle = "rgba(200,220,255,.45)"; g.lineWidth = 1;
@@ -4003,11 +4045,18 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const SPR = { R: 26, pad: 1.22, c: new Map(), sh: null,   // disc and shadow sprites, drawn once and reused every frame
     mk(w, h) { const d = Math.min(devicePixelRatio || 1, 2.5), c = document.createElement("canvas"); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); const k = c.getContext("2d"); k.scale(d, d); return [c, k]; },
     shadow() { if (this.sh) return this.sh; const R = this.R, [c, k] = this.mk(R * 3, R * 3); k.filter = "blur(" + (R * 0.16).toFixed(1) + "px)"; k.fillStyle = "rgba(0,0,0,.42)"; k.beginPath(); k.ellipse(R * 1.5, R * 1.5, R * 1.02, R * 0.92, 0, 0, 7); k.fill(); return (this.sh = c); },
+    gloss(fill, rim) { const key = "G" + fill + rim; let c = this.c.get(key); if (c) return c; const R = this.R, h = R * 1.3, [cv, k] = this.mk(h * 2, h * 2);   // Classic camera: flat glossy disc, light rim, soft drop shadow
+      k.fillStyle = "rgba(0,0,0,.34)"; k.beginPath(); k.arc(h + R * 0.1, h + R * 0.16, R * 1.02, 0, 7); k.fill();
+      k.fillStyle = "#08130c"; k.beginPath(); k.arc(h, h, R * 1.06, 0, 7); k.fill(); k.fillStyle = rim; k.beginPath(); k.arc(h, h, R * 0.97, 0, 7); k.fill();
+      k.fillStyle = fill; k.beginPath(); k.arc(h, h, R * 0.8, 0, 7); k.fill(); k.save(); k.clip();
+      const sh = k.createRadialGradient(h - R * 0.25, h - R * 0.3, R * 0.1, h, h, R * 0.8); sh.addColorStop(0, "rgba(255,255,255,.2)"); sh.addColorStop(0.55, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(0,0,0,.24)"); k.fillStyle = sh; k.fillRect(0, 0, h * 2, h * 2); k.restore();
+      if (this.c.size > 40) this.c.clear(); this.c.set(key, cv); return cv; },
     body(fill, ring, flat) { const key = fill + ring + flat; let c = this.c.get(key); if (c) return c; const R = this.R, P = this.pad, ry = flat ? 0.7 : 1, [cv, k] = this.mk(R * P * 2, R * ry * P * 2), cx = R * P, cy = R * ry * P;
       k.fillStyle = fill; k.beginPath(); k.ellipse(cx, cy, R, R * ry, 0, 0, 7); k.fill(); k.lineWidth = R * 0.2; k.strokeStyle = ring; k.stroke();
       k.fillStyle = "rgba(255,255,255,.22)"; k.beginPath(); k.ellipse(cx - R * 0.18, cy - R * ry * 0.3, R * 0.55, R * ry * 0.32, 0, 0, 7); k.fill();
       if (this.c.size > 40) this.c.clear(); this.c.set(key, cv); return cv; } };
   function disc(q, i, rs, hold, nowT, dim) {       // one player: soft ground shadow, a disc that leans into a sprint, a facing notch and the shirt number
+    if (classic) return cdisc(q, i, rs, nowT, dim);
     const flat = !!pr, px = X(q[0], q[1]), gy = Y(q[0], q[1]), gk = q[7] === "GK", fill = gk ? (q[4] ? "#ff3d8b" : "#35c8f0") : q[4] ? col.away : col.home, ring = gk ? "#0b0f14" : q[4] ? col["away-ring"] : col["home-ring"];
     let rx = rs * (flat ? (W < 600 ? 1.16 : 1.02) : 1.05), ry = flat ? rs * 0.7 : rx; const sp = Math.hypot(q[2], q[3]), run = Math.max(0, Math.min(1, (sp - 4.2) / 3.5)), th = sp > 0.6 ? scrDir(q[0], q[1], q[2], q[3]) : null;
     if (th != null) { const old = VS.face[i]; VS.face[i] = old == null ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
@@ -4016,7 +4065,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (q[10] && !rm) { sx = 1 + 0.14 * q[10]; sy = 1 - 0.42 * q[10]; }   // simple save: a short sideways step, no stretch
     g.globalAlpha = dim;
     const shA = 1 - Math.min(0.45, lift / rs * 0.6); g.globalAlpha = dim * shA; g.drawImage(SPR.shadow(), px + ox + rx * 0.14 - rx * 1.5, gy + ry * 0.3 - ry * 1.5, rx * 3, ry * 3); g.globalAlpha = dim;   // one soft, pre-blurred shadow
-    if (hold) { g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = Math.max(1.4, rs * 0.17); g.beginPath(); g.ellipse(px + ox, gy, rx * 1.42, ry * 1.42, 0, 0, 7); g.stroke(); }   // the one carrier mark: a thin ring
+    if (hold && !classic) { g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = Math.max(1.4, rs * 0.17); g.beginPath(); g.ellipse(px + ox, gy, rx * 1.42, ry * 1.42, 0, 0, 7); g.stroke(); }   // the one carrier mark: a thin ring
     const cy = gy - lift, fa = VS.face[i];
     if (fa != null && sp > 0.8) { const ca = Math.cos(fa), sa = Math.sin(fa), ex = px + ox + ca * rx * st, ey = cy + sa * ry * st, nl = rs * (0.42 + 0.18 * run), nw = rs * 0.34;   // facing notch on the rim, toward where he is running
       g.fillStyle = ring; g.globalAlpha = dim * Math.min(1, (sp - 0.8) / 2); g.beginPath(); g.moveTo(ex + ca * nl, ey + sa * nl * (flat ? 0.75 : 1)); g.lineTo(ex - sa * nw, ey + ca * nw * (flat ? 0.7 : 1)); g.lineTo(ex + sa * nw, ey - ca * nw * (flat ? 0.7 : 1)); g.closePath(); g.fill(); g.globalAlpha = dim; }
@@ -4026,6 +4075,71 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (rx > 4) { const lum = lumOf(fill), fs = Math.max(7, rs * 1.12); g.font = "800 " + fs.toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = lum > 150 ? "#0b0f14" : "#fff"; g.fillText(q[5], px + ox, cy + ry * 0.06); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
     if (q[8]) { g.fillStyle = "#ffd21f"; g.fillRect(px + rx * 0.85, cy - ry * 2.1, rs * 0.45, rs * 0.62); }
     g.globalAlpha = 1; return cy - ry; }
+  function ckit() {                                 // Classic camera: disc colours with a clear difference between the teams (the away side takes its second colour when the kits are close)
+    const key = col.home + col.away + col["home-ring"] + col["away-ring"]; if (VS.ck && VS.ck.key === key) return VS.ck;
+    const rgb = h => { const c = String(h || "").replace("#", ""); return c.length === 6 ? [0, 2, 4].map(n => parseInt(c.slice(n, n + 2), 16)) : [128, 128, 128]; }, far = (p, q) => { const u = rgb(p), v = rgb(q); return Math.hypot((u[0] - v[0]) * 0.55, (u[1] - v[1]) * 0.8, (u[2] - v[2]) * 0.45); };
+    let hf = col.home, af = col.away, hr = col["home-ring"], ar = col["away-ring"];
+    if (far(hf, af) < 70) { if (far(hf, ar) >= 70) { af = col["away-ring"]; ar = col.away; } else { af = lumOf(hf) > 140 ? "#16202e" : "#f4f6fa"; ar = col.away; } }
+    const rim = (f, r) => far(f, r) > 60 && far(r, "#2c8f47") > 50 ? r : lumOf(f) > 170 ? "#10202e" : "#ffffff";
+    return VS.ck = { key, f: [hf, af], r: [rim(hf, hr), rim(af, ar)] }; }
+  function cdisc(q, i, rs, nowT, dim) {            // Classic camera: one flat disc with the shirt number inside (the name sits beside it)
+    const gk = q[7] === "GK", K = ckit(), fill = gk ? (q[4] ? "#ff3d8b" : "#35c8f0") : K.f[q[4] ? 1 : 0], rim = gk ? "#ffffff" : K.r[q[4] ? 1 : 0]; let px = X(q[0], q[1]); const py = Y(q[0], q[1]);
+    const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650); px += sv.side * rs * 0.6 * Math.sin(Math.PI * Math.min(1, a * 1.4)); }
+    const h = rs * 1.3; g.drawImage(SPR.gloss(fill, rim), px - h, py - h, h * 2, h * 2);
+    if (q[5] !== "" && q[5] != null) { g.font = "800 " + Math.max(8, rs * (String(q[5]).length > 1 ? 0.92 : 1.05)).toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = lumOf(fill) > 150 ? "#0b0f14" : "#fff"; g.fillText(q[5], px, py + rs * 0.07); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
+    if (q[8]) { g.fillStyle = "#ffd21f"; g.fillRect(px + rs * 0.8, py - rs * 1.5, rs * 0.42, rs * 0.6); }
+    return py - rs * 1.06; }
+  function classicFit(pw, ph) {                     // Classic camera: the pitch takes all the room between the score bar and the lower third; a phone held upright gets the turned, full-height pitch inside the safe area
+    let pb = document.getElementById("saprobe"); if (!pb) { pb = document.createElement("div"); pb.id = "saprobe"; pb.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(pb); }
+    const cs = getComputedStyle(pb), sT = parseFloat(cs.paddingTop) || 0, sR = parseFloat(cs.paddingRight) || 0, sB = parseFloat(cs.paddingBottom) || 0, sL = parseFloat(cs.paddingLeft) || 0;
+    const dk = document.querySelector(".dock"), dr = dk ? dk.getBoundingClientRect() : null, fits = cFits(dr, sL), phone = rot && W < 900, wide = !rot && W >= 1240 && fits;   // a wide desktop needs no lower third: commentary sits right of the score bar and the mentality buttons beside the dock
+    const lh = wide ? 0 : phone ? 46 : 40, lb = 78 + (phone ? 56 : 0) + 6 + sB, top = sT + (phone ? 90 : 76), bot = wide ? 86 + sB : lb + lh + 6, mx = rot ? 0.8 : 2.6, my = rot ? 2.6 : 0.8, aw2 = W - 16 - sL - sR, ah2 = H - top - bot;
+    sc = Math.max(1, Math.min(aw2 / (pw + mx * 2), ah2 / (ph + my * 2))); ox = sL + 8 + (aw2 - pw * sc) / 2; oy = top + (ah2 - ph * sc) / 2;
+    const st = document.documentElement.style, B = document.body; st.setProperty("--cl-lb", lb + "px"); st.setProperty("--cl-lh", lh + "px");
+    B.classList.toggle("cl-rot", phone); B.classList.toggle("cl-wide", wide); B.classList.toggle("cl-tight", !phone && !wide); VS.cfit = fits; VS.csl = sL; VS.cmk = ""; cMeasure(); wxChip(); }
+  function cFits(dr, sL) { const qt = document.getElementById("qtac"), qw = qt ? qt.getBoundingClientRect().width : 0; return !!dr && dr.width > 0 && dr.left >= 10 + sL + (qw || 190) + 4; }
+  function cMeasure() {                             // Classic camera: the quiet-play strip hangs under the score bar and the weather chip sits beside it, wherever the bar is
+    const se = document.querySelector(".score"), r = se ? se.getBoundingClientRect() : null; if (!r || !r.width) return; { const dk = document.querySelector(".dock"); if (!rot && W >= 1240 && dk && cFits(dk.getBoundingClientRect(), VS.csl || 0) !== VS.cfit) { resize(); return; } } const phone = rot && W < 900, k = [r.left, r.top, r.width, r.height, phone, W, document.body.classList.contains("cl-wide")].join(); if (k === VS.cmk) return; VS.cmk = k;
+    const st = document.documentElement.style, set = (n, v) => st.setProperty(n, Math.round(v) + "px");
+    if (phone) { set("--cl-sl", W / 2 - 112); set("--cl-sw", 224); set("--cl-st", r.bottom + 7); set("--cl-sh", 22); set("--cl-wl", 8); set("--cl-wt", r.bottom + 7); }
+    else { set("--cl-sl", r.left + 8); set("--cl-sw", r.width - 16); set("--cl-st", r.bottom + 1); set("--cl-sh", 14); set("--cl-sr", r.right); set("--cl-wl", r.right + (document.body.classList.contains("cl-wide") ? 272 : 8)); set("--cl-wt", r.top + (r.height - 22) / 2); } }
+  function wxChip() { const el = document.getElementById("wxchip"); if (!el) return; const on = wx === "rain" || wx === "snow", k = wx + on; if (el.dataset.k === k) return; el.dataset.k = k; el.classList.toggle("on", on);
+    el.innerHTML = !on ? "" : (wx === "snow" ? '<svg viewBox="0 0 12 12" fill="none" stroke="#dbeafe" stroke-width="1.4" stroke-linecap="round"><path d="M6 1v10M1.7 3.5l8.6 5M10.3 3.5l-8.6 5"/></svg>Snow' : '<svg viewBox="0 0 12 12" fill="#7dd3fc"><path d="M6 .8C4.2 3.4 2.6 5.3 2.6 7.4a3.4 3.4 0 0 0 6.8 0C9.4 5.3 7.8 3.4 6 .8z"/></svg>Rain'); }
+  function cIdle(f, live, nowT) {                  // Classic camera: a carrier standing still on the ball for 0.9 s rolls it under his sole, so the picture never freezes
+    const o = live && m.owner && m.phase === "play" && !m.restart ? f.pl[m.owner.id] : null, c = VS.ci || (VS.ci = { id: -1, x: 0, y: 0, t: 0 });
+    if (!o || rm) { c.id = -1; return f.b; }
+    if (c.id !== m.owner.id || Math.hypot(o[0] - c.x, o[1] - c.y) > 0.6) { c.id = m.owner.id; c.x = o[0]; c.y = o[1]; c.t = nowT; return f.b; }
+    const a = (nowT - c.t - 900) / 1000; if (a <= 0) return f.b;
+    return [f.b[0], f.b[1] + Math.sin(a * 6.9) * 0.42 * Math.min(1, a * 4), f.b[2]]; }
+  function clabels(f, holder, nowT, r, bx, by) {    // Classic camera: surnames by the discs. The carrier, then the men nearest the ball, choose first; a name that would cover another name, a disc or the ball
+    // drops under its player, then shortens (four letters), then goes (the number in the disc stays). Changes wait a moment and fade, so nothing flickers. A phone shows the carrier and the six nearest only.
+    const small = W < 600, fs = Math.max(10, Math.min(13, sc * 1.25)), hh = fs + 4, R = r * 1.06, L = VS.cl || (VS.cl = []), placed = [], bX = X(bx, by), bY = Y(bx, by);
+    g.font = "700 " + fs.toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    const ids = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]), pri = {}; for (const i of ids) pri[i] = i === holder ? -1e6 : Math.hypot(f.pl[i][0] - bx, f.pl[i][1] - by) - (L[i] && L[i].lv < 2 ? 4 : 0);   // a name already on screen keeps a small edge, so two men level with the ball do not trade places every frame
+    ids.sort((a, b) => pri[a] - pri[b] || a - b);
+    const pts = ids.map(i => [X(f.pl[i][0], f.pl[i][1]), Y(f.pl[i][0], f.pl[i][1])]);
+    const hit = (x, y, w, self) => { for (const p of placed) if (Math.abs(p[0] - x) < (p[2] + w) / 2 + 2 && Math.abs(p[1] - y) < hh - 1) return true;
+      for (let k = 0; k < pts.length; k++) if (k !== self && Math.abs(pts[k][0] - x) < w / 2 + R * 0.8 && Math.abs(pts[k][1] - y) < hh / 2 + R * 0.8) return true;
+      return Math.abs(bX - x) < w / 2 + 5 && Math.abs(bY - y) < hh / 2 + 5; };
+    const out = [];
+    ids.forEach((i, k) => { const q = f.pl[i], car = i === holder, s = L[i] || (L[i] = { lv: 2, slot: 0, x: 0, y: 0, t: 0, up: 0, a: 0, c: 0, txt: "", tw: 0 });
+      if (s.src !== q[9] + "|" + fs) { s.src = q[9] + "|" + fs; let n = q[9] ? String(q[9]).trim().split(/\s+/).pop() : ""; if (n.length > 11) n = n.slice(0, 10) + "…"; s.full = n; s.short = n.length > 5 ? n.slice(0, 4) + "." : n; s.wf = g.measureText(s.full).width + 8; s.ws = g.measureText(s.short).width + 8; }
+      const px = pts[k][0], py = pts[k][1], d = R + hh / 2 + 1, at = (lv, sl) => { const w = lv ? s.ws : s.wf; return [Math.max(w / 2 + 3, Math.min(W - w / 2 - 3, px)), py + (sl ? d : -d), w]; }, ok = (lv, sl) => { const a = at(lv, sl); return !hit(a[0], a[1], a[2], k); };
+      let lv = 2, sl = s.slot;
+      if (s.full && (!small || k < 7)) { let best = null; for (const c of car ? [[0, 0], [0, 1]] : [[0, 0], [0, 1], [1, 0], [1, 1]]) if (ok(c[0], c[1])) { best = c; break; }
+        if (s.lv < 2 && ok(s.lv, s.slot) && !(car && s.lv)) { lv = s.lv; sl = s.slot;                                   // still fits where it is: stay, and move to a better place only once that has been free for a while
+          if (best && (best[0] < lv || (best[0] === lv && best[1] < sl))) { if (!s.up) s.up = nowT; if (nowT - s.up > 700) { lv = best[0]; sl = best[1]; s.up = 0; } } else s.up = 0; }
+        else if (best) { if (s.lv === 2 && !car && !rm) { if (!s.up) s.up = nowT; if (nowT - s.up > 300) { lv = best[0]; sl = best[1]; s.up = 0; } } else { lv = best[0]; sl = best[1]; s.up = 0; } }
+        else { s.up = 0; if (car) { lv = 0; sl = bY < py ? 1 : 0; } } }
+      else s.up = 0;
+      s.lv = lv; s.slot = sl; const dtl = Math.min(100, nowT - s.t), e = rm || !s.t ? 1 : 1 - Math.exp(-dtl / 70), want = lv === 0 ? s.full : lv === 1 ? s.short : ""; s.t = nowT;
+      if (lv < 2) { const a = at(lv, sl); placed.push(a); const tx = a[0] - px, ty = a[1] - py; if (s.a < 0.03) { s.x = tx; s.y = ty; } else { s.x += (tx - s.x) * e; s.y += (ty - s.y) * e; } }
+      if (s.txt !== want) { s.a += (0 - s.a) * (rm ? 1 : 1 - Math.exp(-dtl / 45)); if (s.a < 0.04) { s.a = 0; s.txt = want; s.tw = lv ? s.ws : s.wf; } } else if (want) s.a += (1 - s.a) * e;
+      s.c += ((car ? 1 : 0) - s.c) * e; if (s.a > 0.03 && s.txt) out.push([s, px + s.x, py + s.y]); });
+    for (let k = out.length - 1; k >= 0; k--) { const [s, x, y] = out[k], w = s.tw; g.globalAlpha = s.a;
+      if (s.c > 0.03) { g.globalAlpha = s.a * s.c; g.fillStyle = "rgba(6,22,14,.95)"; g.beginPath(); g.roundRect(x - w / 2 - 2, y - hh / 2, w + 4, hh, hh / 2); g.fill(); g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = s.a; }
+      g.strokeStyle = "rgba(4,22,11,.9)"; g.lineWidth = 3; g.strokeText(s.txt, x, y + 0.5); g.fillStyle = "#fff"; g.fillText(s.txt, x, y + 0.5); }
+    g.globalAlpha = 1; g.textAlign = "start"; g.textBaseline = "alphabetic"; }
   function tag(text, x, y, strong) {               // name label above a player
     g.font = (strong ? "700 " : "600 ") + Math.max(10, Math.min(13, sc * 1.5)) / camZ + "px Barlow, system-ui"; const tw = g.measureText(text).width, pad = 5 / camZ, hh = 15 / camZ, lx = x - tw / 2, ly = y - 6 / camZ;
     g.fillStyle = strong ? "rgba(6,10,16,.78)" : "rgba(6,10,16,.5)"; g.beginPath(); g.roundRect(lx - pad, ly - hh + 4 / camZ, tw + pad * 2, hh, hh / 2); g.fill(); g.fillStyle = strong ? "#fff" : "rgba(255,255,255,.82)"; g.fillText(text, lx, ly); }
@@ -4040,6 +4154,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       else if (x.k === "net" && a < 1.3) { const d = x.gx ? 1 : -1, k = a / 1.3; for (let j = 0; j < (rm ? 1 : 3); j++) { const kk = Math.max(0, k - j * 0.14); if (kk <= 0) continue; const nx = x.gx + d * (0.9 + kk * 1.1), cx = X(nx, x.y), cy = Y(nx, x.y) - 1.1 * sc * S(nx, x.y), rr = sc * S(nx, x.y) * (0.6 + kk * 3.2);
           g.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - kk)).toFixed(3) + ")"; g.lineWidth = Math.max(1, sc * 0.14); g.beginPath(); g.ellipse(cx, cy, rr * 0.45, rr, 0, 0, 7); g.stroke(); } }
       else if (x.k === "off" && a < 1.8) { const fy = -1.4, fx = Math.max(1, Math.min(PITCH.w - 1, x.x)), bx0 = X(fx, fy), by0 = Y(fx, fy), hgt = sc * S(fx, fy) * 2.4, raise = rm ? 1 : Math.min(1, a / 0.18), wv = rm ? 0 : Math.sin(a * 14) * 0.18;
+        if (classic) { g.save(); g.globalAlpha = 0.3 * (a > 1.5 ? (1.8 - a) / 0.3 : Math.min(1, a / 0.2)); g.setLineDash([sc * 0.9, sc * 0.9]); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1, sc * 0.1); g.beginPath(); g.moveTo(X(fx, 0), Y(fx, 0)); g.lineTo(X(fx, PITCH.h), Y(fx, PITCH.h)); g.stroke(); g.restore(); }   // Classic: a faint dashed line where the flag went up
         g.globalAlpha = a > 1.5 ? (1.8 - a) / 0.3 : 1; g.strokeStyle = "#e8e8e8"; g.lineWidth = Math.max(1.2, sc * 0.13); g.beginPath(); g.moveTo(bx0, by0); g.lineTo(bx0, by0 - hgt * raise); g.stroke();
         const fw = hgt * 0.55, fh = hgt * 0.38, tx = bx0, ty = by0 - hgt * raise; g.fillStyle = "#ffd21f"; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + fw, ty + fw * wv); g.lineTo(tx + fw, ty + fh + fw * wv); g.lineTo(tx, ty + fh); g.closePath(); g.fill();
         g.fillStyle = "#e5484d"; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + fw / 2, ty + fw * wv / 2); g.lineTo(tx + fw / 2, ty + fh / 2 + fw * wv / 2); g.lineTo(tx, ty + fh / 2); g.closePath(); g.fill(); g.globalAlpha = 1; } } }
@@ -4074,30 +4189,31 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (h <= 22 && num !== "" && num != null) { g.fillStyle = "rgba(0,0,0,.55)"; g.beginPath(); g.roundRect(px - 8, gy - h - 12, 16, 11, 5); g.fill(); g.fillStyle = "#fff"; g.font = "700 8px Barlow, system-ui"; g.textAlign = "center"; g.fillText(num, px, gy - h - 3.5); g.textAlign = "start"; }
   }
   function drawScene(f, live, nowT) {
-    const r = Math.max(3.2, sc * .95) * (pr && !follow && camZ < 1.15 ? 0.86 : 1), dim = 1 - 0.35 * VS.ff;
+    const r = Math.max(3.2, sc * .95) * (classic ? (W < 600 ? 1.62 : 1.34) : pr && !follow && camZ < 1.15 ? 0.86 : 1), dim = classic ? 1 : 1 - 0.35 * VS.ff;
     // (the substitutes' row on the near touchline is gone: it overlapped the pitch edge; the bench lives in the Squad panel)
-    { const [x, y] = f.ref, rs = r * S(x, y); if (pr && !discs) figure(X(x, y), Y(x, y), rs * 2.9, 0, "REF", "", 99, 0, 0, "ref"); else { const rx = rs * (pr ? .72 : .66), ry = pr ? rs * .5 : rx; g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(X(x, y) + rx * .15, Y(x, y) + ry * .3, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = "#0b0f14"; g.beginPath(); g.ellipse(X(x, y), Y(x, y), rx, ry, 0, 0, 7); g.fill(); g.strokeStyle = "#ffd21f"; g.lineWidth = Math.max(1, rs * .18); g.stroke(); } }
-    const [bx, by, bz] = f.b; let near = -1, nd = 1e9; f.pl.forEach((q, i) => { if (q[6]) return; const d = Math.hypot(q[0] - bx, q[1] - by); if (d < nd) { nd = d; near = i; } });
+    { const [x, y] = f.ref, rs = r * S(x, y); if (classic) { g.globalAlpha = 0.6; g.fillStyle = "#17212b"; g.beginPath(); g.arc(X(x, y), Y(x, y), rs * 0.42, 0, 7); g.fill(); g.strokeStyle = "rgba(255,214,60,.9)"; g.lineWidth = Math.max(1, rs * 0.1); g.stroke(); g.globalAlpha = 1; } else if (pr && !discs) figure(X(x, y), Y(x, y), rs * 2.9, 0, "REF", "", 99, 0, 0, "ref"); else { const rx = rs * (pr ? .72 : .66), ry = pr ? rs * .5 : rx; g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(X(x, y) + rx * .15, Y(x, y) + ry * .3, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = classic ? "#ffd21f" : "#0b0f14"; g.beginPath(); g.ellipse(X(x, y), Y(x, y), rx, ry, 0, 0, 7); g.fill(); g.strokeStyle = classic ? "#08130c" : "#ffd21f"; g.lineWidth = Math.max(1, rs * .18); g.stroke(); } }
+    const [bx, by, bz] = classic ? cIdle(f, live, nowT) : f.b; let near = -1, nd = 1e9; f.pl.forEach((q, i) => { if (q[6]) return; const d = Math.hypot(q[0] - bx, q[1] - by); if (d < nd) { nd = d; near = i; } });
     const cid = live ? (m.owner ? m.owner.id : m.held ? m.held.id : -1) : (nd < 1.6 && bz < 1 ? near : -1), holder = cid >= 0 && f.pl[cid] && !f.pl[cid][6] ? cid : -1;   // live: only the man who really has it (no ring hopping to whoever the ball flies past)
     const order = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]).sort((a, b) => Y(f.pl[a][0], f.pl[a][1]) - Y(f.pl[b][0], f.pl[b][1]));
     const ballY = Y(bx, by); let ballDrawn = false; const tops = [];
-    const drawBall = () => { ballDrawn = true; const bs = S(bx, by), up = pr ? bz * sc * bs : bz * sc * .35, br = r * (.46 + bz * .035) * bs, gx0 = X(bx, by);
+    const drawBall = () => { ballDrawn = true; const bs = S(bx, by), up = pr ? bz * sc * bs : bz * sc * .35, br = classic ? Math.max(4.4, r * (.5 + bz * .035)) : r * (.46 + bz * .035) * bs, gx0 = X(bx, by);
       const sa = 0.34 / (1 + bz * 0.45), sr = br * (1.05 + Math.min(1.2, bz * 0.08));                       // the shadow stays on the grass, fades and spreads as the ball climbs
       g.fillStyle = "rgba(0,0,0," + sa.toFixed(3) + ")"; g.beginPath(); g.ellipse(gx0 + (pr ? 0 : bz * sc * .25), ballY + (pr ? br * 0.15 : bz * sc * .25), sr, sr * (pr ? 0.42 : 1), 0, 0, 7); g.fill();
       const cx = gx0, cy = ballY - up - (pr ? br * 0.9 : 0);
       if (!rm && live && VS.ff < 0.3 && VS.bt.length > 1) { g.lineCap = "round"; for (let k = 1; k < VS.bt.length; k++) { const p0 = VS.bt[k - 1], p1 = VS.bt[k], age = k / VS.bt.length;   // motion trail on hard shots and long balls
           g.strokeStyle = "rgba(255,255,255," + (0.42 * age).toFixed(3) + ")"; g.lineWidth = Math.max(1, br * 1.5 * age); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); } }
+      if (classic) { const sg = g.createRadialGradient(cx + br * 0.2, cy + br * 0.35, br * 0.5, cx + br * 0.2, cy + br * 0.35, br * 1.9); sg.addColorStop(0, "rgba(0,0,0,.5)"); sg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = sg; g.beginPath(); g.arc(cx + br * 0.2, cy + br * 0.35, br * 1.9, 0, 7); g.fill(); }   // Classic: a soft shadow all round, so the ball reads on any disc
       g.fillStyle = "#fbfbfb"; g.beginPath(); g.arc(cx, cy, br, 0, 7); g.fill();
       const ca = Math.cos(VS.bdir), sa2 = Math.sin(VS.bdir); g.fillStyle = "#2a2a2a";                         // panels roll with the ball: spin follows the distance travelled
       for (let k = 0; k < 3; k++) { const u = VS.bspin + k * 2.094, d = Math.cos(u), vis = Math.sin(u); if (vis < -0.2) continue; const lat = (k - 1) * 0.42, ox2 = ca * d * br * 0.55 - sa2 * lat * br, oy2 = sa2 * d * br * 0.55 + ca * lat * br;
         g.globalAlpha = Math.min(1, 0.4 + vis); g.beginPath(); g.arc(cx + ox2, cy + oy2, br * 0.24, 0, 7); g.fill(); } g.globalAlpha = 1;
       g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.arc(cx - br * 0.35, cy - br * 0.35, br * 0.28, 0, 7); g.fill();
-      g.lineWidth = 0.8; g.strokeStyle = "rgba(0,0,0,.5)"; g.beginPath(); g.arc(cx, cy, br, 0, 7); g.stroke(); };
+      g.lineWidth = classic ? 1.4 : 0.8; g.strokeStyle = classic ? "rgba(0,0,0,.82)" : "rgba(0,0,0,.5)"; g.beginPath(); g.arc(cx, cy, br, 0, 7); g.stroke(); };
     for (const i of order) { const q = f.pl[i], gy = Y(q[0], q[1]); if (!ballDrawn && gy > ballY && pr && !discs) drawBall(); /* discs: the ball is drawn on top so it is never hidden */ const rs = r * S(q[0], q[1]);
       if (pr && !discs) { figure(X(q[0], q[1]), gy, rs * 3.5, q[4], q[7], q[5], i, q[2], q[3], q[9], i === holder); if (q[8]) { g.fillStyle = "#ffd21f"; g.fillRect(X(q[0], q[1]) + rs * .9, gy - rs * 3.6, rs * .5, rs * .7); } tops[i] = gy - rs * 3.6; }
       else tops[i] = disc(q, i, rs, i === holder, nowT, dim); }
     if (!ballDrawn) drawBall();
-    if (live && sc > 3 && VS.ff < 0.5) { const nm = q => q[9] ? q[9].replace(/^\S+\s/, "") : q[7] + " " + q[5];
+    if (classic) clabels(f, holder, nowT, r, bx, by); else if (live && sc > 3 && VS.ff < 0.5) { const nm = q => q[9] ? q[9].replace(/^\S+\s/, "") : q[7] + " " + q[5];
       if (holder >= 0) { if (VS.lbId !== holder) { VS.lbId = holder; VS.lbS = nowT - (nowT - (VS.lbT || 0) < 700 ? 70 : 0); } VS.lbT = nowT; }   // one name on screen: the man on the ball; it fades in, and lingers briefly after he plays it
       const li = VS.lbId, la = li >= 0 && f.pl[li] && !f.pl[li][6] ? Math.min(1, (nowT - VS.lbS) / 140) * (holder >= 0 ? 1 : Math.max(0, 1 - (nowT - VS.lbT) / 650)) : 0;
       if (la > 0.02) { g.globalAlpha = rm ? 1 : la; tag(nm(f.pl[li]), X(f.pl[li][0], f.pl[li][1]), tops[li] - 4 / camZ, true); g.globalAlpha = 1; } else if (holder < 0) VS.lbId = -1; }
@@ -4107,6 +4223,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const raw = frameSnap(paused ? 1 : alpha), live = smoothFrame(raw, dt); fxScan(nowT); bcFrame(nowT, dt);
     if (!replay && (!REC.length || nowT - REC[REC.length - 1].t > 33)) { REC.push(BC.dive ? bcKeeper(live, nowT) : live); while (REC.length && nowT - REC[0].t > 7000) REC.shift(); }
     let f = duelPose(bcKeeper(converge(live, nowT), nowT), nowT), rp = null;
+    if (replay && classic) replay = null;   // Classic camera: no slow-motion replays, the action always runs at normal speed
     if (replay) { const F = replay.frames, t0r = F[0].t, span = F[F.length - 1].t - t0r, tt = t0r + (nowT - replay.t0) * replay.rate; let k = replay.k || 0; while (k + 1 < F.length && F[k + 1].t <= tt) k++; replay.k = k;   // played by recorded time, so a slow device replays at the same pace
       if (tt > t0r + span || !span) replay = null; else { f = F[k]; rp = (tt - t0r) / span; } }
     if (!rp) f.pl.forEach((q, i) => { phase[i] = (phase[i] || 0) + Math.hypot(q[2], q[3]) * dt * 2.2 * Math.min(4, speed); });
@@ -4132,24 +4249,24 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     { const zw = rm ? 6 : 2.8, ze = Math.exp(-zw * dt), xd = camZ - tz, tmp = (C.vz + zw * xd) * dt; C.vz = (C.vz - zw * tmp) * ze; camZ = tz + (xd + tmp) * ze; }
     camX = C.x; camY = C.y;
     g.save(); let ccx = W / 2, ccy = H / 2, cz = 1;
-    const zk = camZ * D.k, roll = zk > 1.2 ? D.roll : 0;   // zoom punch and dutch tilt on the strike (only when zoomed in, so no corner of the frame is ever empty)
+    const zk = classic ? 1 : camZ * D.k, roll = zk > 1.2 ? D.roll : 0;   // zoom punch and dutch tilt on the strike (only when zoomed in, so no corner of the frame is ever empty)
     if (zk > 1.01) { const vw = W / zk, vh = H / zk; ccx = Math.max(vw / 2, Math.min(W - vw / 2, camX)); ccy = Math.max(vh / 2, Math.min(H - vh / 2, camY + vh * 0.06)); cz = zk; g.translate(W / 2, H / 2); if (roll) g.rotate(roll); g.scale(zk, zk); g.translate(-ccx, -ccy); }
     drawPitch();
     if (!rp && m.kicks !== trailK) { trailK = m.kicks; trail.push({ x: m.ball.x, y: m.ball.y, t: nowT, team: m.lastTeam }); if (trail.length > 8) trail.shift(); }
     if (!rp && VS.ff < 0.5 && VS.kp && VS.kp.team >= 0 && !rm) { const k = VS.kp, fly = !m.owner && !m.held && m.phase === "play" && !(m.shot && m.shot.live); if (fly) k.e = nowT;   // one faint line for the pass on its way; it fades as soon as the ball is controlled
-      const al = 0.26 * Math.min(1, (nowT - k.t) / 120) * (fly ? 1 : Math.max(0, 1 - (nowT - (k.e || k.t)) / 320)), x0 = X(k.x, k.y), y0 = Y(k.x, k.y), x1 = X(f.b[0], f.b[1]), y1 = Y(f.b[0], f.b[1]);
+      const al = (classic ? 0.15 : 0.26) * Math.min(1, (nowT - k.t) / 120) * (fly ? 1 : Math.max(0, 1 - (nowT - (k.e || k.t)) / 320)), x0 = X(k.x, k.y), y0 = Y(k.x, k.y), x1 = X(f.b[0], f.b[1]), y1 = Y(f.b[0], f.b[1]);
       if (al > 0.01 && Math.hypot(x1 - x0, y1 - y0) > sc * 2.5) { g.lineCap = "round"; g.strokeStyle = "rgba(" + (k.team === 0 ? "244,247,255," : "255,200,185,") + al.toFixed(3) + ")"; g.lineWidth = Math.max(1, sc * 0.13); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); } }
     drawScene(f, !rp, nowT); if (!rp) drawFx(nowT, f); if (!rp) bcKeeperArms(); bcWorld(nowT, f);
     g.restore();
     { const bx = f.b[0], by = f.b[1], sx = (X(bx, by) - ccx) * cz + W / 2, sy = (Y(bx, by) - ccy) * cz + H / 2; occlude(nowT, sx, sy); }
-    if (VS.flash && !rm) { const a = (nowT - VS.flash) / 450; if (a > 1) VS.flash = 0; else { g.fillStyle = "rgba(255,255,255," + (0.22 * (1 - a) * (1 - a)).toFixed(3) + ")"; g.fillRect(0, 0, W, H); } }   // crowd flash: a quick burst of camera flashes
+    if (VS.flash && !rm && !classic) { const a = (nowT - VS.flash) / 450; if (a > 1) VS.flash = 0; else { g.fillStyle = "rgba(255,255,255," + (0.22 * (1 - a) * (1 - a)).toFixed(3) + ")"; g.fillRect(0, 0, W, H); } }   // crowd flash: a quick burst of camera flashes
     if (rp != null) { g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(0, 0, W, H); }
     drawCeleb(nowT, dt); bcOverlay(nowT, rp);
   }
   function drawCeleb(nowT, dt) {                    // GOOOL! banner and confetti in the scoring team's colours
     if (!celeb) return; const a = (nowT - celeb.t0) / celeb.dur; if (a > 1) { celeb = null; return; }
     const c1 = celeb.team ? col.away : col.home, c2 = celeb.team ? col["away-ring"] : col["home-ring"];
-    for (const p of confetti) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.r += p.vr * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-4, -2, 8, 4); g.restore(); }
+    if (!classic) for (const p of confetti) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.r += p.vr * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-4, -2, 8, 4); g.restore(); }
   }
   function celebrate(e) { const hold = speed <= 1 && bcCanHold();   // where the view can wait (highlights, or a solo match at normal speed) the celebration runs about 6.5 s and the view waits behind it, as it does for a replay; in a full live view it keeps the short timing so no live play is covered
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { if (hold) BC.rmHold = [performance.now() + 1500, performance.now() + 3500]; return; }   // reduced motion: the scorer card and a short hold only
@@ -4295,7 +4412,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const t = Math.floor(m.time), rs = m.restart ? m.restart.type : "", s = m.score[0] + "–" + m.score[1] + "|" + t + "|" + m.phase;
     if (s === lastHud) return; lastHud = s;
     for (const id of ["n0", "n1"]) { const el = document.getElementById(id), w = el.textContent.trim().split(/\s+/).filter(x => !/^(de|da|do|dos|das|fc|cf|sc|cd)$/i.test(x)); el.dataset.s = (w.length > 1 ? w[0][0] + w[w.length - 1].slice(0, 2) : (w[0] || "").slice(0, 3)).toUpperCase(); }
-    scEl.textContent = flip ? m.score[1] + "–" + m.score[0] : m.score[0] + "–" + m.score[1];
+    { const sv = flip ? m.score[1] + "–" + m.score[0] : m.score[0] + "–" + m.score[1]; if (scEl.textContent !== sv) { scEl.textContent = sv; if (classic && sv !== "0–0") { scEl.classList.remove("bump"); void scEl.offsetWidth; scEl.classList.add("bump"); } } }
     clk.textContent = m.phase === "full" ? "FT" : clock(m.time, m.half);
     if (sheet.classList.contains("on") && tab !== "corners" && tab !== "tactics") render();
   }
@@ -7771,6 +7888,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const ENG7 = Date.UTC(2026, 11, 10, 18, 0);   // engine 7 from 18:00 on 10 Dec: touchline shouts, one-tap tweaks, box runs and cut-backs, sprint fatigue, the assistant in the dugout
     const E7K = ["shout", "tweak", "boxruns", "eff"];   // engine-7-only keys: dropped for older matches so nothing old changes
     const ENG9 = Date.UTC(2026, 11, 7, 19, 30);
+    const ENG10 = Date.UTC(2026, 11, 9, 18, 0);
     const engOf = M => M.kickoff >= ENG9 ? 9 : M.kickoff >= ENG8 ? 8 : M.kickoff >= ENG7 ? 7 : M.kickoff >= ENG6 ? 6 : M.kickoff >= ENG5 ? 5 : M.kickoff >= ENG4 ? 4 : M.kickoff >= ENG3 ? 3 : M.kickoff >= ENG2 || (M.round < 0 && M.kickoff >= ENG2F) ? 2 : 1;   // engine 2 (Top Eleven-style team play) from 4 Dec; earlier matches replay on engine 1 so their results still verify
     const tacOf = (M, t) => (econ(M.kickoff - 2000).skills[t ? M.a : M.h] || {}).tactics || 0, allowed = (M, t, k) => E7K.includes(k) ? engOf(M) >= 7 : engOf(M) === 1 ? !NEWK.includes(k) && (!["press", "tempo", "width", "oop"].includes(k) || tacOf(M, t) >= (k === "oop" ? 2 : 1)) : k !== "oop" || tacOf(M, t) >= 2;
     const optsFor = M => { const Gw = world(), sq = t => (t ? M.a : M.h) < 0 ? FMCt.squad(t ? M.a : M.h) : squadOf(Gw, t ? M.a : M.h, planFor(M, t), M.kickoff - 2000); return { squads: [sq(0), sq(1)], home: 0, ai: [!M.sheets[0], !M.sheets[1]], weather: ["clear", "clear", "rain", "clear", "snow"][M.seed % 5], engine: engOf(M) }; };
@@ -8685,12 +8803,12 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
 
   // ---------- camera toggle ----------
   const camBtn = document.getElementById("cam");
-  const camLabel = () => { camBtn.textContent = !cam3d ? "2D" : follow ? "Follow" : "Wide"; camBtn.setAttribute("aria-pressed", String(cam3d)); camBtn.setAttribute("aria-label", "Camera: " + camBtn.textContent + ". Tap to change"); };
-  camBtn.onclick = () => { if (cam3d && follow) follow = false; else if (cam3d) cam3d = false; else { cam3d = true; follow = true; } try { localStorage.setItem("fm-cam", cam3d ? "3d" : "2d"); localStorage.setItem("fm-follow", follow ? "1" : "0"); } catch (e) {} camLabel(); camX = null; resize(); };
-  try { if (localStorage.getItem("fm-cam") === "2d") { cam3d = false; resize(); } } catch (e) {} camLabel();
+  const camLabel = () => { camBtn.textContent = classic ? "Classic" : !cam3d ? "2D" : follow ? "Follow" : "Wide"; camBtn.setAttribute("aria-pressed", String(cam3d)); camBtn.setAttribute("aria-label", "Camera: " + camBtn.textContent + ". Tap to change"); };
+  camBtn.onclick = () => { if (cam3d && follow) follow = false; else if (cam3d) cam3d = false; else if (!classic) classic = true; else { classic = false; cam3d = true; follow = true; } document.body.classList.toggle("classic", classic); try { localStorage.setItem("fm-cam", cam3d ? "3d" : classic ? "classic" : "2d"); localStorage.setItem("fm-follow", follow ? "1" : "0"); } catch (e) {} camLabel(); camX = null; resize(); };
+  try { const cm = localStorage.getItem("fm-cam"); if (cm === "2d" || cm === "classic") { cam3d = false; classic = cm === "classic"; document.body.classList.toggle("classic", classic); resize(); } } catch (e) {} camLabel();
   function setLook(home, away, weatherName, homeShort, stadiumLevel) {   // homeShort picks the Blender stadium of the home club      // kit colours for both teams, crowd colours and weather, before a match
     const r = document.documentElement.style; r.setProperty("--home", home.a); r.setProperty("--home-ring", home.b); r.setProperty("--away", away.a); r.setProperty("--away-ring", away.b);
-    col.home = home.a; col["home-ring"] = home.b; col.away = away.a; col["away-ring"] = away.b; crowdCols = [home.a, home.b]; awayCrowd = [away.a]; wx = weatherName || "clear"; flakes = []; bg = null;
+    col.home = home.a; col["home-ring"] = home.b; col.away = away.a; col["away-ring"] = away.b; crowdCols = [home.a, home.b]; awayCrowd = [away.a]; wx = weatherName || "clear"; flakes = []; bg = null; wxChip();
     if (homeShort) loadStadium(homeShort, stadiumLevel || 2);
   }
 
@@ -8859,6 +8977,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       g.font = "800 " + (W < 600 ? 12 : 14) + "px Barlow, system-ui"; const tw = g.measureText(lab).width; g.fillStyle = "rgba(8,12,18,.78)"; g.beginPath(); g.roundRect(x0, y0 - 18, tw + 54, 26, 6); g.fill();
       g.fillStyle = "#e5484d"; g.beginPath(); g.arc(x0 + 13, y0 - 5, 4.5, 0, 7); g.fill(); g.fillStyle = "#fff"; g.fillText(lab, x0 + 24, y0); g.fillStyle = "rgba(255,255,255,.6)"; g.fillText("½×", x0 + tw + 30, y0);
       g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(0, H - bh, W, 3); g.fillStyle = "#fff"; g.fillRect(0, H - bh, W * rp, 3); }
+    { const cs = classic && BC.skip && !rp && m.phase !== "full"; if (cs !== BC.cs) { BC.cs = cs; document.body.classList.toggle("cskip", cs); } if (classic) { if (nowT - (BC.cmT || 0) > 600) { BC.cmT = nowT; cMeasure(); } BC.ffOn = BC.skip && !rp; BC.wipe = 0; BC.ffa = 0; return; } }   // Classic camera: quiet play shows as a slim strip under the score bar (no wipe, no dial on the pitch)
     const ffOn = BC.skip && !rp; if (ffOn !== BC.ffOn) { BC.ffOn = ffOn; BC.wipe = nowT; }
     if (!rm && BC.wipe && nowT - BC.wipe < 480) { const a = (nowT - BC.wipe) / 480, e = 1 - (1 - a) ** 3, bw = W * 0.42, x = -bw - H * 0.4 + e * (W + bw * 2 + H * 0.4);
       g.fillStyle = "rgba(9,14,22,.62)"; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + bw, 0); g.lineTo(x + bw - H * 0.4, H); g.lineTo(x - H * 0.4, H); g.closePath(); g.fill();
