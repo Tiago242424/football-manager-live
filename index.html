@@ -711,7 +711,16 @@
   body.classic #h2, body.classic .gcard, body.classic .idlec { display: none !important; }
   body.classic .score, body.classic .bcbar { margin-top: env(safe-area-inset-top, 0px); }
   body.classic .dock { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
-  body.classic .comm { left: calc(12px + env(safe-area-inset-left, 0px)) !important; right: auto !important; top: auto !important; bottom: var(--cl-lb, 84px) !important; transform: none !important; width: min(46vw, 540px); max-width: none !important; height: var(--cl-lh, 40px); box-sizing: border-box; padding: 3px 10px !important; overflow: hidden; font: 600 12.5px/1.3 Barlow, system-ui !important; border-left-width: 6px !important; background: #e8eeeb !important; z-index: 5; text-wrap: auto; }
+  body.classic .comm { left: calc(12px + env(safe-area-inset-left, 0px)) !important; right: auto !important; top: auto !important; bottom: var(--cl-lb, 84px) !important; transform: none !important; width: min(46vw, 540px); max-width: none !important; height: var(--cl-lh, 40px); box-sizing: border-box; padding: 3px 10px !important; overflow: hidden; font: 500 12.5px/1.3 Barlow, system-ui !important; border: 0 !important; border-left: 3px solid rgba(255,255,255,.3) !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #141b17 !important; color: #dfe7e1 !important; z-index: 5; text-wrap: auto; }
+  body.classic .comm.big { color: #fff !important; font-weight: 700 !important; } body.classic .comm small { opacity: .7; color: inherit; }
+  /* 2D classic: on-demand view options (mini stats, names) and the one-time camera hint */
+  .cview { display: none; position: fixed; z-index: 9; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(var(--cl-pt, 90px) + 8px); width: 196px; box-sizing: border-box; padding: 8px 10px 10px; border-radius: 8px; background: rgba(10,15,13,.93); box-shadow: 0 8px 24px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.16); color: #fff; font: 600 12px/1 Barlow, system-ui; font-variant-numeric: tabular-nums; }
+  body.classic.inmatch .cview.on { display: block; }
+  .cview header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font: 800 9.5px/1 Barlow, system-ui; letter-spacing: .12em; opacity: .9; } .cview header i { display: block; width: 26px; height: 5px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+  .cview .r { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-top: 1px solid rgba(255,255,255,.09); } .cview .r span { font-weight: 500; opacity: .75; } .cview .r b { min-width: 34px; } .cview .r b:last-child { text-align: right; }
+  .cview button { display: block; width: 100%; margin-top: 8px; min-height: 34px; border: 0; border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; font: 700 12px/1 Barlow, system-ui; cursor: pointer; } .cview button[aria-pressed=true] { background: #e9efe9; color: #0b120e; }
+  .camhint { display: none; position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(152px + env(safe-area-inset-bottom, 0px)); padding: 8px 14px; border-radius: 999px; background: #0b1622; color: #fff; font: 600 12.5px/1.2 Barlow, system-ui; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.18); cursor: pointer; }
+  body.inmatch .camhint.on { display: block; } @media (max-width: 899px) { .camhint { bottom: calc(206px + env(safe-area-inset-bottom, 0px)); } }
   body.classic .comm.c2 { z-index: 6; } body.classic .comm small { display: inline; margin-right: 6px; }
   body.classic.cl-rot .comm { left: calc(10px + env(safe-area-inset-left, 0px)) !important; width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
   body.classic .bcflash { top: calc(10px + env(safe-area-inset-top, 0px)); } body.classic .bcflash i { width: 5px; } body.classic .bcflash b { padding: 8px 12px; background: #080c12; font: italic 900 15px/1 Barlow, system-ui; white-space: nowrap; }
@@ -727,7 +736,7 @@
   body.classic.cl-rot.online.reel .reelbar { bottom: auto; top: calc(var(--cl-st, 61px) - 1px); left: 50%; right: auto; transform: translateX(-50%); width: calc(100% - 20px); height: 24px; justify-content: center; } body.classic.cl-rot .reelbar p { display: none; } body.classic.cl-rot .reelbar .rc { background: #0a101c; }
   body.classic .qtac { left: calc(10px + env(safe-area-inset-left, 0px)) !important; bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; transform: none !important; } body.classic .qtac button { padding: 0 9px; font-size: 12.5px; }
   body.classic .qtac { padding: 3px; } body.classic .qtac button { min-height: 38px; padding: 0 5px !important; font-size: 12px !important; }
-  body.classic.cl-wide .comm { bottom: auto !important; top: calc(10px + env(safe-area-inset-top, 0px)) !important; left: auto !important; right: calc(14px + env(safe-area-inset-right, 0px)) !important; width: min(380px, calc(50vw - 270px)); height: 48px; }
+  body.classic.cl-wide .comm { width: min(56vw, 760px); white-space: nowrap; text-overflow: ellipsis; line-height: 22px !important; }   /* wide desktop: the ticker is one line under the pitch */
   body.classic.cl-wide .bcbar { left: calc(var(--cl-sr, 360px) + 12px); transform: none; }   /* wide desktop, one top row: score bar, xG (or the highlight chips), a caption slot, commentary */
   body.classic.cl-wide.online.reel .reelbar { justify-content: flex-start; bottom: auto; top: calc(9px + env(safe-area-inset-top, 0px)); left: calc(var(--cl-sr, 360px) + 12px); right: calc(26px + min(380px, 50vw - 270px)); transform: none; width: auto; height: 34px; box-sizing: border-box; padding: 0 6px; border-radius: 8px; background: #0a101c; }
   body.classic.cl-wide .bcflash, body.classic.cl-wide .duelcap { left: auto; right: calc(26px + min(380px, 50vw - 270px)); top: calc(11px + env(safe-area-inset-top, 0px)); transform: translate(0, 5px); max-width: 300px; } body.classic.cl-wide .bcflash.on, body.classic.cl-wide .duelcap.on { transform: none; }
@@ -1053,7 +1062,7 @@
 <div class="qtac glass" id="qtac" role="group" aria-label="Team mentality"><button data-m="-1">Defend</button><button data-m="0" class="on">Balanced</button><button data-m="1">Attack</button></div>
 <aside class="live glass" id="live" aria-label="Live match centre"><header><b>MATCH CENTRE</b><button id="livex" aria-label="Hide the match centre">–</button></header><div id="livebody"></div></aside>
 <div class="talk" id="talk" role="dialog" aria-modal="true" aria-label="Team talk"></div>
-<div class="intro" id="intro" aria-live="polite"></div><div class="reelbar" id="reelbar" aria-live="off"></div><div class="idlec glass" id="idlec" aria-live="off"></div><div class="cstrip" id="cstrip" aria-hidden="true"><span>Quiet play · skipping ahead</span><i></i></div><div class="wxchip" id="wxchip" aria-hidden="true"></div>
+<div class="intro" id="intro" aria-live="polite"></div><div class="reelbar" id="reelbar" aria-live="off"></div><div class="idlec glass" id="idlec" aria-live="off"></div><div class="cstrip" id="cstrip" aria-hidden="true"><span>Quiet play · skipping ahead</span><i></i></div><div class="wxchip" id="wxchip" aria-hidden="true"></div><div class="cview" id="cview" role="dialog" aria-label="View options"></div><div class="camhint" id="camhint" role="status">New: 2D classic view — tap the camera button</div>
 <div class="bcbar" id="bcbar" aria-hidden="true"><b id="bcx0">0.00</b><span class="bp"><i id="bcp0"></i><i id="bcp1"></i></span><b id="bcx1">0.00</b><em>xG</em></div><div class="bcflash" id="bcflash" aria-live="polite"></div><div class="bcadd" id="bcadd" aria-live="polite"></div><div class="bcgoal" id="bcgoal" aria-live="polite"></div><div class="bcft" id="bcft" aria-live="polite"></div>
 <div class="comm glass" id="comm" aria-live="off"></div><div class="comm glass c2" id="comm2" aria-live="off"></div>
 <div class="h2" id="h2"><div class="h2g" id="h2g"><span id="h2gt"></span><b>GOOOL</b><small id="h2gs"></small></div>
@@ -3783,7 +3792,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const NAMES = ["Vale Azul", "Serra Coral"];
 
   let W = 0, H = 0, rot = false, sc = 1, ox = 0, oy = 0;
-  let cam3d = true, classic = false, kitCols = null, crowdCols = ["#1f5fbf", "#f4f7ff"], awayCrowd = ["#e8735a", "#3a1410"], wx = "clear", bg = null, flakes = [];
+  let cam3d = true, classic = false, cNames = false, cRO = 3.4, kitCols = null, crowdCols = ["#1f5fbf", "#f4f7ff"], awayCrowd = ["#e8735a", "#3a1410"], wx = "clear", bg = null, flakes = [];
   let pr = null;                                   // projection parameters
   // ---------- Blender-rendered stadium backdrops: the pitch is drawn into the photo through its ground-plane homography ----------
   let stadium = { short: "", side: null, goal: null }, hg = null;
@@ -3870,6 +3879,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const dpr = Math.min(devicePixelRatio || 1, 2.5), c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
     const real = g; const k = c.getContext("2d"); k.setTransform(dpr, 0, 0, dpr, 0, 0); g = k;
     const snowy = wx === "snow", wet = wx === "rain";
+    if (classic && !hg && !pr) { cPitch(snowy, wet); g = real; bg = { c, w: W, h: H }; g.drawImage(c, 0, 0, W, H); return; }
     g.fillStyle = hg ? "#03060d" : pr ? (matchMedia("(prefers-color-scheme: dark)").matches ? "#0a120d" : "#26302b") : classic ? "#123f24" : col.bg; g.fillRect(0, 0, W, H);
     if (hg) { g.drawImage(hg.img, hg.ox, hg.oy, hg.w * hg.s0, hg.h * hg.s0);
       if (celeb && hg.top > 20) { const a = (performance.now() - celeb.t0) / celeb.dur, amp = (celeb.team === 0 ? 7 : 2.5) * Math.max(0, 1 - a * 0.6) * hg.s0, tt = performance.now() / 1000, sw = 14;   // the crowd jumps: the stands are redrawn in narrow strips that bounce out of step with each other
@@ -4075,6 +4085,71 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (rx > 4) { const lum = lumOf(fill), fs = Math.max(7, rs * 1.12); g.font = "800 " + fs.toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = lum > 150 ? "#0b0f14" : "#fff"; g.fillText(q[5], px + ox, cy + ry * 0.06); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
     if (q[8]) { g.fillStyle = "#ffd21f"; g.fillRect(px + rx * 0.85, cy - ry * 2.1, rs * 0.45, rs * 0.62); }
     g.globalAlpha = 1; return cy - ry; }
+  function cPitch(snowy, wet) {                     // 2D classic pitch, drawn once into the cached background: dark surround, low boards, run-off, mown grass with a light texture, full markings, nets behind the goal lines
+    const w = PITCH.w, h = PITCH.h, cc = h / 2, RO = cRO, BD = 0.9, pt = (x, y) => [X(x, y), Y(x, y)], poly = ps => { g.beginPath(); ps.forEach((p, i) => { const q = pt(p[0], p[1]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); };
+    let sd = 41; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = "#141b17"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(0,0,0,.35)"; quad(-RO - BD - 0.5, -RO - BD - 0.5, w + RO + BD + 0.5, h + RO + BD + 0.5);
+    { const cols = ["#22303d", "#2b3b4a", "#1b2630", "#34424d", "#283440"], seg = 7.5;                           // low boards all round: muted panels with a pale lettering bar (no words, no marks)
+      const strip = (x0, y0, x1, y1, along) => { const len = along ? x1 - x0 : y1 - y0, n = Math.max(1, Math.round(len / seg)); for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, c = cols[Math.floor(rr() * cols.length)]; g.fillStyle = c;
+          const ax0 = along ? x0 + len * a : x0, ax1 = along ? x0 + len * b : x1, ay0 = along ? y0 : y0 + len * a, ay1 = along ? y1 : y0 + len * b; quad(ax0, ay0, ax1 + 0.03, ay1 + 0.03);
+          g.fillStyle = "rgba(226,234,228," + (0.16 + rr() * 0.2).toFixed(2) + ")"; const k = 0.22 + rr() * 0.2; if (along) quad(ax0 + (ax1 - ax0) * k, ay0 + BD * 0.36, ax1 - (ax1 - ax0) * k, ay1 - BD * 0.36); else quad(ax0 + BD * 0.36, ay0 + (ay1 - ay0) * k, ax1 - BD * 0.36, ay1 - (ay1 - ay0) * k); } };
+      strip(-RO - BD, -RO - BD, w + RO + BD, -RO, true); strip(-RO - BD, h + RO, w + RO + BD, h + RO + BD, true); strip(-RO - BD, -RO, -RO, h + RO, false); strip(w + RO, -RO, w + RO + BD, h + RO, false); }
+    g.fillStyle = "#3a6a3d"; quad(-RO, -RO, w + RO, h + RO);                                                      // run-off
+    g.fillStyle = "rgba(0,0,0,.16)"; quad(-RO, -RO, w + RO, -RO + 0.45); quad(-RO, -RO, -RO + 0.45, h + RO);      // the boards' short shadow
+    const bands = 18, bw = w / bands; for (let i = 0; i < bands; i++) { g.fillStyle = i % 2 ? "#4d8a4c" : "#447f45"; quad(i * bw, 0, (i + 1) * bw + 0.05, h); }   // mowing stripes along the length
+    g.fillStyle = "rgba(255,255,255,.028)"; for (let i = 0; i < 8; i += 2) quad(0, i * h / 8, w, (i + 1) * h / 8);   // a faint cross cut
+    for (let i = 0; i < 3400; i++) { const x = -RO + rr() * (w + RO * 2), y = -RO + rr() * (h + RO * 2), l = rr() > 0.5; g.fillStyle = l ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.06)"; g.fillRect(X(x, y), Y(x, y), 1 + rr() * 1.6, 1 + rr() * 1.6); }   // texture
+    { const tw = sc * 16; for (const s of [0, 1]) { const gr = g.createRadialGradient(X(s ? w : 0, cc), Y(s ? w : 0, cc), 0, X(s ? w : 0, cc), Y(s ? w : 0, cc), tw); gr.addColorStop(0, "rgba(120,100,60,.10)"); gr.addColorStop(1, "rgba(120,100,60,0)"); g.fillStyle = gr; quad(s ? w - 16 : 0, cc - 16, s ? w : 16, cc + 16); } }   // a little wear in the goalmouths
+    if (snowy || wet) { g.fillStyle = snowy ? "rgba(236,242,255,.22)" : "rgba(8,22,40,.14)"; quad(-RO, -RO, w + RO, h + RO); }
+    { const cx = X(w / 2, cc), cy = Y(w / 2, cc), vg = g.createRadialGradient(cx, cy, sc * 30, cx, cy, sc * 72); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.24)"); g.fillStyle = vg; quad(-RO, -RO, w + RO, h + RO); }   // soft vignette
+    for (const s of [0, 1]) { const d = s ? 1 : -1, gx = s ? w : 0, dp = 2.2, y0 = cc - PITCH.goal / 2, y1 = cc + PITCH.goal / 2, net = [[gx, y0], [gx + d * dp, y0 + 0.35], [gx + d * dp, y1 - 0.35], [gx, y1]];   // nets behind the line: ground shadow, mesh, back bar
+      g.fillStyle = "rgba(0,0,0,.26)"; poly(net.map(p => [p[0] + 0.45, p[1] + 0.5])); g.fill(); g.fillStyle = "rgba(232,238,234,.2)"; poly(net); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = Math.max(0.6, sc * 0.045); g.lineCap = "butt";
+      for (let k = 1; k * 0.55 < dp; k++) { const u = k * 0.55, e = 0.35 * u / dp; line(gx + d * u, y0 + e, gx + d * u, y1 - e); }
+      for (let k = 1; k * 0.61 < PITCH.goal; k++) { const v = y0 + k * 0.61, e = (v - cc) / (PITCH.goal / 2) * 0.35; line(gx, v, gx + d * dp, v - e); }
+      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = Math.max(1, sc * 0.1); poly(net); g.stroke(); }
+    g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = Math.max(1.2, sc * 0.17); g.lineCap = "round"; g.lineJoin = "round";
+    rect(0, 0, w, h); line(w / 2, 0, w / 2, h); arc(w / 2, cc, 9.15, 0, Math.PI * 2);
+    arc(0, 0, 1, 0, Math.PI / 2); arc(w, 0, 1, Math.PI / 2, Math.PI); arc(w, h, 1, Math.PI, Math.PI * 1.5); arc(0, h, 1, Math.PI * 1.5, Math.PI * 2);
+    g.fillStyle = "rgba(255,255,255,.92)"; const spot = (x, y, k) => { g.beginPath(); g.arc(X(x, y), Y(x, y), Math.max(1.3, sc * k), 0, 7); g.fill(); }; spot(w / 2, cc, 0.28);
+    for (const s of [0, 1]) { const d = s ? -1 : 1, gx = s ? w : 0, a = Math.acos(5.5 / 9.15);
+      rect(s ? w - 16.5 : 0, cc - 20.16, 16.5, 40.32); rect(s ? w - 5.5 : 0, cc - 9.16, 5.5, 18.32); arc(gx + d * 11, cc, 9.15, s ? Math.PI - a : -a, s ? Math.PI + a : a); spot(gx + d * 11, cc, 0.22);
+      g.save(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(2, sc * 0.3); g.lineCap = "butt"; line(gx, cc - PITCH.goal / 2, gx, cc + PITCH.goal / 2); g.restore(); spot(gx, cc - PITCH.goal / 2, 0.24); spot(gx, cc + PITCH.goal / 2, 0.24); }
+    g.save(); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = Math.max(1, sc * 0.1); g.setLineDash([sc * 0.7, sc * 0.6]); g.lineCap = "butt";   // technical areas and dugouts on the far touchline
+    for (const d of [-1, 1]) { const x0 = w / 2 + d * 5, x1 = w / 2 + d * 16, ya = -1, yb = -RO + 0.25; g.beginPath(); g.moveTo(X(x0, yb), Y(x0, yb)); g.lineTo(X(x0, ya), Y(x0, ya)); g.lineTo(X(x1, ya), Y(x1, ya)); g.lineTo(X(x1, yb), Y(x1, yb)); g.stroke(); }
+    g.restore(); for (const d of [-1, 1]) { g.fillStyle = "rgba(0,0,0,.25)"; quad(w / 2 + d * 6.5 + 0.2, -RO + 0.3, w / 2 + d * 14.5 + 0.2, -RO + 1.3); g.fillStyle = "#26323c"; quad(w / 2 + d * 6.5, -RO + 0.1, w / 2 + d * 14.5, -RO + 1.05); g.fillStyle = "rgba(255,255,255,.16)"; quad(w / 2 + d * 6.5, -RO + 0.82, w / 2 + d * 14.5, -RO + 1.05); }
+    g.strokeStyle = "rgba(255,255,255,.14)"; g.lineWidth = 1; rect(-RO, -RO, w + RO * 2, h + RO * 2); }
+  function cOfficials(f, rx0, ry0, rs, nowT) {     // 2D classic: the referee, and two assistants worked out here (not in the engine state): each patrols one half of a touchline, level with the second-last defender or the ball, whichever is nearer the goal line; the flag goes up on an offside
+    const w = PITCH.w, h = PITCH.h, dot = (x, y, k) => { const sx = X(x, y), sy = Y(x, y); g.fillStyle = "rgba(0,0,0,.26)"; g.beginPath(); g.arc(sx + rs * 0.14, sy + rs * 0.2, rs * k, 0, 7); g.fill(); g.fillStyle = "#14191d"; g.beginPath(); g.arc(sx, sy, rs * k, 0, 7); g.fill(); g.strokeStyle = "#f2d23c"; g.lineWidth = Math.max(1, rs * 0.14); g.stroke(); return [sx, sy]; };
+    dot(rx0, ry0, 0.6);
+    const A = VS.ar || (VS.ar = [null, null]), dt = Math.max(0, Math.min(0.1, (nowT - (VS.arT || nowT)) / 1000)); VS.arT = nowT;
+    let s0 = 0, n0 = 0, s1 = 0, n1 = 0; for (const q of f.pl) { if (q[6]) continue; if (q[4]) { s1 += q[0]; n1++; } else { s0 += q[0]; n0++; } } const left = (n0 ? s0 / n0 : 0) <= (n1 ? s1 / n1 : w) ? 0 : 1;   // the team defending the left goal
+    const off = VS.fx.find(x => x.k === "off" && nowT - x.t0 < 1800);
+    for (let k = 0; k < 2; k++) { const t = k ? 1 - left : left, ds = []; for (const q of f.pl) if (!q[6] && (q[4] ? 1 : 0) === t) ds.push(k ? w - q[0] : q[0]); ds.sort((a, b) => a - b);
+      const up = !!off && (off.x > w / 2) === (k === 1); let d = Math.min(ds.length > 1 ? ds[1] : w / 2, k ? w - f.b[0] : f.b[0]); if (up) d = k ? w - off.x : off.x; d = Math.max(0, Math.min(w / 2, d));
+      const tx = k ? w - d : d, a = A[k]; A[k] = a == null || rm || Math.abs(tx - a) > 26 ? tx : a + Math.max(-8 * dt, Math.min(8 * dt, (tx - a) * Math.min(1, dt * 7)));
+      const y = k ? h + 1.4 : -1.4, [sx, sy] = dot(A[k], y, 0.56), ux = X(A[k], y + (k ? -1 : 1)) - sx, uy = Y(A[k], y + (k ? -1 : 1)) - sy, n = Math.hypot(ux, uy) || 1, dx = (up ? 1 : -1) * ux / n, dy = (up ? 1 : -1) * uy / n;
+      const ra = up ? (rm ? 1 : Math.min(1, (nowT - off.t0) / 160)) : 0, L = rs * (0.95 + 1.1 * ra), fw = rs * (0.5 + 0.55 * ra), tx2 = sx + dx * (rs * 0.56 + L), ty2 = sy + dy * (rs * 0.56 + L), qx = -dy, qy = dx;
+      g.strokeStyle = "#e9ece9"; g.lineWidth = Math.max(1, rs * 0.12); g.lineCap = "round"; g.beginPath(); g.moveTo(sx + dx * rs * 0.56, sy + dy * rs * 0.56); g.lineTo(tx2, ty2); g.stroke();
+      g.fillStyle = up ? "#ffd21f" : "#d9b91c"; g.beginPath(); g.moveTo(tx2, ty2); g.lineTo(tx2 + qx * fw, ty2 + qy * fw); g.lineTo(tx2 + qx * fw - dx * fw * 0.8, ty2 + qy * fw - dy * fw * 0.8); g.lineTo(tx2 - dx * fw * 0.8, ty2 - dy * fw * 0.8); g.closePath(); g.fill();
+      g.fillStyle = "#d8362b"; g.beginPath(); g.moveTo(tx2, ty2); g.lineTo(tx2 + qx * fw, ty2 + qy * fw); g.lineTo(tx2 + qx * fw - dx * fw * 0.8, ty2 + qy * fw - dy * fw * 0.8); g.closePath(); g.fill(); g.strokeStyle = "rgba(0,0,0,.6)"; g.lineWidth = 0.8; g.beginPath(); g.moveTo(tx2, ty2); g.lineTo(tx2 + qx * fw, ty2 + qy * fw); g.lineTo(tx2 + qx * fw - dx * fw * 0.8, ty2 + qy * fw - dy * fw * 0.8); g.lineTo(tx2 - dx * fw * 0.8, ty2 - dy * fw * 0.8); g.closePath(); g.stroke(); } }
+  function cBall(bx, by, bz, r) {                   // 2D classic: a small white ball with a dark outline; its shadow stays on the grass and parts from it as it climbs, and the ball grows a little with height
+    const z = Math.max(0, bz), gx = X(bx, by), gy = Y(bx, by), b0 = Math.max(3, r * 0.4), br = b0 * (1 + Math.min(0.75, z * 0.085)), up = z * sc * 0.35, cy = gy - up;
+    g.fillStyle = "rgba(0,0,0," + (0.44 / (1 + z * 0.2)).toFixed(3) + ")"; g.beginPath(); g.ellipse(gx + b0 * 0.22 + up * 0.55, gy + b0 * 0.3 + up * 0.22, b0 * (1 + Math.min(0.8, z * 0.06)), b0 * (0.9 + Math.min(0.6, z * 0.045)), 0, 0, 7); g.fill();
+    if (!rm && VS.ff < 0.3 && VS.bt.length > 1) { g.lineCap = "round"; for (let k = 1; k < VS.bt.length; k++) { const p0 = VS.bt[k - 1], p1 = VS.bt[k], age = k / VS.bt.length; g.strokeStyle = "rgba(255,255,255," + (0.3 * age).toFixed(3) + ")"; g.lineWidth = Math.max(1, br * 1.2 * age); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); } }
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(gx, cy, br, 0, 7); g.fill(); g.lineWidth = Math.max(1.1, br * 0.24); g.strokeStyle = "#0b120e"; g.stroke(); }
+  function cTime() {                                // 2D classic: a slim match-time bar above the pitch, with a half-time tick
+    if (!m) return; const mg = cRO + 1.3, len = (rot ? PITCH.h : PITCH.w) + mg * 2, x0 = ox - mg * sc, y0 = oy - mg * sc - 7, wd = len * sc, k = m.phase === "full" ? 1 : Math.max(0, Math.min(1, m.time / 5400));
+    g.fillStyle = "rgba(255,255,255,.13)"; g.fillRect(x0, y0, wd, 3); g.fillStyle = "#cfdad3"; g.fillRect(x0, y0, wd * k, 3); g.fillStyle = "#141b17"; g.fillRect(x0 + wd / 2 - 1, y0 - 1, 2, 5); }
+  function cView(on) {                              // 2D classic, on demand (the Panels button): possession and shots, and the Names switch
+    const el = document.getElementById("cview"); if (on == null) on = !el.classList.contains("on"); el.classList.toggle("on", !!on); clearInterval(cView.iv); if (!on) return;
+    if (!el.firstChild) { el.innerHTML = '<header><i></i><span>MATCH STATS</span><i></i></header><div class="r"><b></b><span>Possession</span><b></b></div><div class="r"><b></b><span>Shots</span><b></b></div><div class="r"><b></b><span>On target</span><b></b></div><button type="button" id="cvn"></button>';
+      el.querySelector("#cvn").onclick = () => { cNames = !cNames; try { localStorage.setItem("fm-names", cNames ? "1" : "0"); } catch (e) {} fill(); }; }
+    const fill = () => { if (!m) return; const s = m.stats, b = el.querySelectorAll(".r b"), bars = el.querySelectorAll("header i"), K = ckit(), tot = s.poss[0] + s.poss[1] || 1, fl = typeof flip !== "undefined" && flip ? 1 : 0, pc = Math.round(100 * s.poss[fl] / tot), v = [pc + "%", (100 - pc) + "%", s.shots[fl], s.shots[1 - fl], s.onTarget[fl], s.onTarget[1 - fl]];   // same left-right order as the scoreboard
+      v.forEach((x, i) => { if (b[i].textContent !== String(x)) b[i].textContent = x; }); bars[0].style.background = K.f[fl]; bars[1].style.background = K.f[1 - fl]; const nb = el.querySelector("#cvn"); nb.textContent = cNames ? "Names: all players" : "Names: on the ball"; nb.setAttribute("aria-pressed", String(cNames)); };
+    fill(); cView.iv = setInterval(fill, 500); }
+  try { cNames = localStorage.getItem("fm-names") === "1"; } catch (e) {}
   function ckit() {                                 // Classic camera: disc colours with a clear difference between the teams (the away side takes its second colour when the kits are close)
     const key = col.home + col.away + col["home-ring"] + col["away-ring"]; if (VS.ck && VS.ck.key === key) return VS.ck;
     const rgb = h => { const c = String(h || "").replace("#", ""); return c.length === 6 ? [0, 2, 4].map(n => parseInt(c.slice(n, n + 2), 16)) : [128, 128, 128]; }, far = (p, q) => { const u = rgb(p), v = rgb(q); return Math.hypot((u[0] - v[0]) * 0.55, (u[1] - v[1]) * 0.8, (u[2] - v[2]) * 0.45); };
@@ -4082,20 +4157,26 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (far(hf, af) < 70) { if (far(hf, ar) >= 70) { af = col["away-ring"]; ar = col.away; } else { af = lumOf(hf) > 140 ? "#16202e" : "#f4f6fa"; ar = col.away; } }
     const rim = (f, r) => far(f, r) > 60 && far(r, "#2c8f47") > 50 ? r : lumOf(f) > 170 ? "#10202e" : "#ffffff";
     return VS.ck = { key, f: [hf, af], r: [rim(hf, hr), rim(af, ar)] }; }
-  function cdisc(q, i, rs, nowT, dim) {            // Classic camera: one flat disc with the shirt number inside (the name sits beside it)
-    const gk = q[7] === "GK", K = ckit(), fill = gk ? (q[4] ? "#ff3d8b" : "#35c8f0") : K.f[q[4] ? 1 : 0], rim = gk ? "#ffffff" : K.r[q[4] ? 1 : 0]; let px = X(q[0], q[1]); const py = Y(q[0], q[1]);
+  function cdisc(q, i, rs, nowT, dim) {            // 2D classic: a small solid disc in the team colour, thin dark outline, shirt number, a short tick the way he faces and a tiny ground shadow
+    const gk = q[7] === "GK", K = ckit(), fill = gk ? (q[4] ? "#ff3d8b" : "#35c8f0") : K.f[q[4] ? 1 : 0]; let px = X(q[0], q[1]); const py = Y(q[0], q[1]);
     const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650); px += sv.side * rs * 0.6 * Math.sin(Math.PI * Math.min(1, a * 1.4)); }
-    const h = rs * 1.3; g.drawImage(SPR.gloss(fill, rim), px - h, py - h, h * 2, h * 2);
-    if (q[5] !== "" && q[5] != null) { g.font = "800 " + Math.max(8, rs * (String(q[5]).length > 1 ? 0.92 : 1.05)).toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = lumOf(fill) > 150 ? "#0b0f14" : "#fff"; g.fillText(q[5], px, py + rs * 0.07); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
-    if (q[8]) { g.fillStyle = "#ffd21f"; g.fillRect(px + rs * 0.8, py - rs * 1.5, rs * 0.42, rs * 0.6); }
+    if (Math.hypot(q[2], q[3]) > 0.6) { const th = scrDir(q[0], q[1], q[2], q[3]), old = VS.face[i]; VS.face[i] = old == null || rm ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
+    const fa = VS.face[i];
+    g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.arc(px + rs * 0.16, py + rs * 0.24, rs * 1.03, 0, 7); g.fill();
+    if (fa != null) { const ca = Math.cos(fa), sa = Math.sin(fa); g.lineCap = "round"; g.strokeStyle = "#0b120e"; g.lineWidth = Math.max(2.6, rs * 0.36); g.beginPath(); g.moveTo(px + ca * rs * 0.8, py + sa * rs * 0.8); g.lineTo(px + ca * rs * 1.5, py + sa * rs * 1.5); g.stroke();
+      g.strokeStyle = "#f4f7f5"; g.lineWidth = Math.max(1.1, rs * 0.15); g.beginPath(); g.moveTo(px + ca * rs, py + sa * rs); g.lineTo(px + ca * rs * 1.47, py + sa * rs * 1.47); g.stroke(); }
+    g.fillStyle = fill; g.beginPath(); g.arc(px, py, rs, 0, 7); g.fill(); g.strokeStyle = "#0b120e"; g.lineWidth = Math.max(1.1, rs * 0.14); g.stroke();
+    if (gk) { g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = Math.max(0.8, rs * 0.09); g.beginPath(); g.arc(px, py, rs * 0.78, 0, 7); g.stroke(); }
+    if (q[5] !== "" && q[5] != null) { g.font = "700 " + Math.max(7.5, rs * (String(q[5]).length > 1 ? 1.0 : 1.14)).toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = lumOf(fill) > 165 ? "#0b0f14" : "#fff"; g.fillText(q[5], px, py + rs * 0.08); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
+    if (q[8]) { g.fillStyle = "#ffd21f"; g.fillRect(px + rs * 0.8, py - rs * 1.5, rs * 0.42, rs * 0.6); g.strokeStyle = "#0b120e"; g.lineWidth = 0.8; g.strokeRect(px + rs * 0.8, py - rs * 1.5, rs * 0.42, rs * 0.6); }
     return py - rs * 1.06; }
   function classicFit(pw, ph) {                     // Classic camera: the pitch takes all the room between the score bar and the lower third; a phone held upright gets the turned, full-height pitch inside the safe area
     let pb = document.getElementById("saprobe"); if (!pb) { pb = document.createElement("div"); pb.id = "saprobe"; pb.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(pb); }
     const cs = getComputedStyle(pb), sT = parseFloat(cs.paddingTop) || 0, sR = parseFloat(cs.paddingRight) || 0, sB = parseFloat(cs.paddingBottom) || 0, sL = parseFloat(cs.paddingLeft) || 0;
     const dk = document.querySelector(".dock"), dr = dk ? dk.getBoundingClientRect() : null, fits = cFits(dr, sL), phone = rot && W < 900, wide = !rot && W >= 1240 && fits;   // a wide desktop needs no lower third: commentary sits right of the score bar and the mentality buttons beside the dock
-    const lh = wide ? 0 : phone ? 46 : 40, lb = 78 + (phone ? 56 : 0) + 6 + sB, top = sT + (phone ? 90 : 76), bot = wide ? 86 + sB : lb + lh + 6, mx = rot ? 0.8 : 2.6, my = rot ? 2.6 : 0.8, aw2 = W - 16 - sL - sR, ah2 = H - top - bot;
+    cRO = phone ? 2.2 : 3.4; const lh = wide ? 28 : phone ? 46 : 40, lb = 78 + (phone ? 56 : 0) + 6 + sB, top = sT + (phone ? 98 : 84), bot = lb + lh + 6, mx = cRO + 1.3, my = cRO + 1.3, aw2 = W - 16 - sL - sR, ah2 = H - top - bot;
     sc = Math.max(1, Math.min(aw2 / (pw + mx * 2), ah2 / (ph + my * 2))); ox = sL + 8 + (aw2 - pw * sc) / 2; oy = top + (ah2 - ph * sc) / 2;
-    const st = document.documentElement.style, B = document.body; st.setProperty("--cl-lb", lb + "px"); st.setProperty("--cl-lh", lh + "px");
+    const st = document.documentElement.style, B = document.body; st.setProperty("--cl-lb", lb + "px"); st.setProperty("--cl-lh", lh + "px"); st.setProperty("--cl-pt", Math.round(oy - my * sc) + "px");
     B.classList.toggle("cl-rot", phone); B.classList.toggle("cl-wide", wide); B.classList.toggle("cl-tight", !phone && !wide); VS.cfit = fits; VS.csl = sL; VS.cmk = ""; cMeasure(); wxChip(); }
   function cFits(dr, sL) { const qt = document.getElementById("qtac"), qw = qt ? qt.getBoundingClientRect().width : 0; return !!dr && dr.width > 0 && dr.left >= 10 + sL + (qw || 190) + 4; }
   function cMeasure() {                             // Classic camera: the quiet-play strip hangs under the score bar and the weather chip sits beside it, wherever the bar is
@@ -4113,8 +4194,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     return [f.b[0], f.b[1] + Math.sin(a * 6.9) * 0.42 * Math.min(1, a * 4), f.b[2]]; }
   function clabels(f, holder, nowT, r, bx, by) {    // Classic camera: surnames by the discs. The carrier, then the men nearest the ball, choose first; a name that would cover another name, a disc or the ball
     // drops under its player, then shortens (four letters), then goes (the number in the disc stays). Changes wait a moment and fade, so nothing flickers. A phone shows the carrier and the six nearest only.
-    const small = W < 600, fs = Math.max(10, Math.min(13, sc * 1.25)), hh = fs + 4, R = r * 1.06, L = VS.cl || (VS.cl = []), placed = [], bX = X(bx, by), bY = Y(bx, by);
-    g.font = "700 " + fs.toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    if (holder >= 0 && holder !== VS.ch) { VS.lp = VS.ch == null ? -1 : VS.ch; VS.lpT = nowT; VS.ch = holder; } const lp = VS.lp >= 0 && nowT - VS.lpT < 6000 ? VS.lp : -1;   // names are off unless asked for: only the man on the ball (or who last had it) and the one who passed to him
+    const small = W < 600, fs = Math.max(10, Math.min(12, sc * 1.4)), hh = fs + 4, R = r * 1.06, L = VS.cl || (VS.cl = []), placed = [], bX = X(bx, by), bY = Y(bx, by);
+    g.font = "600 " + fs.toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
     const ids = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]), pri = {}; for (const i of ids) pri[i] = i === holder ? -1e6 : Math.hypot(f.pl[i][0] - bx, f.pl[i][1] - by) - (L[i] && L[i].lv < 2 ? 4 : 0);   // a name already on screen keeps a small edge, so two men level with the ball do not trade places every frame
     ids.sort((a, b) => pri[a] - pri[b] || a - b);
     const pts = ids.map(i => [X(f.pl[i][0], f.pl[i][1]), Y(f.pl[i][0], f.pl[i][1])]);
@@ -4126,7 +4208,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (s.src !== q[9] + "|" + fs) { s.src = q[9] + "|" + fs; let n = q[9] ? String(q[9]).trim().split(/\s+/).pop() : ""; if (n.length > 11) n = n.slice(0, 10) + "…"; s.full = n; s.short = n.length > 5 ? n.slice(0, 4) + "." : n; s.wf = g.measureText(s.full).width + 8; s.ws = g.measureText(s.short).width + 8; }
       const px = pts[k][0], py = pts[k][1], d = R + hh / 2 + 1, at = (lv, sl) => { const w = lv ? s.ws : s.wf; return [Math.max(w / 2 + 3, Math.min(W - w / 2 - 3, px)), py + (sl ? d : -d), w]; }, ok = (lv, sl) => { const a = at(lv, sl); return !hit(a[0], a[1], a[2], k); };
       let lv = 2, sl = s.slot;
-      if (s.full && (!small || k < 7)) { let best = null; for (const c of car ? [[0, 0], [0, 1]] : [[0, 0], [0, 1], [1, 0], [1, 1]]) if (ok(c[0], c[1])) { best = c; break; }
+      if (s.full && (cNames ? !small || k < 7 : i === holder || i === VS.ch || i === lp)) { let best = null; for (const c of car ? [[0, 0], [0, 1]] : [[0, 0], [0, 1], [1, 0], [1, 1]]) if (ok(c[0], c[1])) { best = c; break; }
         if (s.lv < 2 && ok(s.lv, s.slot) && !(car && s.lv)) { lv = s.lv; sl = s.slot;                                   // still fits where it is: stay, and move to a better place only once that has been free for a while
           if (best && (best[0] < lv || (best[0] === lv && best[1] < sl))) { if (!s.up) s.up = nowT; if (nowT - s.up > 700) { lv = best[0]; sl = best[1]; s.up = 0; } } else s.up = 0; }
         else if (best) { if (s.lv === 2 && !car && !rm) { if (!s.up) s.up = nowT; if (nowT - s.up > 300) { lv = best[0]; sl = best[1]; s.up = 0; } } else { lv = best[0]; sl = best[1]; s.up = 0; } }
@@ -4137,8 +4219,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (s.txt !== want) { s.a += (0 - s.a) * (rm ? 1 : 1 - Math.exp(-dtl / 45)); if (s.a < 0.04) { s.a = 0; s.txt = want; s.tw = lv ? s.ws : s.wf; } } else if (want) s.a += (1 - s.a) * e;
       s.c += ((car ? 1 : 0) - s.c) * e; if (s.a > 0.03 && s.txt) out.push([s, px + s.x, py + s.y]); });
     for (let k = out.length - 1; k >= 0; k--) { const [s, x, y] = out[k], w = s.tw; g.globalAlpha = s.a;
-      if (s.c > 0.03) { g.globalAlpha = s.a * s.c; g.fillStyle = "rgba(6,22,14,.95)"; g.beginPath(); g.roundRect(x - w / 2 - 2, y - hh / 2, w + 4, hh, hh / 2); g.fill(); g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = s.a; }
-      g.strokeStyle = "rgba(4,22,11,.9)"; g.lineWidth = 3; g.strokeText(s.txt, x, y + 0.5); g.fillStyle = "#fff"; g.fillText(s.txt, x, y + 0.5); }
+      g.strokeStyle = "rgba(6,18,10,.88)"; g.lineWidth = 2.6; g.strokeText(s.txt, x, y + 0.5); g.fillStyle = s.c > 0.5 ? "#fff" : "rgba(255,255,255,.84)"; g.fillText(s.txt, x, y + 0.5); }
     g.globalAlpha = 1; g.textAlign = "start"; g.textBaseline = "alphabetic"; }
   function tag(text, x, y, strong) {               // name label above a player
     g.font = (strong ? "700 " : "600 ") + Math.max(10, Math.min(13, sc * 1.5)) / camZ + "px Barlow, system-ui"; const tw = g.measureText(text).width, pad = 5 / camZ, hh = 15 / camZ, lx = x - tw / 2, ly = y - 6 / camZ;
@@ -4154,7 +4235,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       else if (x.k === "net" && a < 1.3) { const d = x.gx ? 1 : -1, k = a / 1.3; for (let j = 0; j < (rm ? 1 : 3); j++) { const kk = Math.max(0, k - j * 0.14); if (kk <= 0) continue; const nx = x.gx + d * (0.9 + kk * 1.1), cx = X(nx, x.y), cy = Y(nx, x.y) - 1.1 * sc * S(nx, x.y), rr = sc * S(nx, x.y) * (0.6 + kk * 3.2);
           g.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - kk)).toFixed(3) + ")"; g.lineWidth = Math.max(1, sc * 0.14); g.beginPath(); g.ellipse(cx, cy, rr * 0.45, rr, 0, 0, 7); g.stroke(); } }
       else if (x.k === "off" && a < 1.8) { const fy = -1.4, fx = Math.max(1, Math.min(PITCH.w - 1, x.x)), bx0 = X(fx, fy), by0 = Y(fx, fy), hgt = sc * S(fx, fy) * 2.4, raise = rm ? 1 : Math.min(1, a / 0.18), wv = rm ? 0 : Math.sin(a * 14) * 0.18;
-        if (classic) { g.save(); g.globalAlpha = 0.3 * (a > 1.5 ? (1.8 - a) / 0.3 : Math.min(1, a / 0.2)); g.setLineDash([sc * 0.9, sc * 0.9]); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1, sc * 0.1); g.beginPath(); g.moveTo(X(fx, 0), Y(fx, 0)); g.lineTo(X(fx, PITCH.h), Y(fx, PITCH.h)); g.stroke(); g.restore(); }   // Classic: a faint dashed line where the flag went up
+        if (classic) { g.save(); g.globalAlpha = 0.3 * (a > 1.5 ? (1.8 - a) / 0.3 : Math.min(1, a / 0.2)); g.setLineDash([sc * 0.9, sc * 0.9]); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1, sc * 0.1); g.beginPath(); g.moveTo(X(fx, 0), Y(fx, 0)); g.lineTo(X(fx, PITCH.h), Y(fx, PITCH.h)); g.stroke(); g.restore(); continue; }   // Classic: a faint dashed line across the pitch; the assistant raises his flag (cOfficials)
         g.globalAlpha = a > 1.5 ? (1.8 - a) / 0.3 : 1; g.strokeStyle = "#e8e8e8"; g.lineWidth = Math.max(1.2, sc * 0.13); g.beginPath(); g.moveTo(bx0, by0); g.lineTo(bx0, by0 - hgt * raise); g.stroke();
         const fw = hgt * 0.55, fh = hgt * 0.38, tx = bx0, ty = by0 - hgt * raise; g.fillStyle = "#ffd21f"; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + fw, ty + fw * wv); g.lineTo(tx + fw, ty + fh + fw * wv); g.lineTo(tx, ty + fh); g.closePath(); g.fill();
         g.fillStyle = "#e5484d"; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + fw / 2, ty + fw * wv / 2); g.lineTo(tx + fw / 2, ty + fh / 2 + fw * wv / 2); g.lineTo(tx, ty + fh / 2); g.closePath(); g.fill(); g.globalAlpha = 1; } } }
@@ -4189,14 +4270,14 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (h <= 22 && num !== "" && num != null) { g.fillStyle = "rgba(0,0,0,.55)"; g.beginPath(); g.roundRect(px - 8, gy - h - 12, 16, 11, 5); g.fill(); g.fillStyle = "#fff"; g.font = "700 8px Barlow, system-ui"; g.textAlign = "center"; g.fillText(num, px, gy - h - 3.5); g.textAlign = "start"; }
   }
   function drawScene(f, live, nowT) {
-    const r = Math.max(3.2, sc * .95) * (classic ? (W < 600 ? 1.62 : 1.34) : pr && !follow && camZ < 1.15 ? 0.86 : 1), dim = classic ? 1 : 1 - 0.35 * VS.ff;
+    const r = classic ? Math.max(4.5, sc * (W < 600 ? 1.45 : 1.16)) : Math.max(3.2, sc * .95) * (pr && !follow && camZ < 1.15 ? 0.86 : 1), dim = classic ? 1 : 1 - 0.35 * VS.ff;
     // (the substitutes' row on the near touchline is gone: it overlapped the pitch edge; the bench lives in the Squad panel)
-    { const [x, y] = f.ref, rs = r * S(x, y); if (classic) { g.globalAlpha = 0.6; g.fillStyle = "#17212b"; g.beginPath(); g.arc(X(x, y), Y(x, y), rs * 0.42, 0, 7); g.fill(); g.strokeStyle = "rgba(255,214,60,.9)"; g.lineWidth = Math.max(1, rs * 0.1); g.stroke(); g.globalAlpha = 1; } else if (pr && !discs) figure(X(x, y), Y(x, y), rs * 2.9, 0, "REF", "", 99, 0, 0, "ref"); else { const rx = rs * (pr ? .72 : .66), ry = pr ? rs * .5 : rx; g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(X(x, y) + rx * .15, Y(x, y) + ry * .3, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = classic ? "#ffd21f" : "#0b0f14"; g.beginPath(); g.ellipse(X(x, y), Y(x, y), rx, ry, 0, 0, 7); g.fill(); g.strokeStyle = classic ? "#08130c" : "#ffd21f"; g.lineWidth = Math.max(1, rs * .18); g.stroke(); } }
+    { const [x, y] = f.ref, rs = r * S(x, y); if (classic) { cTime(); cOfficials(f, x, y, rs, nowT); } else if (pr && !discs) figure(X(x, y), Y(x, y), rs * 2.9, 0, "REF", "", 99, 0, 0, "ref"); else { const rx = rs * (pr ? .72 : .66), ry = pr ? rs * .5 : rx; g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(X(x, y) + rx * .15, Y(x, y) + ry * .3, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = classic ? "#ffd21f" : "#0b0f14"; g.beginPath(); g.ellipse(X(x, y), Y(x, y), rx, ry, 0, 0, 7); g.fill(); g.strokeStyle = classic ? "#08130c" : "#ffd21f"; g.lineWidth = Math.max(1, rs * .18); g.stroke(); } }
     const [bx, by, bz] = classic ? cIdle(f, live, nowT) : f.b; let near = -1, nd = 1e9; f.pl.forEach((q, i) => { if (q[6]) return; const d = Math.hypot(q[0] - bx, q[1] - by); if (d < nd) { nd = d; near = i; } });
     const cid = live ? (m.owner ? m.owner.id : m.held ? m.held.id : -1) : (nd < 1.6 && bz < 1 ? near : -1), holder = cid >= 0 && f.pl[cid] && !f.pl[cid][6] ? cid : -1;   // live: only the man who really has it (no ring hopping to whoever the ball flies past)
     const order = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]).sort((a, b) => Y(f.pl[a][0], f.pl[a][1]) - Y(f.pl[b][0], f.pl[b][1]));
     const ballY = Y(bx, by); let ballDrawn = false; const tops = [];
-    const drawBall = () => { ballDrawn = true; const bs = S(bx, by), up = pr ? bz * sc * bs : bz * sc * .35, br = classic ? Math.max(4.4, r * (.5 + bz * .035)) : r * (.46 + bz * .035) * bs, gx0 = X(bx, by);
+    const drawBall = () => { ballDrawn = true; if (classic) return cBall(bx, by, bz, r); const bs = S(bx, by), up = pr ? bz * sc * bs : bz * sc * .35, br = classic ? Math.max(4.4, r * (.5 + bz * .035)) : r * (.46 + bz * .035) * bs, gx0 = X(bx, by);
       const sa = 0.34 / (1 + bz * 0.45), sr = br * (1.05 + Math.min(1.2, bz * 0.08));                       // the shadow stays on the grass, fades and spreads as the ball climbs
       g.fillStyle = "rgba(0,0,0," + sa.toFixed(3) + ")"; g.beginPath(); g.ellipse(gx0 + (pr ? 0 : bz * sc * .25), ballY + (pr ? br * 0.15 : bz * sc * .25), sr, sr * (pr ? 0.42 : 1), 0, 0, 7); g.fill();
       const cx = gx0, cy = ballY - up - (pr ? br * 0.9 : 0);
@@ -8803,9 +8884,12 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
 
   // ---------- camera toggle ----------
   const camBtn = document.getElementById("cam");
-  const camLabel = () => { camBtn.textContent = classic ? "Classic" : !cam3d ? "2D" : follow ? "Follow" : "Wide"; camBtn.setAttribute("aria-pressed", String(cam3d)); camBtn.setAttribute("aria-label", "Camera: " + camBtn.textContent + ". Tap to change"); };
-  camBtn.onclick = () => { if (cam3d && follow) follow = false; else if (cam3d) cam3d = false; else if (!classic) classic = true; else { classic = false; cam3d = true; follow = true; } document.body.classList.toggle("classic", classic); try { localStorage.setItem("fm-cam", cam3d ? "3d" : classic ? "classic" : "2d"); localStorage.setItem("fm-follow", follow ? "1" : "0"); } catch (e) {} camLabel(); camX = null; resize(); };
-  try { const cm = localStorage.getItem("fm-cam"); if (cm === "2d" || cm === "classic") { cam3d = false; classic = cm === "classic"; document.body.classList.toggle("classic", classic); resize(); } } catch (e) {} camLabel();
+  const camLabel = () => { camBtn.textContent = classic ? "2D classic" : !cam3d ? "2D" : follow ? "Follow" : "Wide"; camBtn.setAttribute("aria-pressed", String(cam3d)); camBtn.setAttribute("aria-label", "Camera: " + camBtn.textContent + ". Tap to change"); };
+  camBtn.onclick = () => { if (cam3d && follow) follow = false; else if (cam3d) cam3d = false; else if (!classic) classic = true; else { classic = false; cam3d = true; follow = true; } document.body.classList.toggle("classic", classic); if (!classic) cView(false); try { localStorage.setItem("fm-cam", cam3d ? "3d" : classic ? "classic" : "2d"); localStorage.setItem("fm-follow", follow ? "1" : "0"); } catch (e) {} camLabel(); camX = null; resize(); };
+  { let cm = null; try { cm = localStorage.getItem("fm-cam"); } catch (e) {}   // one view for everyone: 2D classic unless a camera was chosen before (that choice stays, with a one-time pointer to the new view)
+    cam3d = cm === "3d"; classic = cm !== "3d" && cm !== "2d"; document.body.classList.toggle("classic", classic); resize();
+    if (cm === "3d" || cm === "2d") { let seen = "1"; try { seen = localStorage.getItem("fm-cam-hint"); } catch (e) {}
+      if (!seen) { const el = document.getElementById("camhint"); let n = 0; const done = () => { el.classList.remove("on"); clearInterval(iv); camBtn.removeEventListener("click", done); try { localStorage.setItem("fm-cam-hint", "1"); } catch (e) {} }, iv = setInterval(() => { if (document.body.classList.contains("inmatch") && el.offsetWidth && ++n > 10) done(); }, 1000); el.classList.add("on"); el.onclick = done; camBtn.addEventListener("click", done); } } } camLabel();
   function setLook(home, away, weatherName, homeShort, stadiumLevel) {   // homeShort picks the Blender stadium of the home club      // kit colours for both teams, crowd colours and weather, before a match
     const r = document.documentElement.style; r.setProperty("--home", home.a); r.setProperty("--home-ring", home.b); r.setProperty("--away", away.a); r.setProperty("--away-ring", away.b);
     col.home = home.a; col["home-ring"] = home.b; col.away = away.a; col["away-ring"] = away.b; crowdCols = [home.a, home.b]; awayCrowd = [away.a]; wx = weatherName || "clear"; flakes = []; bg = null; wxChip();
@@ -9199,7 +9283,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   const kcol = () => [col.home, col.away], shortOf = t => (document.getElementById("n" + t).dataset.s || NAMES[t].slice(0, 3)).toUpperCase();
   function h2Panels() { document.getElementById("h2st").hidden = h2off.st; document.getElementById("h2ra").hidden = h2off.ra; try { localStorage.setItem("fm-h2", JSON.stringify(h2off)); } catch (e) {} }
   h2.addEventListener("click", e => { const b = e.target.closest("[data-hx]"); if (b) { h2off[b.dataset.hx] = true; h2Panels(); } });
-  document.getElementById("pnl").onclick = () => { const any = !h2off.st || !h2off.ra; h2off.st = h2off.ra = any; h2Panels(); }; h2Panels();
+  document.getElementById("pnl").onclick = () => { if (classic) { cView(); return; } const any = !h2off.st || !h2off.ra; h2off.st = h2off.ra = any; h2Panels(); }; h2Panels();
   function goalHud(e) {                               // goal band under the scoreboard, a stats card in the middle, and the analyst's line
     const kc = kcol(), st = m.stats, pt = st.poss[0] + st.poss[1] || 1, ph = Math.round(st.poss[0] / pt * 100), min = Math.max(1, Math.ceil(e.t / 60));
     document.getElementById("h2gt").textContent = shortOf(e.team); document.getElementById("h2gt").style.background = kc[e.team]; document.getElementById("h2gs").textContent = sur(e.name || "") + " " + min + "'"; gband.classList.add("on"); gbandT = performance.now() + 7000;
