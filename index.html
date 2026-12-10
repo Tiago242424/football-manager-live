@@ -5831,7 +5831,19 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       Object.keys(P).map(Number).filter(id => id >= 500000 && id < 900000).sort((a, b) => a - b).forEach(id => take(id, grp(P[id].pos)));
       pcache.set(P, out); return out; }
     const info = () => { const m = load(); return m ? { name: m.name, n: m.players.length } : null; };
-    return { install, remove, dress, dressP, info };
+    // face folder: images the person picks from their own device, kept in this browser's IndexedDB and never uploaded. A file named like the
+    // player ("Kylian Mbappe.png", "kylian-mbappe.jpg") is shown as his face in this browser.
+    const slug = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const faces = new Map(); let facesN = 0;
+    const idb = () => new Promise((ok, no) => { const r = indexedDB.open("fml-faces", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    async function loadFaces() { try { const db = await idb(); await new Promise(ok => { const st = db.transaction("f").objectStore("f"), q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return ok(); faces.set(c.key, URL.createObjectURL(c.value)); c.continue(); }; q.onerror = () => ok(); }); facesN = faces.size; } catch (x) {} }
+    async function addFaces(files) { const db = await idb(), L = Array.from(files).filter(f => /^image\/(png|jpe?g|webp)$/.test(f.type) && f.size < 2e6); let n = 0;
+      await new Promise(ok => { const tx = db.transaction("f", "readwrite"), st = tx.objectStore("f"); for (const f of L) { const k = slug(f.name.replace(/\.[^.]+$/, "")); if (k) { st.put(f, k); n++; } } tx.oncomplete = ok; tx.onerror = ok; });
+      for (const u of faces.values()) URL.revokeObjectURL(u); faces.clear(); await loadFaces(); return n; }
+    async function clearFaces() { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction("f", "readwrite"); tx.objectStore("f").clear(); tx.oncomplete = ok; }); } catch (x) {} for (const u of faces.values()) URL.revokeObjectURL(u); faces.clear(); facesN = 0; }
+    const faceOf = name => (load() && name ? faces.get(slug(name)) : null) || null;
+    loadFaces();
+    return { install, remove, dress, dressP, info, addFaces, clearFaces, faceOf, faceCount: () => facesN };
   })();
   window.FMMod = FMMod;
   const FMMk = (() => {
@@ -8309,7 +8321,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     let modFile = false; fetch("mods/realnames.json", { method: "HEAD" }).then(r => { modFile = r.ok; if (modFile && screen === "home") home(); }, () => {});
     const modHTML = () => { const m = FMMod.info();
       return `<section class="modbox"><b>Real-names mod</b><small>${m ? esc(m.name) + " · " + m.n.toLocaleString() + " players installed in this browser. Names only: squads, ratings and money stay level." : "Turns the generated players into real footballers' names in this browser. Download the mod file, then install it."}</small>
-        <div class="menu two">${modFile ? `<a class="btn" href="mods/realnames.json" download="fml-realnames.json">Download mod</a>` : ""}${m ? `<button data-o="modoff">Remove mod</button>` : `<label class="filebtn" for="omod"><span>Install mod file</span><input type="file" id="omod" accept=".json,application/json"></label>`}</div></section>`; };
+        <div class="menu two">${modFile ? `<a class="btn" href="mods/realnames.json" download="fml-realnames.json">Download mod</a>` : ""}${m ? `<label class="filebtn" for="ofaces"><span>Add face folder</span><small>${FMMod.faceCount() ? FMMod.faceCount() + " faces on this device" : "Images named after players, from your device"}</small><input type="file" id="ofaces" accept="image/png,image/jpeg,image/webp" multiple webkitdirectory></label>${FMMod.faceCount() ? `<button data-o="facesoff">Remove faces</button>` : ""}<button data-o="modoff">Remove mod</button>` : `<label class="filebtn" for="omod"><span>Install mod file</span><input type="file" id="omod" accept=".json,application/json"></label>`}</div></section>`; };
     let wcount = null;   // managers per public world, read from the server for the home screen
     async function countWorlds() { if (!CFG) return WORLDS.map(() => 0); try { const a = window.supabase.createClient(CFG.url, CFG.key);
       return await Promise.all(WORLDS.map(async ([c]) => { const { data } = await a.from("fml_events").select("data").eq("world", c).eq("data->>type", "join").limit(1000); return new Set((data || []).map(r => r.data && r.data.uid)).size; })); } catch (x) { return WORLDS.map(() => 0); } }
@@ -8559,7 +8571,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         for (const [pid, team, g, a, r] of M.result.st) { const x = agg[pid] || (agg[pid] = { pid, club: -1, apps: 0, g: 0, a: 0, rs: 0 }); x.apps++; x.g += g; x.a += a; x.rs += r / 10; x.club = team ? M.a : M.h; } }
       for (const x of Object.values(agg)) x.avg = x.rs / x.apps; return agg; }
     const crest = (c, s) => { const C = world().clubs[c], k = C.kit, h = 0; return Badge.svg(Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0 }, FMSoc.crestSpec(c)), s).replace("<svg ", '<svg class="crest" '); };
-    const face = (pid, c, s) => { const k = world().clubs[c >= 0 ? c : 0].kit, sk = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"][pid % 6], hair = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"][(pid >> 2) % 6];
+    const face = (pid, c, s) => { if (FMMod.faceCount()) { let p = null; try { p = econ(now()).players[pid]; } catch (x) {} const u = p && FMMod.faceOf(p.name); if (u) return `<img class="rface" src="${u}" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px;object-fit:cover;border-radius:${Math.round(s / 6)}px">`; }
+      const k = world().clubs[c >= 0 ? c : 0].kit, sk = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"][pid % 6], hair = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"][(pid >> 2) % 6];
       return `<svg viewBox="0 0 60 60" width="${s}" height="${s}" aria-hidden="true"><defs><linearGradient id="fg${pid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ea"/><stop offset="1" stop-color="#9eacb6"/></linearGradient></defs><rect width="60" height="60" fill="url(#fg${pid})"/><path d="M6 60 Q9 41 30 39 Q51 41 54 60Z" fill="${k.a}"/><path d="M23 40 L30 48 L37 40" fill="${k.b}"/><rect x="25" y="31" width="10" height="11" fill="${sk}"/><ellipse cx="30" cy="24" rx="11" ry="13" fill="${sk}"/><path d="M18.5 22 Q19 9 30 9 Q42 9 41.5 22 Q38 14 30 15 Q22 14 18.5 22Z" fill="${hair}"/></svg>`; };
     const cup = (col, s) => `<svg viewBox="0 0 40 52" width="${s}" height="${s * 1.3}" aria-hidden="true"><path d="M8 4 h24 v10 q0 14 -12 17 q-12 -3 -12 -17z" fill="${col}"/><path d="M8 8 q-7 0 -6 7 q1 7 9 8 M32 8 q7 0 6 7 q-1 7 -9 8" fill="none" stroke="${col}" stroke-width="3"/><rect x="17" y="31" width="6" height="8" fill="${col}"/><rect x="10" y="39" width="20" height="8" rx="1.5" fill="#3b2a1a"/><path d="M12 8 q2 12 8 16" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/></svg>`;
     const groundOf = sk => { const v = (sk || {}).infrastructure || 0; return v >= 4 ? 3 : v >= 2 ? 2 : 1; };   // stadium level shown in matches: Infrastructure 0-1 small ground, 2-3 two tiers and roofs, 4+ three tiers and screens
@@ -9069,7 +9082,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       code = String(o.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "SAVED"; S = fresh(); events = []; seen = new Set(); W0 = null; ecache = null; cur = null; cupN = null; pickDiv = null; for (const k in divCache) delete divCache[k];
       RO = { at: evs.reduce((m, e) => Math.max(m, e.at), Number.isFinite(ex) ? ex : 0), n: evs.length };
       try { evs.forEach(e => take(e, true)); if (!S.owner || !Number.isFinite(S.seed) || !S.seed) throw 0; world(); ensureFixtures(); } catch (x) { RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; throw new Error("That saved world is damaged: no league could be rebuilt from it."); } }
-    frontEl.addEventListener("change", async e => { if (e.target && e.target.id === "omod") { const f = e.target.files && e.target.files[0]; if (!f) return; const msg = FMMod.install(await f.text()); W0 = null; ecache = null; err = msg; if (!msg) note("Mod installed: real names are on."); return home(); }
+    frontEl.addEventListener("change", async e => { if (e.target && e.target.id === "ofaces") { const n = await FMMod.addFaces(e.target.files || []); note(n ? n + " faces added on this device." : "No player images found (PNG, JPG or WebP)."); return home(); }
+      if (e.target && e.target.id === "omod") { const f = e.target.files && e.target.files[0]; if (!f) return; const msg = FMMod.install(await f.text()); W0 = null; ecache = null; err = msg; if (!msg) note("Mod installed: real names are on."); return home(); }
       if (!e.target || e.target.id !== "oworld") return; const f = e.target.files && e.target.files[0]; if (!f) return; err = "";
       try { if (f.size > 80e6) throw new Error("That file is too large to be a saved world."); openSaved(await f.text()); lobby(); } catch (x) { err = x && x.message || "That file could not be opened."; home(); } });
     frontEl.addEventListener("click", async e => { if (dndSuppress) { e.stopPropagation(); return; } const b = e.target.closest("[data-o]"); if (!b || b.disabled) return; const o = b.dataset.o; err = ""; if (o !== "more") moreOpen = false;
@@ -9083,6 +9097,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (o.startsWith("lv") && await FMLive.click(o, b)) return;   // proxy bids, traits, associations, votes, holiday, contacts, discipline (live.part.js)   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
+        if (o === "facesoff") { await FMMod.clearFaces(); note("Faces removed from this device."); return home(); }
         if (o === "modoff") { FMMod.remove(); W0 = null; ecache = null; note("Mod removed: back to the game's own names."); return home(); }
         if (o === "play") { b.disabled = true; const n = wcount || await countWorlds(), order = WORLDS.map((w, k) => [n[k] || 0, k]).filter(x => x[0] < 100);   // worlds fill in order, so friends who press play land together
           if (!order.length) { err = "Every world is full right now."; return home(); } const c = WORLDS[order[0][1]][0]; S = fresh(); await connect(c);
