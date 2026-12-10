@@ -8193,7 +8193,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const prepAt = (c, tt) => (prepLog[c] || []).some(([at]) => at > tt - DAY && at <= tt), pay = (c, tt, amt, why) => { cash[c] += amt; bonus.push({ t: tt, club: c, amt, why }); };   // Top Eleven-style condition, morale and training, all replayed from the log
       const recov = c => (0.05 + 0.01 * ((skills[c] || {}).physio || 0)) / 3600e3 * LV.recMul(c), cAt = (pid, tt) => { if (cond[pid] == null) return [1, 0]; const dt = tt - ct[pid], c = owner[pid] >= 0 ? owner[pid] : 0; return [Math.min(1, cond[pid] + recov(c) * dt), mor[pid] * (window.Sim && Sim.DM ? Sim.DM : Math).exp(-dt / (36 * 3600e3))]; };
       const touch = (pid, tt, dc, dm) => { const [c0, m0] = cAt(pid, tt); cond[pid] = Math.max(0.3, Math.min(1, c0 + dc)); mor[pid] = Math.max(-1, Math.min(1, m0 + dm)); ct[pid] = tt; };
-      for (const id in P) { owner[id] = P[id].club; wage[id] = CR.wage(P[id]); if (P[id].club >= 0) cend[id] = t0 + 28 * DAY; }
+      for (const id in P) { owner[id] = P[id].club; wage[id] = CR.wage(P[id]); if (P[id].club >= 0) cend[id] = t0 + (S.pub ? 14 + (Math.imul(+id + 1, 7919) >>> 0) % 29 : 28) * DAY; }   // public worlds: first contracts end between day 14 and day 42, not all at once
       const human = (c, tt) => humanAt(c, tt) != null, lvl = (c, k) => skills[c][k] || 0, bill = c => squads[c].reduce((s, id) => s + wage[id], 0);
       const MK = FMMk.econ({ P, owner, wage, cend, cash, squads, locks, log, Gw, human, seed: S.seed, matches: () => S.matches, move: (a, b, c) => move(a, b, c), openA: x => openA(x), repAt: x => repAt(x), groups: n => BIG() ? divisionsOf(n) : [Gw.clubs.map((_, i) => i)] });   // direct deals, loans, academy (market.part.js)
       const SOC = FMSoc.econ({ cash });
@@ -8212,7 +8212,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         wage[pid] = w.amount; cend[pid] = a.end + 28 * DAY; a.winner = w.club; a.price = w.amount; };
       // ---- end of season: prize money, ageing, retirements, youth intake (deterministic from the league seed) ----
       const newSeason = (e, tt) => { const n = e.n, T = ladder(n - 1), rr = Sim.rng((S.seed ^ (n * 2654435761)) >>> 0), names = Object.values(Gw.players).map(p => p.name.split(" ")); MK.season(e, tt);
-        T.forEach((x, k) => { const kk = LEVEL() ? Math.floor(k / 5) * 5 : k; cash[x.i] += Math.round((nC - kk) * 250000 * 8 / nC); });   // level worlds: the same place in any group earns the same                                 // prize money: €2m for the champion down to €250k for last
+        T.forEach((x, k) => { const kk = LEVEL() ? Math.floor(k / 5) * 5 : k; cash[x.i] += Math.round((nC - kk) * 250000 * 8 / nC * (S.pub ? 0.25 : 1)); });   // public worlds: a title is worth about a season's profit, not five   // level worlds: the same place in any group earns the same                                 // prize money: €2m for the champion down to €250k for last
         const step = v => Math.round(v * 5) / 5;
         for (const id of Object.keys(P)) { const p = P[id], q = Object.assign({}, p, { a: Object.assign({}, p.a), age: p.age + 1 }), o = CR.ovr(q);
           for (const k of Sim.ATTRS) { let d = 0; const x = rr();
@@ -8244,7 +8244,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (it.wk0) { MK.wonder({ at: it.t, n: 0 }, 0, it.t); MK.reborn(0, it.t); continue; }
         if (it.day) { const rep = repAt(it.t);                                    // once a day: income by reputation, wages, contract expiries, administration
           for (let c = 0; c < nC; c++) { if (!human(c, it.t)) { for (const pid of squads[c]) if (cend[pid] <= it.t) cend[pid] += 28 * DAY; continue; }
-            const w = bill(c); income[c] = Math.round((100000 + 200000 * rep[c]) * (1 + 0.05 * lvl(c, "management") + 0.03 * lvl(c, "infrastructure") + LV.incAdd(c))); cash[c] += income[c] - w - Math.max(0, w - WAGE_SOFT); const away = it.t >= LIVE_T && FMLive.onHoliday(S, humanAt(c, it.t), it.t); lastTick[c] = it.t;
+            const w = bill(c); income[c] = Math.round((S.pub ? 85000 + 40000 * rep[c] : 100000 + 200000 * rep[c]) *   // public worlds: income sits just above a typical wage bill, so fees and wages matter all season
+               (1 + 0.05 * lvl(c, "management") + 0.03 * lvl(c, "infrastructure") + LV.incAdd(c))); cash[c] += income[c] - w - Math.max(0, w - WAGE_SOFT); const away = it.t >= LIVE_T && FMLive.onHoliday(S, humanAt(c, it.t), it.t); lastTick[c] = it.t;
             MK.day(c, it.t);   // academy growth
             for (const pid of squads[c].slice()) if (cend[pid] <= it.t) { if (locks[c].has(pid) || P[pid].age <= 19 || MK.loaned(pid) || away) cend[pid] += 28 * DAY;   // away: holiday mode renews instead of an auction
               else if (!openA(pid)) { const aid = "C" + pid + "-" + it.day; A[aid] = { aid, kind: "contract", pid, seller: c, base: it.t + DAY, first: it.t, at: it.t, bids: [{ club: c, amount: wage[pid], at: it.t }] }; if (it.t >= LIVE_T) FMLive.seedProxy(A[aid], c, wage[pid], it.t); cend[pid] = Infinity; } }
