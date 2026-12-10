@@ -1182,7 +1182,7 @@ function createMatchV1(seed, script, opts) {
     for (const k in p.e) if (k !== "sta") p.e[k] = Math.max(1, Math.min(20, p.e[k] + 0.4 * mo + fit)); };
   const given = t => opts.squads && opts.squads[t];
   players.forEach(p => { const g = given(p.team), src = g && g.players[p.id % 11];
-    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.num = src.num || p.num; }
+    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.hk = src.hk || ""; p.num = src.num || p.num; }
     p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35);   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; });
   const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
@@ -1276,14 +1276,14 @@ function createMatchV1(seed, script, opts) {
     for (const t of [0, 1]) { const c = s.teams[t];
       for (const q of c.queue.splice(0)) { const p = players[q.out], bn = c.bench[q.bench];
         if (!p || p.team !== t || p.off || !bn || bn.used || c.subsLeft <= 0) continue;
-        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35); p.stam = 1; form(p, bn); p.pace0 = 6.3 + p.e.pac * 0.07; p.yellow = 0; bn.used = true; c.subsLeft--; } }
+        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.hk = bn.hk || ""; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35); p.stam = 1; form(p, bn); p.pace0 = 6.3 + p.e.pac * 0.07; p.yellow = 0; bn.used = true; c.subsLeft--; } }
   }
   function apply(i) {
     const c = s.teams[i.team]; if (!c) return;
     if (i.key === "oop") { c.oop = FORMATIONS[i.value] ? i.value : null; return; }
     if (i.key === "calm") { const p = players[i.value | 0]; if (p && p.team === i.team) p.calm = true; return; }
     if (i.key === "talk") { const tone = clamp(i.value | 0, 0, 5), diff = s.score[i.team] - s.score[1 - i.team], moods = [];
-      for (const p of on(i.team)) { const d = (p.talk || 0) * 0.4, mood = talkMood(p.name, tone, diff), nd = mood * 0.4;
+      for (const p of on(i.team)) { const d = (p.talk || 0) * 0.4, mood = talkMood(p.hk || p.name, tone, diff), nd = mood * 0.4;
         for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, Math.max(1, p.e[k] - d + nd)); p.talk = mood; moods.push(mood); }
       const avg = moods.reduce((x, y) => x + y, 0) / (moods.length || 1); log("talk", i.team, TONES[tone], avg > .3 ? "the players respond" : avg < -.2 ? "it falls flat" : "a mixed reaction"); return; }
     if (i.key === "formation" && FORMATIONS[i.value]) { c.formation = i.value; on(i.team).concat(players.filter(p => p.team === i.team && p.off)).forEach(p => { const f = FORMATIONS[i.value][p.id % 11]; p.role = f[0]; p.fx = f[1]; p.fy = f[2]; }); }
@@ -1568,12 +1568,12 @@ function createMatch(seed, script, opts) {
     for (const k in p.e) if (k !== "sta") p.e[k] = Math.max(1, Math.min(20, p.e[k] + 0.4 * mo + fit)); };
   const given = t => opts.squads && opts.squads[t];
   function phys8(p, src) {                         // engine 8: height and strength from the player data, or derived from name/slot and role so every device agrees
-    let h = 2166136261; const key = (src && src.name) || ("#" + p.id); for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+    let h = 2166136261; const key = (src && (src.hk || src.name)) || ("#" + p.id); for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
     const u1 = (h % 1000) / 1000, u2 = ((h >>> 10) % 1000) / 1000, g = p.role === "GK" ? 188 : p.role === "CB" ? 186 : p.role === "ST" ? 182 : /^(LB|RB|LWB|RWB)$/.test(p.role) ? 177 : /^(LW|RW|LM|RM)$/.test(p.role) ? 174 : 178;
     p.hgt = src && src.hgt != null ? +src.hgt : Math.round(g + (p.a.hea - 11) * 0.9 + (u1 - 0.5) * 10);
     p.str = src && src.str != null ? +src.str : Math.max(1, Math.min(20, Math.round(11 + (p.role === "CB" ? 2 : p.role === "ST" ? 1 : /^(LW|RW)$/.test(p.role) ? -1 : 0) + (p.hgt - 180) * 0.15 + (u2 - 0.5) * 8))); }
   players.forEach(p => { const g = given(p.team), src = g && g.players[p.id % 11];
-    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.num = src.num || p.num; }
+    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.hk = src.hk || ""; p.num = src.num || p.num; }
     p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + ((opts.engine || 2) >= 5 ? +(opts.hb5 || 0.35) : 0.35));   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; if (E8) phys8(p, src); });
   // skill effects are relative to the level of this match: two strong sides play the same football as two average ones, only differences between players count
@@ -1610,7 +1610,7 @@ function createMatch(seed, script, opts) {
   function P(p) { const k = p.name || p.team + "#" + p.num; return s.ps[k] || (s.ps[k] = { team: p.team, g: 0, a: 0, sh: 0, pa: 0, pc: 0, tk: 0, dr: 0, cr: 0, sv: 0 }); }
   function on(team) { return players.filter(p => p.team === team && !p.off); }
   // ---- engine 7 helpers ----
-  function fresh7(p) { p.mor7 = 0; p.cmp7 = 0; p.agg7 = 0; p.spr = 0; p.tmp7 = temperOf(p.name || "#" + p.id); }   // morale (drive), composure, aggression; recent sprint load; temperament
+  function fresh7(p) { p.mor7 = 0; p.cmp7 = 0; p.agg7 = 0; p.spr = 0; p.tmp7 = temperOf(p.hk || p.name || "#" + p.id); }   // morale (drive), composure, aggression; recent sprint load; temperament
   function stam7(p, c, sp) {                         // engine 7: repeated sprints drain more and leave less to recover; low stamina tells late on
     if (sp > 0.85) p.spr = Math.min(3, p.spr + DT / 20); p.spr *= 1 - DT / 60;
     const pr = prs(c), fs = F(p.e.sta), late = s.time > 60 * 60 ? 1 : 0;
@@ -1804,7 +1804,7 @@ function createMatch(seed, script, opts) {
     for (const t of [0, 1]) { const c = s.teams[t];
       for (const q of c.queue.splice(0)) { const p = players[q.out], bn = c.bench[q.bench];
         if (!p || p.team !== t || p.off || !bn || bn.used || c.subsLeft <= 0) continue;
-        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + ((opts.engine || 2) >= 5 ? +(opts.hb5 || 0.35) : 0.35)); p.stam = 1; form(p, bn); if (E7) fresh7(p); p.pace0 = paceOf(p); p.yellow = 0; bn.used = true; c.subsLeft--; } }
+        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.hk = bn.hk || ""; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + ((opts.engine || 2) >= 5 ? +(opts.hb5 || 0.35) : 0.35)); p.stam = 1; form(p, bn); if (E7) fresh7(p); p.pace0 = paceOf(p); p.yellow = 0; bn.used = true; c.subsLeft--; } }
   }
   function apply(i) {
     const c = s.teams[i.team]; if (!c) return;
@@ -1817,7 +1817,7 @@ function createMatch(seed, script, opts) {
     if (E7 && i.key === "boxruns") { c.br = Array.isArray(i.value) ? i.value.slice(0, 11).map(x => { const w = String(x || "").split("-"); return { post: w.includes("near") ? 1 : w.includes("far") ? 2 : w.includes("centre") ? 3 : 0, tm: w.includes("late") ? 1 : w.includes("line") ? 2 : 0 }; }) : null; return; }
     if (E7 && ["mentality", "formation", "sub", "press"].includes(i.key)) dug(i);
     if (i.key === "talk") { const tone = clamp(i.value | 0, 0, 5), diff = s.score[i.team] - s.score[1 - i.team], moods = [];
-      for (const p of on(i.team)) { const d = (p.talk || 0) * 0.4, mood = talkMood(p.name, tone, diff), nd = mood * 0.4;
+      for (const p of on(i.team)) { const d = (p.talk || 0) * 0.4, mood = talkMood(p.hk || p.name, tone, diff), nd = mood * 0.4;
         for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, Math.max(1, p.e[k] - d + nd)); p.talk = mood; moods.push(mood); }
       const avg = moods.reduce((x, y) => x + y, 0) / (moods.length || 1); log("talk", i.team, TONES[tone], avg > .3 ? "the players respond" : avg < -.2 ? "it falls flat" : "a mixed reaction"); return; }
     if (i.key === "formation" && FORMATIONS[i.value]) { c.formation = i.value; on(i.team).concat(players.filter(p => p.team === i.team && p.off)).forEach(p => { const f = FORMATIONS[i.value][p.id % 11]; p.role = f[0]; p.fx = f[1]; p.fy = f[2]; }); }
@@ -2406,7 +2406,7 @@ function createMatchV1(seed, script, opts) {
     for (const k in p.e) if (k !== "sta") p.e[k] = Math.max(1, Math.min(20, p.e[k] + 0.4 * mo + fit)); };
   const given = t => opts.squads && opts.squads[t];
   players.forEach(p => { const g = given(p.team), src = g && g.players[p.id % 11];
-    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.num = src.num || p.num; }
+    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.hk = src.hk || ""; p.num = src.num || p.num; }
     p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35);   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; });
   const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
@@ -2500,14 +2500,14 @@ function createMatchV1(seed, script, opts) {
     for (const t of [0, 1]) { const c = s.teams[t];
       for (const q of c.queue.splice(0)) { const p = players[q.out], bn = c.bench[q.bench];
         if (!p || p.team !== t || p.off || !bn || bn.used || c.subsLeft <= 0) continue;
-        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35); p.stam = 1; form(p, bn); p.pace0 = 6.3 + p.e.pac * 0.07; p.yellow = 0; bn.used = true; c.subsLeft--; } }
+        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.hk = bn.hk || ""; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + 0.35); p.stam = 1; form(p, bn); p.pace0 = 6.3 + p.e.pac * 0.07; p.yellow = 0; bn.used = true; c.subsLeft--; } }
   }
   function apply(i) {
     const c = s.teams[i.team]; if (!c) return;
     if (i.key === "oop") { c.oop = FORMATIONS[i.value] ? i.value : null; return; }
     if (i.key === "calm") { const p = players[i.value | 0]; if (p && p.team === i.team) p.calm = true; return; }
     if (i.key === "talk") { const tone = clamp(i.value | 0, 0, 5), diff = s.score[i.team] - s.score[1 - i.team], moods = [];
-      for (const p of on(i.team)) { const d = (p.talk || 0) * 0.4, mood = talkMood(p.name, tone, diff), nd = mood * 0.4;
+      for (const p of on(i.team)) { const d = (p.talk || 0) * 0.4, mood = talkMood(p.hk || p.name, tone, diff), nd = mood * 0.4;
         for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, Math.max(1, p.e[k] - d + nd)); p.talk = mood; moods.push(mood); }
       const avg = moods.reduce((x, y) => x + y, 0) / (moods.length || 1); log("talk", i.team, TONES[tone], avg > .3 ? "the players respond" : avg < -.2 ? "it falls flat" : "a mixed reaction"); return; }
     if (i.key === "formation" && FORMATIONS[i.value]) { c.formation = i.value; on(i.team).concat(players.filter(p => p.team === i.team && p.off)).forEach(p => { const f = FORMATIONS[i.value][p.id % 11]; p.role = f[0]; p.fx = f[1]; p.fy = f[2]; }); }
@@ -2792,12 +2792,12 @@ function createMatch(seed, script, opts) {
     for (const k in p.e) if (k !== "sta") p.e[k] = Math.max(1, Math.min(20, p.e[k] + 0.4 * mo + fit)); };
   const given = t => opts.squads && opts.squads[t];
   function phys8(p, src) {                         // engine 8: height and strength from the player data, or derived from name/slot and role so every device agrees
-    let h = 2166136261; const key = (src && src.name) || ("#" + p.id); for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+    let h = 2166136261; const key = (src && (src.hk || src.name)) || ("#" + p.id); for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
     const u1 = (h % 1000) / 1000, u2 = ((h >>> 10) % 1000) / 1000, g = p.role === "GK" ? 188 : p.role === "CB" ? 186 : p.role === "ST" ? 182 : /^(LB|RB|LWB|RWB)$/.test(p.role) ? 177 : /^(LW|RW|LM|RM)$/.test(p.role) ? 174 : 178;
     p.hgt = src && src.hgt != null ? +src.hgt : Math.round(g + (p.a.hea - 11) * 0.9 + (u1 - 0.5) * 10);
     p.str = src && src.str != null ? +src.str : Math.max(1, Math.min(20, Math.round(11 + (p.role === "CB" ? 2 : p.role === "ST" ? 1 : /^(LW|RW)$/.test(p.role) ? -1 : 0) + (p.hgt - 180) * 0.15 + (u2 - 0.5) * 8))); }
   players.forEach(p => { const g = given(p.team), src = g && g.players[p.id % 11];
-    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.num = src.num || p.num; }
+    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.hk = src.hk || ""; p.num = src.num || p.num; }
     p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + ((opts.engine || 2) >= 5 ? +(opts.hb5 || 0.35) : 0.35));   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; if (E8) phys8(p, src); });
   // skill effects are relative to the level of this match: two strong sides play the same football as two average ones, only differences between players count
@@ -2834,7 +2834,7 @@ function createMatch(seed, script, opts) {
   function P(p) { const k = p.name || p.team + "#" + p.num; return s.ps[k] || (s.ps[k] = { team: p.team, g: 0, a: 0, sh: 0, pa: 0, pc: 0, tk: 0, dr: 0, cr: 0, sv: 0 }); }
   function on(team) { return players.filter(p => p.team === team && !p.off); }
   // ---- engine 7 helpers ----
-  function fresh7(p) { p.mor7 = 0; p.cmp7 = 0; p.agg7 = 0; p.spr = 0; p.tmp7 = temperOf(p.name || "#" + p.id); }   // morale (drive), composure, aggression; recent sprint load; temperament
+  function fresh7(p) { p.mor7 = 0; p.cmp7 = 0; p.agg7 = 0; p.spr = 0; p.tmp7 = temperOf(p.hk || p.name || "#" + p.id); }   // morale (drive), composure, aggression; recent sprint load; temperament
   function stam7(p, c, sp) {                         // engine 7: repeated sprints drain more and leave less to recover; low stamina tells late on
     if (sp > 0.85) p.spr = Math.min(3, p.spr + DT / 20); p.spr *= 1 - DT / 60;
     const pr = prs(c), fs = F(p.e.sta), late = s.time > 60 * 60 ? 1 : 0;
@@ -3028,7 +3028,7 @@ function createMatch(seed, script, opts) {
     for (const t of [0, 1]) { const c = s.teams[t];
       for (const q of c.queue.splice(0)) { const p = players[q.out], bn = c.bench[q.bench];
         if (!p || p.team !== t || p.off || !bn || bn.used || c.subsLeft <= 0) continue;
-        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + ((opts.engine || 2) >= 5 ? +(opts.hb5 || 0.35) : 0.35)); p.stam = 1; form(p, bn); if (E7) fresh7(p); p.pace0 = paceOf(p); p.yellow = 0; bn.used = true; c.subsLeft--; } }
+        log("sub", t, bn.num, bn.name); p.num = bn.num; p.name = bn.name; p.hk = bn.hk || ""; p.a = Object.assign({}, bn.a); p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + ((opts.engine || 2) >= 5 ? +(opts.hb5 || 0.35) : 0.35)); p.stam = 1; form(p, bn); if (E7) fresh7(p); p.pace0 = paceOf(p); p.yellow = 0; bn.used = true; c.subsLeft--; } }
   }
   function apply(i) {
     const c = s.teams[i.team]; if (!c) return;
@@ -3041,7 +3041,7 @@ function createMatch(seed, script, opts) {
     if (E7 && i.key === "boxruns") { c.br = Array.isArray(i.value) ? i.value.slice(0, 11).map(x => { const w = String(x || "").split("-"); return { post: w.includes("near") ? 1 : w.includes("far") ? 2 : w.includes("centre") ? 3 : 0, tm: w.includes("late") ? 1 : w.includes("line") ? 2 : 0 }; }) : null; return; }
     if (E7 && ["mentality", "formation", "sub", "press"].includes(i.key)) dug(i);
     if (i.key === "talk") { const tone = clamp(i.value | 0, 0, 5), diff = s.score[i.team] - s.score[1 - i.team], moods = [];
-      for (const p of on(i.team)) { const d = (p.talk || 0) * 0.4, mood = talkMood(p.name, tone, diff), nd = mood * 0.4;
+      for (const p of on(i.team)) { const d = (p.talk || 0) * 0.4, mood = talkMood(p.hk || p.name, tone, diff), nd = mood * 0.4;
         for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, Math.max(1, p.e[k] - d + nd)); p.talk = mood; moods.push(mood); }
       const avg = moods.reduce((x, y) => x + y, 0) / (moods.length || 1); log("talk", i.team, TONES[tone], avg > .3 ? "the players respond" : avg < -.2 ? "it falls flat" : "a mixed reaction"); return; }
     if (i.key === "formation" && FORMATIONS[i.value]) { c.formation = i.value; on(i.team).concat(players.filter(p => p.team === i.team && p.off)).forEach(p => { const f = FORMATIONS[i.value][p.id % 11]; p.role = f[0]; p.fx = f[1]; p.fy = f[2]; }); }
@@ -5811,7 +5811,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     let pools = null; const poolsOf = m => { if (pools && pools.m === m) return pools; const by = {}, young = {};
       for (const g of GROUPS) by[g] = m.players.filter(p => p.g === g).sort((a, b) => b.v - a.v || (a.n < b.n ? -1 : 1));
       return (pools = { m, by, young }); };
-    const realOf = (p, r) => Object.assign({}, p, { name: r.n, real: { nat: r.nat, age: r.age, v: r.v } });
+    const realOf = (p, r) => Object.assign({}, p, { name: r.n, gname: p.gname || p.name, real: { nat: r.nat, age: r.age, v: r.v } });
     function dress(Gw) { const m = load(); if (!m || !Gw || !Gw.players) return Gw; if (cache.has(Gw)) return cache.get(Gw); const { by } = poolsOf(m), used = new Set();
       const res = {}; for (const g of GROUPS) { res[g] = by[g].filter(r => r.age && r.age <= 21).slice(0, 40); res[g].forEach(r => used.add(r.n)); }   // the best young players of each position are kept for the wonderkids
       const pool = g => by[g].filter(r => !used.has(r.n));
@@ -8249,7 +8249,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       return xi.concat(av.filter(id => !xi.includes(id)), ord.filter(id => E.out(id) && !xi.includes(id))); };
     const squadOf = (Gw, club, plan, t) => { const sk = econ(t).skills[club], pb = FMCampus.pb(econ(t), club), up = a => { const r = {}; for (const k in a) r[k] = Math.min(20, a[k] + (k === "sta" ? 0.4 * (sk.physio || 0) : 0.1 * (sk.coaching || 0)) + (pb[k] || 0)); return r; };
       const PP = econ(t).players, sq = orderOf(Gw, club, plan, t).map(id => PP[id]); const E = econ(t), fm = p => { const f = E.form(p.id); return { cond: Math.round(f[0] * 1000) / 1000, mor: Math.round(f[1] * 1000) / 1000 }; };
-      return { players: sq.slice(0, 11).map(p => Object.assign({ num: p.num, name: p.name, a: up(p.a) }, fm(p))), bench: sq.slice(11, 16).map(p => Object.assign({ num: p.num, name: p.name, role: p.pos, a: up(p.a) }, fm(p))) }; };
+      return { players: sq.slice(0, 11).map(p => Object.assign({ num: p.num, name: p.name, hk: p.gname || "", a: up(p.a) }, fm(p))), bench: sq.slice(11, 16).map(p => Object.assign({ num: p.num, name: p.name, hk: p.gname || "", role: p.pos, a: up(p.a) }, fm(p))) }; };   // hk: the generated name, which the engine hashes (height, temperament), so a real-names mod never changes a match
     const ENG2 = Date.UTC(2026, 11, 4, 0, 0), ENG2F = Date.UTC(2026, 11, 3, 18, 0), NEWK = ["passing", "focus", "counter", "line", "marking", "tackling", "roles", "takers", "corner", "fk", "plays"];
     const ENG3 = Date.UTC(2026, 11, 4, 18, 0);   // engine 3 (attributes count for more; defenders keep the ball better) for matches that kick off from 18:00 on 4 Dec
     const ENG4 = Date.UTC(2026, 11, 5, 18, 0);   // engine 4 from 18:00 on 5 Dec: about 2.7 goals a game, and the same result on every browser (its own maths)
@@ -8769,7 +8769,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const days = ec.cend[pid] == null || ec.cend[pid] === Infinity ? null : Math.max(0, Math.ceil((ec.cend[pid] - t) / 864e5));
       const hist = ec.log.filter(x => x.pid === pid).sort((a, b) => b.t - a.t), auc = Object.values(ec.auctions).find(A => A.pid === pid && !A.done);
       const last5 = Object.values(S.matches).filter(M => M.result && M.result.st && M.result.st.some(r => r[0] === pid)).sort((a, b) => b.kickoff - a.kickoff).slice(0, 5);
-      const role = Sim.group ? Sim.group(p.pos) : p.pos, pot = p.pot ? CR.R(p.pot) : null, o = CR.R(CR.ovr(p)), temper = Sim.TEMPER[Sim.temperOf(p.name)];
+      const role = Sim.group ? Sim.group(p.pos) : p.pos, pot = p.pot ? CR.R(p.pot) : null, o = CR.R(CR.ovr(p)), temper = Sim.TEMPER[Sim.temperOf(p.gname || p.name)];
       lastPid = pid; const acts = FMMk.isYouth(pid) ? FMMk.youthActs(pid) : c >= 0 && !own && humanOf(c) && mine >= 0 ? FMMk.profileActs(pid) : (own ? FMMk.ownActs(pid) : "") + (own ? `<button data-o="lock" data-pid="${pid}" data-on="${ec.locks[mine].has(pid) ? 0 : 1}">${ec.locks[mine].has(pid) ? "Unlock contract" : "Lock contract"}</button><button data-o="sell" data-pid="${pid}" ${ec.squads[mine].length <= 16 || auc ? "disabled" : ""}>Transfer-list</button>`
         : c === -1 && !auc ? `<button class="go" data-o="bid" data-pid="${pid}" data-amt="${ec.wage[pid]}" ${ec.cash[mine] >= feeOf(p) + 10 * ec.wage[pid] ? "" : "disabled"}>Start wage auction</button>` : auc ? `<button data-o="market">See auction ›</button>` : `<span class="sub">Not for sale until ${esc(Gw.clubs[c] ? Gw.clubs[c].name : "his club")} lists him or his contract runs out${days != null ? ` (${days} days)` : ""}.</span>`);
       ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(p.name)}</span><button class="cl" data-o="squad">‹ Squad</button><span class="fill"></span>${FMMk.quickActs(pid)}<button class="cl" data-o="short" data-pid="${pid}" aria-pressed="${shortlist.has(pid)}">${shortlist.has(pid) ? "★ Shortlisted" : "☆ Shortlist"}</button></div>
@@ -9514,7 +9514,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       <span class="tkmood">TEAM MOOD <b class="${!moods ? "" : avg > .05 ? "g" : avg < -.25 ? "r" : ""}">${mood.toUpperCase()}</b></span><button class="tkx" data-t="close" aria-label="Back to the match">✕ BACK</button></header>
       <div class="tkroom">${roomSVG(k, esc2((NAMES[ME] || "").slice(0, 3).toUpperCase()))}
         ${mine.map((p, i) => { const mv = moods ? moods[i] : null; return `<div class="tkp" style="left:${pos[i][0]}%;top:${pos[i][1]}%;--c:${k[0]};--r:${k[1]}"><i class="mb ${mv == null ? "" : mv > 0 ? "up" : mv < 0 ? "dn" : "eq"}">${mv == null ? "" : mv > 0 ? "+" : mv < 0 ? "−" : "="}</i><span class="num">${p.num}</span><small>${p.num} ${esc2(sur(p.name))}</small>
-          ${loud.includes(i) ? `<div class="bub ${pos[i][0] > 50 ? "rt" : ""}"><em>${esc2(sur(p.name).toUpperCase())} · ${Sim.TEMPER[Sim.temperOf(p.name)].toUpperCase()}</em>${esc2(pickBy(LINES[String(mv)], p.name))}</div>` : ""}</div>`; }).join("")}
+          ${loud.includes(i) ? `<div class="bub ${pos[i][0] > 50 ? "rt" : ""}"><em>${esc2(sur(p.name).toUpperCase())} · ${Sim.TEMPER[Sim.temperOf(p.gname || p.name)].toUpperCase()}</em>${esc2(pickBy(LINES[String(mv)], p.name))}</div>` : ""}</div>`; }).join("")}
         <div class="tkmgr"><div class="said">${spoke != null ? `<em>SAID · ${Sim.TONES[spoke].toUpperCase()}</em>${esc2(TALKSAY[spoke])}` : `<em>CHOOSE A TONE</em>The players are waiting. ${diff > 0 ? "You're ahead." : diff < 0 ? "You're behind." : h === 1 ? "The match is about to start." : "It's level."}`}</div><span class="whistle">${whistleSVG}</span><b>MANAGER</b></div></div>
       <footer><span class="chip">${moods ? "The team listened." : "Each player reacts to tone, the score and his temperament."}</span><div class="tones">${Sim.TONES.map((x, i) => `<button data-t="tone" data-i="${i}" ${spoke != null ? "disabled" : ""} class="${spoke === i ? "on" : ""}">${x}</button>`).join("")}</div><button class="go" data-t="close">BACK TO MATCH ›</button></footer></div>`; }
   const TALKSAY = ["Stay calm. Keep the ball and do the simple things.", "Go out and enjoy it. I believe in every one of you.", "That's not good enough. I want more from all of you.", "Brilliant. Keep doing exactly this.", "I have total faith in you. Heads up, we can still do this.", "Get stuck in! I want fire out there!"];
