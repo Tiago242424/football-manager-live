@@ -60,7 +60,7 @@ async def main():
             ok("both browsers agree on the deal", same == "done", same)
             # anti-collusion: the player A just bought cannot be sold on (back to B) within 7 days
             r7 = await A.evaluate("async a=>{const O=window.__online, E=O.econ(Date.now()), F=window.Career.fair(E.players[a]); const e=await O._emit('deal',{act:'offer',pid:a,fee:F.fee,wage:E.wage[a],sellon:0,loan:0,swap:null}); return e.id}", pid)
-            await B.wait_for_timeout(1500); await B.evaluate("async a=>{const O=window.__online, E=O.econ(Date.now()), c=O._world().clubs.map(x=>x.name).indexOf('Sporting Douro'), q=E.squads[c][3], F=window.Career.fair(E.players[q]); await O._emit('deal',{act:'offer',pid:a,fee:F.fee,wage:E.wage[a],sellon:0,loan:0,swap:null});}", pid)
+            await B.wait_for_timeout(1500); await B.evaluate("async a=>{const O=window.__online, E=O.econ(Date.now()), F=window.Career.fair(E.players[a]); await O._emit('deal',{act:'offer',pid:a,fee:F.fee,wage:E.wage[a],sellon:0,loan:0,swap:null});}", pid)
             await A.wait_for_timeout(1500)
             st = await A.evaluate("async a=>{const O=window.__online, E=O.econ(Date.now()), D=Object.values(E.mk.deals).find(D=>D.pid===a&&D.status==='open'&&D.seller===E.owner[a]); if(!D) return ['none','']; await O._emit('deal',{act:'accept',ref:D.oid}); const D2=O.econ(Date.now()).mk.deals[D.oid]; return [D2.status, D2.why]}", pid)
             ok("new signing cannot be flipped back within 7 days", st[0] == "failed" and "7 days" in st[1], str(st))

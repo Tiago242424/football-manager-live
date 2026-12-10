@@ -5807,14 +5807,31 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function install(text) { let j; try { j = JSON.parse(text); } catch (x) { return "The file is not valid JSON."; } const m = check(j); if (typeof m === "string") return m;
       try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (x) { return "Not enough space in this browser to store the mod."; } mod = m; cache = new WeakMap(); return ""; }
     function remove() { try { localStorage.removeItem(KEY); } catch (x) {} mod = null; cache = new WeakMap(); }
-    function dress(Gw) { const m = load(); if (!m || !Gw || !Gw.players) return Gw; if (cache.has(Gw)) return cache.get(Gw);
-      const by = {}; for (const g of GROUPS) by[g] = m.players.filter(p => p.g === g).sort((a, b) => b.v - a.v || (a.n < b.n ? -1 : 1));
-      const players = Object.assign({}, Gw.players), ids = Object.keys(players).map(Number).filter(id => id < 500000 && players[id].club >= 0);   // the original squads; academy and legend players keep their own names
-      for (const g of GROUPS) { const L = ids.filter(id => grp(players[id].pos) === g).sort((a, b) => CR.ovr(players[b]) - CR.ovr(players[a]) || a - b);
-        L.forEach((id, k) => { const r = by[g][k]; if (r) players[id] = Object.assign({}, players[id], { name: r.n, real: { nat: r.nat, age: r.age, v: r.v } }); }); }
-      const out = Object.assign({}, Gw, { players }); cache.set(Gw, out); return out; }
+    // pools: per position group, by value; the young pool (21 and under) left over after the senior squads feeds wonderkids first, then academy graduates
+    let pools = null; const poolsOf = m => { if (pools && pools.m === m) return pools; const by = {}, young = {};
+      for (const g of GROUPS) by[g] = m.players.filter(p => p.g === g).sort((a, b) => b.v - a.v || (a.n < b.n ? -1 : 1));
+      return (pools = { m, by, young }); };
+    const realOf = (p, r) => Object.assign({}, p, { name: r.n, real: { nat: r.nat, age: r.age, v: r.v } });
+    function dress(Gw) { const m = load(); if (!m || !Gw || !Gw.players) return Gw; if (cache.has(Gw)) return cache.get(Gw); const { by } = poolsOf(m), used = new Set();
+      const res = {}; for (const g of GROUPS) { res[g] = by[g].filter(r => r.age && r.age <= 21).slice(0, 40); res[g].forEach(r => used.add(r.n)); }   // the best young players of each position are kept for the wonderkids
+      const pool = g => by[g].filter(r => !used.has(r.n));
+      const players = Object.assign({}, Gw.players), ids = Object.keys(players).map(Number).filter(id => id < 500000);   // every generated senior player, free agents included
+      for (const g of GROUPS) { const L = ids.filter(id => grp(players[id].pos) === g).sort((a, b) => CR.ovr(players[b]) - CR.ovr(players[a]) || a - b), R = pool(g).slice(0, L.length), B = 25;
+        for (let k = 0; k < L.length; k += B) {   // strength bands of 25: inside a band, the youngest game player gets the youngest real player
+          const gl = L.slice(k, k + B).sort((a, b) => players[a].age - players[b].age || a - b), rl = R.slice(k, k + B).sort((a, b) => (a.age || 25) - (b.age || 25) || (a.n < b.n ? -1 : 1));
+          gl.forEach((id, x) => { const r = rl[x]; if (r) { players[id] = realOf(players[id], r); used.add(r.n); } }); } }
+      const young = {}; for (const g of GROUPS) young[g] = by[g].filter(r => !used.has(r.n) && r.age && r.age <= 21);
+      const out = Object.assign({}, Gw, { players, realYoung: young, realWk: res }); cache.set(Gw, out); return out; }
+    // the economy's own players (wonderkids 900000+, academy and later intakes 500000+): renamed from the young pool, wonderkids first, then by id
+    const pcache = new WeakMap();
+    function dressP(P, Gw) { const m = load(); if (!m || !P || !Gw || !Gw.realYoung) return P; if (pcache.has(P)) return pcache.get(P);
+      const out = Object.assign({}, P), left = {}, wkL = {}; for (const g of GROUPS) { left[g] = Gw.realYoung[g].slice(); wkL[g] = Gw.realWk[g].slice(); }
+      const take = (id, g) => { let r = left[g].shift(); if (!r) for (const h of GROUPS) if ((r = left[h].shift())) break; if (r) out[id] = realOf(out[id], r); };
+      Object.keys(P).map(Number).filter(id => id >= 900000).sort((a, b) => a - b).forEach(id => { const g = grp(P[id].pos), r = wkL[g].shift(); if (r) out[id] = realOf(out[id], r); else take(id, g); });
+      Object.keys(P).map(Number).filter(id => id >= 500000 && id < 900000).sort((a, b) => a - b).forEach(id => take(id, grp(P[id].pos)));
+      pcache.set(P, out); return out; }
     const info = () => { const m = load(); return m ? { name: m.name, n: m.players.length } : null; };
-    return { install, remove, dress, info };
+    return { install, remove, dress, dressP, info };
   })();
   window.FMMod = FMMod;
   const FMMk = (() => {
@@ -8159,8 +8176,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (S.equal) { for (let i = 0; i < nC; i++) rep[i] = 0.5; return rep; }   // level start: no club is bigger than another until results say so
         Gw.clubs.map((_, i) => [CR.teamOvr(Gw, i), i]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).forEach((o, r) => rep[o[1]] = 1 - r / (nC - 1)); return rep; };
       const items = S.raw.filter(e => e.at <= t).map(e => ({ t: e.at, e })); for (let k = 1; t0 && t0 + k * DAY <= t && k < 400; k++) items.push({ t: t0 + k * DAY, day: k });
-      items.sort((x, y) => x.t - y.t || (x.day ? -1 : y.day ? 1 : x.e.id < y.e.id ? -1 : 1));
+      if (S.pub && S.seasons[0] && S.seasons[0].at <= t) items.push({ t: S.seasons[0].at, wk0: true });   // public worlds: every club's wonderkid arrives on day one
+      items.sort((x, y) => x.t - y.t || (x.day ? -1 : y.day ? 1 : x.wk0 ? 1 : y.wk0 ? -1 : x.e.id < y.e.id ? -1 : 1));
       for (const it of items) { advance(it.t);
+        if (it.wk0) { MK.wonder({ at: it.t, n: 0 }, 0, it.t); continue; }
         if (it.day) { const rep = repAt(it.t);                                    // once a day: income by reputation, wages, contract expiries, administration
           for (let c = 0; c < nC; c++) { if (!human(c, it.t)) { for (const pid of squads[c]) if (cend[pid] <= it.t) cend[pid] += 28 * DAY; continue; }
             const w = bill(c); income[c] = Math.round((100000 + 200000 * rep[c]) * (1 + 0.05 * lvl(c, "management") + 0.03 * lvl(c, "infrastructure") + LV.incAdd(c))); cash[c] += income[c] - w - Math.max(0, w - WAGE_SOFT); const away = it.t >= LIVE_T && FMLive.onHoliday(S, humanAt(c, it.t), it.t); lastTick[c] = it.t;
@@ -8207,7 +8226,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       }
       advance(t);
       for (const a of Object.values(A)) { a.ends = endA(a); a.min = minBid(a); }
-      const r = { out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: P, season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      const r = { out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     const planFor = (M, t) => (S.plans[t ? M.a : M.h] || []).filter(p => p.at <= M.kickoff - 2000).pop();
