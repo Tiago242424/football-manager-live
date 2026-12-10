@@ -5852,6 +5852,26 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (!T.loan && !yset.has(pid) && T.wage < 0.9 * (wage[pid] || 0)) return `He refuses a wage cut from ${CR.fmt(wage[pid])} to ${CR.fmt(T.wage)} a day.`;
         return null; };
       const lapse = (D, why) => { D.status = "lapsed"; D.why = why; };
+      // computer-run clubs sell at twice the market fee (inside the fair band), keep at least 16 players, sell at most 2 a week, and never sell their wonderkid.
+      // A buyer gets at most 2 such signings a week, so nobody hoovers up a world's best players with saved cash.
+      const bought = {}, aiLog = {}, pairs = {}, AI_WEEK = 2;
+      const aiAsk = pid => CR.fair(P[pid]).fee * 2;
+      const aiWhy = (pid, c, t) => { const sl = owner[pid];
+        if (!(sl >= 0) || E.human(sl, t)) return "He does not play for a computer-run club."; if (!E.human(c, t)) return "Only managers can buy.";
+        if (yset.has(pid) || wk[pid] || loans[pid] || E.openA(pid)) return "He is not for sale.";
+        if (busy(sl, t) || busy(c, t)) return "A match is being played. Try again after the final whistle.";
+        if (squads[sl].length <= 16) return name(sl) + " will not sell: their squad is too small.";
+        if (squads[c].length >= MAXSQ) return "You already have " + MAXSQ + " players.";
+        if (cash[c] < aiAsk(pid)) return "You need " + CR.fmt(aiAsk(pid)) + " in the bank.";
+        if ((aiLog[c] || []).filter(x => x > t - 7 * DAY).length >= AI_WEEK) return "Two signings from computer-run clubs a week at most.";
+        if (log.filter(x => x.kind === "aibuy" && x.from === sl && x.t > t - 7 * DAY).length >= AI_WEEK) return name(sl) + " have sold enough players this week.";
+        return ""; };
+      // anti-collusion: a player bought between managers cannot move again for 7 days, and two clubs can complete at most 2 deals with each other in 14 days
+      const pairKey = (a, b) => Math.min(a, b) + "-" + Math.max(a, b);
+      const collude = (D, t) => { if (t < CR.FAIR_T) return "";
+        if (bought[D.pid] && bought[D.pid] > t - 7 * DAY) return "He only just arrived: a new signing cannot be sold on for 7 days.";
+        if ((pairs[pairKey(D.buyer, D.seller)] || []).filter(x => x > t - 14 * DAY).length >= 2) return "These two clubs have already done two deals in the last 14 days.";
+        return ""; };
       function complete(D, t) { const T = D.terms, pid = D.pid, y = yset.has(pid);
         if (owner[pid] !== D.seller) return ["failed", "He has already moved to " + name(owner[pid]) + "."];
         if (E.openA(pid)) return ["failed", "He is in a transfer auction."]; if (loans[pid]) return ["failed", "He is out on loan."];
@@ -5861,6 +5881,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (!y && T.swap == null && squads[D.buyer].length >= MAXSQ) return ["failed", name(D.buyer) + " already has " + MAXSQ + " players."];
         if (!y && T.swap == null && squads[D.seller].length - 1 < MINSQ) return ["failed", name(D.seller) + " would have fewer than " + MINSQ + " players."];
         const no = unwilling(pid, D.buyer, D.seller, T, t); if (no) return ["refused", no];
+        const cl = collude(D, t); if (cl) return ["failed", cl];
+        if (t >= CR.FAIR_T) { (pairs[pairKey(D.buyer, D.seller)] = pairs[pairKey(D.buyer, D.seller)] || []).push(t); if (!T.loan) bought[pid] = t; }
         cash[D.buyer] -= T.fee; cash[D.seller] += T.fee - (T.loan ? 0 : sellOnCut(pid, D.seller, T.fee));
         if (y) { youth[D.seller] = youth[D.seller].filter(x => x !== pid); youth[D.buyer].push(pid); owner[pid] = D.buyer; }
         else E.move(pid, D.seller, D.buyer);
@@ -5873,6 +5895,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       function sellOnCut(pid, seller, amount) { const s = sellOn[pid]; delete sellOn[pid]; if (!s || s.club === seller) return 0; const cut = Math.round(amount * s.pct / 100); cash[s.club] += cut; log.push({ t: -1, pid, from: seller, to: s.club, price: cut, kind: "sellon", mk: 1, hide: 1 }); return cut; }
       function take(e, c, t) {
         if (e.type === "deal") { const act = e.act, D = typeof e.ref === "string" ? deals[e.ref] : null, note = w => { notes[e.id] = w; if (D) D.hist.push({ act, by: c, at: t, ok: false, why: w, id: e.id }); };
+          if (act === "aibuy") { if (e.at < CR.FAIR_T) return; const pid = e.pid, sl = owner[pid]; if (!int(pid, 0, 1e6) || !P[pid]) return;   // buy from a computer-run club at its fixed asking price (see aiAsk)
+            const why = aiWhy(pid, c, t); if (why) return note(why); const price = aiAsk(pid);
+            cash[c] -= price; cash[sl] += price; E.move(pid, sl, c); wage[pid] = Math.max(wage[pid] || 0, CR.wage(P[pid])); cend[pid] = t + 28 * DAY; sellOn[pid] = undefined; delete sellOn[pid];
+            bought[pid] = t; (aiLog[c] = aiLog[c] || []).push(t); log.push({ t, pid, from: sl, to: c, price, wage: wage[pid], kind: "aibuy", mk: 1 }); feed.push({ t, oid: e.id, pid, from: sl, to: c, fee: price, loan: 0, swap: null }); return; }
           if (act === "offer") { const pid = e.pid, s = owner[pid]; if (!int(pid, 0, 1e6) || !P[pid]) return;
             if (!(s >= 0) || s === c || !E.human(s, t)) return note("He does not play for another manager's club."); if (loans[pid]) return note("He is out on loan.");
             badWhy = ""; const T = parse(e, c, pid); if (!T) return note(badWhy || "Those terms are not valid.");
@@ -5927,7 +5953,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       function view(t) { const dv = {}; for (const o in deals) { const D = deals[o]; dv[o] = Object.assign({}, D, { status: D.status === "open" && t > D.exp ? "expired" : D.status, why: D.status === "open" && t > D.exp ? "Nobody answered within 48 hours." : D.why }); }
         const wv = {}; for (const id in wk) wv[id] = Object.assign({}, wk[id], { club: owner[id] });
         return { deals: dv, loans: Object.assign({}, loans), sellOn: Object.assign({}, sellOn), youth: youth.map(y => y.slice()), focus: Object.assign({}, focus), yloan: Object.assign({}, yloan),
-          acad: acad.map(A => ({ lvl: A.lvl, up: A.up && Object.assign({}, A.up) })), wk: wv, feed: feed.slice(), ylog: ylog.slice(), notes: Object.assign({}, notes), apps }; }
+          acad: acad.map(A => ({ lvl: A.lvl, up: A.up && Object.assign({}, A.up) })), wk: wv, feed: feed.slice(), ylog: ylog.slice(), notes: Object.assign({}, notes), apps, aiAsk, aiWhy }; }
       return { take, advance, day, season, yOn, extra, qual, addYouth, ageOut, wonder, onPlay, sellOnCut, setSellOn: (pid, c, pct) => { if (c >= 0) sellOn[pid] = { club: c, pct }; }, view, loaned: pid => !!loans[pid], isYouth: pid => yset.has(pid) };
     }
 
@@ -6100,7 +6126,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const cab = `<section class="glassD p mkcab"><h3>Trophy cabinet <small>${got.length} earned</small></h3><div class="mktro">${got.slice().reverse().slice(0, 12).map(a => `<span class="mkt on" title="${esc(a.txt)}"><i>🏆</i><b>${esc(a.title)}</b><small>${new Date(a.t).toLocaleDateString([], { day: "numeric", month: "short" })}</small></span>`).join("")}${LOCK.filter(([k]) => !got.some(a => a.k === k)).slice(0, 4).map(([, l]) => `<span class="mkt"><i>🔒</i><b>${esc(l)}</b><small>Not yet</small></span>`).join("")}</div></section>`;
       return `<div class="mkportal">${away}<section class="glassD p mkgoals"><h3>Next goals</h3><ul>${goals.slice(0, 5).join("")}</ul></section>${cab}</div>`; }
     // ---- small pieces online.js puts in its own screens ----
-    function profileActs(pid) { const E = ec(), c = club(), o = E.owner[pid], u = o >= 0 ? X.humanOf(o) : null; if (c < 0 || o < 0 || o === c || !u) return "";
+    let aiArmed = -1;
+    const aiActs = (pid, cls) => { const E = ec(), c = club(), o = E.owner[pid]; if (X.now() < CR.FAIR_T || c < 0 || !(o >= 0) || o === c || X.humanOf(o) || !E.mk.aiWhy) return "";
+      const why = E.mk.aiWhy(pid, c, X.now()); return `<button class="${cls || ""} go" data-o="mkaibuy" data-pid="${pid}" ${why ? "disabled" : ""} title="${esc(why)}">Buy for ${fmt(E.mk.aiAsk(pid))}</button>${why ? `<small class="mkwhy">${esc(why)}</small>` : ""}`; };
+    function profileActs(pid) { const E = ec(), c = club(), o = E.owner[pid], u = o >= 0 ? X.humanOf(o) : null; if (c >= 0 && o >= 0 && o !== c && !u) return aiActs(pid); if (c < 0 || o < 0 || o === c || !u) return "";
       const open = Object.values(E.mk.deals).filter(D => D.pid === pid && D.status === "open" && D.buyer === c);
       return (open.length ? open.map(D => dealCard(D, true)).join("") : "") + `<button class="go" data-o="mkoffer" data-pid="${pid}" ${E.mk.loans[pid] ? "disabled" : ""}>${open.length ? "New offer" : "Make an offer"}</button><button data-o="mkdm" data-u="${esc(u)}">Message ${esc(mgrName(u))}</button>`; }
     function ownActs(pid) { const E = ec(), c = club(); if (E.owner[pid] !== c) return ""; const open = Object.values(E.mk.deals).filter(D => D.pid === pid && D.status === "open" && D.seller === c); return open.map(D => dealCard(D, true)).join(""); }
@@ -6109,7 +6138,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       return ownActs(pid) + `<button class="go" data-o="mkprom" data-pid="${pid}" ${lo || E.squads[c].length >= MAXSQ ? "disabled" : ""}>Promote to first team</button><button data-o="mkyloan" data-pid="${pid}" ${lo ? "disabled" : ""}>Loan out 14 days</button><button data-o="mkacad">Academy ›</button>`; }
     function chip(pid) { if (!X) return ""; const E = ec(), w = E.mk.wk[pid]; return w ? `<span class="mkchip wk">Wonderkid · ${esc(w.label)}</span>` : isYouth(pid) ? `<span class="mkchip">Academy</span>` : E.mk.loans[pid] ? `<span class="mkchip">On loan from ${esc(clubName(E.mk.loans[pid].from))}</span>` : ""; }
     function ybadge(pid) { if (!X) return ""; const E = ec(); return E.mk.wk[pid] ? ' <i class="mkwkb" title="Wonderkid">WK</i>' : E.mk.ylog.some(x => x.pid === pid && x.kind === "promote") ? ' <i class="mkyb" title="Academy graduate">Y</i>' : E.mk.loans[pid] ? ' <small title="On loan">⇄</small>' : ""; }
-    function quickActs(pid) { if (!X) return ""; const E = ec(), c = club(), o = E.owner[pid], u = o >= 0 ? X.humanOf(o) : null; if (c < 0 || o < 0 || o === c || !u) return "";
+    function quickActs(pid) { if (!X) return ""; const E = ec(), c = club(), o = E.owner[pid], u = o >= 0 ? X.humanOf(o) : null; if (c >= 0 && o >= 0 && o !== c && !u) return aiActs(pid, "cl"); if (c < 0 || o < 0 || o === c || !u) return "";
       return `<button class="cl go" data-o="mkoffer" data-pid="${pid}" ${E.mk.loans[pid] ? "disabled" : ""}>Make an offer</button><button class="cl" data-o="mkdm" data-u="${esc(u)}">Message</button>`; }
     const msgBtn = u => u && u !== me() ? `<button class="mkmsgb" data-o="mkdm" data-u="${esc(u)}">Message</button>` : "";
     // ---- live: called by take() for every new event, and by the league channel for typing ----
@@ -6133,6 +6162,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (o === "mkoffer") { const pid = +b.dataset.pid; comp = { pid, ref: null, t: { fee: CR.fair(E.players[pid]).fee, wage: E.wage[pid] || CR.wage(E.players[pid]), sellon: X.now() >= FMLive.GATE ? FMLive.SELLON : 0, loan: 0, swap: null } }; composer(); return true; }
       if (o === "mkctr") { const D = E.mk.deals[b.dataset.oid]; if (!D) return true; comp = { pid: D.pid, ref: D.oid, t: Object.assign({}, D.terms) }; composer(); return true; }
       if (o === "mktype") { readComp(); const T = comp.t; if (b.dataset.k === "loan") { T.loan = T.loan || 7; T.fee = Math.min(T.fee, 100000); } else T.loan = 0; composer(); return true; }
+      if (o === "mkaibuy") { const pid = +b.dataset.pid, p = E.players[pid], price = E.mk.aiAsk(pid); if (aiArmed !== pid) { aiArmed = pid; b.textContent = "Tap again to pay " + fmt(price); return true; } aiArmed = -1; b.disabled = true;
+        const r = await X.emit("deal", { act: "aibuy", pid }); const E2 = ec(); note(r && E2.owner[pid] === c ? p.name + " has signed for " + fmt(price) + "." : (r && E2.mk.notes[r.id]) || "The signing did not go through."); rerender(); return true; }
       if (o === "mksend") { readComp(); const T = comp.t, D = comp.ref ? E.mk.deals[comp.ref] : null, fw = fairNow(T, comp.pid, E); if (fw) { note(fw); composer(); return true; } b.disabled = true;
         const r = await X.emit("deal", Object.assign({ act: D ? "counter" : "offer" }, D ? { ref: D.oid } : { pid: comp.pid }, { fee: T.fee, wage: T.loan ? 0 : T.wage, sellon: T.loan ? 0 : T.sellon, loan: T.loan, swap: T.swap }));
         if (r) { const ok = D ? !ec().mk.notes[r.id] : !!ec().mk.deals[r.id]; note(ok ? (D ? "Counter-offer sent." : "Offer sent. It stays open for 48 hours.") : ec().mk.notes[r.id] || "That offer could not be made."); }

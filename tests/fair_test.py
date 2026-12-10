@@ -58,6 +58,17 @@ async def main():
             same = await A.evaluate("id=>{const O=window.__online; return O.econ(Date.now()).mk.deals[id].status}", r4[1]); await A.wait_for_timeout(1200)
             same = await A.evaluate("id=>{const O=window.__online; return O.econ(Date.now()).mk.deals[id].status}", r4[1])
             ok("both browsers agree on the deal", same == "done", same)
+            # anti-collusion: the player A just bought cannot be sold on (back to B) within 7 days
+            r7 = await A.evaluate("async a=>{const O=window.__online, E=O.econ(Date.now()), F=window.Career.fair(E.players[a]); const e=await O._emit('deal',{act:'offer',pid:a,fee:F.fee,wage:E.wage[a],sellon:0,loan:0,swap:null}); return e.id}", pid)
+            await B.wait_for_timeout(1500); await B.evaluate("async a=>{const O=window.__online, E=O.econ(Date.now()), c=O._world().clubs.map(x=>x.name).indexOf('Sporting Douro'), q=E.squads[c][3], F=window.Career.fair(E.players[q]); await O._emit('deal',{act:'offer',pid:a,fee:F.fee,wage:E.wage[a],sellon:0,loan:0,swap:null});}", pid)
+            await A.wait_for_timeout(1500)
+            st = await A.evaluate("async a=>{const O=window.__online, E=O.econ(Date.now()), D=Object.values(E.mk.deals).find(D=>D.pid===a&&D.status==='open'&&D.seller===E.owner[a]); if(!D) return ['none','']; await O._emit('deal',{act:'accept',ref:D.oid}); const D2=O.econ(Date.now()).mk.deals[D.oid]; return [D2.status, D2.why]}", pid)
+            ok("new signing cannot be flipped back within 7 days", st[0] == "failed" and "7 days" in st[1], str(st))
+            # buy from a computer-run club: fixed price, weekly limit of two
+            ai = await A.evaluate("""async()=>{const O=window.__online, E=O.econ(Date.now()), me=O._world().clubs.map(x=>x.name).indexOf('Atlético Ribeira'), cs=[5,6,7]; const out=[];
+              for (const k of cs) { const E1=O.econ(Date.now()), pid=E1.squads[k].slice().sort((x,y)=>E1.mk.aiAsk(x)-E1.mk.aiAsk(y))[0], cash0=E1.cash[me], ask=E1.mk.aiAsk(pid); const e=await O._emit('deal',{act:'aibuy',pid}); const E2=O.econ(Date.now()); out.push([E2.owner[pid]===me, cash0-E2.cash[me]===ask, E2.mk.notes[e.id]||'']); } return out;}""")
+            ok("buy from a computer-run club at its asking price", ai[0][0] and ai[0][1] and ai[1][0], str(ai[:2]))
+            ok("third signing from computer-run clubs in a week refused", not ai[2][0] and "a week" in ai[2][2], ai[2][2])
             # auctions: a buy-now far below the floor is ignored
             n0 = await B.evaluate("()=>Object.keys(window.__online.econ(Date.now()).auctions||{}).length")
             await B.evaluate("async a=>{const O=window.__online, E=O.econ(Date.now()), c=O._world().clubs.map(x=>x.name).indexOf('Sporting Douro'); const id=E.squads[c][1]; await O._emit('list',{pid:id,start:1000,buy:1000});}", pid)
