@@ -14,7 +14,7 @@ async def main():
         await A.set_input_files("#omod",ROOT+"/mods/realnames.json"); await A.wait_for_timeout(600)
         await A.locator(".modbox").scroll_into_view_if_needed(); await A.screenshot(path="/tmp/r1_home.png")
         await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(3000)
-        await A.fill("#lbcname","Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(3000)
+        await A.fill("#lbcname","Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(3000); 
         info=await A.evaluate("""()=>{const O=window.__online,E=O.econ(Date.now()),W=O._world(),C=window.Career; const nC=W.clubs.length;
           const xi=c=>{const v=E.squads[c].map(id=>C.ovr(E.players[id])).sort((a,b)=>b-a).slice(0,11);return v.reduce((s,x)=>s+x,0)/v.length};
           const ov=[...Array(nC).keys()].map(xi); const all=Object.keys(E.mk.wk).map(Number), wk=all.filter(id=>id<950000), lg=all.filter(id=>id>=950000);

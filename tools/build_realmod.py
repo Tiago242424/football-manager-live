@@ -74,7 +74,9 @@ def finish(data, out, source):
             if p["n"] in seen: continue
             seen.add(p["n"]); players.append({x: p[x] for x in ("n", "g", "v", "nat", "age")}); n += 1
             if n >= YOUNG: break
-    mod = {"format": "fml-realnames", "version": 1, "name": "Real names " + today.isoformat(), "source": source, "players": players}
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import pt_clubs
+    clubs = [{"n": n, "s": s3, "a": a, "b": b} for n, s3, a, b in pt_clubs.CLUBS]
+    mod = {"format": "fml-realnames", "version": 1, "clubs": clubs, "groups": pt_clubs.GROUPS, "name": "Real names " + today.isoformat(), "source": source, "players": players}
     with open(out, "w", encoding="utf-8") as f: json.dump(mod, f, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(players)} players -> {out}")
 
