@@ -356,6 +356,8 @@
   .front.fm .lbmain, .front.fm .lbside { display: grid; gap: 16px; min-width: 0; align-content: start; }
   .front.fm .lbacts .menu { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); max-width: none; margin: 0; }
   .front.fm .lbacts .menu + .menu { margin-top: 10px; }
+  .modbox { display: grid; gap: 6px; margin: 14px 0; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); } .modbox small { opacity: .8; }
+  .modbox .btn { display: grid; place-items: center; min-height: 44px; border-radius: 12px; text-decoration: none; color: inherit; background: rgba(255,255,255,.1); font-weight: 600; }
   .worlds { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .wcard { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); }
   .wcard.me { box-shadow: inset 0 0 0 1px rgba(127,179,255,.7); background: rgba(127,179,255,.12); } .wcard small { opacity: .75; font-variant-numeric: tabular-nums; }
@@ -5791,6 +5793,30 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   // Everything that changes squads or money is decided inside the economy reducer (FMMk.econ, called from econ() in online.js)
   // from the league's event log in server order, so every browser agrees. New event types only: "deal", "academy", "dm".
   // Old leagues have none of them, and the academy intake only changes for seasons that start on or after GATE.
+  // ================= Real-names mod =================
+  // A mod is a JSON file { format: "fml-realnames", version: 1, name, players: [{ n, g: GK|DEF|MID|ATT, v, nat, age }] }, built by tools/build_realmod.py.
+  // It only renames: in each position group the strongest generated player takes the most valuable real player's name, the next takes the next, and so on.
+  // Squads, ratings and money stay the game's own (level and randomly dealt), so browsers with and without the mod replay the same world.
+  const FMMod = (() => {
+    const KEY = "fml-realmod", GROUPS = ["GK", "DEF", "MID", "ATT"]; let mod, cache = new WeakMap();
+    const grp = r => r === "GK" ? "GK" : /B$/.test(r) ? "DEF" : /M$/.test(r) ? "MID" : "ATT";
+    function load() { if (mod !== undefined) return mod; try { mod = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (x) { mod = null; } return mod; }
+    function check(j) { if (!j || j.format !== "fml-realnames" || !Array.isArray(j.players)) return "This is not a real-names mod file.";
+      const P = j.players.filter(p => p && typeof p.n === "string" && p.n.trim().length >= 2 && GROUPS.includes(p.g)).map(p => ({ n: p.n.replace(/[<>&"]/g, "").trim().slice(0, 32), g: p.g, v: +p.v || 0, nat: typeof p.nat === "string" ? p.nat.slice(0, 24) : "", age: +p.age || 0 }));
+      if (P.length < 200) return "The mod has too few players (" + P.length + ")."; return { format: j.format, version: 1, name: String(j.name || "Real names").slice(0, 40), players: P }; }
+    function install(text) { let j; try { j = JSON.parse(text); } catch (x) { return "The file is not valid JSON."; } const m = check(j); if (typeof m === "string") return m;
+      try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (x) { return "Not enough space in this browser to store the mod."; } mod = m; cache = new WeakMap(); return ""; }
+    function remove() { try { localStorage.removeItem(KEY); } catch (x) {} mod = null; cache = new WeakMap(); }
+    function dress(Gw) { const m = load(); if (!m || !Gw || !Gw.players) return Gw; if (cache.has(Gw)) return cache.get(Gw);
+      const by = {}; for (const g of GROUPS) by[g] = m.players.filter(p => p.g === g).sort((a, b) => b.v - a.v || (a.n < b.n ? -1 : 1));
+      const players = Object.assign({}, Gw.players), ids = Object.keys(players).map(Number).filter(id => id < 500000 && players[id].club >= 0);   // the original squads; academy and legend players keep their own names
+      for (const g of GROUPS) { const L = ids.filter(id => grp(players[id].pos) === g).sort((a, b) => CR.ovr(players[b]) - CR.ovr(players[a]) || a - b);
+        L.forEach((id, k) => { const r = by[g][k]; if (r) players[id] = Object.assign({}, players[id], { name: r.n, real: { nat: r.nat, age: r.age, v: r.v } }); }); }
+      const out = Object.assign({}, Gw, { players }); cache.set(Gw, out); return out; }
+    const info = () => { const m = load(); return m ? { name: m.name, n: m.players.length } : null; };
+    return { install, remove, dress, info };
+  })();
+  window.FMMod = FMMod;
   const FMMk = (() => {
     let X = null;
     const DAY = 864e5, GATE = Date.UTC(2026, 11, 10, 0, 0), EXP = 48 * 3600e3, MAXSQ = 25, MINSQ = 12;
@@ -8020,7 +8046,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const sinceOf = u => (S.members[u] && S.members[u].since) || 0, clubAt = (u, t) => { const m = S.members[u]; return m && m.club >= 0 && !(m.since > t) ? m.club : -1; };
     const humanAt = (c, t) => Object.keys(S.members).find(u => S.members[u].club === c && !(S.members[u].since > t)), clubSince = c => { const u = humanOf(c); return u ? sinceOf(u) : 0; };
     const busyTill = (c, t) => { let r = 0; for (const k in S.matches) { const M = S.matches[k]; if ((M.h === c || M.a === c) && t >= M.kickoff && t < M.kickoff + TAKE_HOLD) r = Math.max(r, M.kickoff + TAKE_HOLD); } return r; };
-    const world = () => W0 || (W0 = FMSoc.dress(FMCt.dress(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal })), S));   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
+    const world = () => W0 || (W0 = FMMod.dress(FMSoc.dress(FMCt.dress(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal })), S)));   // FMMod: optional real-names mod, names only (display), so every browser still replays the same economy   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
     const BIG = () => (S.size || 8) === 100, DIVN0 = ["Primeira Liga", "Segunda Liga", "Liga 3", "Campeonato de Portugal", "Liga Regional"], GROUPN = ["Group A", "Group B", "Group C", "Group D", "Group E"], LEVEL = () => BIG() && !!S.equal, divN = () => LEVEL() ? GROUPN : DIVN0;
     // divisions (big leagues): 5 x 20. Season 1 follows the generated strength order; afterwards the top 3 go up and the bottom 3 go down
     const divCache = {};
@@ -8261,6 +8287,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function lisbon19(daysAhead) {                      // the next 19:00 in Lisbon, as a timestamp
       const d = new Date(now() + daysAhead * 864e5), p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false }).formatToParts(d).reduce((o, x) => (o[x.type] = +x.value, o), {});
       let t = Date.UTC(p.year, p.month - 1, p.day, 19); const off = (new Date(new Date(t).toLocaleString("en-US", { timeZone: "Europe/Lisbon" })) - new Date(new Date(t).toLocaleString("en-US", { timeZone: "UTC" }))); t -= off; return t; }
+    let modFile = false; fetch("mods/realnames.json", { method: "HEAD" }).then(r => { modFile = r.ok; if (modFile && screen === "home") home(); }, () => {});
+    const modHTML = () => { const m = FMMod.info();
+      return `<section class="modbox"><b>Real-names mod</b><small>${m ? esc(m.name) + " · " + m.n.toLocaleString() + " players installed in this browser. Names only: squads, ratings and money stay level." : "Turns the generated players into real footballers' names in this browser. Download the mod file, then install it."}</small>
+        <div class="menu two">${modFile ? `<a class="btn" href="mods/realnames.json" download="fml-realnames.json">Download mod</a>` : ""}${m ? `<button data-o="modoff">Remove mod</button>` : `<label class="filebtn" for="omod"><span>Install mod file</span><input type="file" id="omod" accept=".json,application/json"></label>`}</div></section>`; };
     let wcount = null;   // managers per public world, read from the server for the home screen
     async function countWorlds() { if (!CFG) return WORLDS.map(() => 0); try { const a = window.supabase.createClient(CFG.url, CFG.key);
       return await Promise.all(WORLDS.map(async ([c]) => { const { data } = await a.from("fml_events").select("data").eq("world", c).eq("data->>type", "join").limit(1000); return new Set((data || []).map(r => r.data && r.data.uid)).size; })); } catch (x) { return WORLDS.map(() => 0); } }
@@ -8270,7 +8300,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       frontEl.classList.remove("fm", "wide", "ro"); front(`<span class="eyebrow">Online · game worlds</span><h2>Play online</h2><p class="lede">Five worlds of 100 clubs each, all starting level. Press play and you are placed in the first world with room, where you create your own club. League matches kick off at 19:00 Lisbon time every day. The worlds are connected: an inter-world cup between their best clubs follows the first season.${CFG ? "" : " <b>Demo mode:</b> this copy is not connected to a server, so a world only works between tabs of this browser."}</p>
         <label class="fld">Your name<input type="text" id="oname" maxlength="24" value="${esc(name)}" placeholder="Your name"></label>
         <ul class="worlds" aria-label="Game worlds">${cards}</ul>
-        <div class="menu">${PUB(last) ? `<button class="go" data-o="resume">Back to ${esc(wname(last))}<small>Your club is waiting</small></button>` : `<button class="go" data-o="play">Play<small>Automatic placement in the first world with room</small></button>`}<label class="filebtn" for="oworld"><span>Open a saved world</span><small>A world .json file downloaded from a world · opens read-only</small><input type="file" id="oworld" accept=".json,application/json"></label></div>${err ? `<p class="lede" role="alert" style="color:#ff9c8a">${esc(err)}</p>` : ""}${acctPanel()}
+        <div class="menu">${PUB(last) ? `<button class="go" data-o="resume">Back to ${esc(wname(last))}<small>Your club is waiting</small></button>` : `<button class="go" data-o="play">Play<small>Automatic placement in the first world with room</small></button>`}<label class="filebtn" for="oworld"><span>Open a saved world</span><small>A world .json file downloaded from a world · opens read-only</small><input type="file" id="oworld" accept=".json,application/json"></label></div>${modHTML()}${err ? `<p class="lede" role="alert" style="color:#ff9c8a">${esc(err)}</p>` : ""}${acctPanel()}
         <div class="nav"><button data-f="title">Back</button><span></span></div>`); }
     function acctPanel() { if (!auth()) return ""; const msg = acctMsg ? `<p class="acmsg" role="status">${esc(acctMsg)}</p>` : "";
       if (acct) return `<section class="acct" aria-label="Account"><div class="acrow"><span><b>Account</b><small>${esc(acct.email)} · your club is saved</small></span><button data-o="signout">Sign out</button></div>${msg}</section>`;
@@ -9020,7 +9050,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       code = String(o.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "SAVED"; S = fresh(); events = []; seen = new Set(); W0 = null; ecache = null; cur = null; cupN = null; pickDiv = null; for (const k in divCache) delete divCache[k];
       RO = { at: evs.reduce((m, e) => Math.max(m, e.at), Number.isFinite(ex) ? ex : 0), n: evs.length };
       try { evs.forEach(e => take(e, true)); if (!S.owner || !Number.isFinite(S.seed) || !S.seed) throw 0; world(); ensureFixtures(); } catch (x) { RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; throw new Error("That saved world is damaged: no league could be rebuilt from it."); } }
-    frontEl.addEventListener("change", async e => { if (!e.target || e.target.id !== "oworld") return; const f = e.target.files && e.target.files[0]; if (!f) return; err = "";
+    frontEl.addEventListener("change", async e => { if (e.target && e.target.id === "omod") { const f = e.target.files && e.target.files[0]; if (!f) return; const msg = FMMod.install(await f.text()); W0 = null; ecache = null; err = msg; if (!msg) note("Mod installed: real names are on."); return home(); }
+      if (!e.target || e.target.id !== "oworld") return; const f = e.target.files && e.target.files[0]; if (!f) return; err = "";
       try { if (f.size > 80e6) throw new Error("That file is too large to be a saved world."); openSaved(await f.text()); lobby(); } catch (x) { err = x && x.message || "That file could not be opened."; home(); } });
     frontEl.addEventListener("click", async e => { if (dndSuppress) { e.stopPropagation(); return; } const b = e.target.closest("[data-o]"); if (!b || b.disabled) return; const o = b.dataset.o; err = ""; if (o !== "more") moreOpen = false;
       if (RO && RO_BLOCK.has(o)) return note("This is a saved world. Nothing in it can be changed.");
@@ -9033,6 +9064,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (o.startsWith("lv") && await FMLive.click(o, b)) return;   // proxy bids, traits, associations, votes, holiday, contacts, discipline (live.part.js)   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
+        if (o === "modoff") { FMMod.remove(); W0 = null; ecache = null; note("Mod removed: back to the game's own names."); return home(); }
         if (o === "play") { b.disabled = true; const n = wcount || await countWorlds(), order = WORLDS.map((w, k) => [n[k] || 0, k]).filter(x => x[0] < 100);   // worlds fill in order, so friends who press play land together
           if (!order.length) { err = "Every world is full right now."; return home(); } const c = WORLDS[order[0][1]][0]; S = fresh(); await connect(c);
           if (!S.owner) await emit("create", { seed: hashStr("world|" + c) >>> 0, size: 100 });
