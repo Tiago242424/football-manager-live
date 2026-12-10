@@ -5827,7 +5827,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function dressP(P, Gw) { const m = load(); if (!m || !P || !Gw || !Gw.realYoung) return P; if (pcache.has(P)) return pcache.get(P);
       const out = Object.assign({}, P), left = {}, wkL = {}; for (const g of GROUPS) { left[g] = Gw.realYoung[g].slice(); wkL[g] = Gw.realWk[g].slice(); }
       const take = (id, g) => { let r = left[g].shift(); if (!r) for (const h of GROUPS) if ((r = left[h].shift())) break; if (r) out[id] = realOf(out[id], r); };
-      Object.keys(P).map(Number).filter(id => id >= 900000).sort((a, b) => a - b).forEach(id => { const g = grp(P[id].pos), r = wkL[g].shift(); if (r) out[id] = realOf(out[id], r); else take(id, g); });
+      Object.keys(P).map(Number).filter(id => id >= 950000 && P[id].rn).forEach(id => { out[id] = Object.assign({}, out[id], { name: P[id].rn, gname: P[id].name }); });
+      Object.keys(P).map(Number).filter(id => id >= 900000 && id < 950000).sort((a, b) => a - b).forEach(id => { const g = grp(P[id].pos), r = wkL[g].shift(); if (r) out[id] = realOf(out[id], r); else take(id, g); });
       Object.keys(P).map(Number).filter(id => id >= 500000 && id < 900000).sort((a, b) => a - b).forEach(id => take(id, grp(P[id].pos)));
       pcache.set(P, out); return out; }
     const info = () => { const m = load(); return m ? { name: m.name, n: m.players.length } : null; };
@@ -5871,7 +5872,38 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       ["keeper", ["Yker Casillas", "kee++ kee+ air-"], ["Gianluygi Buffon", "kee++ pos++ air+"]]].flatMap(([a, ...ns]) => ns.map(([n, tg]) => [n, a, tg]));
     const TAG = { fin: { sho: 1 }, ls: { sho: 0.5 }, hea: { hea: 1 }, air: { hea: 0.6 }, pas: { pas: 1 }, cro: { pas: 0.8 }, fk: { pas: 0.4, sho: 0.3 }, cmp: { dri: 0.5, pas: 0.4 }, dri: { dri: 1 }, pac: { pac: 1 }, sta: { sta: 1 },
       tac: { tac: 1 }, pos: { tac: 0.5 }, agg: { tac: 0.5, sta: 0.2 }, str: { hea: 0.4, tac: 0.4, sta: 0.2 }, mov: { sho: 0.5, pac: 0.3 }, feet: { sho: 0.5, dri: 0.3 }, kee: { kee: 1 } };
-    function ceilingOf(name, arch) { const L = LEGENDS.find(x => x[0] === name), pos = ARCH[arch][0], w = Sim.WEIGHTS[Sim.group(pos)] || {}, gk = pos === "GK", c = {};
+
+    // Retired cult legends, reborn at 17 as academy players (public worlds: one per club, on day one, next to the wonderkid). Without the real-names mod
+    // they carry a lightly altered first name (as the wonderkids do); with it, their real name, so everyone knows the potential they are signing.
+    // Tags describe each ceiling on the game's own scale (as for LEGENDS above), not anyone's database numbers.
+    const RETIRED = [["Oliver Kahn", "keeper", "kee++ cmp+ agg+"], ["Peter Schmeichel", "keeper", "kee++ air+ str+"], ["Edwin van der Sar", "keeper", "kee++ pas+ cmp+"], ["Iker Casillas", "keeper", "kee++ cmp+"],
+      ["Gianluigi Buffon", "keeper", "kee++ cmp++"], ["Fabien Barthez", "keeper", "kee+ feet+"], ["José Luis Chilavert", "keeper", "kee+ fk++"], ["Jorge Campos", "keeper", "kee+ dri+"], ["René Higuita", "keeper", "kee+ feet+ dri+"],
+      ["Vítor Baía", "keeper", "kee++ cmp+"], ["Petr Čech", "keeper", "kee++ pos+"], ["Dida", "keeper", "kee+ air+"],
+      ["Paolo Maldini", "defender", "tac++ pos++ cmp+ pas+"], ["Franco Baresi", "defender", "tac++ pos++ pas+"], ["Fabio Cannavaro", "defender", "tac++ hea+ pac+"], ["Alessandro Nesta", "defender", "tac++ pos+ pac+"],
+      ["Carles Puyol", "defender", "tac++ sta+ agg+"], ["Roberto Carlos", "defender", "pac++ fk+ ls+ sta+"], ["Cafu", "defender", "sta++ pac+ cro+"], ["Lilian Thuram", "defender", "tac+ str+ pac+"],
+      ["Marcel Desailly", "defender", "tac+ str++"], ["Jaap Stam", "defender", "str++ tac+ hea+"], ["Rio Ferdinand", "defender", "pos+ pac+ pas+"], ["John Terry", "defender", "hea++ tac+ agg+"], ["Nemanja Vidić", "defender", "hea++ agg+ str+"],
+      ["Fernando Hierro", "defender", "pas+ hea+ fk+"], ["Ricardo Carvalho", "defender", "tac++ pos+"], ["Philipp Lahm", "defender", "tac+ pos+ pas+ sta+"], ["Javier Zanetti", "defender", "sta++ tac+"], ["Ashley Cole", "defender", "tac+ pac+"],
+      ["Lúcio", "defender", "str+ tac+ dri+"], ["Sami Hyypiä", "defender", "hea++ pos+"], ["Jamie Carragher", "defender", "tac+ agg+ sta+"], ["Laurent Blanc", "defender", "pas+ hea+ cmp+"],
+      ["Roy Keane", "warrior", "agg++ tac+ sta+"], ["Patrick Vieira", "warrior", "str++ tac+ sta+"], ["Claude Makélélé", "warrior", "tac++ pos+"], ["Gennaro Gattuso", "warrior", "agg++ sta++"], ["Edgar Davids", "warrior", "agg+ sta+ dri+"],
+      ["Michael Essien", "warrior", "str+ sta+ ls+"], ["Fernando Redondo", "warrior", "pas++ cmp+"], ["Lothar Matthäus", "warrior", "pas+ ls+ sta+"], ["Steven Gerrard", "warrior", "ls++ pas+ sta+"], ["Dunga", "warrior", "tac+ pas+"],
+      ["Stefan Effenberg", "warrior", "pas+ agg+"], ["Costinha", "warrior", "tac+ pos+"],
+      ["Zinedine Zidane", "playmaker", "dri++ pas++ cmp++"], ["Juan Román Riquelme", "playmaker", "pas++ cmp++ pac-"], ["Ronaldinho", "playmaker", "dri++ fk+ pas+"], ["Kaká", "playmaker", "pac+ dri+ fin+"],
+      ["Andrea Pirlo", "playmaker", "pas++ fk++ pac-"], ["Xavi", "playmaker", "pas++ cmp+"], ["Andrés Iniesta", "playmaker", "dri++ pas+ cmp+"], ["Rui Costa", "playmaker", "pas++ ls+"], ["Deco", "playmaker", "pas+ dri+ sta+"],
+      ["Michael Laudrup", "playmaker", "pas++ dri+"], ["Gheorghe Hagi", "playmaker", "ls++ dri+"], ["Pablo Aimar", "playmaker", "dri+ pas+"], ["Francesco Totti", "playmaker", "fin+ pas+ ls+"], ["Juan Sebastián Verón", "playmaker", "pas+ ls+"],
+      ["Paul Scholes", "playmaker", "pas+ ls++"], ["Frank Lampard", "playmaker", "ls+ mov+ fin+"], ["Rivaldo", "playmaker", "ls+ dri+ fk+"], ["Wesley Sneijder", "playmaker", "pas+ fk+"], ["Matt Le Tissier", "playmaker", "fk++ cmp+ pac-"],
+      ["Jay-Jay Okocha", "playmaker", "dri++ fk+"], ["Clarence Seedorf", "playmaker", "str+ pas+ ls+"],
+      ["Luís Figo", "winger", "dri++ cro+ pas+"], ["Ryan Giggs", "winger", "pac+ dri+ sta+"], ["David Beckham", "winger", "cro++ fk++ sta+"], ["Pavel Nedvěd", "winger", "sta++ ls+"], ["Arjen Robben", "winger", "pac++ dri+ ls+"],
+      ["Franck Ribéry", "winger", "dri++ pac+"], ["Ricardo Quaresma", "winger", "dri+ cro+ ls+"], ["Joaquín", "winger", "dri+ pac+"], ["Marc Overmars", "winger", "pac++"], ["Simão Sabrosa", "winger", "dri+ cro+ fk+"],
+      ["Denílson", "winger", "dri++"], ["Robert Pirès", "winger", "pas+ cmp+"],
+      ["Ronaldo Nazário", "striker", "fin++ pac++ dri++"], ["Thierry Henry", "striker", "pac++ fin+ cmp+"], ["Gabriel Batistuta", "striker", "fin++ ls+ str+"], ["Alessandro Del Piero", "striker", "fk+ fin+ cmp+"],
+      ["Andriy Shevchenko", "striker", "fin++ pac+"], ["Ruud van Nistelrooy", "striker", "fin++ mov+"], ["Didier Drogba", "striker", "str++ hea+ fin+"], ["Samuel Eto'o", "striker", "pac+ fin+ mov+"], ["Raúl", "striker", "fin+ mov+ cmp+"],
+      ["Alan Shearer", "striker", "fin+ hea++"], ["Dennis Bergkamp", "striker", "cmp++ pas+"], ["Hernán Crespo", "striker", "fin+ mov+"], ["Filippo Inzaghi", "striker", "mov++ fin+"], ["Christian Vieri", "striker", "str+ hea+ fin+"],
+      ["Romário", "striker", "fin++ cmp+"], ["Hristo Stoichkov", "striker", "ls+ agg+ fk+"], ["George Weah", "striker", "pac+ dri+ str+"], ["Eric Cantona", "striker", "cmp+ pas+ str+"], ["Roberto Baggio", "striker", "dri+ fk+ cmp+"],
+      ["Henrik Larsson", "striker", "fin+ hea+ mov+"], ["Fernando Torres", "striker", "pac+ fin+"], ["Miroslav Klose", "striker", "hea++ mov+"], ["Zlatan Ibrahimović", "striker", "str+ fin+ dri+"], ["Mário Jardel", "striker", "hea++ fin+ pac-"],
+      ["Pauleta", "striker", "fin+ mov+"], ["Nuno Gomes", "striker", "fin+ mov+"], ["Davor Šuker", "striker", "fin+ ls+"], ["Marco van Basten", "striker", "fin++ hea+"], ["Gianfranco Zola", "striker", "fk+ dri+"], ["Diego Forlán", "striker", "ls++ fin+"]];
+    const alterName = n => { const parts = n.split(" "), i = parts.length > 1 ? 0 : 0, w = parts[i], sw = { a: "e", e: "i", i: "y", o: "u", u: "o", á: "é", é: "í", í: "y", ó: "ú", ú: "u" };
+      for (let k = 1; k < w.length; k++) if (sw[w[k]]) { parts[i] = w.slice(0, k) + sw[w[k]] + w.slice(k + 1); break; } return parts.join(" "); };
+    function ceilingOf(name, arch) { const L = LEGENDS.find(x => x[0] === name) || RETIRED.map(R => [alterName(R[0]), R[1], R[2]]).find(x => x[0] === name), pos = ARCH[arch][0], w = Sim.WEIGHTS[Sim.group(pos)] || {}, gk = pos === "GK", c = {};
       for (const k of Sim.ATTRS) c[k] = k === "kee" ? (gk ? 16 : 3) : gk ? (k === "pas" ? 12 : 9) : w[k] ? 16 : 12;
       for (const t of (L ? L[2] : "").split(" ").filter(Boolean)) { const m = /^([a-z]+)(\+\+|\+|--|-)$/.exec(t); if (!m || !TAG[m[1]]) continue; const d = { "++": 4.5, "+": 2.5, "-": -2.5, "--": -4.5 }[m[2]];
         for (const k in TAG[m[1]]) { const kk = gk && m[1] === "pos" ? "kee" : gk && m[1] === "air" ? "kee" : k; c[kk] += d * (gk && (m[1] === "pos" || m[1] === "air") ? 0.4 : TAG[m[1]][k]); } }
@@ -6004,12 +6036,19 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
             const p = { id, name: nm, age: 17, pos, a, club: c, num: 0, st: { apps: 0, g: 0, a: 0, rs: 0, rn: 0 }, wk: arch, ceil }; p.pot = Math.round(Math.min(19.8, Math.max(18.4, CR.ovr({ pos, a: ceil }))) * 10) / 10;
             P[id] = p; owner[id] = c; wage[id] = CR.wage(p); wk[id] = { pid: id, home: c, arch, label, at: tt, n };
             if (E.human(c, tt)) { addYouth(c, id, n, tt); focus[id] = { keeper: "keeper", striker: "attack", winger: "physical", playmaker: "creative", warrior: "defence", defender: "defence" }[arch]; } else { squads[c].push(id); cend[id] = tt + 28 * DAY; } }); }); }
+      // reborn legends: one retired cult legend per club at 17, distinct across the whole world, on the wonderkids' growth path (ids 950000 + club)
+      function reborn(n, tt) { const rd = Sim.rng((E.seed ^ 0x1E6E7D) >>> 0), order = RETIRED.map((R, i) => [rd(), i]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[1]);
+        E.groups(n).flat().sort((x, y) => x - y).forEach((c, k) => { const R = RETIRED[order[k % order.length]], nm = alterName(R[0]), arch = R[1], [pos, label] = ARCH[arch], rr = Sim.rng((E.seed ^ Math.imul(c + 1, 0x9E3779B1) ^ 0x1E6E7D) >>> 0), id = 950000 + c, ceil = ceilingOf(nm, arch), a = {};
+          for (const q of Sim.ATTRS) a[q] = Math.max(1, Math.round((ceil[q] - (q === "kee" && pos !== "GK" ? 0 : 4.4 + rr() * 1.6)) * 5) / 5);
+          const p = { id, name: nm, rn: R[0], age: 17, pos, a, club: c, num: 0, st: { apps: 0, g: 0, a: 0, rs: 0, rn: 0 }, wk: arch, ceil, legend: true }; p.pot = Math.round(Math.min(19.8, Math.max(18.4, CR.ovr({ pos, a: ceil }))) * 10) / 10;
+          P[id] = p; owner[id] = c; wage[id] = CR.wage(p); wk[id] = { pid: id, home: c, arch, label: "Reborn legend · " + label, at: tt, n, legend: true };
+          if (E.human(c, tt)) { addYouth(c, id, n, tt); focus[id] = { keeper: "keeper", striker: "attack", winger: "physical", playmaker: "creative", warrior: "defence", defender: "defence" }[arch]; } else { squads[c].push(id); cend[id] = tt + 28 * DAY; } }); }
       const onPlay = (pid, tt) => { if (wk[pid]) (apps[pid] = apps[pid] || []).push(tt); };
       function view(t) { const dv = {}; for (const o in deals) { const D = deals[o]; dv[o] = Object.assign({}, D, { status: D.status === "open" && t > D.exp ? "expired" : D.status, why: D.status === "open" && t > D.exp ? "Nobody answered within 48 hours." : D.why }); }
         const wv = {}; for (const id in wk) wv[id] = Object.assign({}, wk[id], { club: owner[id] });
         return { deals: dv, loans: Object.assign({}, loans), sellOn: Object.assign({}, sellOn), youth: youth.map(y => y.slice()), focus: Object.assign({}, focus), yloan: Object.assign({}, yloan),
           acad: acad.map(A => ({ lvl: A.lvl, up: A.up && Object.assign({}, A.up) })), wk: wv, feed: feed.slice(), ylog: ylog.slice(), notes: Object.assign({}, notes), apps, aiAsk, aiWhy }; }
-      return { take, advance, day, season, yOn, extra, qual, addYouth, ageOut, wonder, onPlay, sellOnCut, setSellOn: (pid, c, pct) => { if (c >= 0) sellOn[pid] = { club: c, pct }; }, view, loaned: pid => !!loans[pid], isYouth: pid => yset.has(pid) };
+      return { take, advance, day, season, yOn, extra, qual, addYouth, ageOut, wonder, reborn, onPlay, sellOnCut, setSellOn: (pid, c, pct) => { if (c >= 0) sellOn[pid] = { club: c, pct }; }, view, loaned: pid => !!loans[pid], isYouth: pid => yset.has(pid) };
     }
 
     // =============== UI ===============
@@ -8191,7 +8230,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (S.pub && S.seasons[0] && S.seasons[0].at <= t) items.push({ t: S.seasons[0].at, wk0: true });   // public worlds: every club's wonderkid arrives on day one
       items.sort((x, y) => x.t - y.t || (x.day ? -1 : y.day ? 1 : x.wk0 ? 1 : y.wk0 ? -1 : x.e.id < y.e.id ? -1 : 1));
       for (const it of items) { advance(it.t);
-        if (it.wk0) { MK.wonder({ at: it.t, n: 0 }, 0, it.t); continue; }
+        if (it.wk0) { MK.wonder({ at: it.t, n: 0 }, 0, it.t); MK.reborn(0, it.t); continue; }
         if (it.day) { const rep = repAt(it.t);                                    // once a day: income by reputation, wages, contract expiries, administration
           for (let c = 0; c < nC; c++) { if (!human(c, it.t)) { for (const pid of squads[c]) if (cend[pid] <= it.t) cend[pid] += 28 * DAY; continue; }
             const w = bill(c); income[c] = Math.round((100000 + 200000 * rep[c]) * (1 + 0.05 * lvl(c, "management") + 0.03 * lvl(c, "infrastructure") + LV.incAdd(c))); cash[c] += income[c] - w - Math.max(0, w - WAGE_SOFT); const away = it.t >= LIVE_T && FMLive.onHoliday(S, humanAt(c, it.t), it.t); lastTick[c] = it.t;
