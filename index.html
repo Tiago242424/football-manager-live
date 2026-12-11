@@ -4246,7 +4246,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const shA = 1 - Math.min(0.45, lift / rs * 0.6); g.globalAlpha = dim * shA; g.drawImage(SPR.shadow(), px + ox + rx * 0.14 - rx * 1.5, gy + ry * 0.3 - ry * 1.5, rx * 3, ry * 3); g.globalAlpha = dim;   // one soft, pre-blurred shadow
     if (hold && !classic) { g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = Math.max(1.4, rs * 0.17); g.beginPath(); g.ellipse(px + ox, gy, rx * 1.42, ry * 1.42, 0, 0, 7); g.stroke(); }   // the one carrier mark: a thin ring
     const cy = gy - lift, fa = VS.face[i];
-    if (fa != null && sp > 0.8) { const ca = Math.cos(fa), sa = Math.sin(fa), ex = px + ox + ca * rx * st, ey = cy + sa * ry * st, nl = rs * (0.42 + 0.18 * run), nw = rs * 0.34;   // facing notch on the rim, toward where he is running
+    if (false && fa != null && sp > 0.8) { const ca = Math.cos(fa), sa = Math.sin(fa), ex = px + ox + ca * rx * st, ey = cy + sa * ry * st, nl = rs * (0.42 + 0.18 * run), nw = rs * 0.34;   // facing notch on the rim, toward where he is running
       g.fillStyle = ring; g.globalAlpha = dim * Math.min(1, (sp - 0.8) / 2); g.beginPath(); g.moveTo(ex + ca * nl, ey + sa * nl * (flat ? 0.75 : 1)); g.lineTo(ex - sa * nw, ey + ca * nw * (flat ? 0.7 : 1)); g.lineTo(ex + sa * nw, ey - ca * nw * (flat ? 0.7 : 1)); g.closePath(); g.fill(); g.globalAlpha = dim; }
     const spr = SPR.body(fill, ring, flat), bw = rx * SPR.pad, bh = ry * SPR.pad;   // the disc itself is a cached sprite (fill, rim, top light)
     if (fa != null && st > 1.001 || sx !== 1) { g.save(); g.translate(px + ox, cy); if (st > 1.001) { g.rotate(fa); g.scale(st, 1 / Math.sqrt(st)); g.rotate(-fa); } g.scale(sx, sy); g.drawImage(spr, -bw, -bh, bw * 2, bh * 2); g.restore(); }
@@ -4326,13 +4326,13 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (far(hf, af) < 70) { if (far(hf, ar) >= 70) { af = col["away-ring"]; ar = col.away; } else { af = lumOf(hf) > 140 ? "#16202e" : "#f4f6fa"; ar = col.away; } }
     const rim = (f, r) => far(f, r) > 60 && far(r, "#2c8f47") > 50 ? r : lumOf(f) > 170 ? "#10202e" : "#ffffff";
     return VS.ck = { key, f: [hf, af], r: [rim(hf, hr), rim(af, ar)] }; }
-  function cdisc(q, i, rs, nowT, dim) {            // 2D classic: a small solid disc in the team colour, thin dark outline, shirt number, a short tick the way he faces and a tiny ground shadow
+  function cdisc(q, i, rs, nowT, dim) {            // 2D classic: a small solid disc in the team colour, thin dark outline, shirt number and a tiny ground shadow (no facing tick)
     const gk = q[7] === "GK", K = ckit(), fill = gk ? (q[4] ? "#ff3d8b" : "#35c8f0") : K.f[q[4] ? 1 : 0]; let px = X(q[0], q[1]); const py = Y(q[0], q[1]);
     const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650); px += sv.side * rs * 0.6 * Math.sin(Math.PI * Math.min(1, a * 1.4)); }
     if (Math.hypot(q[2], q[3]) > 0.6) { const th = scrDir(q[0], q[1], q[2], q[3]), old = VS.face[i]; VS.face[i] = old == null || rm ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
     const fa = VS.face[i];
     g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.arc(px + rs * 0.16, py + rs * 0.24, rs * 1.03, 0, 7); g.fill();
-    if (fa != null) { const ca = Math.cos(fa), sa = Math.sin(fa); g.lineCap = "round"; g.strokeStyle = "#0b120e"; g.lineWidth = Math.max(2.6, rs * 0.36); g.beginPath(); g.moveTo(px + ca * rs * 0.8, py + sa * rs * 0.8); g.lineTo(px + ca * rs * 1.5, py + sa * rs * 1.5); g.stroke();
+    if (false && fa != null) { const ca = Math.cos(fa), sa = Math.sin(fa); g.lineCap = "round"; g.strokeStyle = "#0b120e";   // no facing tick: Tiago found it read as an arm g.lineWidth = Math.max(2.6, rs * 0.36); g.beginPath(); g.moveTo(px + ca * rs * 0.8, py + sa * rs * 0.8); g.lineTo(px + ca * rs * 1.5, py + sa * rs * 1.5); g.stroke();
       g.strokeStyle = "#f4f7f5"; g.lineWidth = Math.max(1.1, rs * 0.15); g.beginPath(); g.moveTo(px + ca * rs, py + sa * rs); g.lineTo(px + ca * rs * 1.47, py + sa * rs * 1.47); g.stroke(); }
     g.fillStyle = fill; g.beginPath(); g.arc(px, py, rs, 0, 7); g.fill(); g.strokeStyle = "#0b120e"; g.lineWidth = Math.max(1.1, rs * 0.14); g.stroke();
     if (gk) { g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = Math.max(0.8, rs * 0.09); g.beginPath(); g.arc(px, py, rs * 0.78, 0, 7); g.stroke(); }
