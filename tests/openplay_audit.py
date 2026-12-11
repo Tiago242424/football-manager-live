@@ -1,12 +1,12 @@
 import asyncio, subprocess, time, json
-ROOT="/home/claude/football-manager-live"; T=ROOT+"/tests"
+ROOT=__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))); T=ROOT+"/tests"
 exec(open('/tmp/live.py').read().split("from playwright")[0].split("ROOT=")[0])
 MOCK=open(T+"/full_online_test.py").read().split('MOCK = r"""')[1].split('"""')[0]; PIN=open(T+"/fair_test.py").read().split('PIN = "')[1].split('"\n')[0]
 src=open('/tmp/live.py').read(); SEED=None
 exec(src[src.index("K=["):src.index("from playwright")])
 from playwright.async_api import async_playwright
-JS="""async n=>{const O=window.__online,S=O.state; const ms=Object.values(S.matches).filter(M=>M.round===0&&M.season===0).slice(0,n); const R=[];
- for (const M of ms){ const m=O._mm(M); let k=0, smp=0, comp=[0,0], dep=0, wid=0, near=0, clump=0, still=0, bspd=0, dead=0, sprint=0, own=0, ownCh=0, lastOwn=null, gaps=0, gapN=0, offball=0, offN=0;
+JS="""async ([n,o])=>{const O=window.__online,S=O.state; const ms=Object.values(S.matches).filter(M=>M.round===0&&M.season===0).slice(0,n); const R=[];
+ for (const M of ms){ const m=O._mm(M,o); let k=0, smp=0, comp=[0,0], dep=0, wid=0, near=0, clump=0, still=0, bspd=0, dead=0, sprint=0, own=0, ownCh=0, lastOwn=null, gaps=0, gapN=0, offball=0, offN=0;
   const prev={}; while(m.phase!=='full' && k++<400000){ m.step(); if(k%25) continue; smp++;
     const live=m.phase==='play'||m.phase==='live'; if(!live){dead++; continue;}
     const b=m.ball; bspd+=Math.hypot(b.vx,b.vy);
@@ -28,7 +28,8 @@ async def main():
         b=await p.chromium.launch(); ctx=await b.new_context(); await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN); await ctx.add_init_script(SEED)
         A=await ctx.new_page(); await A.goto("http://localhost:8941/index.html"); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname","Tiago")
         await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(3000); A.set_default_timeout(900000)
-        print(await A.evaluate(JS, 12))
+        import sys
+        print(await A.evaluate(JS, [40, json.loads(sys.argv[1]) if len(sys.argv)>1 else {}]))
         await b.close()
     srv.kill()
 asyncio.run(main())
