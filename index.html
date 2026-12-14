@@ -164,6 +164,10 @@
   .letters { display: grid; gap: 10px; } .letters > div { padding: 12px 14px; border-radius: 4px; background: #fffaf0; box-shadow: 0 2px 8px rgba(60,40,10,.15); transform: rotate(-.4deg); } .letters > div:nth-child(2n) { transform: rotate(.5deg); } .letters small { opacity: .65; font-family: system-ui; } .letters b { display: block; margin: 4px 0; } .letters p { font-size: 13.5px; }
   /* chalk tactics board */
   .ofcclose.chalk { background: #23342b; color: #eef3ec; border: 8px solid #5b4128; } .chpitch { width: 100%; } .chpitch text { fill: #eef3ec; font: 600 10px "Chalkboard SE", "Marker Felt", system-ui; } .chp { opacity: 0; animation: chp .5s ease-out forwards; } @keyframes chp { to { opacity: 1; } }
+  .m3dfig { margin: 0 0 12px; text-align: center; } .m3d { position: relative; height: 236px; border-radius: 14px; touch-action: pan-y; cursor: grab; background: radial-gradient(ellipse 46% 16% at 50% 92%, rgba(0,0,0,.5), transparent 70%), radial-gradient(ellipse at 50% 60%, rgba(255,210,122,.13), transparent 65%); } .m3d.drag { cursor: grabbing; }
+  .m3d canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .4s ease-out; } .m3d[data-state=ready] canvas { opacity: 1; } .m3d svg { display: block; height: 100%; margin: 0 auto; }
+  .m3dfig figcaption b { display: block; font: 800 15px/1.2 "Barlow Condensed", system-ui; text-transform: uppercase; letter-spacing: .06em; color: #ffd27a; } .m3dfig figcaption small { display: block; font-size: 12.5px; opacity: .75; margin-top: 2px; }
+  @media (max-width: 900px) { .m3d { height: 150px; } } @media (prefers-reduced-motion: reduce) { .m3d canvas { transition: none; } }
   @media (max-width: 900px) { .ofcclose { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(140px + env(safe-area-inset-bottom)); width: auto; max-height: 62vh; transform: translateY(24px); } .front.fm .ofcclose footer button { flex: 1; font-size: 14px; padding: 0 10px; } .wbbig { grid-template-columns: 1fr; } .clist > div { grid-template-columns: minmax(0, 1fr) 30px 60px 36px auto; } }
   @media (prefers-reduced-motion: reduce) { .ofcstage, .ofcclose, .ofcroom::after { transition: none; } .dline { animation: none; stroke-dashoffset: 0; } .chp { animation: none; opacity: 1; } }
   /* the manager's office: a picture with clickable objects */
@@ -5415,6 +5419,59 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     return { mount, unmount, setSeat, get seat() { return seatView; } };
   })();
 
+  // ---------- 3D model viewer (three.js r128 + its GLTFLoader, loaded only when a model is shown) ----------
+  // Model3D.show(el, url, { tint: { club_primary: "#hex", club_secondary: "#hex" }, spin: true }) draws one GLB from art/3d/ into el.
+  // GLBs come from tools/asset3d (see docs/research/3d-pipeline.md); material names are slots, and the club slots are re-coloured here.
+  // If the library, WebGL or the file fails, a flat drawing takes its place: a model must never break a screen.
+  const Model3D = (() => {
+    const CORE = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", LOADER = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
+    let libP = null; const live = new Set(), still = matchMedia("(prefers-reduced-motion: reduce)");
+    const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load " + src)); document.head.appendChild(s); });
+    function lib() { if (window.THREE && window.THREE.GLTFLoader) return Promise.resolve(window.THREE);
+      if (!libP) libP = (window.THREE ? Promise.resolve() : script(CORE)).then(() => script(LOADER)).then(() => window.THREE).catch(e => { libP = null; throw e; }); return libP; }
+    const FALLBACK = `<svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="m3dfb" x1="0" x2="1"><stop offset="0" stop-color="#a8781f"/><stop offset=".5" stop-color="#f6d77a"/><stop offset="1" stop-color="#b8892c"/></linearGradient></defs><path d="M34 22h52c0 30-8 52-26 58-18-6-26-28-26-58Z" fill="url(#m3dfb)"/><path d="M34 30C14 30 16 62 42 64M86 30c20 0 18 32-8 34" fill="none" stroke="url(#m3dfb)" stroke-width="6" stroke-linecap="round"/><path d="M55 80h10v22H55z" fill="url(#m3dfb)"/><path d="M40 102h40l4 10H36z" fill="url(#m3dfb)"/><path d="M30 112h60v22H30z" fill="#4a2f1c"/></svg>`;
+    function fallback(h) { if (h.dead) return; h.el.innerHTML = FALLBACK; h.el.dataset.state = "fallback"; }
+    function envOf(T, ren) {   // a small lit room, so gold has something to reflect; no image file needed
+      const sc = new T.Scene(), box = new T.Mesh(new T.BoxGeometry(12, 12, 12), new T.MeshBasicMaterial({ color: 0x120d09, side: T.BackSide })); sc.add(box);
+      const panel = (c, k, w, hh, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, hh), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); };
+      panel(0xfff1dc, 14, 4.5, 3, -2.5, 4.6, 2.5); panel(0xffd9a0, 22, 0.7, 5, -5.2, 0.6, 1.8); panel(0xd6e6ff, 16, 0.6, 5, 5.2, 1, 0.6); panel(0xffffff, 7, 3, 3, 1.5, 3.2, 5); panel(0xffc27a, 5, 7, 1.2, 0, -2.4, 4.6); panel(0xfff0d8, 9, 2.4, 1.6, 2.5, 4.2, -4); panel(0x5a3a22, 2.2, 12, 12, 0, -5.4, 0);
+      const pm = new T.PMREMGenerator(ren), rt = pm.fromScene(sc, 0.03); pm.dispose(); sc.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); return rt; }
+    function build(T, h, gltf, opts) {
+      const el = h.el, w = Math.max(40, el.clientWidth), ht = Math.max(40, el.clientHeight);
+      const ren = new T.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); ren.setSize(w, ht, false); ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
+      const scene = new T.Scene(), env = envOf(T, ren); scene.environment = env.texture;
+      const key = new T.DirectionalLight(0xfff0d8, 0.9); key.position.set(-2, 3, 2.5); scene.add(key, new T.AmbientLight(0xffffff, 0.12));
+      const model = gltf.scene, slots = [], tint = opts.tint || {}; let tris = 0;
+      model.traverse(o => { if (!o.isMesh) return; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; const m = o.material; slots.push(m.name);
+        if (tint[m.name] && /^#[0-9a-f]{6}$/i.test(tint[m.name])) m.color.set(tint[m.name]).convertSRGBToLinear(); if (m.map) m.map.anisotropy = 4; });
+      const bb = new T.Box3().setFromObject(model), size = bb.getSize(new T.Vector3()), mid = bb.getCenter(new T.Vector3()), pivot = new T.Group(); model.position.set(-mid.x, -mid.y, -mid.z); pivot.add(model); scene.add(pivot);
+      const cam = new T.PerspectiveCamera(28, w / ht, 0.01, 50), fit = () => { const r = Math.max(size.y * 0.5, Math.max(size.x, size.z) * 0.5 / cam.aspect) * 1.17, d = r / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, d * 0.16, d); cam.lookAt(0, 0, 0); };
+      fit(); el.innerHTML = ""; el.appendChild(ren.domElement);
+      let yaw = opts.yaw == null ? -0.5 : opts.yaw, vel = 0, drag = null, last = 0, idle = 0, dirty = true;
+      const cv = ren.domElement, down = e => { drag = { x: e.clientX, yaw }; vel = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add("drag"); },
+        move = e => { if (!drag) return; const ny = drag.yaw + (e.clientX - drag.x) * 0.012; vel = ny - yaw; yaw = ny; idle = 0; dirty = true; }, up = () => { drag = null; el.classList.remove("drag"); };
+      cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      const ro = new ResizeObserver(() => { const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); fit(); dirty = true; }); ro.observe(el);
+      h.free = () => { cancelAnimationFrame(h.raf); ro.disconnect(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { m.map && m.map.dispose(); m.dispose(); }); }); env.dispose(); ren.dispose(); ren.forceContextLoss && ren.forceContextLoss(); cv.remove(); };
+      const frame = t => { if (h.dead) return; if (!el.isConnected) return hide(el); h.raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; if (document.hidden) return;
+        if (!drag) { if (Math.abs(vel) > 0.0004) { yaw += vel; vel *= 0.93; dirty = true; } else if (opts.spin !== false && !still.matches) { idle += dt; if (idle > 1.2) { yaw += dt * 0.32; dirty = true; } } }
+        if (!dirty) return; dirty = false; pivot.rotation.y = yaw; ren.render(scene, cam); h.frames++; h.calls = ren.info.render.calls;
+        if (el.dataset.state !== "ready") { el.dataset.state = "ready"; el.dataset.tris = Math.round(tris); el.dataset.slots = slots.join(","); } };
+      h.frames = 0; h.raf = requestAnimationFrame(frame);
+    }
+    function hide(el) { const h = el && el.__m3d; if (!h) return; h.dead = true; live.delete(h); el.__m3d = null; try { h.free && h.free(); } catch (e) { console.error("m3d", e); } }
+    function show(el, url, opts) { if (!el) return null; hide(el); opts = opts || {}; const h = { el, url, dead: false, frames: 0 }; el.__m3d = h; live.add(h); el.dataset.state = "loading";
+      lib().then(T => new Promise((ok, no) => new T.GLTFLoader().load(url, ok, undefined, no)).then(g => { if (!h.dead && el.isConnected) build(T, h, g, opts); else hide(el); }))
+        .catch(err => { console.warn("m3d: " + (err && err.message || "could not load " + url)); try { h.free && h.free(); } catch (_) {} h.free = null; fallback(h); });
+      return h; }
+    // mounts every <div data-m3d="file.glb" data-a="#hex" data-b="#hex"> under root; `keep` is a viewer from the same panel before it was redrawn, reused when it shows the same thing
+    function scan(root, keep) { if (!root) return; root.querySelectorAll("[data-m3d]").forEach(el => { if (el.__m3d) return;
+        if (keep && keep.__m3d && keep.dataset.m3d === el.dataset.m3d && keep.dataset.a === el.dataset.a && keep.dataset.b === el.dataset.b) { el.replaceWith(keep); keep = null; return; }
+        show(el, el.dataset.m3d, { tint: { club_primary: el.dataset.a, club_secondary: el.dataset.b } }); }); if (keep) hide(keep); }
+    return { show, hide, scan, get live() { return live.size; } };
+  })();
+  window.Model3D = Model3D;
+
   // ---------- Career ----------
   function vCareer() {
     let body = subtabs("career", [["table", "Table"], ["fixtures", "Fixtures"], ["leaders", "Leaders"], ["history", "History"]]);
@@ -9264,7 +9321,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       desk: c => { const L = inboxItems().filter(i => i.t <= c.t).sort((a, b) => b.t - a.t).slice(0, 4);
         return { cls: "paper", title: "On the desk", html: L.length ? `<div class="letters">${L.map(i => `<div><small>${esc(i.cat)} · ${ago(i.t)}</small><b>${esc(i.title)}</b>${i.body ? `<p>${i.body}</p>` : ""}</div>`).join("")}</div>` : `<p>The desk is clear.</p>` }; },
       shelf: c => { const T = table(), me = T.findIndex(r => r.i === c.club), rows = T.slice(0, 5).concat(me >= 5 ? [T[me]] : []);
-        return { cls: "glassC", title: "Trophy shelf · the table", html: `<div class="ctable">${rows.map(r => `<div class="${r.i === c.club ? "me" : ""}"><em>${T.indexOf(r) + 1}</em>${crest(r.i, 22)}<span>${esc(r.name)}</span><small>${r.p} pl</small><b>${r.pts}</b></div>`).join("")}</div>` }; },
+        const L = T[0] && T[0].p > 0 ? T[0] : null, k = c.Gw.clubs[L ? L.i : c.club].kit;   // ribbons: the leaders' colours once a match has been played, yours before that
+        return { cls: "glassC", title: "Trophy shelf · the table", html: `<figure class="m3dfig"><div class="m3d" data-m3d="art/3d/trophy-league.glb" data-a="${esc(k.a)}" data-b="${esc(k.b)}" role="img" aria-label="The league trophy: a gold cup on a walnut base, with ribbons in club colours"></div><figcaption><b>League trophy</b><small>${L ? "Ribbons: " + esc(L.name) + ", top of the table" : "Ribbons in your colours until the first match is played"}</small></figcaption></figure><div class="ctable">${rows.map(r => `<div class="${r.i === c.club ? "me" : ""}"><em>${T.indexOf(r) + 1}</em>${crest(r.i, 22)}<span>${esc(r.name)}</span><small>${r.p} pl</small><b>${r.pts}</b></div>`).join("")}</div>` }; },
       chart: c => { const pts = []; for (let d = 14; d >= 0; d--) { const tt = c.t - d * 864e5; if (tt < (S.t0 || c.t)) continue; pts.push([tt, econ(tt).cash[c.club]]); } ecache = null; econ(c.t);
         const W = 440, H = 170, lo = Math.min(0, ...pts.map(x => x[1])), hi = Math.max(1, ...pts.map(x => x[1])), X = i => 8 + (W - 16) * (pts.length > 1 ? i / (pts.length - 1) : 1), Y = v => 10 + (H - 30) * (1 - (v - lo) / (hi - lo || 1)), d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" "), inc = incOf(c.ec, c.club), bil = c.ec.bills[c.club] || 0;   // the same daily figures as the finances screen
         return { cls: "glassC", title: "Wall screen · the bank", html: `<div class="cbig"><b>${c.bank}</b><small>in the bank today</small></div>${pts.length < 2 ? `<p class="cnote">The chart fills in day by day: come back tomorrow to see the first line.</p>` : `<svg class="cchart" viewBox="0 0 ${W} ${H}" aria-label="Bank balance over the last two weeks"><path d="${d} L${X(pts.length - 1)} ${H - 20} L8 ${H - 20} Z" fill="rgba(255,210,122,.14)"/><path class="dline" pathLength="1" d="${d}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.length ? `<circle cx="${X(pts.length - 1)}" cy="${Y(pts[pts.length - 1][1])}" r="5" fill="#ffd27a"/>` : ""}<line x1="8" x2="${W - 8}" y1="${H - 20}" y2="${H - 20}" stroke="rgba(255,255,255,.2)"/></svg>`}
@@ -9284,8 +9342,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       st.style.transform = `translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${s})`; el.classList.add("zoomed");
       let p = el.querySelector(".ofcclose"); if (!p) { p = document.createElement("section"); p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "false"); el.appendChild(p); }
       let sh = el.querySelector(".ofcshade"); if (!sh) { sh = document.createElement("div"); sh.className = "ofcshade"; sh.dataset.o = "closeback"; sh.setAttribute("aria-hidden", "true"); el.appendChild(sh); }
-      p.className = "ofcclose " + CLOSE[id](roomCtx()).cls + (onRight && !phone ? " left" : ""); p.setAttribute("aria-label", sp[6]); p.innerHTML = closeHtml(id); requestAnimationFrame(() => p.classList.add("in")); const f = p.querySelector(".cgo, .cx"); f && f.focus({ preventScroll: true }); }
-    function closeRefresh() { const p = frontEl.querySelector(".ofcclose"); if (p && closeK) { const y = p.querySelector(".cbody").scrollTop; p.innerHTML = closeHtml(closeK); p.querySelector(".cbody").scrollTop = y; } }
+      p.className = "ofcclose " + CLOSE[id](roomCtx()).cls + (onRight && !phone ? " left" : ""); p.setAttribute("aria-label", sp[6]); p.innerHTML = closeHtml(id); requestAnimationFrame(() => p.classList.add("in")); const f = p.querySelector(".cgo, .cx"); f && f.focus({ preventScroll: true }); Model3D.scan(p); }
+    function closeRefresh() { const p = frontEl.querySelector(".ofcclose"); if (p && closeK) { const y = p.querySelector(".cbody").scrollTop, m3 = p.querySelector(".m3d[data-state=ready]"); p.innerHTML = closeHtml(closeK); Model3D.scan(p, m3); p.querySelector(".cbody").scrollTop = y; } }
     function closeBack() { const el = frontEl.querySelector(".ofcroom"); closeK = null; drillSel = -1; if (!el) return; const st = el.querySelector(".ofcstage"), p = el.querySelector(".ofcclose"), sh = el.querySelector(".ofcshade"); sh && sh.remove(); st.style.transform = ""; el.classList.remove("zoomed"); if (p) { p.classList.remove("in"); setTimeout(() => p.remove(), 260); } }
     addEventListener("keydown", e => { if (e.key === "Escape" && closeK && frontEl.querySelector(".ofcclose")) closeBack(); });
     function office() { return room("office"); }

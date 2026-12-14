@@ -1,0 +1,106 @@
+{
+ "models": {
+  "unet": "z_image_turbo_int8_convrot.safetensors",
+  "text_encoder": "qwen_3_4b_fp4_mixed.safetensors",
+  "vae": "ae.safetensors"
+ },
+ "after": "python3 tools/asset3d/pack_atlas.py trophy && python3 tools/asset3d/build_trophy.py --atlas art/3d/tex/atlas-trophy.jpg",
+ "tiles": [
+  {
+   "workflow": "comfy/workflows/atlas-01.json",
+   "tile": "walnut",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410101,
+   "used_by": "trophy plinths, office 3D hero desk",
+   "prompt": "Dark polished walnut wood, straight fine grain running left to right, satin varnish, rich brown. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/walnut.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-02.json",
+   "tile": "brass-plate",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410102,
+   "used_by": "trophy plaques, cup engraving bands",
+   "prompt": "Brushed brass metal plate, fine horizontal brushing lines, warm gold, clean and unmarked. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/brass-plate.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-03.json",
+   "tile": "kit-fabric",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410103,
+   "used_by": "player shirts and shorts (multiplied by the kit colour, so it must stay neutral)",
+   "prompt": "Football shirt polyester fabric, tight micro mesh knit weave seen very close, plain light grey, completely uniform colour. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/kit-fabric.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-04.json",
+   "tile": "grass",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410104,
+   "used_by": "pitch close-ups, training props",
+   "prompt": "Football pitch turf, short dense mown grass, healthy mid green, uniform blades, no lines, no bare patches. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/grass.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-05.json",
+   "tile": "crowd",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 410105,
+   "used_by": "stand crowd cards (tinted towards club colours)",
+   "prompt": "Stylised illustration of a packed football stand seen from the front, many rows of simple faceless spectator figures in plain light grey clothes, some with arms raised and scarves held up, painterly flat shapes, not photographic. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/crowd.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-06.json",
+   "tile": "adboard",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 410106,
+   "used_by": "pitch-side boards (sponsor words are drawn on top by the game)",
+   "prompt": "Blank pitch-side advertising board panel, matte dark navy printed vinyl with a subtle diagonal weave and faint lighter band across the middle, completely empty. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/adboard.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-07.json",
+   "tile": "concrete",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410107,
+   "used_by": "stand structure, tunnel, steps",
+   "prompt": "Cast concrete stadium wall, smooth grey, faint formwork lines and light weathering. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/concrete.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-08.json",
+   "tile": "seats",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410108,
+   "used_by": "empty seat rows (tinted to club colours)",
+   "prompt": "Rows of plain moulded plastic stadium seats seen straight from the front, light grey, tidy regular grid, five rows, no numbers. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/seats.png"
+  }
+ ]
+}
