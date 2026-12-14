@@ -52,6 +52,13 @@ async def main():
             await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
             await A.mouse.move(760, 870); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=office]"); await A.wait_for_timeout(500)
             ok("door goes back to the office", await A.evaluate("()=>document.querySelector('.ofcroom').dataset.room") == "office")
+            # the scouting room: picture, five objects, the monitor-wall close-up
+            await A.mouse.move(760, 870); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=scouting]"); await A.mouse.move(800, 450); await A.wait_for_timeout(2600)
+            r = await A.evaluate("()=>[document.querySelector('.ofcroom').dataset.room, document.querySelectorAll('.ofcspot').length, document.querySelector('.ofcstage img').naturalWidth]")
+            ok("scouting room: picture and five objects", r == ["scouting", 5, 1280], str(r)); await A.screenshot(path="/tmp/room_scouting.png")
+            await A.click(".ofcspot[data-k=scout]", force=True); await A.wait_for_selector(".ofcclose.in", timeout=5000); await A.wait_for_timeout(1000)
+            ok("monitor wall lists auctions or says none are running", await A.locator(".ofcclose .ctable.scout div").count() >= 1 or "No auctions" in await A.locator(".ofcclose").inner_text()); await A.screenshot(path="/tmp/close_scout.png")
+            await A.keyboard.press("Escape"); await A.wait_for_timeout(500)
             # the boardroom: picture, six objects, the wall-screen chart
             await A.mouse.move(760, 870); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=boardroom]"); await A.mouse.move(800, 450); await A.wait_for_timeout(2600)
             r = await A.evaluate("()=>[document.querySelector('.ofcroom').dataset.room, document.querySelectorAll('.ofcspot').length, document.querySelector('.ofcstage img').naturalWidth]")
