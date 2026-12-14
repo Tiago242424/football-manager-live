@@ -124,16 +124,17 @@
   .fm h3::after { content: ""; position: absolute; left: 14px; top: 38px; width: 120px; height: 2px; background: rgba(255,255,255,.55); } .fm h3 span { opacity: .6; font-size: 16px; } .fm h3 em { margin-left: auto; font-style: normal; font-size: 14px; opacity: .8; }
   .fm .sub { display: block; font-size: 12.5px; color: rgba(243,237,230,.72); margin: 6px 0; } .fm .sub.up { text-transform: uppercase; font-weight: 700; letter-spacing: .04em; font-size: 11px; }
   .fm button { font: inherit; color: inherit; } .fm .more { background: none; border: 0; padding: 4px 0; font-size: 12.5px; font-weight: 600; color: rgba(243,237,230,.85); cursor: pointer; float: right; min-height: 0; }
-  .trhero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: 220px; margin: 12px 0; padding: 22px 24px; border-radius: 18px; background-size: cover; background-position: center 60%; color: #fff; border: .5px solid rgba(255,210,122,.3); box-shadow: 0 18px 44px rgba(0,0,0,.4); }
-  .trhero small { font: 700 13px/1 Barlow, system-ui; letter-spacing: .08em; text-transform: uppercase; color: #ffd27a; } .trhero h2 { margin: 6px 0 4px; font: 800 40px/1 "Barlow Condensed", system-ui; text-transform: uppercase; } .trhero p { margin: 0; font-size: 15px; color: #e6e9ee; font-variant-numeric: tabular-nums; }
-  .trhero button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #ffd27a; color: #1a1209; font: 800 17px/1 "Barlow Condensed", system-ui; text-transform: uppercase; cursor: pointer; white-space: nowrap; transition: transform .12s ease-out; } .trhero button:active { transform: scale(.97); }
-  @media (max-width: 760px) { .trhero { flex-direction: column; align-items: flex-start; min-height: 200px; } .trhero h2 { font-size: 30px; } }
+  .trhero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: 260px; margin: 12px 0; padding: 24px 26px; border-radius: 18px; background-size: cover; background-position: center 42%; color: #fff; border: .5px solid rgba(255,210,122,.3); box-shadow: 0 18px 44px rgba(0,0,0,.4); }
+  .trhero small { font: 700 13px/1 Barlow, system-ui; letter-spacing: .08em; text-transform: uppercase; color: #ffd27a; } .front.fm .trhero h2 { margin: 6px 0 4px; font: 800 44px/1 "Barlow Condensed", system-ui; text-transform: uppercase; color: #fff; letter-spacing: 0; } .trhero p { margin: 0; font-size: 15px; color: #e6e9ee; font-variant-numeric: tabular-nums; }
+  .front.fm .trhero button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #ffd27a; color: #1a1209; box-shadow: 0 8px 20px rgba(0,0,0,.35); font: 800 17px/1 "Barlow Condensed", system-ui; text-transform: uppercase; cursor: pointer; white-space: nowrap; transition: transform .12s ease-out; } .front.fm .trhero button:hover { background: #ffe0a0; } .front.fm .trhero button:active { transform: scale(.97); }
+  @media (max-width: 760px) { .trhero { flex-direction: column; align-items: flex-start; min-height: 220px; } .front.fm .trhero h2 { font-size: 32px; } }
   /* the manager's office: a picture with clickable objects */
   .ofc { display: block; margin: 10px -16px 0; }
   .ofcroom { position: relative; container-type: size; width: 100%; height: calc(100vh - 128px); min-height: 420px; overflow: hidden; background: linear-gradient(160deg, #2a1c14, #0e1218 70%); }
   .ofcstage { position: absolute; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * var(--ar, 1))); aspect-ratio: var(--ar, 1); transform: translate(-50%, -50%); }
   .ofcdoors { position: absolute; z-index: 4; left: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 32px); }
   .ofcdoors button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 4px; border: .5px solid rgba(255,210,122,.35); border-radius: 12px; background: rgba(14,18,24,.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #fff; cursor: pointer; font: 700 15px/1 "Barlow Condensed", system-ui; text-transform: uppercase; letter-spacing: .03em; transition: transform .12s ease-out, background .15s ease-out; }
+  .front.fm .ofcdoors button span { display: inline; opacity: 1; position: static; color: #fff; font-size: 15px; }
   .ofcdoors img { width: 64px; height: 36px; object-fit: cover; border-radius: 8px; } .ofcdoors button:hover, .ofcdoors button:focus-visible { background: rgba(40,29,21,.9); outline: none; border-color: rgba(255,210,122,.8); } .ofcdoors button:active { transform: scale(.97); }
   .ofclist { display: none; }
   .ofcroom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .ofcroom.noart img { display: none; }
@@ -8963,16 +8964,15 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           [91, 17, 9, 45, "l", `data-o="market"`, "Scouting files", "Recruitment and auctions"],
           [63.5, 56.5, 11, 6, "t", c.go("training", "training"), "Chair", "Go down to the training ground"]] },
       // the other rooms switch on (off removed) once their picture is in art/ and the spots are placed on it
-      training: { off: 1, img: "art/room-training.webp", w: 1280, h: 720, name: "Training", title: "the training ground", alt: "A training ground at golden hour with cones, mannequins, small goals and a gym",
+      training: { img: "art/room-training.webp", w: 1280, h: 720, name: "Training", title: "the training ground", alt: "A training ground at golden hour with cones, mannequins, small goals, a gym and a physio tent",
         spots: c => [
-          [10, 40, 14, 30, "r", `data-o="training"`, "Whiteboard", c.left > 0 ? c.left + " of 3 sessions left today" : "All sessions used today"],
-          [35, 52, 28, 16, "t", `data-o="training"`, "Drill grid", "Run a training session"],
-          [40, 36, 16, 12, "b", `data-o="sheet"`, "Mannequin wall", "Set pieces and the team sheet"],
-          [70, 25, 26, 30, "l", `data-o="finances"`, "Gym", "Training ground level " + c.F.training + " · upgrade"],
-          [58, 30, 10, 14, "b", c.recovAct, "Physio tent", "Recovery session · " + c.recov],
-          [72, 70, 22, 22, "t", `data-o="training"`, "Water bench", "Energy drinks · " + c.drinks],
-          [2, 70, 14, 26, "r", `data-o="cptrain"`, "Weekly plan", "Plan the week's training"],
-          [86, 2, 12, 20, "l", c.go("office", "overview"), "Back inside", "The manager's office"]] },
+          [12, 60, 12, 22, "r", `data-o="training"`, "Whiteboard", c.left > 0 ? c.left + " of 3 sessions left today" : "All sessions used today"],
+          [36, 44, 46, 13, "t", `data-o="training"`, "Drill grid", "Run a training session"],
+          [3.5, 33, 26, 9, "b", `data-o="sheet"`, "Mannequin wall", "Set pieces and the team sheet"],
+          [31, 34, 8, 7, "b", `data-o="cptrain"`, "Small goals", "Plan the week's training"],
+          [60, 20, 38, 14, "b", `data-o="finances"`, "Gym", "Training ground level " + c.F.training + " · upgrade"],
+          [87.5, 42, 12.5, 29, "l", c.recovAct, "Physio tent", "Recovery session · " + c.recov],
+          [73, 73, 26, 26, "t", `data-o="training"`, "Kit bench", "Energy drinks · " + c.drinks]] },
       dressing: { off: 1, img: "art/room-dressing.webp", w: 1280, h: 720, name: "Dressing room", title: "the dressing room", alt: "A dressing room with wooden lockers, shirts, a bench and a tactics board",
         spots: c => [
           [10, 20, 40, 45, "b", `data-o="squad"`, "Lockers", "Squad · " + c.n + " players, " + c.fit + "% fit"],

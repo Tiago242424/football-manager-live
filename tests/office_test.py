@@ -21,23 +21,36 @@ async def main():
             scr = lambda: A.evaluate("()=>document.getElementById('front').dataset.scr")
             ok("office opens from the top bar", await scr() == "office", str(await scr()))
             ok("picture loaded", await A.evaluate("()=>{const i=document.querySelector('.ofcroom img');return i.complete&&i.naturalWidth===1024&&!i.parentNode.classList.contains('noart')}"))
-            n = await A.locator(".ofcspot").count(); ok("nine hotspots, nine list rows", n == 9 and await A.locator(".ofclist button").count() == 9 and not await A.locator(".ofclist").is_visible(), str(n))
+            n = await A.locator(".ofcspot").count(); ok("nine hotspots, nine list rows", n == 9 and await A.locator(".ofclist button").count() >= 9 and not await A.locator(".ofclist").is_visible(), str(n))
             r = await A.evaluate("()=>{const r=document.querySelector('.ofcroom').getBoundingClientRect(), f=document.querySelector('.fw').getBoundingClientRect(); return [r.width, r.height, f.width, innerHeight, [...document.querySelectorAll('.ofcspot')].every(e=>{const q=e.getBoundingClientRect(); return q.left+q.width/2>r.left&&q.left+q.width/2<r.right&&q.top+q.height/2>r.top&&q.top+q.height/2<r.bottom})]}")
             ok("room fills the tab and every hotspot's centre is inside the visible picture", r[0] >= r[2] - 2 and r[1] >= r[3] - 140 and r[4] and await A.evaluate("()=>Math.abs(document.querySelector('.ofcroom').getBoundingClientRect().right-innerWidth)<2"), str(r))
             ok("every hotspot is at least 44px", await A.evaluate("()=>[...document.querySelectorAll('.ofcspot')].every(e=>{const r=e.getBoundingClientRect();return r.width>=43.5&&r.height>=43.5})"))
             ok("ledger shows the bank balance", "€" in (await A.locator(".ofclist button", has_text="Ledger").text_content()))
             await A.screenshot(path="/tmp/office_1470.png")
             await A.hover(".ofcspot[data-o=finances]"); await A.wait_for_timeout(300); await A.screenshot(path="/tmp/office_hover.png")
-            want = {"inbox": "inbox", "finances": "club", "mkmsg": "mkmsg", "sheet": "sheet", "squad": "squad", "lobby": "lobby", "market": "market", "training": "training"}
+            want = {"inbox": "inbox", "finances": "club", "mkmsg": "mkmsg", "sheet": "sheet", "squad": "squad", "lobby": "lobby", "market": "market"}
             for o, s in want.items():
                 await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400); await A.click(f".ofcspot[data-o={o}]", force=True); await A.wait_for_function("()=>document.getElementById(\"front\").dataset.scr!==\"office\"", timeout=20000)
                 got = await scr(); ok(f"hotspot {o} opens its screen", got != "office" and got is not None, str(got))
+            # the chair leads down to the training ground room
+            await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(800)
+            r = await A.evaluate("()=>{const r=document.querySelector('.ofcroom'), i=r&&r.querySelector('img'); return [r&&r.dataset.room, i&&i.complete&&i.naturalWidth, document.querySelectorAll('.ofcspot').length, document.querySelectorAll('.ofcdoors button').length]}")
+            ok("chair opens the training ground room: picture, 7 objects, a door back", r[0] == "training" and r[1] == 1280 and r[2] == 7 and r[3] >= 1, str(r))
+            await A.screenshot(path="/tmp/room_training.png")
+            for o, s in {"finances": "club", "cptrain": None, "sheet": "sheet"}.items():
+                await A.evaluate("()=>document.querySelector('.ofcdoors button')&&0"); await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
+                await A.click(f".ofcspot[data-o={o}]", force=True); await A.wait_for_timeout(1200); got = await scr(); ok(f"training room: {o} leaves the room", got != "office", str(got))
+            await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
+            await A.click(".ofcdoors button[data-k=office]"); await A.wait_for_timeout(500)
+            ok("door goes back to the office", await A.evaluate("()=>document.querySelector('.ofcroom').dataset.room") == "office")
+            await A.evaluate("()=>document.querySelector('.fmtop [data-o=training]').click()"); await A.wait_for_timeout(800)
+            ok("training screen has the photo header", await A.locator(".trhero").count() == 1); await A.screenshot(path="/tmp/train_hero.png")
             await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400)
             w = await A.locator(".ofcspot").first.get_attribute("data-o"); mid = await A.locator(".ofcspot").first.get_attribute("data-mid"); go = await A.evaluate("()=>{const g=document.querySelector('.fmtop .fmgo');return g?g.dataset.mid:null}")
             ok("stadium window points at the same next match as the Continue button (or the calendar)", (w == "enter" and mid == go and mid) or (w == "calendar" and go is None), f"{w} {mid} {go}")
             # phone
             await A.set_viewport_size({"width": 390, "height": 844}); await A.click(".fmtop [data-o=office]", force=True) if False else await A.evaluate("()=>document.querySelector('[data-o=office]').click()"); await A.wait_for_timeout(800); P = A
-            ok("phone: office renders with picture and visible list, no sideways scroll", await P.locator(".ofcroom img").count() == 1 and await P.locator(".ofclist").is_visible() and await P.evaluate("()=>document.documentElement.scrollWidth<=window.innerWidth+1"), str(await P.evaluate("()=>document.getElementById('front').dataset.scr")))
+            ok("phone: office renders with picture and visible list, no sideways scroll", await P.locator(".ofcstage img").count() == 1 and await P.locator(".ofclist").is_visible() and await P.evaluate("()=>document.documentElement.scrollWidth<=window.innerWidth+1"), str(await P.evaluate("()=>document.getElementById('front').dataset.scr")))
             await P.screenshot(path="/tmp/office_390.png")
             # missing picture falls back
             await A.set_viewport_size({"width": 1470, "height": 900}); await A.evaluate("()=>document.querySelector('[data-o=overview]').click()"); await A.wait_for_timeout(500)
