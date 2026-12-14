@@ -568,12 +568,14 @@
   .pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px 10px; font-variant-numeric: tabular-nums; margin-top: 4px; } .pc-stats span { display: flex; gap: 4px; justify-content: space-between; font-size: 12px; } .pc-stats i { font-style: normal; font-weight: 600; opacity: .8; } .pc-stats b { font-weight: 900; }
   .pc-foot { font-size: 10px; font-weight: 700; opacity: .75; margin-top: 2px; }
   /* mod cards (FMArt): one SVG per card, glass foil sheen on hover (transform/opacity only) */
-  .mcard { position: relative; display: block; width: 150px; aspect-ratio: 220 / 330; border-radius: 18px; overflow: hidden; cursor: pointer; transition: transform .14s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+  .mcard { position: relative; display: block; width: 150px; aspect-ratio: 240 / 340; overflow: hidden; cursor: pointer; transition: transform .14s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
   .mcard.big { width: 220px; } .mcard svg { display: block; width: 100%; height: 100%; }
   .mcard:hover { transform: translateY(-3px) rotate(-.4deg); } .mcard:active { transform: scale(.97); } .mcard:focus-visible { outline: 3px solid var(--accent, #7fb3ff); outline-offset: 3px; }
   .mcard .mfoil { position: absolute; inset: -20%; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.08) 40%, rgba(255,255,255,.5) 47%, rgba(190,220,255,.22) 52%, transparent 62%); mix-blend-mode: soft-light; opacity: 0; transform: translateX(-60%); transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease-out; }
   .mcard:hover .mfoil { opacity: 1; transform: translateX(60%); }
-  .mcard.legend .mfoil { opacity: .55; }
+  .mcard.icon .mfoil, .mcard.hero .mfoil, .mcard.inform .mfoil { opacity: .5; }
+  .impbox { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); transition: background .2s ease-out; } .impbox.over { background: rgba(127,179,255,.16); }
+  .impprev { display: grid; gap: 8px; } .imprep { margin: 0; font-weight: 600; } .imptbl { font-size: 12px; } .imptbl td, .imptbl th { padding: 4px 6px; }
   .mcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; justify-items: center; padding: 6px 2px 10px; } .mcgrid .mcard { width: 100%; max-width: 170px; }
   .ph-card .mcard { width: 190px; } .ph-card { display: grid; justify-items: center; gap: 8px; } .mcpng { min-height: 36px; padding: 0 14px; border-radius: 12px; border: 0; background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { .mcard, .mcard .mfoil { transition: none; } .mcard:hover { transform: none; } }
@@ -6713,35 +6715,50 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       else if (F) { const n = F.length - 1; body = F.slice(1).map((c, i) => F[0] === "h" ? `<rect y="${(20 * i / n).toFixed(2)}" width="30" height="${(20 / n + .05).toFixed(2)}" fill="${c}"/>` : `<rect x="${(30 * i / n).toFixed(2)}" width="${(30 / n + .05).toFixed(2)}" height="20" fill="${c}"/>`).join(""); }
       else body = `<rect width="30" height="20" fill="#59606a"/><text x="15" y="13.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="system-ui">${code.replace(/[^A-Z]/g, "").slice(0, 3) || "?"}</text>`;
       return `<svg viewBox="0 0 30 20" width="${w}" height="${h}" aria-hidden="true" class="fflag">${body}<rect width="30" height="20" fill="none" stroke="#000" stroke-opacity=".25"/></svg>`; }
-    // card tiers: legend, gold 75+, silver 65-74, bronze below
-    const TIERS = { gold: ["#fff0b3", "#e2bd5a", "#9c6f1c", "#3a2a0c"], silver: ["#ffffff", "#c9d0d6", "#7d868f", "#22272c"], bronze: ["#f6cfa6", "#c0834d", "#6e3f1d", "#2a170a"], legend: ["#6b4f9c", "#2a1d45", "#120b22", "#fff1c9"] };
-    const POSC = p => p === "GK" ? "#e8a23a" : /^(CB|LB|RB|DC|DL|DR|FB|WB)$/.test(p) ? "#3b82f6" : /^(DM|CM|AM|MC|ML|MR|AMC|AML|AMR|WM)$/.test(p) ? "#22a35a" : "#e0483e";
-    const tierOf = (r, legend) => legend ? "legend" : r >= 75 ? "gold" : r >= 65 ? "silver" : "bronze";
-    // d: { uid, name, pos, r, legend, stats [[label, value] x6], face (svg string), crest (svg string), nat, club }
-    function card(d) { const t = tierOf(d.r, d.legend), C = TIERS[t], u = "c" + String(d.uid).replace(/[^A-Za-z0-9]/g, ""), ink = t === "legend" ? "#fff6dc" : C[3], sur = String(d.name || "").replace(/^\S+\s(?=\S)/, "").toUpperCase().slice(0, 16);
+    // card tiers: gold 75+, silver 65-74, bronze below; specials: inform (black), icon (legends, white-gold), hero. No EA marks.
+    const TIERS = { gold: ["#fff3c2", "#e6c060", "#8d6418", "#2b1f08", "#fff7d6"], silver: ["#ffffff", "#ccd3da", "#737c86", "#1d2227", "#ffffff"], bronze: ["#f7d3ac", "#c4864f", "#5f3515", "#24130a", "#ffe2c4"],
+      inform: ["#3a3a40", "#121216", "#000000", "#f3d27a", "#f3d27a"], icon: ["#fffdf6", "#efe2bd", "#bf9a4a", "#3d2c0c", "#ffffff"], hero: ["#4a2a8c", "#1b1450", "#07071e", "#f5f0ff", "#7fe9ff"] };
+    const POSC = p => p === "GK" ? "#e8a23a" : /^(CB|LB|RB|DC|DL|DR|FB|WB|LWB|RWB)$/.test(p) ? "#3b82f6" : /^(DM|CM|AM|MC|ML|MR|AMC|AML|AMR|WM|CDM|CAM|LM|RM)$/.test(p) ? "#22a35a" : "#e0483e";
+    const tierOf = (r, legend, special) => special === "inform" || special === "hero" ? special : legend ? "icon" : r >= 75 ? "gold" : r >= 65 ? "silver" : "bronze";
+    const CF = "'Barlow Condensed','Oswald','Roboto Condensed','Arial Narrow','Helvetica Neue',sans-serif";
+    const SHAPE = "M20 34 Q20 22 32 20 L78 14 Q100 4 120 14 Q140 4 162 14 L208 20 Q220 22 220 34 L220 270 Q220 290 202 298 L120 334 L38 298 Q20 290 20 270Z";
+    const INNER = "M28 38 Q28 29 37 28 L80 22 Q100 13 120 22 Q140 13 160 22 L203 28 Q212 29 212 38 L212 266 Q212 283 197 290 L120 324 L43 290 Q28 283 28 266Z";
+    // d: { uid, name, pos, r, legend, special, stats [[label, value] x6], face (svg), photo (data URL, user-imported), crest (svg), nat, club }
+    function card(d) { const t = tierOf(d.r, d.legend, d.special), C = TIERS[t], u = "c" + String(d.uid).replace(/[^A-Za-z0-9]/g, ""), ink = C[3], dark = t === "inform" || t === "hero";
+      const sur = String(d.name || "").replace(/^\S+\s(?=\S)/, "").toUpperCase().slice(0, 16).replace(/[<>&]/g, "");
       const inner = s => String(s || "").replace(/^<svg[^>]*?viewBox="([^"]+)"[^>]*>/, (m, vb) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" WH>`);
       const place = (s, x, y, w, hh) => inner(s).replace("WH", `x="${x}" y="${y}" width="${w}" height="${hh}"`);
-      const st = (d.stats || []).slice(0, 6).map(([l, v], i) => `<text x="${i < 3 ? 54 : 138}" y="${262 + (i % 3) * 22}" font-size="17" font-weight="800" fill="${ink}" text-anchor="end">${Math.max(1, Math.min(99, Math.round(v)))}</text><text x="${i < 3 ? 59 : 143}" y="${262 + (i % 3) * 22}" font-size="13" font-weight="600" fill="${ink}" opacity=".8">${l}</text>`).join("");
-      return `<svg viewBox="0 0 220 330" class="mcard-svg" role="img" aria-label="${String(d.name).replace(/"/g, "")}, ${d.pos}, rating ${d.r}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
-        <defs><linearGradient id="${u}g" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".45" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient>
-        <linearGradient id="${u}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".4" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
-        <linearGradient id="${u}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t === "legend" ? "#fff6d8" : sh(C[3], .25)}"/><stop offset="1" stop-color="${t === "legend" ? "#e2b85a" : C[3]}"/></linearGradient>
-        <linearGradient id="${u}f" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff7ad9" stop-opacity="0"/><stop offset=".45" stop-color="#7ad7ff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff59a" stop-opacity=".18"/><stop offset="1" stop-color="#ff7ad9" stop-opacity="0"/></linearGradient>
-        <pattern id="${u}p" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="none"/><path d="M0 0 V8" stroke="#fff" stroke-opacity=".06" stroke-width="3"/></pattern>
-        <clipPath id="${u}c"><path d="M14 22 Q14 8 30 8 L84 8 Q110 0 136 8 L190 8 Q206 8 206 22 L206 280 Q206 300 186 308 L110 326 L34 308 Q14 300 14 280Z"/></clipPath></defs>
-        <g clip-path="url(#${u}c)"><rect width="220" height="330" fill="url(#${u}g)"/>${t === "legend" ? `<path d="M0 0 L220 0 L220 150 Q110 120 0 170Z" fill="#fff" opacity=".08"/><path d="M-10 200 Q110 150 230 190" stroke="#d8c48a" stroke-width="1.2" fill="none" opacity=".7"/>` : `<path d="M-20 120 Q110 40 240 140 L240 0 L-20 0Z" fill="#fff" opacity=".12"/>`}
-        <rect width="220" height="330" fill="url(#${u}p)"/><rect width="220" height="330" fill="url(#${u}f)"/><rect width="220" height="330" fill="url(#${u}l)"/><path d="M14 228 Q110 214 206 228 L206 330 L14 330Z" fill="#000" opacity=".08"/>${place(d.face, 64, 30, 140, 140)}<rect x="22" y="168" width="176" height="1.2" fill="${ink}" opacity=".35"/></g>
-        <path d="M14 22 Q14 8 30 8 L84 8 Q110 0 136 8 L190 8 Q206 8 206 22 L206 280 Q206 300 186 308 L110 326 L34 308 Q14 300 14 280Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
-        <text x="45" y="65.5" font-size="42" font-weight="900" fill="#000" opacity=".28" text-anchor="middle">${d.r}</text><text x="43.4" y="63.4" font-size="42" font-weight="900" fill="#fff" opacity=".55" text-anchor="middle">${d.r}</text><text x="44" y="64.5" font-size="42" font-weight="900" fill="url(#${u}e)" text-anchor="middle">${d.r}</text>
-        <rect x="26" y="72" width="36" height="17" rx="8.5" fill="${POSC(d.pos)}"/><rect x="26" y="72" width="36" height="8" rx="4" fill="#fff" opacity=".22"/><text x="44" y="85" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">${d.pos}</text>
-        ${t === "legend" ? `<path d="M186 22 l4.2 8.6 9.4 1.4 -6.8 6.6 1.6 9.4 -8.4 -4.4 -8.4 4.4 1.6 -9.4 -6.8 -6.6 9.4 -1.4Z" fill="#f2d27a" stroke="#fff" stroke-opacity=".6"/>` : ""}
-        ${d.nat ? place(flag(d.nat, 30), 30, 96, 28, 19) : ""}${d.crest ? place(d.crest, 30, 122, 28, 28) : ""}
-        <text x="110" y="196" font-size="${sur.length > 12 ? 17 : 21}" font-weight="900" fill="${ink}" text-anchor="middle" letter-spacing=".5">${sur.replace(/[<>&]/g, "")}</text>
-        ${d.legend ? `<text x="110" y="216" font-size="10" font-weight="700" fill="${ink}" text-anchor="middle" letter-spacing="3" opacity=".85">LEGEND</text>` : `<text x="110" y="216" font-size="10" font-weight="600" fill="${ink}" text-anchor="middle" opacity=".7">${String(d.club || "").replace(/[<>&]/g, "")}</text>`}
-        <rect x="109.4" y="244" width="1.2" height="58" fill="${ink}" opacity=".3"/>${st}</svg>`; }
-    function cardHTML(d, opts) { opts = opts || {}; return `<div class="mcard ${tierOf(d.r, d.legend)}${opts.big ? " big" : ""}"${opts.attr ? " " + opts.attr : ""}>${card(d)}<i class="mfoil" aria-hidden="true"></i></div>`; }
+      const photo = typeof d.photo === "string" && /^data:image\/(png|jpe?g|webp);base64,/.test(d.photo) ? d.photo : "";
+      const cut = photo ? `<image href="${photo}" x="62" y="0" width="160" height="176" preserveAspectRatio="xMidYMax slice" filter="url(#${u}r)" mask="url(#${u}m)"/>` : `<g mask="url(#${u}m)" filter="url(#${u}d)">${place(d.face, 70, 6, 150, 168)}</g>`;
+      const st = (d.stats || []).slice(0, 6).map(([l, v], i) => { const x = i < 3 ? 66 : 150, y = 256 + (i % 3) * 20; return `<text x="${x}" y="${y}" font-size="19" font-weight="800" fill="${ink}" text-anchor="end" font-family="${CF}">${Math.max(1, Math.min(99, Math.round(v)))}</text><text x="${x + 5}" y="${y}" font-size="14" font-weight="600" fill="${ink}" opacity=".78" font-family="${CF}" letter-spacing=".5">${l}</text>`; }).join("");
+      return `<svg viewBox="0 0 240 340" class="mcard-svg" role="img" aria-label="${String(d.name).replace(/"/g, "")}, ${d.pos}, rating ${d.r}" xmlns="http://www.w3.org/2000/svg" font-family="${CF}">
+        <defs><linearGradient id="${u}g" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".5" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient>
+        <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2=".55"><stop offset=".28" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="${dark ? .22 : .5}"/><stop offset=".47" stop-color="#fff" stop-opacity="${dark ? .06 : .18}"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="${C[4]}" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+        <linearGradient id="${u}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${dark ? C[4] : sh(ink, .3)}"/><stop offset="1" stop-color="${dark ? sh(C[4], -.25) : ink}"/></linearGradient>
+        ${t === "hero" ? `<linearGradient id="${u}h" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".45"/><stop offset=".5" stop-color="#7fe9ff" stop-opacity=".0"/><stop offset="1" stop-color="#7fe9ff" stop-opacity=".45"/></linearGradient>` : ""}
+        <filter id="${u}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0"/></filter>
+        <filter id="${u}i" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
+        <filter id="${u}r" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="a"/><feGaussianBlur in="a" stdDeviation="3" result="b"/><feFlood flood-color="${t === "hero" ? "#9ff1ff" : "#fff6dc"}" flood-opacity=".75"/><feComposite in2="b" operator="in" result="g"/><feDropShadow in="SourceGraphic" dx="0" dy="3" stdDeviation="3" flood-opacity=".35" result="s"/><feMerge><feMergeNode in="g"/><feMergeNode in="s"/></feMerge></filter>
+        <filter id="${u}d" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".3"/></filter>
+        <linearGradient id="${u}mg" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${u}m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="190"><rect width="240" height="190" fill="url(#${u}mg)"/></mask>
+        <clipPath id="${u}c"><path d="${SHAPE}"/></clipPath><clipPath id="${u}ci"><path d="${INNER}"/></clipPath></defs>
+        <g filter="url(#${u}d)"><path d="${SHAPE}" fill="url(#${u}g)"/></g>
+        <g clip-path="url(#${u}c)">${t === "hero" ? `<rect width="240" height="340" fill="url(#${u}h)"/>` : ""}${t === "inform" ? `<path d="M-10 120 L250 40 L250 70 L-10 150Z" fill="#f3d27a" opacity=".12"/><path d="M-10 230 L250 150 L250 160 L-10 240Z" fill="#f3d27a" opacity=".1"/>` : `<path d="M-20 150 Q120 60 260 160 L260 0 L-20 0Z" fill="#fff" opacity="${dark ? .05 : .13}"/>`}
+          <rect width="240" height="340" filter="url(#${u}n)"/><rect width="240" height="340" fill="url(#${u}s)"/></g>
+        <g clip-path="url(#${u}ci)"><path d="${INNER}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="7" filter="url(#${u}i)"/></g>
+        <path d="${SHAPE}" fill="none" stroke="url(#${u}b)" stroke-width="3"/><path d="${INNER}" fill="none" stroke="${C[4]}" stroke-opacity="${dark ? .7 : .55}" stroke-width="1.1"/>
+        ${cut}
+        <text x="58" y="78" font-size="46" font-weight="800" fill="#000" opacity=".3" text-anchor="middle" font-stretch="condensed">${d.r}</text><text x="56.6" y="76.2" font-size="46" font-weight="800" fill="#fff" opacity=".5" text-anchor="middle" font-stretch="condensed">${d.r}</text><text x="57.3" y="77.2" font-size="46" font-weight="800" fill="url(#${u}e)" text-anchor="middle" font-stretch="condensed">${d.r}</text>
+        <text x="57" y="100" font-size="19" font-weight="700" fill="${ink}" text-anchor="middle" letter-spacing="1">${String(d.pos || "").replace(/[<>&]/g, "")}</text><rect x="42" y="105" width="30" height="2.4" rx="1.2" fill="${POSC(d.pos)}"/>
+        ${d.nat ? place(flag(d.nat, 30), 39, 115, 28, 19) : ""}${d.crest ? place(d.crest, 38, 140, 30, 32) : ""}
+        ${t === "icon" ? `<path d="M206 36 l3.6 7.4 8.2 1.2 -5.9 5.8 1.4 8.1 -7.3 -3.8 -7.3 3.8 1.4 -8.1 -5.9 -5.8 8.2 -1.2Z" fill="#c9a24a" stroke="#fff" stroke-width=".8"/>` : t === "hero" ? `<path d="M206 34 l6 10 -6 10 -6 -10Z" fill="#7fe9ff"/>` : t === "inform" ? `<path d="M200 36 h12 l-4 7 h6 l-12 14 3 -10 h-6Z" fill="#f3d27a"/>` : ""}
+        <text x="120" y="205" font-size="${sur.length > 12 ? 22 : 27}"${sur.length > 10 ? ` textLength="${Math.min(170, sur.length * 15)}" lengthAdjust="spacingAndGlyphs"` : ""} font-weight="800" fill="${ink}" text-anchor="middle" letter-spacing=".6" font-stretch="condensed">${sur}</text>
+        <text x="120" y="223" font-size="10.5" font-weight="700" fill="${ink}" opacity=".72" text-anchor="middle" letter-spacing="2.5">${t === "icon" ? "ICON" : t === "hero" ? "HERO" : t === "inform" ? "IN FORM" : String(d.club || "").toUpperCase().replace(/[<>&]/g, "").slice(0, 26)}</text>
+        <rect x="46" y="233" width="148" height="1" fill="${ink}" opacity=".3"/><rect x="119.5" y="240" width="1" height="50" fill="${ink}" opacity=".3"/>${st}</svg>`; }
+    function cardHTML(d, opts) { opts = opts || {}; return `<div class="mcard ${tierOf(d.r, d.legend, d.special)}${opts.big ? " big" : ""}"${opts.attr ? " " + opts.attr : ""}>${card(d)}<i class="mfoil" aria-hidden="true"></i></div>`; }
     // PNG export: the card is one self-contained SVG, drawn onto a canvas at 3x
-    function png(svgEl, name) { return new Promise(ok => { try { const xml = new XMLSerializer().serializeToString(svgEl), img = new Image(), W = 660, H = 990;
+    function png(svgEl, name) { return new Promise(ok => { try { const xml = new XMLSerializer().serializeToString(svgEl), img = new Image(), W = 720, H = 1020;
       img.onload = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(img, 0, 0, W, H); c.toBlob(b => { if (!b) return ok(false); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (name || "card").replace(/[^\w.-]+/g, "-") + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); ok(true); }, "image/png"); };
       img.onerror = () => ok(false); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml); } catch (x) { ok(false); } }); }
     return { face, flag, card, cardHTML, png, specOf, tierOf };
@@ -6819,7 +6836,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         const L = c.legend ? cleanP(Object.assign({}, edit(c.legend), { age: (c.legend && c.legend.peak) || 27 }), s) : null; if (L) L.born = Math.round(+c.legend.born) || 0; CL.push({ n: txt(c.n, 32), s, a: hexc(c.a), b: hexc(c.b), legend: L }); }
       if (!CL.length) return "The mod has no clubs.";
       const seen = new Set(), PL = []; for (const p of players.slice(0, 20000)) { if (!p || !CL.some(c => c.s === p.club)) continue; const q = cleanP(edit(p), p.club); if (!q || (q.id && seen.has(q.id))) continue; if (q.id) seen.add(q.id); PL.push(q); }
-      const bad = CL.filter(c => PL.filter(p => p.club === c.s).length < 18 || !c.legend); if (bad.length) return "Every club needs 18 players and a legend: check " + bad.map(c => c.s).join(", ") + ".";
+      const bad = CL.filter(c => PL.filter(p => p.club === c.s).length < 18 || (!c.legend && man.legends !== false)); if (bad.length) return "Every club needs 18 players and a legend: check " + bad.map(c => c.s).join(", ") + ".";
       const GR = Array.isArray(man.groups) && man.groups.length === 5 ? man.groups.map(g => txt(g, 32)) : null;
       return { format: "fml-mod", id: man.id, version: txt(man.version, 20), name: txt(man.name, 48) || man.id, groups: GR, clubs: CL, players: PL }; }
     function installPack(b) { const k = b && b.format === "fml-mod" && b.clubs && b.players ? checkPack(b, b.clubs, b.players, b.overrides) : b && b.manifest ? checkPack(b.manifest, b.clubs, b.players, b.overrides) : "This is not a mod file.";
@@ -6845,6 +6862,85 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     return { install, remove, dress, dressP, info, groups, checkPack, installPack, fetchPack, removePack, setLeague, has: id => { const p = loadPack(); return !!p && p.id === id; }, pack: () => activePack(), wanted: () => league && league.id && !(loadPack() && loadPack().id === league.id) ? league.id : "", BUNDLED: [["liga-portugal", "Liga Portugal 2026-27", "18 clubs, 400+ real players and a legend at each club"]] };
   })();
   window.FMMod = FMMod;
+  // ================= Imports: ratings files and facepacks the managers supply themselves (mods/README.md) =================
+  // Everything stays in this browser (IndexedDB "fml-mods"): never in the repo, on the server or in league events.
+  const FMImp = (() => {
+    const slug = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    let rows = null, meta = null, byName = new Map(), byId = new Map(), faces = new Map(), ready = null, ver = 0;
+    const db = () => new Promise((ok, no) => { const r = indexedDB.open("fml-mods", 1); r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("faces"); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    const tx = async (st, mode, fn) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(st, mode), s = t.objectStore(st); let out; Promise.resolve(fn(s)).then(v => { out = v; }); t.oncomplete = () => ok(out); t.onerror = () => no(t.error); }); };
+    const req = r => new Promise(ok => { r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); });
+    function index() { byName = new Map(); byId = new Map(); for (const r of rows || []) { for (const k of [r.n, r.ln]) if (k) { const s = slug(k); if (s && !byName.has(s)) byName.set(s, r); } if (r.id) byId.set(String(r.id), r); } ver++; }
+    // ---- CSV / FM HTML ----
+    function csv(text) { text = text.replace(/^﻿/, ""); const first = text.split(/\r?\n/, 1)[0], dl = [",", ";", "\t", "|"].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0], out = []; let row = [], f = "", q = false;
+      for (let i = 0; i < text.length; i++) { const c = text[i]; if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; } else if (c === '"') q = true; else if (c === dl) { row.push(f); f = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); f = ""; if (row.some(x => x.trim())) out.push(row); row = []; } else f += c; }
+      row.push(f); if (row.some(x => x.trim())) out.push(row); return out; }
+    function html(text) { const d = new DOMParser().parseFromString(text, "text/html"), T = Array.from(d.querySelectorAll("table")).sort((a, b) => b.rows.length - a.rows.length)[0]; if (!T) return [];
+      return Array.from(T.rows).map(r => Array.from(r.cells).map(c => c.textContent.trim())).filter(r => r.some(x => x)); }
+    const NAT = { portugal: "PT", spain: "ES", france: "FR", italy: "IT", germany: "DE", england: "EN", "united kingdom": "GB", scotland: "GB", wales: "GB", netherlands: "NL", holland: "NL", belgium: "BE", brazil: "BR", argentina: "AR", uruguay: "UY", colombia: "CO", mexico: "MX", "united states": "US", usa: "US", croatia: "HR", serbia: "RS", poland: "PL", ukraine: "UA", russia: "RU", switzerland: "CH", austria: "AT", denmark: "DK", sweden: "SE", norway: "NO", finland: "FI", iceland: "IS", ireland: "IE", "republic of ireland": "IE", greece: "GR", turkey: "TR", "türkiye": "TR", morocco: "MA", senegal: "SN", nigeria: "NG", ghana: "GH", cameroon: "CM", "ivory coast": "CI", "côte d'ivoire": "CI", "cote d'ivoire": "CI", mali: "ML", guinea: "GN", angola: "AO", "cape verde": "CV", "cabo verde": "CV", "guinea-bissau": "GW", mozambique: "MZ", japan: "JP", "korea republic": "KR", "south korea": "KR", czechia: "CZ", "czech republic": "CZ", slovakia: "SK", slovenia: "SI", hungary: "HU", romania: "RO", bulgaria: "BG", paraguay: "PY", peru: "PE", chile: "CL", ecuador: "EC", venezuela: "VE", bolivia: "BO", gabon: "GA", algeria: "DZ", tunisia: "TN", egypt: "EG", canada: "CA", australia: "AU" };
+    const natOf = v => { v = String(v || "").trim(); if (/^[A-Z]{2}$/.test(v)) return v; return NAT[v.toLowerCase()] || (/^[A-Z]{3}$/.test(v) ? v : ""); };
+    const EAPOS = { GK: "GK", CB: "CB", LB: "LB", RB: "RB", LWB: "LWB", RWB: "RWB", CDM: "CDM", CM: "CM", CAM: "CAM", LM: "LM", RM: "RM", LW: "LW", RW: "RW", CF: "CF", ST: "ST" };
+    function fmPos(s) { s = String(s || "").toUpperCase(); if (/GK/.test(s)) return "GK"; const m = s.split(",")[0].trim(), side = (m.match(/\(([RLC]+)\)/) || [, "C"])[1];
+      if (/^D\b|^D\s*\(/.test(m)) return side.includes("C") ? "CB" : side[0] === "L" ? "LB" : "RB"; if (/^WB/.test(m)) return side[0] === "L" ? "LWB" : "RWB"; if (/^DM/.test(m)) return "CDM";
+      if (/^AM/.test(m)) return side.includes("C") ? "CAM" : side[0] === "L" ? "LW" : "RW"; if (/^M/.test(m)) return side.includes("C") ? "CM" : side[0] === "L" ? "LM" : "RM"; if (/^ST/.test(m)) return "ST"; return "CM"; }
+    const groupOf = pos => pos === "GK" ? "GK" : /^(CB|LB|RB|LWB|RWB)$/.test(pos) ? "DEF" : /^(CDM|CM|CAM|LM|RM)$/.test(pos) ? "MID" : "ATT";
+    const n = v => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/[^\d.\-]/g, "")); return Number.isFinite(x) ? x : null; };
+    const c99 = v => Math.max(1, Math.min(99, Math.round(v)));
+    // FM: 1-20 attributes become 1-100 as round(a*5)
+    const FMK = { pac: ["pac", "pace"], acc: ["acc", "acceleration"], fin: ["fin", "finishing"], lon: ["lon", "long shots"], pas: ["pas", "passing"], dri: ["dri", "dribbling"], tck: ["tck", "tackling"], mar: ["mar", "marking"], str: ["str", "strength"], sta: ["sta", "stamina"], hea: ["hea", "heading"],
+      ref: ["ref", "reflexes"], han: ["han", "handling"], kic: ["kic", "kicking"], one: ["1v1", "one on ones"], agi: ["agi", "agility"], pos: ["pos", "positioning"] };
+    function parse(text, fname) { const isHtml = /<table/i.test(text) || /\.html?$/i.test(fname || ""); const T = isHtml ? html(text) : csv(text); if (T.length < 2) return { err: "No table found in the file." };
+      let hi = T.findIndex(r => r.some(c => /^(short_name|long_name|name|player)$/i.test(c.trim()))); if (hi < 0) return { err: "No name column found (short_name, long_name or Name)." };
+      const H = T[hi].map(h => h.trim().toLowerCase()), col = (...ks) => { for (const k of ks) { const i = H.indexOf(k); if (i >= 0) return i; } return -1; }, body = T.slice(hi + 1);
+      const ea = col("overall") >= 0 && (col("short_name") >= 0 || col("long_name") >= 0), out = []; let skipped = 0;
+      for (const r of body) { const g = (...ks) => { const i = col(...ks); return i >= 0 ? r[i] : null; };
+        if (ea) { const nm = (g("short_name") || g("long_name") || "").trim(), ov = n(g("overall")); if (!nm || ov == null) { skipped++; continue; }
+          const pos = EAPOS[String(g("player_positions") || "").split(/[,\s]+/)[0].toUpperCase()] || "CM", gk = pos === "GK";
+          const six = gk ? [["DIV", n(g("goalkeeping_diving"))], ["HAN", n(g("goalkeeping_handling"))], ["KIC", n(g("goalkeeping_kicking"))], ["REF", n(g("goalkeeping_reflexes"))], ["SPD", n(g("goalkeeping_speed", "movement_sprint_speed")) ?? n(g("pace"))], ["POS", n(g("goalkeeping_positioning"))]]
+            : [["PAC", n(g("pace"))], ["SHO", n(g("shooting"))], ["PAS", n(g("passing"))], ["DRI", n(g("dribbling"))], ["DEF", n(g("defending"))], ["PHY", n(g("physic", "physical"))]];
+          if (six.some(x => x[1] == null)) { skipped++; continue; }
+          out.push({ id: String(g("player_id", "sofifa_id", "id") || "").trim(), n: nm, ln: (g("long_name") || "").trim(), ovr: c99(ov), pot: n(g("potential")) ? c99(n(g("potential"))) : null, pos, g: groupOf(pos), six: six.map(([l, v]) => [l, c99(v)]), club: (g("club_name") || "").trim(), age: n(g("age")) || 0, nat: natOf(g("nationality_name", "nationality")) }); }
+        else { const nm = (g("name", "player") || "").trim(); if (!nm) { skipped++; continue; } const A = {}; for (const k in FMK) { const v = n(g(...FMK[k])); A[k] = v == null ? null : v * 5; }
+          const pos = fmPos(g("position", "best pos", "pos")), gk = pos === "GK", av = (...v) => { const L = v.filter(x => x != null); return L.length ? L.reduce((s, x) => s + x, 0) / L.length : null; };
+          const six = gk ? [["DIV", av(A.one, A.agi)], ["HAN", A.han], ["KIC", A.kic], ["REF", A.ref], ["SPD", av(A.pac, A.acc)], ["POS", A.pos]] : [["PAC", av(A.pac, A.acc)], ["SHO", av(A.fin, A.lon)], ["PAS", A.pas], ["DRI", A.dri], ["DEF", av(A.tck, A.mar)], ["PHY", av(A.str, A.sta, A.hea)]];
+          if (six.some(x => x[1] == null)) { skipped++; continue; }
+          const ca = n(g("ca", "current ability")), w = gk ? [.25, .2, .05, .3, .05, .15] : groupOf(pos) === "DEF" ? [.15, .05, .15, .1, .35, .2] : groupOf(pos) === "MID" ? [.12, .15, .3, .23, .1, .1] : [.22, .33, .12, .23, 0, .1];
+          out.push({ id: String(g("uid", "unique id", "id") || "").trim(), n: nm, ln: "", ovr: c99(ca != null ? ca / 2 : six.reduce((s, [, v], i) => s + v * w[i], 0)), pot: null, pos, g: groupOf(pos), six: six.map(([l, v]) => [l, c99(v)]), club: (g("club", "team") || "").trim(), age: n(g("age")) || 0, nat: natOf(g("nat", "nation", "nationality")) }); } }
+      return { kind: ea ? "EA FC dataset" : "FM view", rows: out, skipped, file: String(fname || "file").slice(0, 60) }; }
+    // match report against the names in use (an installed pack, else the given list)
+    function report(P, names) { const L = (names || []).map(slug), S = new Set(P.rows.map(r => slug(r.n)).concat(P.rows.map(r => slug(r.ln)).filter(Boolean))); const matched = L.filter(x => S.has(x)).length; return { read: P.rows.length, skipped: P.skipped, matched, unmatched: L.length - matched, against: L.length }; }
+    async function save(P) { rows = P.rows; meta = { kind: P.kind, file: P.file, n: P.rows.length, at: Date.now() }; index(); try { await tx("kv", "readwrite", s => { s.put({ rows, meta }, "ratings"); }); } catch (x) { return "Could not store the ratings in this browser."; } return ""; }
+    async function clear() { rows = null; meta = null; index(); try { await tx("kv", "readwrite", s => { s.delete("ratings"); }); } catch (x) {} }
+    // build a mod pack from the imported rows: the clubs with the most rows (18+ players each), legends optional
+    function toPack(P, nClubs) { const by = new Map(); for (const r of P.rows) if (r.club) { if (!by.has(r.club)) by.set(r.club, []); by.get(r.club).push(r); }
+      const cl = Array.from(by.entries()).filter(([, L]) => L.length >= 18).sort((a, b) => b[1].reduce((s, r) => s + r.ovr, 0) / b[1].length - a[1].reduce((s, r) => s + r.ovr, 0) / a[1].length).slice(0, nClubs || 20);
+      if (!cl.length) return "No club in the file has 18 or more players.";
+      const pal = ["#c8102e", "#0047ab", "#006b3f", "#111111", "#f2c800", "#6a1b9a", "#e65100", "#00838f"], used = new Set();
+      const clubs = cl.map(([nm], i) => { let s = nm.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "CLB"; while (used.has(s)) s = s.slice(0, 2) + String.fromCharCode(65 + (used.size % 26)); used.add(s); return { n: nm, s, a: pal[i % pal.length], b: "#ffffff" }; });
+      const players = []; cl.forEach(([, L], i) => L.sort((a, b) => b.ovr - a.ovr).slice(0, 30).forEach(r => { const v = Object.fromEntries(r.six.map(([l, x]) => [l, x])), gk = r.g === "GK";
+        players.push({ id: r.id || r.n, club: clubs[i].s, n: r.n, age: r.age || 25, nat: /^[A-Z]{2}$/.test(r.nat) ? r.nat : "", g: r.g, pos: r.pos.slice(0, 3), r: r.ovr, a: gk ? { kee: r.ovr, pac: v.SPD, pas: v.KIC, hea: 40, sta: 50, sho: 20, dri: 30, tac: 25 } : { pac: v.PAC, sho: v.SHO, pas: v.PAS, dri: v.DRI, tac: v.DEF, hea: v.PHY, sta: v.PHY, kee: 10 }, face: FMArt.specOf(r.id || r.n) }); }));
+      return { manifest: { format: "fml-mod", id: "import", version: new Date().toISOString().slice(0, 10), name: "Imported: " + P.file, legends: false }, clubs, players }; }
+    // ---- faces: PNG/JPG/WebP keyed by file name (player name or id); a zip is read here, no library ----
+    const toURL = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(b); });
+    async function unzip(buf) { const u8 = new Uint8Array(buf), dv = new DataView(buf), out = []; let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) return out;
+      let p = dv.getUint32(e + 16, true); const cnt = dv.getUint16(e + 10, true);
+      for (let i = 0; i < cnt && p < u8.length; i++) { if (dv.getUint32(p, true) !== 0x02014b50) break; const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+        const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl; if (!/\.(png|jpe?g|webp)$/i.test(name) || csz > 3e6) continue;
+        const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u8.subarray(ds, ds + csz); let data;
+        if (meth === 0) data = raw; else if (meth === 8 && typeof DecompressionStream !== "undefined") data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); else continue;
+        out.push(new File([data], name.split("/").pop(), { type: /png$/i.test(name) ? "image/png" : /webp$/i.test(name) ? "image/webp" : "image/jpeg" })); } return out; }
+    async function addFaces(files) { let L = []; for (const f of Array.from(files || [])) { if (/\.zip$/i.test(f.name) || f.type === "application/zip") L = L.concat(await unzip(await f.arrayBuffer())); else if (/^image\/(png|jpe?g|webp)$/.test(f.type) && f.size < 3e6) L.push(f); }
+      const put = []; for (const f of L) { const k = slug(f.name.replace(/\.[^.]+$/, "")); if (!k) continue; const u = await toURL(f); if (u) { put.push([k, u]); faces.set(k, u); } }
+      try { await tx("faces", "readwrite", s => { for (const [k, u] of put) s.put(u, k); }); } catch (x) {} ver++; return put.length; }
+    async function clearFaces() { faces.clear(); ver++; try { await tx("faces", "readwrite", s => { s.clear(); }); } catch (x) {} }
+    async function load() { try { const v = await tx("kv", "readonly", s => req(s.get("ratings"))); if (v && Array.isArray(v.rows)) { rows = v.rows; meta = v.meta; index(); }
+        const keys = await tx("faces", "readonly", s => req(s.getAllKeys())), vals = await tx("faces", "readonly", s => req(s.getAll())); (keys || []).forEach((k, i) => faces.set(k, vals[i])); ver++; } catch (x) {} }
+    ready = typeof indexedDB !== "undefined" ? load() : Promise.resolve();
+    const find = (name, id) => (id != null && byId.get(String(id))) || byName.get(slug(name)) || null;
+    const photo = (name, id, extra) => { if (!faces.size) return null; for (const k of [id, name, extra]) { if (k == null || k === "") continue; const u = faces.get(slug(k)); if (u) return u; } return null; };
+    return { parse, report, save, clear, toPack, addFaces, clearFaces, find, photo, ready: () => ready, info: () => meta, faceCount: () => faces.size, ver: () => ver, slug };
+  })();
+  window.FMImp = FMImp;
   const FMMk = (() => {
     let X = null;
     const DAY = 864e5, GATE = Date.UTC(2026, 11, 10, 0, 0), EXP = 48 * 3600e3, MAXSQ = 25, MINSQ = 12;
@@ -9414,10 +9510,22 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       const d = new Date(now() + daysAhead * 864e5), p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false }).formatToParts(d).reduce((o, x) => (o[x.type] = +x.value, o), {});
       let t = Date.UTC(p.year, p.month - 1, p.day, 19); const off = (new Date(new Date(t).toLocaleString("en-US", { timeZone: "Europe/Lisbon" })) - new Date(new Date(t).toLocaleString("en-US", { timeZone: "UTC" }))); t -= off; return t; }
     let modFile = false; fetch("mods/realnames.json", { method: "HEAD" }).then(r => { modFile = r.ok; if (modFile && screen === "home") home(); }, () => {});
+    let impPrev = null;   // a parsed ratings file waiting for the manager's OK: { P, rep }
+    const impHTML = () => { const I = FMImp.info(), nf = FMImp.faceCount();
+      const prev = impPrev ? `<div class="impprev"><b>${esc(impPrev.P.kind)} · ${esc(impPrev.P.file)}</b><p class="imprep">${impPrev.rep.against ? `${impPrev.rep.matched.toLocaleString()} players matched, ${impPrev.rep.unmatched.toLocaleString()} unmatched` : `${impPrev.rep.read.toLocaleString()} players read`}${impPrev.rep.skipped ? ` · ${impPrev.rep.skipped} rows skipped` : ""}</p>
+        <table class="tbl imptbl"><thead><tr><th>Name</th><th>Pos</th><th>OVR</th>${impPrev.P.rows[0] ? impPrev.P.rows[0].six.map(x => `<th>${x[0]}</th>`).join("") : ""}<th>Club</th></tr></thead><tbody>${impPrev.P.rows.slice(0, 6).map(r => `<tr><td>${esc(r.n)}</td><td>${esc(r.pos)}</td><td><b>${r.ovr}</b></td>${r.six.map(x => `<td>${x[1]}</td>`).join("")}<td>${esc(r.club)}</td></tr>`).join("")}</tbody></table>
+        <div class="menu two"><button class="go" data-o="impsave">Use these ratings<small>Cards show these numbers for matching names</small></button><button data-o="impmod">Build a world from this file<small>Its clubs with 18+ players become the mod</small></button><button data-o="impcancel">Cancel</button></div></div>` : "";
+      return `<div class="impbox" id="impdrop"><b>Your own files</b><small>Drop a ratings file (EA FC dataset CSV, or the HTML or CSV an FM view prints) or a facepack (folder or zip of PNG/JPG named by player or id). Everything stays in this browser.</small>
+        <div class="menu two"><label class="filebtn" for="oimp"><span>Ratings file</span><small>${I ? esc(I.kind) + " · " + I.n.toLocaleString() + " players" : "CSV or HTML"}</small><input type="file" id="oimp" accept=".csv,.txt,.html,.htm,text/csv,text/html"></label>
+        <label class="filebtn" for="ofz"><span>Facepack</span><small>${nf ? nf.toLocaleString() + " faces on this device" : "Zip or images"}</small><input type="file" id="ofz" accept=".zip,image/png,image/jpeg,image/webp" multiple></label>
+        <label class="filebtn" for="ofd"><span>Facepack folder</span><input type="file" id="ofd" webkitdirectory multiple></label>${I ? `<button data-o="impoff">Remove ratings</button>` : ""}${nf ? `<button data-o="facesoff">Remove faces</button>` : ""}</div>${prev}</div>`; };
+    async function impFile(f) { if (!f) return; const P = FMImp.parse(await f.text(), f.name); if (P.err) { err = P.err; return home(); } const k = FMMod.pack(); impPrev = { P, rep: FMImp.report(P, k ? k.players.map(x => x.n) : []) }; note(P.rows.length.toLocaleString() + " players read. Check the preview."); return home(); }
+    async function impFaces(files) { const n = await FMImp.addFaces(files); note(n ? n.toLocaleString() + " faces stored on this device." : "No PNG, JPG or WebP images found."); return home(); }
+    FMImp.ready().then(() => { try { if (screen === "home") home(); } catch (x) {} });
     const modHTML = () => { const m = FMMod.info(), k = FMMod.pack();
       const bundled = FMMod.BUNDLED.map(([id, nm, sub]) => FMMod.has(id) ? `<button data-o="packoff" data-id="${id}">Switch off ${esc(nm)}<small>Back to the game's own names</small></button>` : `<button data-o="packon" data-id="${id}">${esc(nm)}<small>${esc(sub)}</small></button>`).join("");
       return `<section class="modbox"><b>Mods</b><small>${k ? esc(k.name) + " · version " + esc(k.version) + " · " + k.players.length + " players, " + k.clubs.length + " clubs. Names, colours, generated faces and cards: squads, ratings and money stay level." : m ? esc(m.name) + " · " + m.n.toLocaleString() + " players" + (m.clubs ? " and " + m.clubs + " clubs" : "") + " installed in this browser. Names and colours only." : "Real club and player names from open data, a club legend at every club, generated faces and player cards. Squads stay level."}</small>
-        <div class="menu two">${bundled}${m && !m.pack ? `<button data-o="modoff">Remove name file</button>` : !m ? `<label class="filebtn" for="omod"><span>Install mod file</span><input type="file" id="omod" accept=".json,application/json"></label>` : ""}${modFile && !k ? `<a class="btn" href="mods/realnames.json" download="fml-realnames.json">Download name file</a>` : ""}</div></section>`; };
+        <div class="menu two">${bundled}${m && !m.pack ? `<button data-o="modoff">Remove name file</button>` : !m ? `<label class="filebtn" for="omod"><span>Install mod file</span><input type="file" id="omod" accept=".json,application/json"></label>` : ""}${modFile && !k ? `<a class="btn" href="mods/realnames.json" download="fml-realnames.json">Download name file</a>` : ""}</div>${impHTML()}</section>`; };
     let wcount = null;   // managers per public world, read from the server for the home screen
     async function countWorlds() { if (!CFG) return WORLDS.map(() => 0); try { const a = window.supabase.createClient(CFG.url, CFG.key);
       return await Promise.all(WORLDS.map(async ([c]) => { const { data } = await a.from("fml_events").select("data").eq("world", c).eq("data->>type", "join").limit(1000); return new Set((data || []).map(r => r.data && r.data.uid)).size; })); } catch (x) { return WORLDS.map(() => 0); } }
@@ -9669,7 +9777,8 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         for (const [pid, team, g, a, r] of M.result.st) { const x = agg[pid] || (agg[pid] = { pid, club: -1, apps: 0, g: 0, a: 0, rs: 0 }); x.apps++; x.g += g; x.a += a; x.rs += r / 10; x.club = team ? M.a : M.h; } }
       for (const x of Object.values(agg)) x.avg = x.rs / x.apps; return agg; }
     const crest = (c, s) => { const C = world().clubs[c], k = C.kit, sp = Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0, idx: c }, FMSoc.crestSpec(c)); let v; try { v = Badge2.svg(sp, s); } catch (x) { v = Badge.svg(sp, s); } return v.replace("<svg ", '<svg class="crest" '); };
-    const face = (pid, c, s) => { let sp = null; if (FMMod.info()) { try { const p = econ(now()).players[pid]; sp = p && p.real && p.real.face; } catch (x) {} }   // generated illustration only (FMArt): never a photo
+    const face = (pid, c, s) => { let sp = null, ph = null; if (FMMod.info() || FMImp.faceCount()) { try { const p = econ(now()).players[pid]; sp = p && p.real && p.real.face; ph = p && FMImp.photo(p.name, null, p.real && p.real.id); } catch (x) {} }
+      if (ph) return `<img class="rface" src="${ph}" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px;object-fit:cover;object-position:top;border-radius:50%">`;   // a facepack this manager imported (stays on this device)   // generated illustration only (FMArt): never a photo
       return FMArt.face(sp, world().clubs[c >= 0 ? c : 0].kit, s, pid + "_" + s); };
     const cup = (col, s) => `<svg viewBox="0 0 40 52" width="${s}" height="${s * 1.3}" aria-hidden="true"><path d="M8 4 h24 v10 q0 14 -12 17 q-12 -3 -12 -17z" fill="${col}"/><path d="M8 8 q-7 0 -6 7 q1 7 9 8 M32 8 q7 0 6 7 q-1 7 -9 8" fill="none" stroke="${col}" stroke-width="3"/><rect x="17" y="31" width="6" height="8" fill="${col}"/><rect x="10" y="39" width="20" height="8" rx="1.5" fill="#3b2a1a"/><path d="M12 8 q2 12 8 16" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/></svg>`;
     const groundOf = sk => { const v = (sk || {}).infrastructure || 0; return v >= 4 ? 3 : v >= 2 ? 2 : 1; };   // stadium level shown in matches: Infrastructure 0-1 small ground, 2-3 two tiers and roofs, 4+ three tiers and screens
@@ -9858,8 +9967,9 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     function cardData(p, c) { const A = p.a, R = CR.R, gk = p.pos === "GK", rl = p.real || {};
       const stats = gk ? [["DIV", A.kee], ["HAN", A.kee * 0.9 + A.hea * 0.1], ["KIC", A.pas], ["REF", A.kee * 0.8 + A.pac * 0.2], ["SPD", A.pac], ["POS", A.kee * 0.7 + A.sta * 0.3]] : [["PAC", A.pac], ["SHO", A.sho], ["PAS", A.pas], ["DRI", A.dri], ["DEF", A.tac], ["PHY", (A.sta + A.hea) / 2]];
       const C = c >= 0 ? world().clubs[c] : null;
-      return { uid: p.id, name: p.name, pos: p.pos, r: R(CR.ovr(p)), legend: !!(p.legend || rl.legend), stats: stats.map(([l, v]) => [l, R(v)]), nat: rl.nat || "", club: C ? C.name : "Free agent",
-        face: FMArt.face(rl.face || null, C ? C.kit : null, 100, "card" + p.id), crest: C && c >= 0 ? crest(c, 40) : "" }; }
+      const imp = FMImp.find(p.name, rl.id), form = p.st && p.st.rn >= 3 ? p.st.rs / p.st.rn : 0, legend = !!(p.legend || rl.legend);   // an imported ratings file shows its own numbers exactly
+      return { uid: p.id, name: p.name, pos: imp ? imp.pos : p.pos, r: imp ? imp.ovr : R(CR.ovr(p)), legend, special: legend ? "" : form >= 7.3 ? "inform" : p.wk ? "hero" : "", stats: imp ? imp.six : stats.map(([l, v]) => [l, R(v)]), nat: (imp && imp.nat) || rl.nat || "", club: C ? C.name : "Free agent",
+        face: FMArt.face(rl.face || null, C ? C.kit : null, 100, "card" + p.id), photo: FMImp.photo(p.name, imp && imp.id, rl.id), crest: C && c >= 0 ? crest(c, 40) : "" }; }
     function futCard(p, c, opts) { return FMArt.cardHTML(cardData(p, c), Object.assign({ big: true }, opts || {})); }
     // ---------- player profile ----------
     let talkDays = 28;
@@ -10493,7 +10603,12 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       code = String(o.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "SAVED"; S = fresh(); events = []; seen = new Set(); W0 = null; ecache = null; cur = null; cupN = null; pickDiv = null; for (const k in divCache) delete divCache[k];
       RO = { at: evs.reduce((m, e) => Math.max(m, e.at), Number.isFinite(ex) ? ex : 0), n: evs.length };
       try { evs.forEach(e => take(e, true)); if (!S.owner || !Number.isFinite(S.seed) || !S.seed) throw 0; world(); ensureFixtures(); } catch (x) { RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; throw new Error("That saved world is damaged: no league could be rebuilt from it."); } }
-    frontEl.addEventListener("change", async e => { 
+    frontEl.addEventListener("dragover", e => { if (e.target.closest && e.target.closest("#impdrop")) { e.preventDefault(); e.target.closest("#impdrop").classList.add("over"); } });
+    frontEl.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest("#impdrop"); if (d) d.classList.remove("over"); });
+    frontEl.addEventListener("drop", async e => { const d = e.target.closest && e.target.closest("#impdrop"); if (!d) return; e.preventDefault(); const F = Array.from(e.dataTransfer.files || []);
+      const rf = F.find(f => /\.(csv|txt|html?)$/i.test(f.name)); if (rf) return impFile(rf); if (F.length) return impFaces(F); });
+    frontEl.addEventListener("change", async e => { if (e.target && e.target.id === "oimp") return impFile(e.target.files && e.target.files[0]); if (e.target && (e.target.id === "ofz" || e.target.id === "ofd")) return impFaces(e.target.files || []);
+      
       if (e.target && e.target.id === "omod") { const f = e.target.files && e.target.files[0]; if (!f) return; const tx = await f.text(); let j = null; try { j = JSON.parse(tx); } catch (x) {} const msg = j && (j.format === "fml-mod" || j.manifest) ? FMMod.installPack(j) : FMMod.install(tx); W0 = null; ecache = null; err = msg; if (!msg) note("Mod installed: real names are on."); return home(); }
       if (!e.target || e.target.id !== "oworld") return; const f = e.target.files && e.target.files[0]; if (!f) return; err = "";
       try { if (f.size > 80e6) throw new Error("That file is too large to be a saved world."); openSaved(await f.text()); lobby(); } catch (x) { err = x && x.message || "That file could not be opened."; home(); } });
@@ -10510,6 +10625,11 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         if (o.startsWith("lv") && await FMLive.click(o, b)) return;   // proxy bids, traits, associations, votes, holiday, contacts, discipline (live.part.js)   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
+        if (o === "impsave") { const msg = await FMImp.save(impPrev.P); impPrev = null; if (msg) err = msg; else note("Ratings stored on this device: cards now show them."); return home(); }
+        if (o === "impmod") { const P = impPrev.P, pk = FMImp.toPack(P, 20); if (typeof pk === "string") { err = pk; return home(); } const m1 = FMMod.installPack(pk), m2 = m1 ? "" : await FMImp.save(P); impPrev = null; W0 = null; ecache = null; if (m1 || m2) err = m1 || m2; else note("World built from your file: " + pk.clubs.length + " clubs."); return home(); }
+        if (o === "impcancel") { impPrev = null; return home(); }
+        if (o === "impoff") { await FMImp.clear(); note("Imported ratings removed."); return home(); }
+        if (o === "facesoff") { await FMImp.clearFaces(); note("Faces removed from this device."); return home(); }
         if (o === "packon") { b.disabled = true; const msg = await FMMod.fetchPack(b.dataset.id); W0 = null; ecache = null; if (msg) err = msg; else note("Mod on: real names, faces and cards."); return screen === "lobby" ? lobby() : home(); }
         if (o === "packoff") { FMMod.removePack(); W0 = null; ecache = null; note("Mod off: back to the game's own names."); return screen === "lobby" ? lobby() : home(); }
         if (o === "leaguemod") { b.disabled = true; await emit("soc", { act: "mod", mod: b.dataset.id || "", v: b.dataset.v || "" }); W0 = null; ecache = null; note(b.dataset.id ? "This league now plays with the mod." : "This league now plays with the game's own names."); return lobby(); }
