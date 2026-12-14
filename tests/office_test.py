@@ -30,7 +30,7 @@ async def main():
             await A.hover(".ofcspot[data-o=finances]"); await A.wait_for_timeout(300); await A.screenshot(path="/tmp/office_hover.png")
             want = {"inbox": "inbox", "finances": "club", "mkmsg": "mkmsg", "sheet": "sheet", "squad": "squad", "lobby": "lobby", "market": "market", "training": "training"}
             for o, s in want.items():
-                await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400); await A.click(f".ofcspot[data-o={o}]", force=True); await A.wait_for_timeout(700)
+                await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400); await A.click(f".ofcspot[data-o={o}]", force=True); await A.wait_for_function("()=>document.getElementById(\"front\").dataset.scr!==\"office\"", timeout=20000)
                 got = await scr(); ok(f"hotspot {o} opens its screen", got != "office" and got is not None, str(got))
             await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400)
             w = await A.locator(".ofcspot").first.get_attribute("data-o"); mid = await A.locator(".ofcspot").first.get_attribute("data-mid"); go = await A.evaluate("()=>{const g=document.querySelector('.fmtop .fmgo');return g?g.dataset.mid:null}")
