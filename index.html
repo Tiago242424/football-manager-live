@@ -175,7 +175,7 @@
   .front.fm .ofcdoors button span { display: inline; opacity: 1; position: static; color: #fff; font-size: 15px; }
   .ofcdoors img { width: 64px; height: 36px; object-fit: cover; border-radius: 8px; } .ofcdoors button:hover, .ofcdoors button:focus-visible { background: rgba(40,29,21,.9); outline: none; border-color: rgba(255,210,122,.8); } .ofcdoors button:active { transform: scale(.97); }
   .ofclist { display: none; }
-  .ofcroom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .ofcroom.noart img { display: none; }
+  .ofcstage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .ofcroom.noart .ofcstage > img { display: none; }
   .front.fm .ofcroom .ofcspot { position: absolute; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; box-shadow: none; -webkit-tap-highlight-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; cursor: pointer; color: #fff; transition: background .15s ease-out, border-color .15s ease-out; }
   .ofcspot i { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 0 4px rgba(255,210,122,.28), 0 0 14px rgba(255,210,122,.8); }
   .ofcspot span { position: absolute; z-index: 2; display: grid; gap: 1px; width: max-content; max-width: 210px; padding: 7px 11px; border-radius: 10px; text-align: left; background: rgba(14,18,24,.86); border: .5px solid rgba(255,255,255,.22); opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .15s ease-out, transform .15s ease-out; }
@@ -1140,7 +1140,7 @@
     .front.fm[data-scr="office"] .fmsub, .front.fm[data-scr="office"] .ofclist { display: none; }
     .ofc { margin: 0; } .ofcroom { position: fixed; inset: 0 0 0 88px; z-index: 0; width: auto !important; height: auto !important; min-height: 0; }
  .front.fm[data-scr="office"] .fmticker { position: fixed; left: 88px; right: 0; bottom: 0; margin: 0; z-index: 3; } .ofcroom.zoomed ~ * .fmticker, .front.fm[data-scr="office"]:has(.ofcroom.zoomed) .fmticker { opacity: 0; pointer-events: none; } }
-  .ofcroom .ofcstage img { transition: filter .4s ease-out; }
+  .ofcroom .ofcstage img { transition: filter .4s ease-out; } .ofcdecor { position: absolute; display: block; pointer-events: none; filter: brightness(.86) saturate(.9) drop-shadow(0 1px 1px rgba(0,0,0,.25)); } .ofcdecor svg { width: 100% !important; height: auto !important; display: block; }
   .front.fm .ofcroom .ofcspot { cursor: pointer; border-radius: 40%; } .ofcspot i, .ofcspot span { display: none !important; }
   .front.fm .ofcroom .ofcspot:hover, .front.fm .ofcroom .ofcspot:focus-visible { background: radial-gradient(ellipse at center, rgba(255,226,170,.26) 0%, rgba(255,226,170,.1) 45%, transparent 72%) !important; }
   .front.fm .ofcroom .ofcspot:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,.6) inset; }
@@ -1151,7 +1151,7 @@
   .ofcdock { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 46px; }
   .ofcdock .ofcdoors { position: static; opacity: 0; transform: translateY(12px); transition: opacity .3s ease-out, transform .35s cubic-bezier(.2,.8,.2,1); padding: 6px; border-radius: 22px; background: var(--lq), rgba(12,16,24,.38); backdrop-filter: blur(30px) saturate(1.9); -webkit-backdrop-filter: blur(30px) saturate(1.9); border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 20px 50px rgba(0,0,0,.4); max-width: none; }
   .ofcroom.near .ofcdoors, .ofcdoors:focus-within { opacity: 1; transform: none; pointer-events: auto; } .ofcdock .ofcdoors { pointer-events: none; } .ofcroom.zoomed .ofcdock { display: none; }
-  .front.fm .ofcdoors button { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; flex-direction: column; gap: 4px; padding: 4px; font-size: 12px; } .front.fm .ofcdoors button span { font-size: 12px !important; } .ofcdoors img { width: 96px; height: 54px; border-radius: 12px; }
+  .front.fm .ofcdoors button { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; flex-direction: column; gap: 4px; padding: 4px; font-size: 12px; flex: none; width: 108px; min-width: 108px; height: auto; min-height: 0; } .ofcdock .ofcdoors { display: flex; gap: 6px; flex-wrap: nowrap; } .ofcdoors img { display: block; flex: none; } .front.fm .ofcdoors button span { font-size: 12px !important; } .ofcdoors img { width: 96px; height: 54px; border-radius: 12px; }
   .front.fm .ofcdoors button:hover, .front.fm .ofcdoors button:focus-visible { background: rgba(255,255,255,.12); }
   /* close-up panels: liquid glass whatever the theme */
   .ofcclose, .ofcclose.glassC, .ofcclose.paper, .ofcclose.chalk { background: var(--lq), rgba(14,18,26,.46); backdrop-filter: blur(32px) saturate(1.9); -webkit-backdrop-filter: blur(32px) saturate(1.9); border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(255,255,255,.06), 0 30px 80px rgba(0,0,0,.5); color: #f2f4f7; border-radius: 26px; }
@@ -9101,7 +9101,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         spots: c => [
           [62, 9, 37, 58, "l", c.nxAct, "Stadium window", c.nxLine, "window"],
           [44, 69, 15, 7, "t", `data-o="finances"`, "Ledger", "Bank · " + c.bank, "ledger"],
-          [25, 78, 52, 20, "t", `data-o="inbox"`, "Desk", c.un ? c.un + " unread in the inbox" : "Inbox · nothing new", "desk"],
+          [25, 76, 52, 14, "t", `data-o="inbox"`, "Desk", c.un ? c.un + " unread in the inbox" : "Inbox · nothing new", "desk"],
           [29, 65, 7, 8, "t", `data-o="mkmsg"`, "Phone", c.mk ? c.mk + " new message" + (c.mk > 1 ? "s" : "") : "Messages from other clubs"],
           [22, 21, 17, 36, "b", `data-o="sheet"`, "Tactics board", "Team sheet and set pieces", "tactics"],
           [1.5, 40, 14, 34, "r", `data-o="kits"`, "Jacket", "Kits and the club crest"],
@@ -9118,13 +9118,16 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           [60, 20, 38, 14, "b", `data-o="finances"`, "Gym", "Training ground level " + c.F.training + " · upgrade", "gym"],
           [87.5, 42, 12.5, 29, "l", `data-o="training"`, "Physio tent", "Recovery session · " + c.recov, "physio"],
           [73, 73, 26, 26, "t", `data-o="training"`, "Kit bench", "Energy drinks · " + c.drinks, "bench"]] },
-      dressing: { off: 1, img: "art/room-dressing.webp", w: 1280, h: 720, name: "Dressing room", title: "the dressing room", alt: "A dressing room with wooden lockers, shirts, a bench and a tactics board",
+      dressing: { img: "art/room-dressing.webp", w: 1280, h: 720, name: "Dressing room", title: "the dressing room", alt: "A dressing room with your shirts in the lockers, boots on the floor, a tactics board, a massage table and the tunnel door",
+        // your own crest is laid onto every shirt in the lockers, so it always shows the crest you designed
+        decor: c => [[12.2, 33.8, 2.7], [24.6, 36.5, 1.8], [33.6, 38.8, 1.45], [40.1, 40.4, 1.15], [45.1, 41.4, 1], [49.2, 42.4, .85]].map(([x, y, w]) => `<i class="ofcdecor" style="left:${x - w / 2}%;top:${y - w * 0.95}%;width:${w}%">${crest(c.club, 40)}</i>`).join(""),
         spots: c => [
-          [10, 20, 40, 45, "b", `data-o="squad"`, "Lockers", "Squad · " + c.n + " players, " + c.fit + "% fit"],
-          [52, 15, 18, 25, "b", `data-o="sheet"`, "Tactics board", "Team sheet and set pieces"],
-          [15, 66, 45, 18, "t", `data-o="dynamics"`, "Bench", "Morale and dressing-room dynamics"],
-          [68, 45, 16, 25, "t", c.recovAct, "Massage table", "Recovery session · " + c.recov],
-          [86, 15, 13, 60, "l", c.nxAct, "Tunnel", c.nxLine]] },
+          [2, 19, 50, 42, "b", `data-o="kits"`, "Shirts", "Kits and the club crest"],
+          [2, 64, 52, 30, "t", `data-o="squad"`, "Boots and kit bags", "Squad · " + c.n + " players, " + c.fit + "% fit"],
+          [58, 30, 20.5, 24.5, "b", `data-o="sheet"`, "Tactics board", "Team sheet and set pieces", "tactics"],
+          [56, 59, 7, 7, "t", `data-o="dynamics"`, "Bench", "Morale and dressing-room dynamics"],
+          [63.5, 63, 18, 34, "t", `data-o="training"`, "Massage table", "Recovery session · " + c.recov, "physio"],
+          [81.5, 24, 18, 54, "l", c.nxAct, "Tunnel door", c.nxLine, "window"]] },
       boardroom: { off: 1, img: "art/room-boardroom.webp", w: 1280, h: 720, name: "Boardroom", title: "the boardroom", alt: "A boardroom with a long table, a wall screen, a trophy cabinet and a window over the stadium",
         spots: c => [
           [30, 52, 30, 18, "t", `data-o="finances"`, "Ledger", "Bank · " + c.bank],
@@ -9225,12 +9228,13 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function room(k) { if (!roomReady(k)) k = "office"; roomCur = k; closeK = null; drillSel = -1; screen = "office"; clearInterval(timer); if (myClub() < 0) return lobby();
       const R = ROOMS[k], c = roomCtx(), spots = R.spots(c), others = Object.keys(ROOMS).filter(x => x !== k && roomReady(x)), ar = (R.w / R.h).toFixed(4);
       ofront("office", `<div class="fmsub"><span class="fmclub">${esc(c.Gw.clubs[c.club].name)} · ${R.title}</span><span class="cl">Click anything in the room</span></div>
-        <div class="ofc"><div class="ofcroom hint" data-room="${k}" style="--ar:${ar}"><p class="ofctitle" aria-hidden="true"><small>${esc(c.Gw.clubs[c.club].name)}</small>${R.title}</p><div class="ofcstage"><img src="${R.img}" alt="${esc(R.alt)}" width="${R.w}" height="${R.h}" decoding="async" onerror="this.closest('.ofcroom').classList.add('noart')">
+        <div class="ofc"><div class="ofcroom hint" data-room="${k}" style="--ar:${ar}"><p class="ofctitle" aria-hidden="true"><small>${esc(c.Gw.clubs[c.club].name)}</small>${R.title}</p><div class="ofcstage"><img src="${R.img}" alt="${esc(R.alt)}" width="${R.w}" height="${R.h}" decoding="async" onerror="this.closest('.ofcroom').classList.add('noart')">${R.decor ? R.decor(c) : ""}
           ${spots.map(([x, y, w, h, side, act, name, line, cl]) => `<button class="ofcspot ${side}" ${cl && CLOSE[cl] ? `data-o="close" data-k="${cl}"` : act} style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-label="${esc(name)}: ${String(line).replace(/"/g, "")}"><i></i><span><b>${name}</b><small>${line}</small></span></button>`).join("")}</div>
           ${others.length ? `<div class="ofcdock"><nav class="ofcdoors" aria-label="Other rooms">${others.map(x => `<button data-o="room" data-k="${x}"><img src="${ROOMS[x].img}" alt="" width="64" height="36" loading="lazy"><span>${ROOMS[x].name}</span></button>`).join("")}</nav></div>` : ""}</div>
           <nav class="ofclist glassD" aria-label="Everything in the room">${spots.map(([, , , , , act, name, line, cl]) => `<button ${cl && CLOSE[cl] ? `data-o="close" data-k="${cl}"` : act}><b>${name}</b><small>${line}</small></button>`).join("")}${others.map(x => `<button data-o="room" data-k="${x}"><b>Go to: ${ROOMS[x].name}</b><small>${ROOMS[x].title}</small></button>`).join("")}</nav></div>`);
       officeFit(); if (!officeFit.on) { officeFit.on = 1; addEventListener("resize", officeFit); } setTimeout(() => { const r = frontEl.querySelector(".ofcroom.hint"); r && r.classList.remove("hint"); }, 2600);
-      if (!room.mm) { room.mm = 1; addEventListener("mousemove", e => { const r = frontEl.querySelector(".ofcroom"); if (r) r.classList.toggle("near", e.clientY > innerHeight - 150 && !r.classList.contains("zoomed")); }, { passive: true }); } }
+      if (!room.mm) { room.mm = 1; addEventListener("mousemove", e => { const r = frontEl.querySelector(".ofcroom"); if (!r) return; const d = r.querySelector(".ofcdoors"), q = d && d.getBoundingClientRect(), keep = r.classList.contains("near") && q && e.clientX > q.left - 16 && e.clientX < q.right + 16 && e.clientY > q.top - 16;   // once shown, it stays while the pointer is on it
+        r.classList.toggle("near", (e.clientY > innerHeight - 96 || !!keep) && !r.classList.contains("zoomed")); }, { passive: true }); } }
     function officeFit() { const el = frontEl.querySelector(".ofcroom"); if (!el) return; if (innerWidth > 900) { el.style.width = el.style.height = ""; return; } if (innerWidth <= 900) { el.style.width = el.style.height = ""; return; }   // desktop: the room runs to the right edge of the window and down to the news ticker
       const r = el.getBoundingClientRect(), tk = document.querySelector(".fmticker, .ticker"), bot = tk && tk.getBoundingClientRect().top > r.top ? tk.getBoundingClientRect().top : innerHeight; el.style.width = Math.max(280, innerWidth - r.left) + "px"; el.style.height = Math.max(320, bot - r.top) + "px"; }
     // ---------- kits and crest editor ----------
