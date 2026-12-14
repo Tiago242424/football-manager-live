@@ -4370,7 +4370,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (this.c.size > 40) this.c.clear(); this.c.set(key, cv); return cv; } };
   function disc(q, i, rs, hold, nowT, dim) {       // one player: soft ground shadow, a disc that leans into a sprint, a facing notch and the shirt number
     if (classic) return cdisc(q, i, rs, nowT, dim);
-    const flat = !!pr, px = X(q[0], q[1]), gy = Y(q[0], q[1]), gk = q[7] === "GK", fill = gk ? (q[4] ? "#ff3d8b" : "#35c8f0") : q[4] ? col.away : col.home, ring = gk ? "#0b0f14" : q[4] ? col["away-ring"] : col["home-ring"];
+    const flat = !!pr, px = X(q[0], q[1]), gy = Y(q[0], q[1]), gk = q[7] === "GK", fill = gk ? (q[4] ? col["away-gk"] || "#ff3d8b" : col["home-gk"] || "#35c8f0") : q[4] ? col.away : col.home, ring = gk ? "#0b0f14" : q[4] ? col["away-ring"] : col["home-ring"];
     let rx = rs * (flat ? (W < 600 ? 1.16 : 1.02) : 1.05), ry = flat ? rs * 0.7 : rx; const sp = Math.hypot(q[2], q[3]), run = Math.max(0, Math.min(1, (sp - 4.2) / 3.5)), th = sp > 0.6 ? scrDir(q[0], q[1], q[2], q[3]) : null;
     if (th != null) { const old = VS.face[i]; VS.face[i] = old == null ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
     let lift = 0, st = 1, sx = 1, sy = 1, ox = 0;   // every disc keeps one size and stays on the grass (the sprint bob and stretch read as jitter); only a keeper's save moves it
@@ -4385,7 +4385,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const spr = SPR.body(fill, ring, flat), bw = rx * SPR.pad, bh = ry * SPR.pad;   // the disc itself is a cached sprite (fill, rim, top light)
     if (fa != null && st > 1.001 || sx !== 1) { g.save(); g.translate(px + ox, cy); if (st > 1.001) { g.rotate(fa); g.scale(st, 1 / Math.sqrt(st)); g.rotate(-fa); } g.scale(sx, sy); g.drawImage(spr, -bw, -bh, bw * 2, bh * 2); g.restore(); }
     else g.drawImage(spr, px + ox - bw, cy - bh, bw * 2, bh * 2);
-    if (rx > 4) { const lum = lumOf(fill), fs = Math.max(7, rs * 1.12); g.font = "800 " + fs.toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = lum > 150 ? "#0b0f14" : "#fff"; g.fillText(q[5], px + ox, cy + ry * 0.06); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
+    if (rx > 4) { const lum = lumOf(fill), fs = Math.max(7, rs * 1.12); g.font = "800 " + fs.toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = numCol(q, fill, lum > 150 ? "#0b0f14" : "#fff"); g.fillText(q[5], px + ox, cy + ry * 0.06); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
     if (q[8]) { g.fillStyle = "#ffd21f"; g.fillRect(px + rx * 0.85, cy - ry * 2.1, rs * 0.45, rs * 0.62); }
     g.globalAlpha = 1; return cy - ry; }
   function cPitch(snowy, wet) {                     // 2D classic pitch, drawn once into the cached background: dark surround, low boards, run-off, mown grass with a light texture, full markings, nets behind the goal lines
@@ -4460,8 +4460,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     if (far(hf, af) < 70) { if (far(hf, ar) >= 70) { af = col["away-ring"]; ar = col.away; } else { af = lumOf(hf) > 140 ? "#16202e" : "#f4f6fa"; ar = col.away; } }
     const rim = (f, r) => far(f, r) > 60 && far(r, "#2c8f47") > 50 ? r : lumOf(f) > 170 ? "#10202e" : "#ffffff";
     return VS.ck = { key, f: [hf, af], r: [rim(hf, hr), rim(af, ar)] }; }
+  // the kit's number colour, but only when it stands out from the shirt it is drawn on (otherwise black or white)
+  function numCol(q, fill, dflt) { if (q[7] === "GK") return dflt; const n = col[(q[4] ? "away" : "home") + "-num"]; return n && Math.abs(lumOf(n) - lumOf(fill)) > 70 ? n : dflt; }
   function cdisc(q, i, rs, nowT, dim) {            // 2D classic: a small solid disc in the team colour, thin dark outline, shirt number and a tiny ground shadow (no facing tick)
-    const gk = q[7] === "GK", K = ckit(), fill = gk ? (q[4] ? "#ff3d8b" : "#35c8f0") : K.f[q[4] ? 1 : 0]; let px = X(q[0], q[1]); const py = Y(q[0], q[1]);
+    const gk = q[7] === "GK", K = ckit(), fill = gk ? (q[4] ? col["away-gk"] || "#ff3d8b" : col["home-gk"] || "#35c8f0") : K.f[q[4] ? 1 : 0]; let px = X(q[0], q[1]); const py = Y(q[0], q[1]);
     const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650); px += sv.side * rs * 0.6 * Math.sin(Math.PI * Math.min(1, a * 1.4)); }
     if (Math.hypot(q[2], q[3]) > 0.6) { const th = scrDir(q[0], q[1], q[2], q[3]), old = VS.face[i]; VS.face[i] = old == null || rm ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
     const fa = VS.face[i];
@@ -4470,7 +4472,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       g.strokeStyle = "#f4f7f5"; g.lineWidth = Math.max(1.1, rs * 0.15); g.beginPath(); g.moveTo(px + ca * rs, py + sa * rs); g.lineTo(px + ca * rs * 1.47, py + sa * rs * 1.47); g.stroke(); }
     g.fillStyle = fill; g.beginPath(); g.arc(px, py, rs, 0, 7); g.fill(); g.strokeStyle = "#0b120e"; g.lineWidth = Math.max(1.1, rs * 0.14); g.stroke();
     if (gk) { g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = Math.max(0.8, rs * 0.09); g.beginPath(); g.arc(px, py, rs * 0.78, 0, 7); g.stroke(); }
-    if (q[5] !== "" && q[5] != null) { g.font = "700 " + Math.max(7.5, rs * (String(q[5]).length > 1 ? 1.0 : 1.14)).toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = lumOf(fill) > 165 ? "#0b0f14" : "#fff"; g.fillText(q[5], px, py + rs * 0.08); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
+    if (q[5] !== "" && q[5] != null) { g.font = "700 " + Math.max(7.5, rs * (String(q[5]).length > 1 ? 1.0 : 1.14)).toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = numCol(q, fill, lumOf(fill) > 165 ? "#0b0f14" : "#fff"); g.fillText(q[5], px, py + rs * 0.08); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
     if (q[8]) { g.fillStyle = "#ffd21f"; g.fillRect(px + rs * 0.8, py - rs * 1.5, rs * 0.42, rs * 0.6); g.strokeStyle = "#0b120e"; g.lineWidth = 0.8; g.strokeRect(px + rs * 0.8, py - rs * 1.5, rs * 0.42, rs * 0.6); }
     return py - rs * 1.06; }
   function classicFit(pw, ph) {                     // Classic camera: the pitch takes all the room between the score bar and the lower third; a phone held upright gets the turned, full-height pitch inside the safe area
@@ -9414,7 +9416,9 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (side >= 0 && now() < M.kickoff - 3000 && !M.sheets[side]) emit("sheet", { mid, side });   // "I'm in the dugout": without it the assistant makes the substitutions
       cur = { M, side, built: false, rep }; screen = "match"; clearInterval(timer); closeFront(); if (G) G.live = null;
       document.body.classList.add("online"); ME = side < 0 ? 0 : side; NAMES[0] = Gw.clubs[M.h].name; NAMES[1] = Gw.clubs[M.a].name; flip = false; setSides(true);
-      const kh = Gw.clubs[M.h].kit, ka = Gw.clubs[M.a].kit, clash = near(kh.a, ka.a); window.__fm.setLook({ a: kh.a, b: kh.b }, clash ? { a: ka.b, b: ka.a } : { a: ka.a, b: ka.b }, optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h]));
+      const kh = Gw.clubs[M.h].kit, ka = Gw.clubs[M.a].kit; try { const set = c => Object.assign(Kit.defaults(c, Gw.clubs[c].kit.a, Gw.clubs[c].kit.b, Gw.clubs[c].kit.pattern), FMSoc.kitsOf(c) || {}), look = k => ({ a: k.c1, b: k.c2, n: k[k.num] });
+      const H0 = set(M.h), A0 = set(M.a), Hk = Object.assign({}, H0.home, { c1: kh.a, c2: kh.b }), Ak = near(kh.a, ka.a) ? A0.away : Object.assign({}, A0.home, { c1: ka.a, c2: ka.b });   // a colour clash sends the visitors out in their away kit
+      window.__fm.setLook(Object.assign(look(Hk), { g: H0.gk.c1 }), Object.assign(look(near(kh.a, Ak.c1) ? { c1: ka.b, c2: ka.a, num: "c2" } : Ak), { g: near(H0.gk.c1, A0.gk.c1) ? A0.gk.c2 : A0.gk.c1 }), optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); } catch (x) { console.error("kits", x); const clash = near(kh.a, ka.a); window.__fm.setLook({ a: kh.a, b: kh.b }, clash ? { a: ka.b, b: ka.a } : { a: ka.a, b: ka.b }, optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); }   // a kit problem never stops a match
       build(); showHub(false); setPaused(false); document.getElementById("ft").classList.remove("on"); cur.ft = false;
       try { const tg = document.getElementById("comptag"), lab = M.round < 0 ? "Friendly" : M.ct ? "Continental cup" : M.cup ? "Cup" : leagueName(M.season || 0, M.h), sub = M.round >= 0 && !M.cup && !M.ct ? (FMMod.groups() ? "Jornada " : "Round ") + (M.round + 1) : "";
         tg.innerHTML = `<b>${esc(lab)}</b>${esc(sub)}`; tg.classList.toggle("on", !!FMMod.info()); } catch (x) {} try { introBuild(M); } catch (x) { console.error("intro", x); } }
@@ -9724,7 +9728,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (!seen) { const el = document.getElementById("camhint"); let n = 0; const done = () => { el.classList.remove("on"); clearInterval(iv); camBtn.removeEventListener("click", done); try { localStorage.setItem("fm-cam-hint", "1"); } catch (e) {} }, iv = setInterval(() => { if (document.body.classList.contains("inmatch") && el.offsetWidth && ++n > 10) done(); }, 1000); el.classList.add("on"); el.onclick = done; camBtn.addEventListener("click", done); } } } camLabel();
   function setLook(home, away, weatherName, homeShort, stadiumLevel) {   // homeShort picks the Blender stadium of the home club      // kit colours for both teams, crowd colours and weather, before a match
     const r = document.documentElement.style; r.setProperty("--home", home.a); r.setProperty("--home-ring", home.b); r.setProperty("--away", away.a); r.setProperty("--away-ring", away.b);
-    col.home = home.a; col["home-ring"] = home.b; col.away = away.a; col["away-ring"] = away.b; crowdCols = [home.a, home.b]; awayCrowd = [away.a]; wx = weatherName || "clear"; flakes = []; bg = null; wxChip();
+    col.home = home.a; col["home-ring"] = home.b; col.away = away.a; col["away-ring"] = away.b; col["home-num"] = home.n || ""; col["away-num"] = away.n || ""; col["home-gk"] = home.g || ""; col["away-gk"] = away.g || ""; crowdCols = [home.a, home.b]; awayCrowd = [away.a]; wx = weatherName || "clear"; flakes = []; bg = null; wxChip();
     if (homeShort) loadStadium(homeShort, stadiumLevel || 2);
   }
 

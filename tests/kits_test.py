@@ -49,6 +49,11 @@ async def main():
             await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(500)
             await A.evaluate("()=>[...document.querySelectorAll('.ofcspot')].find(e=>e.getAttribute('aria-label').startsWith('Jacket')).click()"); await A.wait_for_timeout(600)
             ok("office jacket opens Kits & crest", await A.locator(".kroom").count() == 1)
+            # a match uses the saved kit
+            await A.evaluate("()=>document.querySelector('.fmtop [data-o=lobby]').click()"); await A.mouse.move(800, 450); await A.wait_for_timeout(800)
+            await A.evaluate("()=>{const b=document.querySelector('[data-o=friendlyai]'); b&&b.click()}"); await A.wait_for_timeout(40000)
+            r = await A.evaluate("()=>{const s=document.documentElement.style;return [s.getPropertyValue('--home').trim(), s.getPropertyValue('--away').trim()]}")
+            ok("the friendly is played in the saved kit colours", "#aa2233" in r, str(r)); await A.screenshot(path="/tmp/kits_match.png")
             # phone
             await A.set_viewport_size({"width": 390, "height": 844}); await A.wait_for_timeout(500); await A.screenshot(path="/tmp/kits_phone.png", full_page=False)
             ok("phone: no sideways scroll", await A.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1"))
