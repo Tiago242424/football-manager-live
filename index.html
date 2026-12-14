@@ -142,7 +142,7 @@
   .front.fm .ofcclose .cgo:active { transform: scale(.98); } .front.fm .ofcclose .cgo:disabled { background: rgba(255,255,255,.14); color: rgba(255,255,255,.55); cursor: default; }
   .ofcclose .cnote { display: block; font-size: 13.5px; opacity: .8; margin: 6px 0; } .ofcclose p { margin: 6px 0; line-height: 1.45; } .ofcclose .neg { color: #ff8a7a; } .ofcclose .pos { color: #7be3a4; }
   .ofcclose.glassC { background: rgba(16,20,27,.82); backdrop-filter: blur(24px) saturate(1.2); -webkit-backdrop-filter: blur(24px) saturate(1.2); border: .5px solid rgba(255,210,122,.3); }
-  .cbar { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; } .cbar b { display: block; height: 100%; border-radius: 4px; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .cchart { width: 100%; height: auto; margin: 8px 0 10px; } .ctable div em:empty { display: none; } .ctable div:has(em:empty) { grid-template-columns: minmax(0, 1fr) auto; } .ctable div:has(em:empty) small { display: none; } .cbar { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; } .cbar b { display: block; height: 100%; border-radius: 4px; transition: width .8s cubic-bezier(.2,.8,.2,1); }
   .clist { display: grid; gap: 6px; margin-top: 12px; } .clist > div { display: grid; grid-template-columns: minmax(0, 1fr) 34px 90px 40px auto; align-items: center; gap: 8px; font-size: 14px; } .clist span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .clist em { font-style: normal; opacity: .6; font-size: 12px; } .clist b { font-variant-numeric: tabular-nums; text-align: right; }
   .front.fm .clist button { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: #2fb7d6; color: #04202a; font-weight: 800; cursor: pointer; } .front.fm .clist button:disabled { opacity: .35; }
   .cbig { display: grid; justify-items: start; } .cbig b { font: 800 56px/1 "Barlow Condensed", system-ui; font-variant-numeric: tabular-nums; } .cbig small { opacity: .7; }
@@ -9128,12 +9128,14 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           [56, 59, 7, 7, "t", `data-o="dynamics"`, "Bench", "Morale and dressing-room dynamics"],
           [63.5, 63, 18, 34, "t", `data-o="training"`, "Massage table", "Recovery session · " + c.recov, "physio"],
           [81.5, 24, 18, 54, "l", c.nxAct, "Tunnel door", c.nxLine, "window"]] },
-      boardroom: { off: 1, img: "art/room-boardroom.webp", w: 1280, h: 720, name: "Boardroom", title: "the boardroom", alt: "A boardroom with a long table, a wall screen, a trophy cabinet and a window over the stadium",
+      boardroom: { img: "art/room-boardroom.webp", w: 1280, h: 720, name: "Boardroom", title: "the boardroom", alt: "A boardroom with a long walnut table, an open ledger, a wall screen with a rising chart, a trophy cabinet and a window over the stadium",
         spots: c => [
-          [30, 52, 30, 18, "t", `data-o="finances"`, "Ledger", "Bank · " + c.bank],
-          [38, 15, 22, 25, "b", `data-o="finances"`, "Wall screen", "Income, wages and facilities"],
-          [2, 20, 20, 50, "r", `data-o="lobby"`, "Trophy cabinet", "League table and results"],
-          [70, 15, 28, 45, "l", `data-o="stats"`, "Stadium window", "Club and player statistics"]] },
+          [35.5, 75, 32, 14, "t", `data-o="finances"`, "Ledger", "Bank · " + c.bank, "ledger"],
+          [32.5, 17.5, 24, 26, "b", `data-o="finances"`, "Wall screen", "The bank over the last two weeks", "chart"],
+          [0, 5, 17.5, 53, "r", `data-o="lobby"`, "Trophy cabinet", "League table and results", "shelf"],
+          [76.5, 3, 23.5, 52, "l", c.nxAct, "Stadium window", c.nxLine, "window"],
+          [28.5, 68, 14, 6, "t", `data-o="squad"`, "Contracts", "Squad, wages and contracts"],
+          [42, 46, 10, 12, "b", `data-o="stats"`, "Chairman's seat", "Club and player statistics"]] },
       scouting: { off: 1, img: "art/room-scouting.webp", w: 1280, h: 720, name: "Scouting", title: "the scouting room", alt: "A scouting room with a wall of monitors, a corkboard of player cards and a world map",
         spots: c => [
           [30, 10, 38, 35, "b", `data-o="market"`, "Monitor wall", "Recruitment and auctions"],
@@ -9207,6 +9209,10 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         return { cls: "paper", title: "On the desk", html: L.length ? `<div class="letters">${L.map(i => `<div><small>${esc(i.cat)} · ${ago(i.t)}</small><b>${esc(i.title)}</b>${i.body ? `<p>${i.body}</p>` : ""}</div>`).join("")}</div>` : `<p>The desk is clear.</p>` }; },
       shelf: c => { const T = table(), me = T.findIndex(r => r.i === c.club), rows = T.slice(0, 5).concat(me >= 5 ? [T[me]] : []);
         return { cls: "glassC", title: "Trophy shelf · the table", html: `<div class="ctable">${rows.map(r => `<div class="${r.i === c.club ? "me" : ""}"><em>${T.indexOf(r) + 1}</em>${crest(r.i, 22)}<span>${esc(r.name)}</span><small>${r.p} pl</small><b>${r.pts}</b></div>`).join("")}</div>` }; },
+      chart: c => { const pts = []; for (let d = 14; d >= 0; d--) { const tt = c.t - d * 864e5; if (tt < (S.t0 || c.t)) continue; pts.push([tt, econ(tt).cash[c.club]]); } ecache = null; econ(c.t);
+        const W = 440, H = 170, lo = Math.min(0, ...pts.map(x => x[1])), hi = Math.max(1, ...pts.map(x => x[1])), X = i => 8 + (W - 16) * (pts.length > 1 ? i / (pts.length - 1) : 1), Y = v => 10 + (H - 30) * (1 - (v - lo) / (hi - lo || 1)), d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" "), inc = c.ec.income[c.club] || Math.round(S.pub ? 85000 + 40000 * (c.ec.rep[c.club] || 0) : 100000 + 200000 * (c.ec.rep[c.club] || 0)), bil = c.ec.bills[c.club] || 0;   // the same daily figures as the finances screen
+        return { cls: "glassC", title: "Wall screen · the bank", html: `<div class="cbig"><b>${c.bank}</b><small>in the bank today</small></div>${pts.length < 2 ? `<p class="cnote">The chart fills in day by day: come back tomorrow to see the first line.</p>` : `<svg class="cchart" viewBox="0 0 ${W} ${H}" aria-label="Bank balance over the last two weeks"><path d="${d} L${X(pts.length - 1)} ${H - 20} L8 ${H - 20} Z" fill="rgba(255,210,122,.14)"/><path class="dline" pathLength="1" d="${d}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.length ? `<circle cx="${X(pts.length - 1)}" cy="${Y(pts[pts.length - 1][1])}" r="5" fill="#ffd27a"/>` : ""}<line x1="8" x2="${W - 8}" y1="${H - 20}" y2="${H - 20}" stroke="rgba(255,255,255,.2)"/></svg>`}
+          <div class="ctable"><div><em></em><span>Income a day</span><small></small><b class="pos">+${CR.fmt(inc)}</b></div><div><em></em><span>Wages a day</span><small></small><b class="neg">−${CR.fmt(bil)}</b></div></div>` }; },
       tactics: c => { const plan = (S.plans[c.club] || []).slice(-1)[0], f = plan && plan.tactic && Sim.FORMATIONS[plan.tactic.formation] ? plan.tactic.formation : "4-3-3", F = Sim.FORMATIONS[f], ids = plan ? plan.order : c.ec.squads[c.club];
         return { cls: "chalk", title: "Tactics board · " + f, html: `<svg viewBox="0 0 300 200" class="chpitch" aria-label="Your starting eleven in a ${f}"><rect x="6" y="6" width="288" height="188" rx="4" fill="none" stroke="#e9efe6" stroke-opacity=".55"/><path d="M150 6V194M6 70H40V130H6M294 70H260V130H294" stroke="#e9efe6" stroke-opacity=".5" fill="none"/><circle cx="150" cy="100" r="22" stroke="#e9efe6" stroke-opacity=".5" fill="none"/>
           ${F.map((r, i) => { const x = 12 + r[1] * 276, y = 8 + r[2] * 184, p = c.ec.players[ids[i]]; return `<g class="chp" style="animation-delay:${i * 60}ms"><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 19}" text-anchor="middle">${p ? esc(p.name.split(" ").slice(-1)[0]) : r[0]}</text></g>`; }).join("")}</svg>` }; } };

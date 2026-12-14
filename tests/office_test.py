@@ -52,6 +52,14 @@ async def main():
             await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
             await A.mouse.move(760, 870); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=office]"); await A.wait_for_timeout(500)
             ok("door goes back to the office", await A.evaluate("()=>document.querySelector('.ofcroom').dataset.room") == "office")
+            # the boardroom: picture, six objects, the wall-screen chart
+            await A.mouse.move(760, 870); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=boardroom]"); await A.mouse.move(800, 450); await A.wait_for_timeout(2600)
+            r = await A.evaluate("()=>[document.querySelector('.ofcroom').dataset.room, document.querySelectorAll('.ofcspot').length, document.querySelector('.ofcstage img').naturalWidth]")
+            ok("boardroom: picture and six objects", r == ["boardroom", 6, 1280], str(r)); await A.screenshot(path="/tmp/room_boardroom.png")
+            await A.click(".ofcspot[data-k=chart]", force=True); await A.wait_for_selector(".ofcclose.in", timeout=5000); await A.wait_for_timeout(1200)
+            ok("boardroom wall screen: animated bank chart with income and wages", (await A.locator(".ofcclose .cchart .dline").count() == 1 or "fills in day by day" in await A.locator(".ofcclose").inner_text()) and await A.locator(".ofcclose .ctable div").count() == 2); await A.screenshot(path="/tmp/close_chart.png")
+            await A.keyboard.press("Escape"); await A.wait_for_timeout(500)
+            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(500); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(600)
             # the dressing room: picture, six objects, your crest on six shirts
             await A.mouse.move(760, 870); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=dressing]"); await A.mouse.move(800, 450); await A.wait_for_timeout(900)
             r = await A.evaluate("()=>[document.querySelector('.ofcroom').dataset.room, document.querySelectorAll('.ofcspot').length, document.querySelectorAll('.ofcdecor svg').length, document.querySelector('.ofcstage img').naturalWidth]")
