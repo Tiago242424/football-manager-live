@@ -21,9 +21,11 @@ async def main():
             scr = lambda: A.evaluate("()=>document.getElementById('front').dataset.scr")
             ok("office opens from the top bar", await scr() == "office", str(await scr()))
             ok("picture loaded", await A.evaluate("()=>{const i=document.querySelector('.ofcroom img');return i.complete&&i.naturalWidth===1024&&!i.parentNode.classList.contains('noart')}"))
-            n = await A.locator(".ofcspot").count(); ok("nine hotspots, nine list rows", n == 9 and await A.locator(".ofclist button").count() == 9, str(n))
+            n = await A.locator(".ofcspot").count(); ok("nine hotspots, nine list rows", n == 9 and await A.locator(".ofclist button").count() == 9 and not await A.locator(".ofclist").is_visible(), str(n))
+            r = await A.evaluate("()=>{const r=document.querySelector('.ofcroom').getBoundingClientRect(), f=document.querySelector('.fw').getBoundingClientRect(); return [r.width, r.height, f.width, innerHeight, [...document.querySelectorAll('.ofcspot')].every(e=>{const q=e.getBoundingClientRect(); return q.left+q.width/2>r.left&&q.left+q.width/2<r.right&&q.top+q.height/2>r.top&&q.top+q.height/2<r.bottom})]}")
+            ok("room fills the tab and every hotspot's centre is inside the visible picture", r[0] >= r[2] - 2 and r[1] >= r[3] - 140 and r[4] and await A.evaluate("()=>Math.abs(document.querySelector('.ofcroom').getBoundingClientRect().right-innerWidth)<2"), str(r))
             ok("every hotspot is at least 44px", await A.evaluate("()=>[...document.querySelectorAll('.ofcspot')].every(e=>{const r=e.getBoundingClientRect();return r.width>=43.5&&r.height>=43.5})"))
-            ok("ledger shows the bank balance", "€" in (await A.locator(".ofclist button", has_text="Ledger").inner_text()) or "Bank" in (await A.locator(".ofclist button", has_text="Ledger").inner_text()))
+            ok("ledger shows the bank balance", "€" in (await A.locator(".ofclist button", has_text="Ledger").text_content()))
             await A.screenshot(path="/tmp/office_1470.png")
             await A.hover(".ofcspot[data-o=finances]"); await A.wait_for_timeout(300); await A.screenshot(path="/tmp/office_hover.png")
             want = {"inbox": "inbox", "finances": "club", "mkmsg": "mkmsg", "sheet": "sheet", "squad": "squad", "lobby": "lobby", "market": "market", "training": "training"}
@@ -35,7 +37,7 @@ async def main():
             ok("stadium window points at the same next match as the Continue button (or the calendar)", (w == "enter" and mid == go and mid) or (w == "calendar" and go is None), f"{w} {mid} {go}")
             # phone
             await A.set_viewport_size({"width": 390, "height": 844}); await A.click(".fmtop [data-o=office]", force=True) if False else await A.evaluate("()=>document.querySelector('[data-o=office]').click()"); await A.wait_for_timeout(800); P = A
-            ok("phone: office renders with picture and list, no sideways scroll", await P.locator(".ofcroom img").count() == 1 and await P.evaluate("()=>document.documentElement.scrollWidth<=window.innerWidth+1"), str(await P.evaluate("()=>document.getElementById('front').dataset.scr")))
+            ok("phone: office renders with picture and visible list, no sideways scroll", await P.locator(".ofcroom img").count() == 1 and await P.locator(".ofclist").is_visible() and await P.evaluate("()=>document.documentElement.scrollWidth<=window.innerWidth+1"), str(await P.evaluate("()=>document.getElementById('front').dataset.scr")))
             await P.screenshot(path="/tmp/office_390.png")
             # missing picture falls back
             await A.set_viewport_size({"width": 1470, "height": 900}); await A.evaluate("()=>document.querySelector('[data-o=overview]').click()"); await A.wait_for_timeout(500)
