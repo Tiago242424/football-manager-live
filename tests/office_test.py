@@ -47,7 +47,7 @@ async def main():
             ok("chair opens the training ground room: picture, 7 objects, a door back", r[0] == "training" and r[1] == 1280 and r[2] == 7 and r[3] >= 1, str(r))
             await A.screenshot(path="/tmp/room_training.png")
             for o, s in {"cptrain": None, "sheet": "sheet"}.items():
-                await A.evaluate("()=>document.querySelector('.ofcdoors button')&&0"); await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
+                await A.evaluate("()=>document.querySelector('.ofcdoors button')&&0"); await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(1000); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
                 await A.click(f".ofcspot[data-o={o}]", force=True); await A.wait_for_timeout(1200); got = await scr(); ok(f"training room: {o} leaves the room", got != "office", str(got))
             await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
             await A.mouse.move(760, 870); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=office]"); await A.wait_for_timeout(500)
