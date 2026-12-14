@@ -1,399 +1,427 @@
 {
  "version": 1,
- "style": "Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands",
- "notes": "Generate each prompt at the given size (or the nearest the model supports, then resize), export as WebP quality 82, save under the file path. Faces are not in this batch.",
+ "style": "Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands",
+ "notes": "Generate each prompt at the given size (or the nearest the model supports, then resize), export as WebP quality 82, save under the file path. Faces are not in this batch. Style follows Tiago's references (wood-panelled office with stadium window, dressing room, tilted stadium view); no club crests or real kits.",
  "assets": [
   {
    "id": "bg-home-blue",
    "file": "art/bg-home-blue.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Empty modern football stadium seen from the halfway line stand, floodlights on, mist over the pitch, wide establishing shot, subject on the right third. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Wall of dark walnut panels with framed blank pennants, a trophy shelf with warm strip lighting, like a club boardroom wall, wide establishing shot, subject on the right third. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-home-white",
    "file": "art/bg-home-white.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Empty modern football stadium seen from the halfway line stand, floodlights on, mist over the pitch, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Wall of dark walnut panels with framed blank pennants, a trophy shelf with warm strip lighting, like a club boardroom wall, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-home-blue",
    "file": "art/bgm-home-blue.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Empty modern football stadium seen from the halfway line stand, floodlights on, mist over the pitch, tall composition, subject in the lower half. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Wall of dark walnut panels with a trophy shelf and warm strip lighting, like a club boardroom wall, tall composition, subject in the lower half. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-home-white",
    "file": "art/bgm-home-white.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Empty modern football stadium seen from the halfway line stand, floodlights on, mist over the pitch, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Wall of dark walnut panels with a trophy shelf and warm strip lighting, like a club boardroom wall, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-office-blue",
    "file": "art/bg-office-blue.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "A football manager's office: desk with tactics board, window overlooking a training pitch, trophies on a shelf, wide establishing shot, subject on the right third. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "A football manager's private office at night: dark walnut wall panels, a heavy wooden desk with a brass lamp and leather chair, a suit jacket on a coat stand, backlit shelves, and a floor-to-ceiling window looking onto a floodlit stadium pitch, wide establishing shot, subject on the right third. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-office-white",
    "file": "art/bg-office-white.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "A football manager's office: desk with tactics board, window overlooking a training pitch, trophies on a shelf, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "A football manager's private office at night: dark walnut wall panels, a heavy wooden desk with a brass lamp and leather chair, a suit jacket on a coat stand, backlit shelves, and a floor-to-ceiling window looking onto a floodlit stadium pitch, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-office-blue",
    "file": "art/bgm-office-blue.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "A football manager's office: desk with tactics board, window overlooking a training pitch, trophies on a shelf, tall composition, subject in the lower half. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "A football manager's private office at night: dark walnut wall panels, a heavy wooden desk with a brass lamp and leather chair, backlit shelves, and a tall window looking onto a floodlit stadium pitch, tall composition, subject in the lower half. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-office-white",
    "file": "art/bgm-office-white.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "A football manager's office: desk with tactics board, window overlooking a training pitch, trophies on a shelf, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "A football manager's private office at night: dark walnut wall panels, a heavy wooden desk with a brass lamp and leather chair, backlit shelves, and a tall window looking onto a floodlit stadium pitch, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-lobby-blue",
    "file": "art/bg-lobby-blue.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Stadium concourse lounge with screens on the walls and a view down to the pitch, wide establishing shot, subject on the right third. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Stadium concourse lounge with screens on the walls and a view down to the pitch, wide establishing shot, subject on the right third. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-lobby-white",
    "file": "art/bg-lobby-white.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Stadium concourse lounge with screens on the walls and a view down to the pitch, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Stadium concourse lounge with screens on the walls and a view down to the pitch, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-lobby-blue",
    "file": "art/bgm-lobby-blue.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Stadium concourse lounge with screens on the walls and a view down to the pitch, tall composition, subject in the lower half. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Stadium concourse lounge with screens on the walls and a view down to the pitch, tall composition, subject in the lower half. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-lobby-white",
    "file": "art/bgm-lobby-white.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Stadium concourse lounge with screens on the walls and a view down to the pitch, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Stadium concourse lounge with screens on the walls and a view down to the pitch, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-market-blue",
    "file": "art/bg-market-blue.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Transfer deadline newsroom: dark room, wall of blank monitors, a long table with papers, wide establishing shot, subject on the right third. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Transfer deadline newsroom: dark room, wall of blank monitors, a long table with papers, wide establishing shot, subject on the right third. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-market-white",
    "file": "art/bg-market-white.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Transfer deadline newsroom: dark room, wall of blank monitors, a long table with papers, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Transfer deadline newsroom: dark room, wall of blank monitors, a long table with papers, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-market-blue",
    "file": "art/bgm-market-blue.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Transfer deadline newsroom: dark room, wall of blank monitors, a long table with papers, tall composition, subject in the lower half. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Transfer deadline newsroom: dark room, wall of blank monitors, a long table with papers, tall composition, subject in the lower half. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-market-white",
    "file": "art/bgm-market-white.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Transfer deadline newsroom: dark room, wall of blank monitors, a long table with papers, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Transfer deadline newsroom: dark room, wall of blank monitors, a long table with papers, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-training-blue",
    "file": "art/bg-training-blue.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Training ground at dawn: cones, mannequins and small goals on a dewy pitch, wide establishing shot, subject on the right third. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Training ground at dawn: cones, mannequins and small goals on a dewy pitch, wide establishing shot, subject on the right third. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-training-white",
    "file": "art/bg-training-white.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Training ground at dawn: cones, mannequins and small goals on a dewy pitch, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Training ground at dawn: cones, mannequins and small goals on a dewy pitch, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-training-blue",
    "file": "art/bgm-training-blue.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Training ground at dawn: cones, mannequins and small goals on a dewy pitch, tall composition, subject in the lower half. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Training ground at dawn: cones, mannequins and small goals on a dewy pitch, tall composition, subject in the lower half. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-training-white",
    "file": "art/bgm-training-white.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Training ground at dawn: cones, mannequins and small goals on a dewy pitch, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Training ground at dawn: cones, mannequins and small goals on a dewy pitch, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-academy-blue",
    "file": "art/bg-academy-blue.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Youth academy pitch beside a small clubhouse, kit bags on a bench, wide establishing shot, subject on the right third. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Youth academy pitch beside a small clubhouse, kit bags on a bench, wide establishing shot, subject on the right third. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-academy-white",
    "file": "art/bg-academy-white.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Youth academy pitch beside a small clubhouse, kit bags on a bench, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Youth academy pitch beside a small clubhouse, kit bags on a bench, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-academy-blue",
    "file": "art/bgm-academy-blue.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Youth academy pitch beside a small clubhouse, kit bags on a bench, tall composition, subject in the lower half. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Youth academy pitch beside a small clubhouse, kit bags on a bench, tall composition, subject in the lower half. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-academy-white",
    "file": "art/bgm-academy-white.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Youth academy pitch beside a small clubhouse, kit bags on a bench, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Youth academy pitch beside a small clubhouse, kit bags on a bench, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-matchday-blue",
    "file": "art/bg-matchday-blue.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Players' tunnel looking out to a bright floodlit pitch and full stands, wide establishing shot, subject on the right third. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Tilted high view from behind one goal of a floodlit football pitch inside a packed stadium, crowd in soft focus, light snow in the air, wide establishing shot, subject on the right third. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-matchday-white",
    "file": "art/bg-matchday-white.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Players' tunnel looking out to a bright floodlit pitch and full stands, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Tilted high view from behind one goal of a floodlit football pitch inside a packed stadium, crowd in soft focus, light snow in the air, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-matchday-blue",
    "file": "art/bgm-matchday-blue.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Players' tunnel looking out to a bright floodlit pitch and full stands, tall composition, subject in the lower half. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Tilted high view from behind one goal of a floodlit football pitch inside a packed stadium, crowd in soft focus, tall composition, subject in the lower half. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-matchday-white",
    "file": "art/bgm-matchday-white.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Players' tunnel looking out to a bright floodlit pitch and full stands, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Tilted high view from behind one goal of a floodlit football pitch inside a packed stadium, crowd in soft focus, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-finances-blue",
    "file": "art/bg-finances-blue.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Boardroom with a long table and a wide window over the stadium, wide establishing shot, subject on the right third. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Boardroom with a long table and a wide window over the stadium, wide establishing shot, subject on the right third. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bg-finances-white",
    "file": "art/bg-finances-white.webp",
    "width": 1920,
    "height": 1080,
-   "prompt": "Boardroom with a long table and a wide window over the stadium, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Boardroom with a long table and a wide window over the stadium, wide establishing shot, subject on the right third. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-finances-blue",
    "file": "art/bgm-finances-blue.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Boardroom with a long table and a wide window over the stadium, tall composition, subject in the lower half. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Boardroom with a long table and a wide window over the stadium, tall composition, subject in the lower half. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "bgm-finances-white",
    "file": "art/bgm-finances-white.webp",
    "width": 1080,
    "height": 1920,
-   "prompt": "Boardroom with a long table and a wide window over the stadium, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Boardroom with a long table and a wide window over the stadium, tall composition, subject in the lower half. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "fac-medical-0",
    "file": "art/fac-medical-0.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football club's medical: a single physio room with one treatment table. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football club's medical: a single physio room with one treatment table. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "fac-medical-1",
    "file": "art/fac-medical-1.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football club's medical: a small clinic wing with treatment tables and an ice bath. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football club's medical: a small clinic wing with treatment tables and an ice bath. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "fac-medical-2",
    "file": "art/fac-medical-2.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football club's medical: a modern medical centre with hydrotherapy pool, scanner room and glass walls. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football club's medical: a modern medical centre with hydrotherapy pool, scanner room and glass walls. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "fac-medical-3",
    "file": "art/fac-medical-3.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football club's medical: a state-of-the-art sports science complex with pools, cryotherapy pods and a rooftop terrace. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football club's medical: a state-of-the-art sports science complex with pools, cryotherapy pods and a rooftop terrace. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "fac-training-ground-0",
    "file": "art/fac-training-ground-0.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football club's training ground: one worn grass pitch with a shed. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football club's training ground: one worn grass pitch with a shed. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "fac-training-ground-1",
    "file": "art/fac-training-ground-1.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football club's training ground: two pitches with a small gym building. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football club's training ground: two pitches with a small gym building. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "fac-training-ground-2",
    "file": "art/fac-training-ground-2.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football club's training ground: a full training complex with four pitches, a gym and a covered pitch. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football club's training ground: a full training complex with four pitches, a gym and a covered pitch. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "fac-training-ground-3",
    "file": "art/fac-training-ground-3.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football club's training ground: an elite campus with many pitches, an indoor dome and analysis centre. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football club's training ground: an elite campus with many pitches, an indoor dome and analysis centre. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "stadium-0",
    "file": "art/stadium-0.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football stadium: a small ground with one covered stand. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football stadium: a small ground with one covered stand. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "stadium-1",
    "file": "art/stadium-1.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football stadium: a tidy 10,000 seat stadium with four stands. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football stadium: a tidy 10,000 seat stadium with four stands. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "stadium-2",
    "file": "art/stadium-2.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football stadium: a 30,000 seat bowl with a roof. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football stadium: a 30,000 seat bowl with a roof. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "stadium-3",
    "file": "art/stadium-3.webp",
    "width": 1200,
    "height": 800,
-   "prompt": "Isometric view of a football stadium: a 60,000 seat arena with a sweeping roof and screens. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Isometric view of a football stadium: a 60,000 seat arena with a sweeping roof and screens. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-drink",
    "file": "art/ic-drink.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: a row of unbranded sports drink bottles on a bench. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: a row of unbranded sports drink bottles on a bench. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-recover",
    "file": "art/ic-recover.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: players' recovery area with foam rollers and ice baths. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: players' recovery area with foam rollers and ice baths. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-rondo",
    "file": "art/ic-rondo.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: a passing circle drill seen from above. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: a passing circle drill seen from above. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-shooting",
    "file": "art/ic-shooting.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: footballs lined up at the edge of a penalty area facing a goal. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: footballs lined up at the edge of a penalty area facing a goal. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-sprints",
    "file": "art/ic-sprints.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: sprint lanes marked by cones on grass. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: sprint lanes marked by cones on grass. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-setpiece",
    "file": "art/ic-setpiece.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: a corner flag and a ball placed in the quadrant. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: a corner flag and a ball placed in the quadrant. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-gym",
    "file": "art/ic-gym.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: a small weights room with racks and benches. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: a small weights room with racks and benches. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-tactics",
    "file": "art/ic-tactics.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: a magnetic tactics board with blank counters. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: a magnetic tactics board with blank counters. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-scout",
    "file": "art/ic-scout.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: a notebook and binoculars on an empty stand seat. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: a notebook and binoculars on an empty stand seat. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-contract",
    "file": "art/ic-contract.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: a pen resting on a blank contract on a desk. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: a pen resting on a blank contract on a desk. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-trophy",
    "file": "art/ic-trophy.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: a silver cup on a plinth under a spotlight. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: a silver cup on a plinth under a spotlight. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   },
   {
    "id": "ic-draw",
    "file": "art/ic-draw.webp",
    "width": 800,
    "height": 800,
-   "prompt": "Square illustration: glass bowls of plain draw balls on a stage. night-time, dark navy mood. Painterly semi-realistic sports illustration, deep navy and floodlit green palette with warm amber highlights, soft volumetric light, clean shapes, generous dark empty space for interface panels, no text, no logos, no real people, no recognisable brands"
+   "prompt": "Square illustration: glass bowls of plain draw balls on a stage. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
+  },
+  {
+   "id": "bg-dressing-blue",
+   "file": "art/bg-dressing-blue.webp",
+   "width": 1920,
+   "height": 1080,
+   "prompt": "A football dressing room: wooden lockers with plain unbranded shirts hanging in a row, benches, a blank tactics board on the end wall, polished concrete floor, wide shot, centred. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
+  },
+  {
+   "id": "bgm-dressing-blue",
+   "file": "art/bgm-dressing-blue.webp",
+   "width": 1080,
+   "height": 1920,
+   "prompt": "A football dressing room: wooden lockers with plain unbranded shirts hanging in a row, benches, a blank tactics board on the end wall, polished concrete floor, tall composition. night-time, dark navy mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
+  },
+  {
+   "id": "bg-dressing-white",
+   "file": "art/bg-dressing-white.webp",
+   "width": 1920,
+   "height": 1080,
+   "prompt": "A football dressing room: wooden lockers with plain unbranded shirts hanging in a row, benches, a blank tactics board on the end wall, polished concrete floor, wide shot, centred. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
+  },
+  {
+   "id": "bgm-dressing-white",
+   "file": "art/bgm-dressing-white.webp",
+   "width": 1080,
+   "height": 1920,
+   "prompt": "A football dressing room: wooden lockers with plain unbranded shirts hanging in a row, benches, a blank tactics board on the end wall, polished concrete floor, tall composition. bright overcast daylight, pale sky-blue and white mood. Photorealistic 3D render, cinematic night lighting, dark walnut wood panelling and matte charcoal surfaces, warm amber practical lights, cool floodlight glow, shallow haze, rich detail, large calm dark areas left free for interface panels, no text, no logos, no crests, no real people, no recognisable brands"
   }
  ]
 }
