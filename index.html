@@ -1124,6 +1124,30 @@
   .ktext { min-height: 40px; width: 120px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.25); color: inherit; font: 700 16px Barlow, system-ui; text-transform: uppercase; }
   .front.fm .kbtn { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: inherit; cursor: pointer; }
   .kdiscs { display: flex; gap: 12px; justify-content: center; margin: 14px 0 6px; } .ksub { font-size: 13px; opacity: .75; margin: 8px 4px 0; }
+  .lbtable .lbcr { display: inline-flex; align-items: center; gap: 8px; min-width: 0; } .lbtable .lbcr svg { flex: none; }
+  svg.crest { background: none; border-radius: 0; }   /* crests are transparent vector badges: never a box behind them */
+  .front.fm .fmhead .fmcrestbox { background: none; border: 0; box-shadow: none; } .score .dot.cr { width: 26px; height: 31px; border: 0; border-radius: 0; background: none !important; display: grid; place-items: center; } .score .dot.cr svg { width: 26px; height: 31px; display: block; }
+  /* crest studio: controls on the left, the live crest on glass on the right */
+  .kroom.cst { grid-template-columns: 200px minmax(360px, 1fr) minmax(380px, 1.05fr); } .kroom.cst .kprev { position: sticky; top: 12px; min-height: 0; padding: 12px 16px 16px; gap: 14px; }
+  .csttools { display: flex; align-items: center; gap: 4px; width: 100%; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.22); } .csttools > i { width: 1px; height: 20px; background: rgba(255,255,255,.14); margin: 0 4px; }
+  .front.fm .csttools button { display: inline-flex; align-items: center; gap: 6px; min-width: 38px; min-height: 38px; padding: 0 10px; justify-content: center; border: 0; border-radius: 10px; background: transparent; color: inherit; font: 600 13.5px/1 Barlow, system-ui; cursor: pointer; transition: transform .12s ease-out, opacity .15s ease-out; }
+  .front.fm .csttools button:hover { background: rgba(255,255,255,.1); } .front.fm .csttools button:active { transform: scale(.95); } .front.fm .csttools button:disabled { opacity: .32; cursor: default; background: transparent; } .front.fm .csttools button.on { background: rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+  .cstseed { font: 600 12.5px/1 ui-monospace, Menlo, monospace; opacity: .7; padding: 0 4px; } .cststage { position: relative; display: grid; place-items: center; width: 100%; min-height: 400px; border-radius: 20px; overflow: hidden; background: radial-gradient(70% 60% at 50% 38%, rgba(255,255,255,.09), rgba(255,255,255,0) 72%), linear-gradient(180deg, rgba(10,13,20,.62), rgba(4,6,10,.78)); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -40px 60px rgba(0,0,0,.25); }
+  .cststage::before { content: ""; position: absolute; left: 50%; bottom: 26px; width: 210px; height: 26px; margin-left: -105px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); pointer-events: none; }
+  .cststage > svg, .cstlay svg { position: relative; width: 290px; max-width: 74%; height: auto; filter: drop-shadow(0 18px 26px rgba(0,0,0,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.35)); } .cstlay { position: absolute; inset: 0; display: grid; place-items: center; } .cstlay.b { clip-path: inset(0 calc(100% - var(--sp)) 0 0); } .cstlay.a { clip-path: inset(0 0 0 var(--sp)); }
+  .cstdiv { position: absolute; top: 10px; bottom: 10px; left: var(--sp); width: 2px; margin-left: -1px; background: rgba(255,255,255,.85); border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); } .cstdiv::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .cststage input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; } .cststage input[type=range]:focus-visible ~ .cstdiv, .cststage:focus-within .cstdiv::after { outline: 2px solid #ffd27a; outline-offset: 2px; }
+  .cstl { position: absolute; top: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(0,0,0,.4); font: 700 11.5px/1 Barlow, system-ui; letter-spacing: .04em; pointer-events: none; } .cstl.l { left: 12px; } .cstl.r { right: 12px; }
+  .cstsizes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; } .cstsizes span { display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding: 10px; border-radius: 14px; } .cstsizes .dk { background: rgba(8,11,17,.55); } .cstsizes .lt { background: #eef1f5; }
+  .cstexp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; } .cstexp span { font-size: 13px; opacity: .7; margin-right: auto; } .front.fm .cstexp button { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: rgba(255,255,255,.1); color: inherit; font: 600 13px/1 Barlow, system-ui; cursor: pointer; transition: transform .12s ease-out; } .front.fm .cstexp button:hover { background: rgba(255,255,255,.18); } .front.fm .cstexp button:active { transform: scale(.96); }
+  .kgrid.emb { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; } .front.fm .kgrid.emb .ktile { padding: 10px 2px 7px; font-size: 11.5px; } .kroom.cst .kbody { max-height: calc(100vh - 230px); overflow: auto; padding-right: 2px; scrollbar-width: thin; }
+  .ktext.wide { width: 220px; text-transform: uppercase; } .krow .kseg + .kseg, .krow .ktext + .kseg, .krow .kcol + .kbtn { margin-left: 8px; } .krow > span:first-child { flex: none; margin-right: auto; } .krow { justify-content: flex-end; }
+  .csth { margin: 14px 4px 8px; font: 700 13px/1.2 Barlow, system-ui; opacity: .8; } .charm { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+  .front.fm .charm button { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 6px 6px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: inherit; cursor: pointer; transition: transform .12s ease-out; } .front.fm .charm button:active { transform: scale(.97); }
+  .charm i { height: 30px; } .charm i:first-child { border-radius: 7px 0 0 7px; } .charm i:nth-child(3) { border-radius: 0 7px 7px 0; } .charm span { grid-column: 1 / -1; padding: 6px 0; font: 600 12.5px/1 Barlow, system-ui; } .front.fm .charm button.on { border-color: #ffd27a; box-shadow: 0 0 0 1px #ffd27a inset; }
+  .cstcr { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); font-size: 13px; line-height: 1.35; } .cstcr b { font: 800 20px/1 "Barlow Condensed", system-ui; min-width: 58px; } .cstcr.g b { color: #7be3a4; } .cstcr.o b { color: #ffd27a; } .cstcr.b b { color: #ff8f8f; } .cstcr span { opacity: .8; }
+  @media (max-width: 1100px) { .kroom.cst { grid-template-columns: 1fr; } .kroom.cst .kprev { position: static; order: 2; } .kroom.cst .kctl { order: 3; } .kroom.cst .kbody { max-height: none; } .kroom.cst > * { min-width: 0; max-width: 100%; } .cstsizes span { gap: 8px; padding: 8px 4px; } .csttools { flex-wrap: wrap; } .cststage { min-height: 270px; } .cststage > svg, .cstlay svg { width: 190px; } .cststage::before { width: 150px; margin-left: -75px; bottom: 14px; } .csttools button span { display: none; } .ktext.wide { width: 100%; max-width: 220px; } }
+  .front.fm.light .csttools, .front.fm.light .cstsizes .dk { background: rgba(15,39,64,.1); }
   .front.fm .fmsub .kgo:not(:disabled) { background: #7be3a4; color: #06210f; border-color: transparent; font-weight: 800; }
   @media (max-width: 1100px) { .klist b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } .klist small { font-size: 10.5px; } .front.fm .klist button { padding: 6px 2px; min-width: 0; } .kroom { grid-template-columns: 1fr; } .klist { grid-template-columns: repeat(5, 1fr); } .front.fm .klist button { grid-template-columns: 1fr; justify-items: center; text-align: center; } .klist button > svg { grid-row: auto; } .kprev { min-height: 0; } .kbig svg { width: 240px; height: 240px; } }
   /* ===== layout and buttons, everywhere ===== */
@@ -5043,7 +5067,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     return '<div class="social">' + s.map(p => `<div class="post"><span class="av" style="background:${col(p)}" aria-hidden="true">${esc((p.who || "?").slice(0, 2).toUpperCase())}</span><div><div class="who">${esc(p.who)} <span>· round ${p.round} · ♥ ${p.likes}</span></div><p>${esc(p.text)}</p></div></div>`).join("") + "</div>";
   }
   // ---------- Portal: the home dashboard (dash.part.js renders it; everything comes from the career save) ----------
-  const crestOf = (ci, s) => { const c = G.clubs[ci]; try { return Badge.svg({ name: c.name, a: c.kit.a, b: c.kit.b, year: 1890 + ((G.seed || 0) + ci * 17) % 70, seed: G.seed || 0, idx: ci }, s).replace("<svg ", '<svg class="crest" '); }
+  const crestOf = (ci, s) => { const c = G.clubs[ci]; try { return (window.Badge2 || Badge).svg({ name: c.name, a: c.kit.a, b: c.kit.b, year: 1890 + ((G.seed || 0) + ci * 17) % 70, seed: G.seed || 0, idx: ci }, s).replace("<svg ", '<svg class="crest" '); }
     catch (x) { return `<svg class="crest" viewBox="0 0 40 46" width="${s}" height="${s}" aria-hidden="true"><path d="M3 3h34v20c0 11-8 18-17 21C11 41 3 34 3 23z" fill="${c.kit.a}" stroke="${c.kit.b}" stroke-width="2.5"/><text x="20" y="27" text-anchor="middle" font-size="11" font-weight="900" fill="${c.kit.b}">${esc(c.short)}</text></svg>`; } };
   function vPortal() {
     FMDash.css(); FMDash.bind(); const p0 = sub.portal || "dash";
@@ -5589,11 +5613,12 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
   function weatherFor() { const r = Sim.rng((G.seed ^ (G.season * 7717 + G.round * 31)) >>> 0)(), cold = G.round >= 5 && G.round <= 10; return cold ? (r < 0.22 ? "snow" : r < 0.5 ? "rain" : "clear") : (r < 0.25 ? "rain" : "clear"); }
 
   // ---------- playing a match ----------
-  function setSides(home) {                            // the scoreboard lists the home side first
+  function setSides(home, c0, c1) {                    // the scoreboard lists the home side first; c0 / c1 are the two crests when the caller has them
     const n0 = document.getElementById("n0"), n1 = document.getElementById("n1"), d0 = document.getElementById("d0"), d1 = document.getElementById("d1");
     n0.textContent = home ? NAMES[0] : NAMES[1]; n1.textContent = home ? NAMES[1] : NAMES[0];
     const mineDot = "background:var(--home);border-color:var(--home-ring)", oppDot = "background:var(--away);border-color:var(--away-ring)";
     d0.setAttribute("style", home ? mineDot : oppDot); d1.setAttribute("style", home ? oppDot : mineDot);
+    try { d0.innerHTML = c0 || ""; d1.innerHTML = c1 || ""; d0.classList.toggle("cr", !!c0); d1.classList.toggle("cr", !!c1); } catch (e) {}
   }
   function play() {
     const f = CR.myFix(G); if (!f) return; const opp = f.h === G.mine ? f.a : f.h;
@@ -5695,6 +5720,288 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     return { svg, SHAPES: Object.keys(SHAPES), PATTERNS, EMBLEMS: Object.keys(EMBLEMS), initials };
   })();
   if (typeof window !== "undefined") window.Badge = Badge;
+  // ================= Badge v2: crests built like real club badges =================
+  // Construction: an outline, a concentric inner border, a field pattern, one bold charge, and lettering that is drawn as vector strokes
+  // (no font files), so a crest is one self-contained transparent SVG that exports to PNG/WebP exactly as it looks. Colours follow the
+  // heraldic habit of light on dark or dark on light: the charge is re-tinted when it would not reach 3:1 against what is behind it.
+  // Every outline, charge and letter below is original geometry written for this game. `Badge` (v1) stays as the fallback.
+  const Badge2 = (() => {
+    const r2 = v => Math.round(v * 100) / 100, TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
+    const hash = s => { let h = 2166136261 >>> 0; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+    // ---------- colour ----------
+    const HEX = /^#[0-9a-f]{6}$/i, INK = "#0e1522", WHITE = "#ffffff", GOLD = "#e3b23c", SILVER = "#c9d0d9";
+    const rgb = h => { const v = parseInt(String(h).slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
+    const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const contrast = (x, y) => { const a = lum(x), b = lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+    const mix = (x, y, t) => { const a = rgb(x), b = rgb(y); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+    const hsl = h => { let [r, g, b] = rgb(h).map(v => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let H = 0, S = 0;
+      if (d) { S = d / (1 - Math.abs(2 * l - 1)); H = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; H *= 60; } return [H, S, l]; };
+    const unhsl = (H, S, L) => { H = ((H % 360) + 360) % 360; const c = (1 - Math.abs(2 * L - 1)) * S, x = c * (1 - Math.abs(H / 60 % 2 - 1)), m = L - c / 2, [r, g, b] = H < 60 ? [c, x, 0] : H < 120 ? [x, c, 0] : H < 180 ? [0, c, x] : H < 240 ? [0, x, c] : H < 300 ? [x, 0, c] : [c, 0, x];
+      return "#" + [r, g, b].map(v => Math.round(Math.min(1, Math.max(0, v + m)) * 255).toString(16).padStart(2, "0")).join(""); };
+    // first candidate that reaches `min` against `on`; otherwise the best of them
+    const legible = (on, cands, min) => { let best = cands[0], bc = 0; for (const c of cands) { if (!c) continue; const k = contrast(on, c); if (k >= (min || 3)) return c; if (k > bc) { bc = k; best = c; } } return best; };
+    // colour sets that go with a main colour: [second, third] pairs for the studio's suggestions
+    function harmonies(a) { const [H, S, L] = hsl(a), dark = lum(a) < 0.3, out = [];
+      const add = (name, b, c) => { if (contrast(a, b) >= 3 && !out.some(o => o.b === b && o.c === c)) out.push({ name, b, c }); };
+      add("Classic", dark ? WHITE : INK, GOLD); add("Gold trim", dark ? "#f6e7b4" : "#3a2a06", dark ? GOLD : "#8a6a12");
+      add("Tonal", unhsl(H, Math.min(S, 0.55), dark ? 0.86 : 0.16), unhsl(H, S * 0.8, dark ? 0.62 : 0.34));
+      add("Complement", unhsl(H + 180, Math.max(0.45, S * 0.85), dark ? 0.72 : 0.22), dark ? WHITE : INK);
+      add("Warm", unhsl(H + 150, 0.78, dark ? 0.7 : 0.26), unhsl(H - 30, 0.6, dark ? 0.84 : 0.18)); add("Cool", unhsl(H - 150, 0.6, dark ? 0.76 : 0.22), dark ? SILVER : "#27313f");
+      add("Silver", dark ? SILVER : "#27313f", dark ? WHITE : INK); return out.slice(0, 6); }
+    // ---------- path tools (absolute M L H V C Q Z only) ----------
+    function parse(d) { const tk = String(d).match(/[MLHVCQZ]|-?\d*\.?\d+(?:e-?\d+)?/gi) || [], subs = []; let i = 0, cur = null, x = 0, y = 0, cmd = ""; const n = () => parseFloat(tk[i++]);
+      while (i < tk.length) { if (/[A-Za-z]/.test(tk[i])) cmd = tk[i++].toUpperCase();
+        if (cmd === "M") { x = n(); y = n(); cur = { s: [x, y], g: [], z: false }; subs.push(cur); cmd = "L"; }
+        else if (cmd === "L") { x = n(); y = n(); cur.g.push(["L", x, y]); } else if (cmd === "H") { x = n(); cur.g.push(["L", x, y]); } else if (cmd === "V") { y = n(); cur.g.push(["L", x, y]); }
+        else if (cmd === "Q") { const a = n(), b = n(); x = n(); y = n(); cur.g.push(["Q", a, b, x, y]); } else if (cmd === "C") { const a = n(), b = n(), c = n(), e = n(); x = n(); y = n(); cur.g.push(["C", a, b, c, e, x, y]); }
+        else if (cmd === "Z") { cur.z = true; x = cur.s[0]; y = cur.s[1]; } else i++; }
+      return subs; }
+    const mapS = (sub, f) => ({ s: f(sub.s[0], sub.s[1]), z: sub.z, g: sub.g.map(g => { const o = [g[0]]; for (let k = 1; k < g.length; k += 2) o.push(...f(g[k], g[k + 1])); return o; }) });
+    const endOf = g => [g[g.length - 2], g[g.length - 1]];
+    function rev(sub) { const pts = [sub.s].concat(sub.g.map(endOf)), g = [];
+      for (let k = sub.g.length - 1; k >= 0; k--) { const s = sub.g[k], to = pts[k]; g.push(s[0] === "L" ? ["L", to[0], to[1]] : s[0] === "Q" ? ["Q", s[1], s[2], to[0], to[1]] : ["C", s[3], s[4], s[1], s[2], to[0], to[1]]); }
+      return { s: pts[pts.length - 1], g, z: sub.z }; }
+    const area = sub => { const p = [sub.s]; for (const g of sub.g) for (let k = 1; k < g.length; k += 2) p.push([g[k], g[k + 1]]); let a = 0; for (let k = 0; k < p.length; k++) { const q = p[(k + 1) % p.length]; a += p[k][0] * q[1] - q[0] * p[k][1]; } return a; };
+    const wind = (sub, cw) => (area(sub) > 0) === cw ? sub : rev(sub);          // y runs down, so a positive shoelace area is clockwise on screen
+    const str = subs => subs.map(s => "M" + r2(s.s[0]) + " " + r2(s.s[1]) + s.g.map(g => g[0] + g.slice(1).map(r2).join(" ")).join("") + (s.z ? "Z" : "")).join("");
+    const mirror = sub => mapS(sub, (x, y) => [100 - x, y]);
+    const rot = (sub, deg, cx, cy) => { const c = Math.cos(rad(deg)), s = Math.sin(rad(deg)); return mapS(sub, (x, y) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]); };
+    // a half outline drawn from the centre line down the right side and back to the centre line becomes one closed, symmetric outline
+    const whole = half => { const h = parse(half)[0], m = rev(mirror(h)); return { s: h.s, g: h.g.concat(m.g), z: true }; };
+    const circ = (cx, cy, r) => { const k = r * 0.5523; return `M${cx} ${cy - r}C${cx + k} ${cy - r} ${cx + r} ${cy - k} ${cx + r} ${cy}C${cx + r} ${cy + k} ${cx + k} ${cy + r} ${cx} ${cy + r}C${cx - k} ${cy + r} ${cx - r} ${cy + k} ${cx - r} ${cy}C${cx - r} ${cy - k} ${cx - k} ${cy - r} ${cx} ${cy - r}Z`; };
+    const pol = (cx, cy, r, deg) => [r2(cx + r * Math.cos(rad(deg))), r2(cy + r * Math.sin(rad(deg)))];
+    const poly = pts => "M" + pts.map(p => p[0] + " " + p[1]).join("L") + "Z";
+    const starPts = (cx, cy, R, r, n, a0) => Array.from({ length: n * 2 }, (_, k) => pol(cx, cy, k % 2 ? r : R, (a0 == null ? -90 : a0) + k * 180 / n));
+    // a charge: solid parts are unioned (non-zero fill), holes are wound the other way. o = solids, h = holes; "sym" adds a mirror image of both;
+    // half / hhalf = symmetric solids / holes given as a right-hand half.
+    function charge(def) { const sol = [], hol = [], S = v => [].concat(v || []);
+      for (const d of S(def.half)) sol.push(whole(d)); for (const d of S(def.hhalf)) hol.push(whole(d));
+      for (const d of S(def.o)) for (const s of parse(d)) { sol.push(s); if (def.sym) sol.push(mirror(s)); }
+      for (const d of S(def.oc)) for (const s of parse(d)) sol.push(s);
+      for (const d of S(def.h)) for (const s of parse(d)) { hol.push(s); if (def.sym) hol.push(mirror(s)); }
+      for (const d of S(def.hc)) for (const s of parse(d)) hol.push(s);
+      return str(sol.map(s => wind(s, true)).concat(hol.map(s => wind(s, false)))); }
+    // ---------- charges, each on a 100 x 100 box ----------
+    const almond = (x, y, len, wid, deg) => { const s = parse(`M0 0Q${len / 2} ${-wid} ${len} 0Q${len / 2} ${wid} 0 0Z`)[0], c = Math.cos(rad(deg)), n = Math.sin(rad(deg)); return str([mapS(s, (a, b) => [x + a * c - b * n, y + a * n + b * c])]); };
+    const waveBand = (y, t, x0, x1, amp, wl) => { let top = `M${x0} ${y}`, n = Math.round((x1 - x0) / wl); const back = []; for (let k = 0; k < n; k++) { const a = x0 + k * wl; top += `Q${a + wl / 4} ${y - amp} ${a + wl / 2} ${y}Q${a + wl * 3 / 4} ${y + amp} ${a + wl} ${y}`; }
+      for (let k = n - 1; k >= 0; k--) { const a = x0 + k * wl; back.push(`Q${a + wl * 3 / 4} ${y + t + amp} ${a + wl / 2} ${y + t}Q${a + wl / 4} ${y + t - amp} ${a} ${y + t}`); } return top + `L${x1} ${y + t}` + back.join("") + "Z"; };
+    const EMB = {
+      star: () => ({ o: poly(starPts(50, 53, 44, 17.5, 5)) }),
+      ball: () => { const o = [circ(50, 50, 41)], h = [circ(50, 50, 35.5)], c = [poly([0, 1, 2, 3, 4].map(k => pol(50, 50, 13, -90 + k * 72)))];
+        for (let k = 0; k < 5; k++) { const a = -90 + k * 72; c.push(poly([pol(50, 50, 11, a - 5), pol(50, 50, 25, a - 2.4), pol(50, 50, 25, a + 2.4), pol(50, 50, 11, a + 5)]));        // seam from the centre panel
+          c.push(poly([pol(50, 50, 23.5, a), pol(50, 50, 31, a - 17), pol(50, 50, 37, a - 15), pol(50, 50, 37, a + 15), pol(50, 50, 31, a + 17)])); }                                    // panel on the rim
+        return { o: o.concat(c.map(d => d)), h: [], ring: h }; },
+      crown: () => ({ half: "M50 30L62 54L78 36L74 72H50", oc: ["M23 76H77V87H23Z", circ(50, 23, 5.6)], o: [circ(80, 30, 5)], sym: 1, hc: ["M43 81.5L50 78L57 81.5L50 85Z"] }),
+      tower: () => ({ half: "M50 16H55V22H60V16H69V34H64L66.5 80H73V88H50", hc: ["M44.5 88V71Q44.5 63 50 63Q55.5 63 55.5 71V88Z", "M47.8 40H52.2V52H47.8Z"] }),
+      castle: () => ({ half: "M50 46H55V40H61V20H65.5V26H68.5V20H73V26H76V20H80.5V84H50", hc: ["M43 84V68Q43 58 50 58Q57 58 57 68V84Z"], h: ["M68.5 36H73V47H68.5Z"], sym: 1 }),
+      anchor: () => ({ half: "M50 27H53.6V35H66V42H53.6V73Q65 70 70 60L64.5 60.5L76.5 47L82.5 64L77 62.2Q70 83 50 88", oc: [circ(50, 20, 8.6)], hc: [circ(50, 20, 4.1)] }),
+      ship: () => ({ oc: ["M14 66H86Q82 80 70 84H30Q18 80 14 66Z", "M48.4 12H51.6V64H48.4Z", "M55 20Q78 36 77 60H55Z", "M45 30Q27 42 24 60H45Z", "M51.6 12L64 15.5L51.6 19Z"] }),
+      cog: () => { const p = [], n = 10; for (let k = 0; k < n; k++) { const a = k * 360 / n; p.push(pol(50, 50, 33, a - 11), pol(50, 50, 42, a - 6.5), pol(50, 50, 42, a + 6.5), pol(50, 50, 33, a + 11)); } return { oc: [poly(p), circ(50, 50, 9)], hc: [circ(50, 50, 20)], sp: 1 }; },
+      key: () => { const k = ["M47.4 26H52.6V68H61V74H57V78H61V86H47.4Z", circ(50, 19, 12)], h = [circ(50, 19, 6)], a = [], b = [];
+        for (const d of k) for (const s of parse(d)) { const r = rot(s, -36, 50, 54); a.push(r, mirror(r)); } for (const d of h) for (const s of parse(d)) { const r = rot(s, -36, 50, 54); b.push(r, mirror(r)); } return { raw: [a, b] }; },
+      wave: () => ({ oc: [waveBand(30, 9, 12, 88, 6.5, 19), waveBand(48, 9, 12, 88, 6.5, 19), waveBand(66, 9, 12, 88, 6.5, 19)] }),
+      sun: () => { const p = []; for (let k = 0; k < 16; k++) { const a = k * 22.5; p.push(poly([pol(50, 50, 23, a - 6.2), pol(50, 50, k % 2 ? 33 : 44, a), pol(50, 50, 23, a + 6.2)])); } return { oc: [circ(50, 50, 18)].concat(p) }; },
+      oak: () => ({ oc: [circ(50, 30, 17), circ(32, 42, 14.5), circ(68, 42, 14.5), circ(39, 56, 13), circ(61, 56, 13), circ(50, 46, 16), "M45 62L46 79Q44 86 34 89H66Q56 86 54 79L55 62Z"] }),
+      tree: () => ({ half: "M50 8L64 30H58L70 50H62L76 72H53.5V90H50" }),
+      lion: () => ({ oc: ["M40 8L46 4L49 12Q58 12 60 20L67 21Q64 28 66 34L73 37Q66 40 66 46Q70 52 66 57Q72 62 78 58Q84 52 80 44Q75 34 79 24L76 16Q80 14 84 6Q90 12 88 20Q83 30 87 40Q93 54 84 64Q76 72 64 70L66 80Q66 86 60 90L62 96L44 96Q43 91 50 90L54 82L50 74L40 81L30 80L26 88L16 88Q15 82 22 81L26 72Q30 66 40 64L42 56L32 60L22 66L12 64Q10 58 18 57L28 52L36 46L28 46L18 42L8 44Q5 38 12 35L24 37L34 36L33 34L26 34L33 29L22 28Q19 24 22 19L30 12Z"], hc: [circ(32, 19.5, 1.6)] }),
+      eagle: () => ({ half: "M50 33L55 32Q62 30 66 22Q74 11 90 10L87 52L83 30L79 58L75 34L71 60L67 38L63 56L58 44L57 58L66 65L71 74L65 71L63 79L59 70L55 67L58 80L63 92L54.5 88L50 96", oc: ["M45 36L45 26Q45 16 53 15Q58 15 58 21Q58 26 55 28L55 36Z", "M46 18.5L35 22Q39 24 40 28.5L47 25Z"], hc: [circ(50.4, 20.6, 1.5)] }),
+      wolf: () => ({ half: "M50 40L57 35L67 12L74 40L81 58L71 62L73 72L61 75L56 89L50 93", h: ["M56 53L67 48L63 57Z"], hhalf: ["M50 75L56.5 71L54.5 80L50 85"], sym: 1 }),
+      bull: () => ({ half: "M50 33L60 32Q77 33 83 11Q91 44 66 46L79 50L66 57L64 68Q62 80 56 87Q53 91 50 91", h: ["M54 57L62.5 54.5L60 61Z", circ(55.2, 81.5, 2.1)], sym: 1 }),
+      stag: () => ({ half: "M50 54L55 52L57 42L52 30L57 33L61 40L62 26L58 14L64 20L67 30L72 18L74 8L77 20L72 36L80 30L86 22L84 34L74 44L64 48L62 54L72 52L78 56L66 64L62 76L56 90L50 93", h: [circ(58.5, 66, 2)], sym: 1 }),
+      horse: () => ({ oc: ["M28 88H76V81H71Q73 56 63 40Q58 30 50 22L48 12L42 21Q33 26 27 38L19 53L23 60L30 57L36 51L43 50Q36 62 34 72L33 81H28Z"], hc: [circ(39.5, 33.5, 1.9)] }),
+      lighthouse: () => ({ half: "M50 8L59 20H56.5V33H63V39H57.5L64 84H71V91H50", hc: ["M46.6 23H53.4V33H46.6Z"], hhalf: ["M50 49H56.4L57.5 57H50", "M50 66H58.7L59.8 74H50"], o: ["M62.5 22L84 12L86 17L63 27Z", "M63 30H86V35H63Z"], sym: 1 }),
+      hammers: () => { const a = []; for (const s of parse("M47 26H53V90H47ZM32 14H61L69 19V29L61 34H32Z")) { const r = rot(s, -40, 50, 56); a.push(r, mirror(r)); } return { raw: [a, []] }; },
+      swords: () => { const a = []; for (const s of parse("M46.2 14L50 3L53.8 14V64H46.2ZM35 64H65V70.5H35ZM47.2 70.5H52.8V83H47.2Z" + circ(50, 88, 5.2))) { const r = rot(s, -38, 50, 52); a.push(r, mirror(r)); } return { raw: [a, []] }; },
+      bridge: () => ({ half: "M50 30H92V40H88V74H83V58Q83 47 74.5 47Q66 47 66 58V74H61V58Q61 46 50 46", oc: [waveBand(80, 5, 12, 88, 3.4, 19)] }),
+      mountain: () => ({ oc: ["M6 86L38 22L52 50L63 34L94 86Z"], hc: ["M38 30L48.5 51L43 46L39 53L34 47L28.5 52Z", "M63 41L70.5 54L66 51L62.5 55L59 51L56 53.5Z"] }),
+      bell: () => ({ half: "M50 22L54.5 22.5Q66 27 68 50Q69 66 79 74V81H50", oc: [circ(50, 17, 6.4), circ(50, 87, 5.4)], hc: [circ(50, 16.4, 2.6)] }),
+      torch: () => ({ oc: ["M50 6Q63 21 60 33Q66 30 66 23Q75 40 62 52H38Q25 40 38 25Q40 34 44.5 34Q40 20 50 6Z", "M33 56H67L63 65H37Z", "M42 68H58L53.4 95H46.6Z"], hc: ["M50 31Q56.5 41 52.5 48.5H47.5Q43.5 41 50 31Z"] }),
+      bolt: () => ({ oc: ["M59 5L25 54H46L38 95L77 42H55L67 5Z"] }),
+      wing: () => ({ oc: ["M14 74Q11 44 36 26Q60 8 91 10Q85 22 72 28Q80 28 85 30.5Q77 42 62 44Q70 46 73.5 49.5Q64 58 50 58.5Q57 61 59.5 65.5Q48 72 36 70.5Q42 74 43.5 78.5Q28 83 14 74Z"] }),
+      rose: () => { const o = [], sp = []; for (let k = 0; k < 5; k++) { const a = -90 + k * 72, c = pol(50, 51, 21, a); o.push(circ(c[0], c[1], 14.5)); sp.push(poly([pol(50, 51, 27, a + 36 - 9), pol(50, 51, 43, a + 36), pol(50, 51, 27, a + 36 + 9)])); } return { oc: o.concat(sp, [circ(50, 51, 13)]), hc: [circ(50, 51, 6.4)] }; },
+      fleur: () => ({ half: "M50 6Q64 27 59.5 46Q58.4 53 56 58H61Q61 44 72 38Q84 33 89.5 44Q92.5 54 83.5 60Q80 62 76 60Q82 56 80 50Q77 45 72 48Q68 52 68 58H71V66H67.6Q70 78 80 80Q74 86.5 66 84.4Q60 82 58 71L56.4 66Q57.4 81 50 95" }),
+      trident: () => ({ half: "M50 4L58.5 21H53.4V47Q64.4 46 65.6 30H60.6L70.2 11L80 30H74.6Q73.4 56 53.4 56.6V85H57.6L50 96" }),
+      compass: () => { const o = [poly(starPts(50, 50, 24, 9, 4, -45)), poly(starPts(50, 50, 45, 9.5, 4, -90))], h = []; for (let k = 0; k < 4; k++) { const a = -90 + k * 90; h.push(poly([pol(50, 50, 38, a), pol(50, 50, 7.6, a + 38), pol(50, 50, 3, a + 8), pol(50, 50, 34, a + 0.8)])); } return { oc: o, hc: h.concat([]) }; },
+      laurel: () => { const o = []; for (let k = 0; k < 6; k++) { const a = 72 - k * 26, p = pol(50, 52, 31, a); o.push(almond(p[0], p[1], 18, 6.4, a - 90 + 34), almond(p[0], p[1], 15, 5.6, a - 90 - 38)); }
+        return { o: o.concat(["M50 90Q56 90 61 86L59.4 83.6Q55 86.6 50 86.6Z"]), sym: 1, oc: [poly(starPts(50, 51, 14, 5.6, 5))] }; },
+      wheat: () => { const o = ["M48.8 34H51.2V95H48.8Z", almond(50, 26, 20, 5.6, -90)]; for (let k = 0; k < 5; k++) o.push(almond(51, 38 + k * 10.5, 21, 5.6, -42), almond(49, 38 + k * 10.5, 21, 5.6, -138)); return { oc: o }; },
+      shell: () => { const pts = [], h = [], n = 7, A = 60; let d = "M43 92L39 84"; for (let k = 0; k <= n; k++) pts.push(pol(50, 86, 52, -90 - A + k * 2 * A / n)); d += `L${pts[0][0]} ${pts[0][1]}`;
+        for (let k = 0; k < n; k++) { const m = pol(50, 86, 62, -90 - A + (k + 0.5) * 2 * A / n); d += `Q${m[0]} ${m[1]} ${pts[k + 1][0]} ${pts[k + 1][1]}`; } d += "L61 84L57 92Z";
+        for (let k = 1; k < n; k++) { const a = -90 - A + k * 2 * A / n; h.push(poly([pol(50, 86, 14, a - 2.4), pol(50, 86, 48, a - 1.2), pol(50, 86, 48, a + 1.2), pol(50, 86, 14, a + 2.4)])); } return { oc: [d], hc: h }; },
+      clover: () => ({ oc: [circ(50, 27, 15.5), circ(31.5, 51, 15.5), circ(68.5, 51, 15.5), circ(50, 46, 12), "M47.4 52Q51 76 41 93H49.6Q58 76 53.4 52Z"] }),
+      monogram: () => ({ oc: [] }) };
+    const embCache = {};
+    function emblem(k) { if (embCache[k]) return embCache[k]; const def = EMB[k](); let d;
+      if (def.raw) d = str(def.raw[0].map(s => wind(s, true)).concat(def.raw[1].map(s => wind(s, false))));
+      else if (def.ring) d = charge({ oc: def.o }) + str(def.ring.flatMap(parse).map(s => wind(s, false))) + "";
+      else d = charge(def);
+      if (k === "ball") { const f = EMB.ball(); d = str(parse(circ(50, 50, 41)).map(s => wind(s, true)).concat(parse(circ(50, 50, 35.5)).map(s => wind(s, false)), f.o.slice(1).flatMap(parse).map(s => wind(s, true)))); }
+      
+      return (embCache[k] = d); }
+    // ---------- lettering: a condensed monoline alphabet on a 6 x 10 grid, drawn as strokes ----------
+    const G = { A: [6, "M0 10L3 0L6 10M1.1 6.7H4.9"], B: [6, "M0 10V0H3.1Q5.6 0 5.6 2.4Q5.6 4.8 3.1 4.8H0M3.1 4.8Q6 4.8 6 7.4Q6 10 3.1 10H0"], C: [6, "M6 2.9Q6 0 3.1 0Q0 0 0 2.9V7.1Q0 10 3.1 10Q6 10 6 7.1"], D: [6, "M0 0H2.9Q6 0 6 3V7Q6 10 2.9 10H0Z"],
+      E: [5.4, "M5.4 0H0V10H5.4M0 4.9H4.6"], F: [5.4, "M5.4 0H0V10M0 5H4.4"], G: [6, "M6 2.9Q6 0 3.1 0Q0 0 0 2.9V7.1Q0 10 3.1 10Q6 10 6 7.1V5.4H3.2"], H: [6, "M0 0V10M6 0V10M0 4.9H6"], I: [0, "M0 0V10"], J: [4.6, "M4.6 0V7.3Q4.6 10 2.3 10Q0 10 0 7.3"],
+      K: [6, "M0 0V10M5.8 0L0 6.2M2.3 3.9L6 10"], L: [5, "M0 0V10H5"], M: [7.4, "M0 10V0L3.7 6.6L7.4 0V10"], N: [6, "M0 10V0L6 10V0"], O: [6, "M3 0Q6 0 6 2.9V7.1Q6 10 3 10Q0 10 0 7.1V2.9Q0 0 3 0Z"], P: [6, "M0 10V0H3.2Q6 0 6 2.8Q6 5.6 3.2 5.6H0"],
+      Q: [6, "M3 0Q6 0 6 2.9V7.1Q6 10 3 10Q0 10 0 7.1V2.9Q0 0 3 0ZM3.5 7.3L6.3 10.6"], R: [6, "M0 10V0H3.2Q6 0 6 2.8Q6 5.6 3.2 5.6H0M3.1 5.6L6 10"], S: [6, "M5.9 2.6Q5.9 0 3 0Q0.1 0 0.1 2.5Q0.1 4.5 3 5Q6 5.5 6 7.5Q6 10 3 10Q0 10 0 7.3"],
+      T: [6, "M0 0H6M3 0V10"], U: [6, "M0 0V7.1Q0 10 3 10Q6 10 6 7.1V0"], V: [6, "M0 0L3 10L6 0"], W: [8.4, "M0 0L2.1 10L4.2 2L6.3 10L8.4 0"], X: [6, "M0 0L6 10M6 0L0 10"], Y: [6, "M0 0L3 5.4L6 0M3 5.4V10"], Z: [6, "M0 0H6L0 10H6"],
+      0: [6, "M3 0Q6 0 6 2.9V7.1Q6 10 3 10Q0 10 0 7.1V2.9Q0 0 3 0Z"], 1: [2.8, "M0 2.4L2.8 0V10"], 2: [6, "M0.1 2.7Q0.1 0 3 0Q5.9 0 5.9 2.6Q5.9 4.4 3.6 6.3L0 10H6"], 3: [6, "M0.2 2.4Q0.4 0 3 0Q5.7 0 5.7 2.5Q5.7 4.8 2.6 4.8M2.6 4.8Q6 4.8 6 7.4Q6 10 3 10Q0.2 10 0 7.5"],
+      4: [6.2, "M4.6 10V0L0 7.2H6.2"], 5: [6, "M5.6 0H0.8L0.3 4.6Q1.4 3.8 3 3.8Q6 3.8 6 6.9Q6 10 3 10Q0.3 10 0 7.6"], 6: [6, "M5.6 1.8Q4.9 0 3.1 0Q0 0 0 3.4V7Q0 10 3 10Q6 10 6 7Q6 4.2 3 4.2Q0.7 4.2 0 6.3"], 7: [6, "M0 0H6L2.2 10"],
+      8: [6, "M3 4.8Q0.4 4.8 0.4 2.4Q0.4 0 3 0Q5.6 0 5.6 2.4Q5.6 4.8 3 4.8Q6 4.8 6 7.4Q6 10 3 10Q0 10 0 7.4Q0 4.8 3 4.8Z"], 9: [6, "M0.4 8.2Q1.1 10 2.9 10Q6 10 6 6.6V3Q6 0 3 0Q0 0 0 3Q0 5.8 3 5.8Q5.3 5.8 6 3.7"],
+      "-": [3.6, "M0 5.4H3.6"], "'": [0.4, "M0.4 0L0 2.6"], ".": [0.2, "M0.1 9.1V10"], "&": [6.6, "M6.4 10L1.6 3.4Q0.6 1.9 1.7 0.8Q3 -0.3 4.2 0.8Q5.3 2 3.9 3.3L1 5.8Q-0.6 7.4 0.6 9Q2 10.6 4.2 9.4Q5.8 8.4 6.4 5.6"] };
+    const GP = {}; for (const k in G) GP[k] = parse(G[k][1]);
+    const clean = (s, n) => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 .'&-]/g, "").replace(/\s+/g, " ").trim().slice(0, n || 24);
+    const TRK = 2.7;                                                                   // letter-spacing in glyph units
+    const kern = (x, y) => (x === "L" && /[TVY]/.test(y)) || (/[TVYFP]/.test(x) && y === "A") || (x === "A" && /[TVY]/.test(y)) ? -1.3 : x === "T" && /[OCGQ]/.test(y) ? -0.5 : 0;   // open pairs sit closer
+    const measure = (t, size) => { let w = 0, pv = ""; for (const ch of t) { w += (ch === " " ? 3.4 : ch === "·" ? 5 : G[ch] ? G[ch][0] : 0) + TRK + kern(pv, ch); pv = ch; } return (w - TRK) * size / 10; };
+    // text as one path. place(u) gives [x, y, rotation] for a distance u along the baseline (u = 0 at the middle of the line)
+    function letters(t, size, place) { const s = size / 10, W = measure(t, size); let u = -W / 2, d = "", dots = "", pv = "";
+      for (const ch of t) { u += kern(pv, ch) * s; pv = ch; const w = ch === " " ? 3.4 : ch === "·" ? 5 : G[ch] ? G[ch][0] : 0, [px, py, a] = place(u + w * s / 2), c = Math.cos(a), n = Math.sin(a), f = (x, y) => [px + (x - w / 2) * s * c - (y - 10) * s * n, py + (x - w / 2) * s * n + (y - 10) * s * c];
+        if (ch === "·") { const q = f(2.5, 5); dots += circ(r2(q[0]), r2(q[1]), r2(s * 1.25)); } else if (GP[ch]) d += str(GP[ch].map(sub => mapS(sub, f)));
+        u += (w + TRK) * s; }
+      return { d, dots, w: W }; }
+    const line = (cx, y) => u => [cx + u, y, 0];
+    const arcTop = (cx, cy, R) => u => { const p = u / R; return [cx + R * Math.sin(p), cy - R * Math.cos(p), p]; };          // text over the top of a circle
+    const arcBot = (cx, cy, R) => u => { const p = u / R; return [cx + R * Math.sin(p), cy + R * Math.cos(p), -p]; };         // text along the bottom, read left to right
+    const textSvg = (L, col, size, wt) => (L.d ? `<path d="${L.d}" fill="none" stroke="${col}" stroke-width="${r2(size * (wt || 0.15))}" stroke-linejoin="round" stroke-linecap="butt"/>` : "") + (L.dots ? `<path d="${L.dots}" fill="${col}"/>` : "");
+    // size that makes `t` fit `w`, between lo and hi
+    const fit = (t, w, hi, lo) => { const m = measure(t, 10); return Math.max(lo, Math.min(hi, m ? w / m * 10 : hi)); };
+    // ---------- outlines on a 100 x 120 box, and where things go inside each ----------
+    // t: top slot [cap top, baseline, width, arc radius or 0], e: charge [cy, r] when there is a top line, e0: without, b: base line [baseline, width]
+    const SH = {
+      heater: { d: "M50 3 L95 14 V52 Q95 92 50 117 Q5 92 5 52 V14 Z", t: [20, 31, 54, 0], e: [63, 24], e0: [56, 30], b: [99, 26] },
+      iberian: { d: "M6 6 H94 V62 Q94 108 50 116 Q6 108 6 62 Z", t: [17, 29, 64, 0], e: [60, 25], e0: [54, 31], b: [101, 34] },
+      pointed: { d: "M8 8 Q50 0 92 8 V58 Q92 92 50 117 Q8 92 8 58 Z", t: [17, 29, 60, 150], e: [60, 24], e0: [53, 30], b: [99, 24] },
+      roundel: { d: "M50 10 A50 50 0 1 1 49.99 10 Z", t: [26, 36, 40, 0], e: [63, 22], e0: [58, 31], b: [97, 30], ring: 1 },
+      oval: { d: "M50 4 C82 4 96 30 96 60 C96 92 78 116 50 116 C22 116 4 92 4 60 C4 30 18 4 50 4 Z", t: [22, 33, 46, 60], e: [63, 24], e0: [58, 31], b: [100, 28] },
+      french: { d: "M6 6 H94 V70 Q94 96 70 104 Q56 108 50 117 Q44 108 30 104 Q6 96 6 70 Z", t: [17, 29, 64, 0], e: [59, 25], e0: [53, 31], b: [95, 38] },
+      hexagon: { d: "M50 4 L94 28 V92 L50 116 L6 92 V28 Z", t: [26, 37, 50, 0], e: [65, 23], e0: [59, 31], b: [98, 26] },
+      diamond: { d: "M50 3 L97 60 L50 117 L3 60 Z", t: [33, 42, 26, 0], e: [64, 17], e0: [59, 25], b: [91, 18] },
+      rounded: { d: "M12 6 H88 Q95 6 95 13 V68 Q95 100 50 116 Q5 100 5 68 V13 Q5 6 12 6 Z", t: [17, 29, 64, 0], e: [59, 25], e0: [53, 31], b: [99, 34] },
+      notched: { d: "M22 4 H78 L95 20 V64 Q95 98 50 117 Q5 98 5 64 V20 Z", t: [17, 29, 52, 0], e: [60, 25], e0: [54, 31], b: [98, 32] },
+      scalloped: { d: "M5 13 Q27 0 50 13 Q73 0 95 13 V58 Q95 94 50 117 Q5 94 5 58 Z", t: [25, 35, 58, 0], e: [64, 23], e0: [57, 30], b: [99, 26] },
+      swallow: { d: "M8 5 H92 V113 L50 96 L8 113 Z", t: [16, 28, 62, 0], e: [53, 22], e0: [47, 28], b: [84, 44] },
+      octagon: { d: "M30 6 H70 L94 30 V90 L70 114 H30 L6 90 V30 Z", t: [20, 31, 48, 0], e: [63, 24], e0: [59, 32], b: [102, 34] },
+      curved: { d: "M50 4 Q78 4 96 14 Q94 78 50 117 Q6 78 4 14 Q22 4 50 4 Z", t: [18, 29, 58, 0], e: [55, 21], e0: [50, 27], b: [90, 22] } };
+    const SHAPES = Object.keys(SH), EMBLEMS = Object.keys(EMB);
+    // field patterns. top / mid / base say which colour ends up behind each slot ("a", "b"), or null when the slot needs its own plate
+    const PT = {
+      plain: { top: "a", mid: "a", base: "a" }, stripes: {}, pinstripes: {}, hoops: {}, sash: {}, halves: {}, quarters: {}, chevron: { top: "a", mid: "a", base: "b", up: 1 }, cross: {}, saltire: {},
+      border: { top: "a", mid: "a", base: "a", inset: 1 }, chequer: {}, bars: { top: "b", mid: "a", base: "a" }, rays: {}, base: { top: "a", mid: "a", base: "b" }, pale: { mid: "b", base: "b" }, fess: { top: "a", mid: "b", base: "a" }, bend: {} };
+    const PATTERNS = Object.keys(PT);
+    function field(pat, b, c, S, cy) { const W = 100, H = 120, s7 = W / 7, h7 = H / 7;
+      switch (pat) {
+        case "stripes": return [1, 3, 5].map(k => `<rect x="${r2(k * s7)}" width="${r2(s7)}" height="${H}" fill="${b}"/>`).join("");
+        case "pinstripes": return Array.from({ length: 9 }, (_, k) => `<rect x="${9 + k * 10}" width="2.2" height="${H}" fill="${b}"/>`).join("");
+        case "hoops": return [1, 3, 5].map(k => `<rect y="${r2(k * h7)}" width="${W}" height="${r2(h7)}" fill="${b}"/>`).join("");
+        case "sash": return `<path d="M-6 14L14 -6L106 96L86 116Z" fill="${b}"/>`;
+        case "halves": return `<rect x="50" width="50" height="${H}" fill="${b}"/>`;
+        case "quarters": return `<rect x="50" width="50" height="${cy}" fill="${b}"/><rect y="${cy}" width="50" height="${H - cy}" fill="${b}"/>`;
+        case "chevron": return `<path d="M-4 ${cy + 50}L50 ${cy + 21}L104 ${cy + 50}V${H}H-4Z" fill="${b}"/>`;
+        case "cross": return `<rect x="42" width="16" height="${H}" fill="${b}"/><rect y="${cy - 8}" width="${W}" height="16" fill="${b}"/>`;
+        case "saltire": return `<path d="M-6 ${cy - 62}L6 ${cy - 62}L106 ${cy + 50}V${cy + 62}H94L-6 ${cy - 50}Z M106 ${cy - 62}H94L-6 ${cy + 50}V${cy + 62}H6L106 ${cy - 50}Z" fill="${b}"/>`;
+        case "border": return `<path d="${S.d}" fill="none" stroke="${b}" stroke-width="29"/>`;
+        case "chequer": return Array.from({ length: 30 }, (_, k) => (Math.floor(k / 5) + k % 5) % 2 ? `<rect x="${k % 5 * 20}" y="${Math.floor(k / 5) * 20}" width="20" height="20" fill="${b}"/>` : "").join("");
+        case "bars": return `<rect width="${W}" height="${S.t[1] + 5}" fill="${b}"/><rect y="${S.t[1] + 5}" width="${W}" height="2.6" fill="${c}"/>`;
+        case "rays": return `<path d="${Array.from({ length: 8 }, (_, k) => { const p = pol(50, cy, 130, k * 45 - 11.25), q = pol(50, cy, 130, k * 45 + 11.25); return `M50 ${cy}L${p[0]} ${p[1]}L${q[0]} ${q[1]}Z`; }).join("")}" fill="${b}"/>`;
+        case "base": return `<path d="M0 ${S.b[0] - 15}Q8.3 ${S.b[0] - 21} 16.7 ${S.b[0] - 15}T33.3 ${S.b[0] - 15}T50 ${S.b[0] - 15}T66.7 ${S.b[0] - 15}T83.3 ${S.b[0] - 15}T100 ${S.b[0] - 15}V${H}H0Z" fill="${b}"/>`;
+        case "pale": return `<rect x="26" width="48" height="${H}" fill="${b}"/>`;
+        case "fess": { const y1 = Math.min(cy + 23, S.b[0] - 10); return `<rect y="${cy - 23}" width="${W}" height="${r2(y1 - cy + 23)}" fill="${b}"/>`; }
+        case "bend": return `<path d="M100 0V120H0Z" fill="${b}"/>`;
+        default: return ""; } }
+    function initials(name) { const w = String(name).replace(/[^\p{L} ]/gu, "").split(/\s+/).filter(x => x.length > 2 || /^\p{Lu}/u.test(x)); return clean(w.length >= 2 ? w[0][0] + w[w.length - 1][0] : (w[0] || "FC").slice(0, 2), 4); }
+    // the part of a club name worth writing on a crest: "Futebol Clube Quinta Verde" → "QUINTA VERDE"
+    const GENERIC = /^(futebol|football|clube|club|fc|cf|sc|ac|ad|cd|ud|sk|ao|as|us|afc|sporting|sport|grupo|desportivo|deportivo|uniao|union|united|city|town|atletico|athletic|associacao|real|racing|de|do|da|dos|das|del|la|el|the|of)$/;
+    function shortName(name) { const all = clean(name, 60).split(" ").filter(Boolean), w = all.filter(x => !GENERIC.test(x.toLowerCase())); const s = (w.length ? w : all).join(" "); return s.length <= 15 ? s : ""; }
+    // ---------- the generated design for club number idx: a curated list of combinations, walked with a stride so neighbours differ ----------
+    const QUIET = ["plain", "border", "bars", "base", "fess", "chevron"], NOPLATE_ONLY = ["wave", "laurel", "monogram", "wing", "ship", "bridge", "mountain"];
+    const LOUD = ["rays", "chequer", "saltire", "quarters", "pinstripes", "bend", "sash", "cross"]; let COMBOS = null;
+    function combos() { if (COMBOS) return COMBOS; const out = [];
+      for (const e of EMBLEMS) for (const p of PATTERNS) for (const s of SHAPES) {
+        const tight = s === "diamond" || s === "curved";
+        if (tight && !QUIET.includes(p) && p !== "halves") continue;                       // little room: keep the field calm
+        if ((s === "hexagon" || s === "octagon" || s === "swallow") && (p === "sash" || p === "bend" || p === "saltire" || p === "quarters")) continue;
+        if (NOPLATE_ONLY.includes(e) && !PT[p].mid) continue;                              // wide charges do not sit well on a plate
+        if ((e === "wave" && (p === "base" || p === "hoops")) || (e === "sun" && p === "rays") || (e === "bridge" && p === "base") || (e === "ship" && p === "chevron")) continue;
+        if (e === "monogram" && !["plain", "border", "bars", "base"].includes(p)) continue;
+        if (s === "roundel" && ["bars", "border", "base", "chevron"].includes(p)) continue;
+        if (LOUD.includes(p) && (EMBLEMS.indexOf(e) + LOUD.indexOf(p)) % 3) continue;      // loud fields are the exception, as on real badges
+        out.push([s, p, e]); }
+      return (COMBOS = out); }
+    const gcd = (a, b) => b ? gcd(b, a % b) : a;
+    function design(idx, seed) { const C = combos(), n = C.length; let P = 2731; while (gcd(P, n) !== 1) P += 2; const k = (((idx * P + (seed >>> 0) % n) % n) + n) % n; return C[k]; }
+    // ---------- resolve a spec into everything the drawing needs ----------
+    // spec: { name, a, b, c?, top?, year?, ring?, stars?, ribbon?, shape?, pattern?, emblem?, seed?, idx? }
+    function plan(spec) { const seed = spec.seed || 0, h = hash(seed + "|" + spec.name + "|" + (spec.idx == null ? "" : spec.idx)), gen = spec.idx != null ? design(spec.idx, seed) : [SHAPES[h % 4], PATTERNS[(h >>> 4) % PATTERNS.length], EMBLEMS[(h >>> 9) % (EMBLEMS.length - 1)]];
+      const shape = SH[spec.shape] ? spec.shape : gen[0], pattern = PT[spec.pattern] ? spec.pattern : gen[1], emb = EMB[spec.emblem] ? spec.emblem : gen[2], S = SH[shape], Pm = PT[pattern];
+      const a = HEX.test(spec.a) ? spec.a.toLowerCase() : "#1f5fbf"; let b = HEX.test(spec.b) ? spec.b.toLowerCase() : "#ffffff";
+      if (contrast(a, b) < 1.5) b = lum(a) < 0.3 ? mix(a, WHITE, 0.82) : mix(a, INK, 0.82);       // two colours too close to tell apart: keep the hue, open the tone
+      const auto = (h >>> 12) % 20, c = HEX.test(spec.c) ? spec.c.toLowerCase() : spec.c === "" || spec.v ? "" : auto < 5 && contrast(a, GOLD) >= 2.2 && contrast(b, GOLD) >= 1.3 ? GOLD : auto >= 5 && auto < 8 && lum(b) > 0.12 && lum(b) < 0.8 ? legible(a, [WHITE, INK], 3) : "";
+      const out = c || (contrast(a, b) >= 1.7 ? b : legible(a, [WHITE, INK], 3)), hair = contrast(a, b) >= 1.7 ? b : out, other = k => k === "a" ? b : a, col = k => k === "a" ? a : b;
+      const top = clean(spec.top, 4) || initials(spec.name), year = Number.isInteger(+spec.year) && +spec.year >= 1850 && +spec.year <= 2026 ? +spec.year : 0;
+      // which words go where: an explicit spec is taken as given, a generated club gets a layout from its number
+      const lay = (h >>> 17) % 10, auton = shortName(spec.name);
+      let ring = spec.ring != null ? clean(spec.ring, 22) : (S.ring ? auton : lay < 3 && shape !== "diamond" && shape !== "curved" ? auton : ""), ribbon = spec.ribbon != null ? !!spec.ribbon : !S.ring && lay >= 8, stars = Math.max(0, Math.min(5, spec.stars | 0));
+      const bare = spec.ring == null && spec.top == null && !S.ring && lay >= 5 && lay < 7 && emb !== "monogram" && pattern !== "bars";      // some generated crests are just the charge and the year
+      const isRing = !!S.ring && !!ring, busy = !Pm.mid && !spec.v && !isRing && !ribbon, topText = isRing ? "" : ring || (bare || (busy && lay % 2) || spec.nolet ? "" : top), baseText = busy && !(lay % 2) && !ring ? "" : (ring && !bare && ribbon ? top + (year ? " · " : "") : "") + (year || "");
+      // colours behind each slot, and what is drawn on them
+      const needPlate = !Pm.mid, plateCol = needPlate && (h >>> 21) % 3 === 0 && contrast(a, b) >= 3 ? b : a, midOn = needPlate ? plateCol : col(Pm.mid);
+      const ink = legible(midOn, [midOn === a ? b : a, c, WHITE, INK, GOLD], 3);
+      return { shape, pattern, emblem: emb, a, b, c, out, hair, top, year, ring, ribbon, stars, isRing, topText, baseText, plate: needPlate ? "disc" : "", midOn, ink, contrast: contrast(midOn, ink), h, S, Pm, other, col, sig: [shape, pattern, emb].join("|") }; }
+    // the same crest written out in full, as the studio edits it and the league stores it
+    function explicit(spec) { const p = plan(spec); return { v: 2, shape: p.shape, pattern: p.pattern, emblem: p.emblem, c: p.c, top: p.top, nolet: !p.isRing && !p.topText && p.emblem !== "monogram" ? 1 : 0, year: p.isRing || /\d{4}/.test(p.baseText) ? p.year : 0, ring: p.ring, ribbon: p.ribbon ? 1 : 0, stars: p.stars }; }
+    // a design from a seed number: same seed, same crest
+    function random(seed) { const h = hash("studio|" + seed), C = combos(), [shape, pattern, emblem] = C[h % C.length], k = (h >>> 11) % 10; return { shape, pattern, emblem, ribbon: shape !== "roundel" && (h >>> 7) % 5 === 0 ? 1 : 0, trim: k < 3 ? GOLD : k < 4 ? SILVER : "" }; }
+    const memo = new Map();
+    function svg(spec, size) { const key = JSON.stringify(spec) + "|" + (size || 60); let v = memo.get(key); if (v) return v; v = draw(spec, size || 60); if (memo.size > 3000) memo.clear(); memo.set(key, v); return v; }
+    function draw(spec, size) { const p = plan(spec), S = p.S, { a, b, c } = p, small = size <= 30, med = !small && size <= 52, id = "c" + hash(p.sig + a + b + (small ? "s" : "l") + size + spec.name).toString(36);
+      let topText = p.topText; if (topText && topText !== p.top && (med || measure(topText, 3.6) > (p.Pm.inset ? p.S.t[2] - 16 : p.S.t[2]))) topText = p.top;      // a name that cannot be read at this size or width gives way to the letters
+      const rib = !small && p.ribbon && !p.isRing, hasTop = !small && !!topText, ins = p.Pm.inset && !p.isRing ? 1 : 0, [ecy0, er0] = p.isRing ? [60, 26] : hasTop ? S.e : S.e0, up = (p.Pm.up ? 7 : 0) + (rib ? 4 : 0), ecy = ecy0 - up, er = (p.Pm.up ? er0 * 0.86 : ins ? er0 * 0.84 : er0) * (small ? 1.08 : rib ? 0.9 : 1), bw = small ? 6.4 : 4.2;
+      let g = `<rect width="100" height="120" fill="${a}"/>`;
+      // ring badge: the words run round a band, the field and charge sit on the disc inside
+      if (p.isRing && !small) { const rc = b, tc = legible(rc, [a, c, INK, WHITE], 3.5), tsz = fit(p.ring, 2 * Math.PI * 40.5 * 0.56, 8.6, 4.6), bt = (p.top ? p.top : "") + (p.year ? (p.top ? " · " : "") + p.year : ""), bsz = fit(bt, 2 * Math.PI * 40.5 * 0.3, 7.4, 4.4);
+        g += `<circle cx="50" cy="60" r="50" fill="${rc}"/><clipPath id="${id}d"><circle cx="50" cy="60" r="33"/></clipPath><g clip-path="url(#${id}d)"><rect width="100" height="120" fill="${a}"/>${field(p.pattern, b, c || p.out, S, 60)}</g><circle cx="50" cy="60" r="33" fill="none" stroke="${tc}" stroke-width="1.5"/><circle cx="50" cy="60" r="${p.out === rc ? 47.6 : 44.6}" fill="none" stroke="${tc}" stroke-width="1"/>`;
+        g += textSvg(letters(p.ring, tsz, arcTop(50, 60, 41.4 - tsz / 2)), tc, tsz, 0.18); if (bt) g += textSvg(letters(bt, bsz, arcBot(50, 60, 41.4 + bsz / 2)), tc, bsz, 0.18);
+        const used = (measure(p.ring, tsz) / 2) / (41.6) + 0.16, lo = bt ? Math.PI - (measure(bt, bsz) / 2) / 41.6 - 0.16 : Math.PI; if (lo - used > 0.24) { const m = (used + lo) / 2; g += [-1, 1].map(s => `<path d="${poly(starPts(r2(50 + s * 41.6 * Math.sin(m)), r2(60 - 41.6 * Math.cos(m)), 3, 1.25, 5))}" fill="${tc}"/>`).join(""); } }
+      else g += field(p.pattern, b, c || p.out, S, ecy);
+      // plate behind the charge when the field is too busy to carry it
+      let ink = p.ink;
+      if (p.plate) { const pr = er * (p.isRing ? 0.8 : 1), ringCol = p.midOn === a ? legible(a, [b, c, WHITE, INK], 1.6) : a;
+        g += `<circle cx="50" cy="${ecy}" r="${r2(pr)}" fill="${p.midOn}"/><circle cx="50" cy="${ecy}" r="${r2(pr - (small ? 1.5 : 0.9))}" fill="none" stroke="${ringCol}" stroke-width="${small ? 3 : 1.8}"/>${small || p.midOn !== a ? "" : `<circle cx="50" cy="${ecy}" r="${r2(pr - 3.6)}" fill="none" stroke="${ringCol}" stroke-width="0.7"/>`}`; }
+      // the charge
+      const es = (p.plate ? 0.7 * (p.isRing ? 0.8 : 1) : p.isRing ? 0.92 : 1.05) * er * 2 / 100;
+      if (p.emblem === "monogram") { const t = p.top.slice(0, 3), sz = fit(t, er * 2 * (p.plate ? 0.56 : 0.62), er * 0.95, 7); g += (p.plate ? "" : `<circle cx="50" cy="${ecy}" r="${r2(er * 0.96)}" fill="none" stroke="${ink}" stroke-width="${small ? 3 : 1.7}"/>`) + textSvg(letters(t, sz, line(50, ecy + sz / 2)), ink, sz, 0.21); }
+      else g += `<path d="${emblem(p.emblem)}" transform="translate(${r2(50 - 50 * es)} ${r2(ecy - 50 * es)}) scale(${r2(es)})" fill="${ink}"/>`;
+      if (!small) {
+        // top line: the name or the letters, on a chief when the field cannot carry them
+        if (hasTop && !(p.emblem === "monogram" && topText === p.top)) { const [y0, y1, w, R] = ins ? [S.t[0] + 6, S.t[1] + 4, S.t[2] - 16, S.t[3]] : S.t, on = p.Pm.top ? p.col(p.Pm.top) : a, tcol = legible(on, [on === a ? b : a, c, WHITE, INK], 3), isName = topText !== p.top, sz = fit(topText, w, isName ? 8 : y1 - y0, 3.6);
+          if (!p.Pm.top) g += `<rect width="100" height="${y1 + 5}" fill="${a}"/><rect y="${y1 + 5}" width="100" height="1.6" fill="${legible(a, [b, c, WHITE, INK], 1.6)}"/>`;
+          g += textSvg(letters(topText, sz, R ? arcTop(50, y1 - (y1 - y0 - sz) / 2 + R - sz * 0.1, R) : line(50, y1 - (y1 - y0 - sz) / 2)), tcol, sz, Math.max(isName ? 0.175 : 0.2, 1.15 / sz)); }
+        // base line: the year (with the letters when the name took the top), plain or on a small tablet
+        if (p.baseText && !p.ribbon && !p.isRing && !med) { const [y, w0] = ins ? [S.b[0] - 8, S.b[1] - 6] : S.b, w = p.Pm.base ? w0 : w0 - 7, on = p.Pm.base ? p.col(p.Pm.base) : a, sz = fit(p.baseText, w, 6.4, 3.6), tw = measure(p.baseText, sz);
+          if (!p.Pm.base) g += `<rect x="${r2(50 - tw / 2 - 3.4)}" y="${r2(y - sz - 2.8)}" width="${r2(tw + 6.8)}" height="${r2(sz + 5.6)}" rx="${r2((sz + 5.6) / 2)}" fill="${a}" stroke="${legible(a, [b, c, WHITE, INK], 1.6)}" stroke-width="1.2"/>`;
+          g += textSvg(letters(p.baseText, sz, line(50, y)), legible(on, [on === a ? b : a, c, WHITE, INK], 3), sz, Math.max(0.185, 1.05 / sz)); } }
+      // frame: outline, a band of the field colour, then the hairline, all kept inside the silhouette
+      const frame = small ? `<path d="${S.d}" fill="none" stroke="${p.out}" stroke-width="${bw * 2}"/>` : `<path d="${S.d}" fill="none" stroke="${p.hair}" stroke-width="${r2((bw + 2.6 + 1.3) * 2)}"/><path d="${S.d}" fill="none" stroke="${p.isRing ? b : a}" stroke-width="${r2((bw + 2.6) * 2)}"/><path d="${S.d}" fill="none" stroke="${p.out}" stroke-width="${bw * 2}"/>`;
+      let body = `<clipPath id="${id}"><path d="${S.d}"/></clipPath><g clip-path="url(#${id})" stroke-linejoin="miter">${g}${p.isRing && !small ? `<path d="${S.d}" fill="none" stroke="${p.out}" stroke-width="${bw * 2}"/>` : frame}</g>`;
+      // ribbon across the foot and stars over the top change how much room the body gets
+      const st = small ? 0 : p.stars; let sc = 1, tx = 0, ty = 0, extra = "";
+      if (rib) sc = 0.86; if (st) sc *= 0.86; tx = 50 * (1 - sc); ty = st ? 120 - 120 * sc - (rib ? 5 : 0.5) : rib ? 1 : 0;
+      if (rib) { const text = p.baseText || (topText === p.top ? shortName(spec.name) || p.top : p.top), R = 150, yb = ty + (S.b[0] - 3) * sc, cy = yb - R, sz = fit(text, 70, 7, 4.4), hh = sz + 6.4, half = 47, rc = lum(b) > lum(a) ? b : (contrast(a, b) >= 1.7 ? b : WHITE), fill = c && lum(c) > 0.4 ? c : rc, tc = legible(fill, [a, INK, WHITE], 4), edge = legible(fill, [a, p.out, INK], 2.2), dark = mix(mix(fill, a, 0.45), "#000000", 0.18);
+        const Ro = R + 3.2, Ri = Ro - hh, pm = Math.asin(half / Ro), P = (r, s) => [r2(50 + s * r * Math.sin(pm)), r2(cy + r * Math.cos(pm))], o1 = P(Ro, -1), o2 = P(Ro, 1), i1 = P(Ri, -1), i2 = P(Ri, 1);
+        const tail = s => { const o = P(Ro, s), i = P(Ri, s), dx = s * 7.5, up = -4.6; return `<path d="M${i[0] - s * 7} ${i[1] + up}L${i[0] + dx} ${r2(i[1] + up - 1.4)}L${r2(i[0] + dx - s * 3.6)} ${r2((i[1] + o[1]) / 2 + up - 0.7)}L${o[0] + dx} ${r2(o[1] + up - 1.4)}L${o[0] - s * 7} ${o[1] + up}Z" fill="${dark}" stroke="${edge}" stroke-width="1" stroke-linejoin="round"/><path d="M${o[0]} ${o[1]}L${o[0] - s * 7} ${o[1] + up}V${r2(o[1] - 0.6)}Z" fill="${mix(mix(fill, a, 0.5), "#000000", 0.5)}"/>`; };
+        extra += tail(-1) + tail(1) + `<path d="M${o1[0]} ${o1[1]}A${Ro} ${Ro} 0 0 0 ${o2[0]} ${o2[1]}L${i2[0]} ${i2[1]}A${Ri} ${Ri} 0 0 1 ${i1[0]} ${i1[1]}Z" fill="${fill}" stroke="${edge}" stroke-width="1.1" stroke-linejoin="round"/>` + textSvg(letters(text, sz, arcBot(50, cy, Ro - 3.2 - (hh - 6.4 - sz) / 2)), tc, sz, 0.185); }
+      if (st) { const sy = 8.4, gap = st > 4 ? 13 : 14.5, col = c && lum(c) > 0.25 ? c : GOLD; extra += Array.from({ length: st }, (_, k) => { const dx = (k - (st - 1) / 2) * gap; return `<path d="${poly(starPts(r2(50 + dx), r2(sy + dx * dx * 0.012), 5.6, 2.3, 5))}" fill="${col}"/>`; }).join(""); }
+      const w = size, hgt = Math.round(size * 1.2);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="${w}" height="${hgt}" role="img" aria-label="${clean(spec.name, 40)} crest" data-t="${p.top}" data-crest="${p.sig}"><g${sc !== 1 || ty ? ` transform="translate(${r2(tx)} ${r2(ty)}) scale(${r2(sc)})"` : ""}>${body}</g>${extra}</svg>`; }
+    // PNG / WebP through a canvas: the crest is one self-contained SVG, so what is exported is what is shown
+    function raster(spec, px, type) { return new Promise((res, rej) => { try { const s = draw(spec, px), img = new Image(), url = URL.createObjectURL(new Blob([s], { type: "image/svg+xml" }));
+      img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = cv.height = px; const w = px / 1.2; cv.getContext("2d").drawImage(img, (px - w) / 2, 0, w, px); URL.revokeObjectURL(url); res(cv.toDataURL(type || "image/png")); } catch (e) { rej(e); } };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("crest image failed")); }; img.src = url; } catch (e) { rej(e); } }); }
+    // build the charge paths and the design list while the page is idle, so the first screen full of crests costs nothing extra
+    try { (typeof requestIdleCallback === "function" ? requestIdleCallback : f => setTimeout(f, 0))(() => { try { combos(); EMBLEMS.forEach(emblem); svg({ name: "warm", a: "#123456", b: "#ffffff", idx: 0, year: 1900 }, 74); svg({ name: "warm", a: "#123456", b: "#ffffff", idx: 1, year: 1900 }, 20); } catch (e) {} }); } catch (e) {}
+    return { explicit, random, GOLD, _text: (t, size, cx, y, col) => textSvg(letters(t, size, line(cx, y)), col, size), svg, plan, raster, harmonies, contrast, lum, initials, shortName, clean, SHAPES, PATTERNS, EMBLEMS, emblem, design, hash, measure };
+  })();
+  if (typeof window !== "undefined") window.Badge2 = Badge2;
   // ================= kits: one shirt drawing for every club, editable by its manager =================
   const Kit = (() => {
     const MODELS = ["crew", "v", "wrap"], PATS = ["plain", "stripes", "pinstripes", "hoops", "halves", "sash", "quarters", "gradient", "chevron", "bars"], SH = ["none", "panel", "piping"], SIDE = ["none", "c2", "c3"], REF = ["c1", "c2", "c3"], KINDS = ["home", "away", "third", "gk"];
@@ -7037,11 +7344,12 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         else if (a === "clip") { if (typeof e.mid !== "string" || !int(e.min, 0, 130)) continue; const L = out.clips[u] = out.clips[u] || []; if (L.length < 12) L.push({ id: e.id, mid: e.mid, min: e.min, note: typeof e.note === "string" ? e.note.slice(0, 80) : "", at: t }); }
         else if (a === "unclip") { if (out.clips[u]) out.clips[u] = out.clips[u].filter(x => x.id !== e.ref); }
         else if (a === "club") { if (c < 0) continue; const nm = typeof e.name === "string" ? e.name.replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24) : "";
-          out.custom[c] = { name: nm.length >= 3 ? nm : "", a: HEX.test(e.a) ? e.a.toLowerCase() : "", b: HEX.test(e.b) ? e.b.toLowerCase() : "", shape: Badge.SHAPES.includes(e.shape) ? e.shape : "", emblem: Badge.EMBLEMS.includes(e.emblem) ? e.emblem : "", at: t, kits: (out.custom[c] || {}).kits, crest: (out.custom[c] || {}).crest }; }
+          out.custom[c] = { name: nm.length >= 3 ? nm : "", a: HEX.test(e.a) ? e.a.toLowerCase() : "", b: HEX.test(e.b) ? e.b.toLowerCase() : "", shape: Badge2.SHAPES.includes(e.shape) ? e.shape : "", emblem: Badge2.EMBLEMS.includes(e.emblem) ? e.emblem : "", at: t, kits: (out.custom[c] || {}).kits, crest: (out.custom[c] || {}).crest }; }
         else if (a === "kit") { if (c < 0 || !Kit.KINDS.includes(e.kind)) continue; const k = Kit.clean(e.kit); if (!k) continue; const x = out.custom[c] = out.custom[c] || { name: "", a: "", b: "", shape: "", emblem: "", at: t }; x.kits = Object.assign({}, x.kits, { [e.kind]: k }); if (e.kind === "home") { x.a = k.c1; x.b = k.c2; } }
         else if (a === "crest") { if (c < 0) continue; const x = out.custom[c] = out.custom[c] || { name: "", a: "", b: "", shape: "", emblem: "", at: t };
-          x.crest = { pattern: Badge.PATTERNS.includes(e.pattern) ? e.pattern : "", c: HEX.test(e.c) ? e.c.toLowerCase() : "", top: typeof e.top === "string" ? e.top.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 4).toUpperCase() : "", year: Number.isInteger(e.year) && e.year >= 1850 && e.year <= 2026 ? e.year : 0, ca: HEX.test(e.ca) ? e.ca.toLowerCase() : "", cb: HEX.test(e.cb) ? e.cb.toLowerCase() : "" };
-          if (Badge.SHAPES.includes(e.shape)) x.shape = e.shape; if (Badge.EMBLEMS.includes(e.emblem)) x.emblem = e.emblem; }
+          x.crest = { v: e.v === 2 ? 2 : 0, ring: e.v === 2 && typeof e.ring === "string" ? Badge2.clean(e.ring, 22) : "", stars: e.v === 2 && Number.isInteger(e.stars) && e.stars >= 0 && e.stars <= 5 ? e.stars : 0, ribbon: e.v === 2 && e.ribbon === 1 ? 1 : 0, nolet: e.v === 2 && e.nolet === 1 ? 1 : 0,
+            pattern: Badge2.PATTERNS.includes(e.pattern) ? e.pattern : "", c: HEX.test(e.c) ? e.c.toLowerCase() : "", top: typeof e.top === "string" ? e.top.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 4).toUpperCase() : "", year: Number.isInteger(e.year) && e.year >= 1850 && e.year <= 2026 ? e.year : 0, ca: HEX.test(e.ca) ? e.ca.toLowerCase() : "", cb: HEX.test(e.cb) ? e.cb.toLowerCase() : "" };
+          if (Badge2.SHAPES.includes(e.shape)) x.shape = e.shape; if (Badge2.EMBLEMS.includes(e.emblem)) x.emblem = e.emblem; }
       }
       return (so.cache = out); }
     // ---- competition structure, from the pure state plus the recorded results (optionally only those recorded by time `upto`) ----
@@ -7341,7 +7649,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       if (setupSel === "club" && c >= 0) { const C = W().clubs[c], cu = Rd().custom[c] || {}, opt = (v, on) => `<option value="${v}" ${on ? "selected" : ""}>${v ? v.replace(/^./, m => m.toUpperCase()) : "Keep the current one"}</option>`;
         panel = `<section class="glassD p flclub"><h3>Customise your club</h3><div class="flclprev">${cr(c, 96)}</div><div class="flform"><label>Club name<input type="text" id="flclname" maxlength="24" value="${esc(C.name)}"></label>
           <label>Main colour<input type="color" id="flcla" value="${esc(HEX.test(C.kit.a) ? C.kit.a : "#1f5fbf")}"></label><label>Second colour<input type="color" id="flclb" value="${esc(HEX.test(C.kit.b) ? C.kit.b : "#ffffff")}"></label>
-          <label>Crest shape<select id="flclshape">${[""].concat(Badge.SHAPES).map(v => opt(v, v === (cu.shape || ""))).join("")}</select></label><label>Crest emblem<select id="flclemb">${[""].concat(Badge.EMBLEMS).map(v => opt(v, v === (cu.emblem || ""))).join("")}</select></label></div>
+          <label>Crest shape<select id="flclshape">${[""].concat(Badge2.SHAPES).map(v => opt(v, v === (cu.shape || ""))).join("")}</select></label><label>Crest emblem<select id="flclemb">${[""].concat(Badge2.EMBLEMS).map(v => opt(v, v === (cu.emblem || ""))).join("")}</select></label></div>
           <p class="sub">The crest is drawn by the game's badge generator from the name, the colours and the shape you choose. Everyone in the league sees the change.</p><div class="flacts"><button class="go" data-o="flclsave">Save club</button><button data-o="flclkeep">Keep it as it is</button></div></section>`; }
       const acts = { guide: ["flguide", "Open the guide"], club: ["flstep", "Customise"], skill: ["skills", "Choose a skill"], squad: ["flstep", "Open the squad"], sheet: ["sheet", "Open the team sheet"], opp: ["flfind", "Find an opponent"], comp: ["flcomps", "See competitions"] };
       X.ofront("fllobby", subnav() + `<div class="flcols flsetup"><section class="glassD p"><h3>Setup assistant <small>${nd} of 7 done</small></h3><span class="flbar big"><i style="transform:scaleX(${nd / 7})"></i></span>
@@ -7433,7 +7741,8 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (x.a || x.b) C.kit = Object.assign({}, C.kit, x.a ? { a: x.a } : {}, x.b ? { b: x.b } : {}); }
       return Gw; }
     const crestSpec = c => { if (!X) return null; const so = X.S().soc; if (!so) return null; const x = reduce(X.S()).custom[c]; if (!x) return null; const o = {}; if (x.shape) o.shape = x.shape; if (x.emblem) o.emblem = x.emblem;
-      const k = x.crest; if (k) { if (k.pattern) o.pattern = k.pattern; if (k.c) o.c = k.c; if (k.top) o.top = k.top; if (k.year) o.year = k.year; if (k.ca) o.a = k.ca; if (k.cb) o.b = k.cb; } return Object.keys(o).length ? o : null; };
+      const k = x.crest; if (k) { if (k.pattern) o.pattern = k.pattern; if (k.c) o.c = k.c; if (k.top) o.top = k.top; if (k.year) o.year = k.year; if (k.ca) o.a = k.ca; if (k.cb) o.b = k.cb;
+        if (k.v === 2) { o.v = 2; o.c = k.c; o.year = k.year; o.ring = k.ring; o.stars = k.stars; o.ribbon = k.ribbon; o.nolet = k.nolet; } } return Object.keys(o).length ? o : null; };
     const kitsOf = c => { if (!X) return null; const so = X.S().soc; if (!so) return null; const x = reduce(X.S()).custom[c]; return x && x.kits ? x.kits : null; };
     function css() { if (document.getElementById("flcss")) return; const s = document.createElement("style"); s.id = "flcss"; s.textContent = `
       .front.fm .flsub { flex-wrap: wrap; } .front.fm .fldot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #6b7785; vertical-align: baseline; flex: none; }
@@ -8689,7 +8998,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         const opt = v => `<option value="${v}">${v.replace(/^./, m => m.toUpperCase())}</option>`;
         return `<section class="glassD p lbpick lbcreate"><h3>Create your club</h3><p class="sub">Name it, choose its colours and crest. Every club starts level: the same money, the same ground and a squad of the same strength.${LEVEL() ? " You join " + divN()[divOf(curSeason(), slot)] + "; all five groups have equal standing and the same prize money." : ""}</p>
           <div class="flform lbcform"><label>Club name<input type="text" id="lbcname" maxlength="24" placeholder="e.g. Atlético Ribeira" autocomplete="off"></label><label>Main colour<input type="color" id="lbca" value="#1f5fbf"></label><label>Second colour<input type="color" id="lbcb" value="#ffffff"></label>
-          <label>Crest shape<select id="lbcshape">${Badge.SHAPES.map(opt).join("")}</select></label><label>Crest emblem<select id="lbcemb">${Badge.EMBLEMS.map(opt).join("")}</select></label></div>
+          <label>Crest shape<select id="lbcshape">${Badge2.SHAPES.map(opt).join("")}</select></label><label>Crest emblem<select id="lbcemb">${Badge2.EMBLEMS.map(opt).join("")}</select></label></div>
           <div class="menu"><button class="go" data-o="mkclub">Create club</button></div></section>`; })();
       const inviteHTML = !S.pub && isOwner && !RO && Gw ? `<section class="glassD p lbinvite"><h3>Invite a friend</h3><p class="sub">${!S.started ? "Friends join with the league code or the link below, then pick a club." : freeClubs.length ? "The league has started, but friends can still join: they take over one of the " + freeClubs.length + " computer-run club" + (freeClubs.length === 1 ? "" : "s") + " as it stands." : "Every club has a manager now, so the league is full."}</p><p class="lbinv"><span>Code <b>${esc(code)}</b></span><span class="lblink">${esc(link)}</span></p><div class="menu">${navigator.share ? `<button class="go" data-o="share">Send the invite</button>` : ""}<button class="${navigator.share ? "" : "go"}" data-o="copy">Copy invite link</button></div></section>` : "";
       ofront("lobby", `<div class="lobby"><section class="glassD p lbhead"><div class="lbcode"><span class="eyebrow">${S.pub ? "Game world" : BIG() ? "Big league" : "League"}${S.pub ? "" : " code"}</span><b>${esc(S.pub ? wname(code) : code)}</b></div><div class="lbshare">${navigator.share && !S.pub ? `<button class="go" data-o="share">Invite friends</button>` : ""}${S.started ? `<button data-o="cal">Add matches to calendar</button>` : ""}<button data-o="export">Download world</button>${S.pub ? "" : `<button data-o="copy">Copy invite link</button>`}</div>
@@ -8705,7 +9014,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         ${upcoming.length ? `<section class="glassD p"><h3>Fixtures</h3><div class="olist">${upcoming.map(row).join("")}</div></section>` : ""}
         ${recent.length ? `<section class="glassD p"><h3>Results</h3><div class="olist">${recent.map(row).join("")}</div></section>` : ""}</div><div class="lbside">
         ${S.seasons.length > 1 ? `<section class="glassD p"><h3>Honours</h3><div class="olist">${S.seasons.filter(x => seasonDone(x.n)).map(x => { const w = standings(x.n, null, 0)[0]; const cw = cupWinner(x.n); return `<div class="orow"><span>Season ${x.n + 1}</span><b>${esc(w.name)}</b><i>${w.pts} pts</i></div>${cw >= 0 ? `<div class="orow"><span>Season ${x.n + 1} cup</span><b>${esc(Gw.clubs[cw].name)}</b><i></i></div>` : ""}`; }).join("")}</div></section>` : ""}
-        ${S.started ? FMMg.totwPanel() : ""}${S.started ? `<section class="glassD p"><h3>Table · season ${curSeason() + 1}</h3><div class="olist lbtable">${table().map((t, k) => `<div class="orow${t.i === mine ? " me" : ""}"><span>${k + 1}. ${esc(t.name)}</span><b>${t.pts} pts</b><i>${t.p} played · ${t.gf}–${t.ga}</i></div>`).join("")}</div></section>` : ""}
+        ${S.started ? FMMg.totwPanel() : ""}${S.started ? `<section class="glassD p"><h3>Table · season ${curSeason() + 1}</h3><div class="olist lbtable">${table().map((t, k) => `<div class="orow${t.i === mine ? " me" : ""}"><span class="lbcr">${k + 1}. ${crest(t.i, 20)}${esc(t.name)}</span><b>${t.pts} pts</b><i>${t.p} played · ${t.gf}–${t.ga}</i></div>`).join("")}</div></section>` : ""}
         <section class="glassD p lbchat"><h3>Chat</h3><div class="olist">${S.chat.slice(-8).map(c => `<div class="orow" style="grid-template-columns:1fr"><span><b>${esc(c.name)}</b> ${esc(c.text)}<small>${when(c.at)}</small></span></div>`).join("") || '<p class="mini">Say something to the league.</p>'}</div>
         <div style="display:flex;gap:8px"><input type="text" id="ochat" maxlength="200" placeholder="Message the league" value="${esc(chatDraft)}" style="flex:1;min-width:0" aria-label="Message the league"><button data-o="chat" style="border-radius:14px;padding:0 16px;min-height:48px">Send</button></div></section></div></div>
         ${err ? `<p class="lede" role="alert" style="color:#ff9c8a">${esc(err)}</p>` : ""}<div class="nav"><button data-o="leave">${RO ? "Close saved world" : "Leave"}</button><span></span></div></div>`, true);
@@ -8888,7 +9197,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       for (const M of Object.values(S.matches)) { if ((n != null && M.season !== n) || M.round < 0 || !M.result || !M.result.st) continue;
         for (const [pid, team, g, a, r] of M.result.st) { const x = agg[pid] || (agg[pid] = { pid, club: -1, apps: 0, g: 0, a: 0, rs: 0 }); x.apps++; x.g += g; x.a += a; x.rs += r / 10; x.club = team ? M.a : M.h; } }
       for (const x of Object.values(agg)) x.avg = x.rs / x.apps; return agg; }
-    const crest = (c, s) => { const C = world().clubs[c], k = C.kit, h = 0; return Badge.svg(Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0, idx: c }, FMSoc.crestSpec(c)), s).replace("<svg ", '<svg class="crest" '); };
+    const crest = (c, s) => { const C = world().clubs[c], k = C.kit, sp = Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0, idx: c }, FMSoc.crestSpec(c)); let v; try { v = Badge2.svg(sp, s); } catch (x) { v = Badge.svg(sp, s); } return v.replace("<svg ", '<svg class="crest" '); };
     const face = (pid, c, s) => { if (FMMod.faceCount()) { let p = null; try { p = econ(now()).players[pid]; } catch (x) {} const u = p && FMMod.faceOf(p.name); if (u) return `<img class="rface" src="${u}" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px;object-fit:cover;border-radius:${Math.round(s / 6)}px">`; }
       const k = world().clubs[c >= 0 ? c : 0].kit, sk = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"][pid % 6], hair = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"][(pid >> 2) % 6];
       return `<svg viewBox="0 0 60 60" width="${s}" height="${s}" aria-hidden="true"><defs><linearGradient id="fg${pid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ea"/><stop offset="1" stop-color="#9eacb6"/></linearGradient></defs><rect width="60" height="60" fill="url(#fg${pid})"/><path d="M6 60 Q9 41 30 39 Q51 41 54 60Z" fill="${k.a}"/><path d="M23 40 L30 48 L37 40" fill="${k.b}"/><rect x="25" y="31" width="10" height="11" fill="${sk}"/><ellipse cx="30" cy="24" rx="11" ry="13" fill="${sk}"/><path d="M18.5 22 Q19 9 30 9 Q42 9 41.5 22 Q38 14 30 15 Q22 14 18.5 22Z" fill="${hair}"/></svg>`; };
@@ -9304,10 +9613,19 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     // ---------- kits and crest editor ----------
     let kitSel = "home", kitTab = "model", kdraft = null, kdirty = {};
     function kitLoad() { const club = myClub(), C = world().clubs[club], saved = FMSoc.kitsOf(club) || {}, def = Kit.defaults(club, C.kit.a, C.kit.b, C.kit.pattern), cs = FMSoc.crestSpec(club) || {};
-      kdraft = { kits: {}, crest: { shape: cs.shape || "", pattern: cs.pattern || "", emblem: cs.emblem || "", ca: cs.a || C.kit.a, cb: cs.b || C.kit.b, touch: !!cs.a, c: cs.c || "", top: cs.top || "", year: cs.year || 1890 + ((S.seed || 0) + club * 17) % 70 } };
-      for (const k of Kit.KINDS) kdraft.kits[k] = Object.assign({}, saved[k] || def[k]); kdirty = {}; }
+      const ex = Badge2.explicit(Object.assign({ name: C.name, a: C.kit.a, b: C.kit.b, year: 1890 + ((S.seed || 0) + club * 17) % 70, seed: S.seed || 0, idx: club }, cs));
+      kdraft = { kits: {}, crest: { shape: ex.shape, pattern: ex.pattern, emblem: ex.emblem, ca: cs.a || C.kit.a, cb: cs.b || C.kit.b, touch: !!cs.a, c: ex.c, top: ex.top, nolet: ex.nolet, year: ex.year, ring: ex.ring, ribbon: ex.ribbon, stars: ex.stars } };
+      for (const k of Kit.KINDS) kdraft.kits[k] = Object.assign({}, saved[k] || def[k]); kdirty = {}; chist = []; credo = []; cbase = JSON.stringify(kdraft.crest); }
+    // crest studio state: undo and redo stacks of whole drafts, the seed of the last randomise, and the before/after view
+    let chist = [], credo = [], cbase = "", cseed = 0, ccmp = false, chT = 0;
+    const cmark = () => { if (JSON.stringify(kdraft.crest) !== cbase) kdirty.crest = 1; else delete kdirty.crest; };
+    const cpush = burst => { const now0 = Date.now(), snap = JSON.stringify(kdraft.crest); if (burst && now0 - chT < 900 && chist.length) { chT = now0; return; } chT = burst ? now0 : 0; if (chist[chist.length - 1] !== snap) chist.push(snap); if (chist.length > 80) chist.shift(); credo = []; };
+    const cstep = (from, to) => { if (!from.length) return; to.push(JSON.stringify(kdraft.crest)); kdraft.crest = JSON.parse(from.pop()); chT = 0; cmark(); const y = frontEl.scrollTop; kits(); frontEl.scrollTop = y; };
+    const crestSpecOf = o => { const club = myClub(), C = world().clubs[club], d = Object.assign({}, kdraft.crest, o || {}); if (!d.touch) { d.ca = kdraft.kits.home.c1; d.cb = kdraft.kits.home.c2; }
+      return { name: C.name, a: d.ca, b: d.cb, seed: S.seed || 0, idx: club, v: 2, shape: d.shape, pattern: d.pattern, emblem: d.emblem, c: d.c || "", top: d.top || undefined, nolet: d.nolet ? 1 : 0, year: d.year || 0, ring: d.ring || "", ribbon: d.ribbon ? 1 : 0, stars: d.stars | 0 }; };
+    addEventListener("keydown", e => { if (screen !== "kits" || kitSel !== "crest" || !kdraft || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return; e.preventDefault(); e.shiftKey ? cstep(credo, chist) : cstep(chist, credo); });
     const KNAME = { home: "Home", away: "Away", third: "Third", gk: "Goalkeeper", crest: "Crest" };
-    const crestDraft = (o, size) => { const club = myClub(), C = world().clubs[club], d = Object.assign({}, kdraft.crest, o || {}); if (!d.touch) { d.ca = kdraft.kits.home.c1; d.cb = kdraft.kits.home.c2; } return Badge.svg({ name: C.name, a: d.ca, b: d.cb, c: d.c || undefined, top: d.top || undefined, year: d.year, seed: S.seed || 0, idx: club, shape: d.shape || undefined, pattern: d.pattern || undefined, emblem: d.emblem || undefined }, size); };
+    const crestDraft = (o, size) => { const sp = crestSpecOf(o); try { return Badge2.svg(sp, size); } catch (x) { return Badge.svg(sp, size); } };
     function kits() { screen = "kits"; clearInterval(timer); const club = myClub(); if (club < 0) return lobby(); if (!kdraft) kitLoad(); const Gw = world(), isC = kitSel === "crest", K = isC ? null : kdraft.kits[kitSel];
       const tile = (on, attrs, inner, label) => `<button class="ktile ${on ? "on" : ""}" ${attrs}>${inner}<span>${label}</span></button>`, seg = (f, opts, cur, lab) => `<div class="kseg">${opts.map(v => `<button class="${v === cur ? "on" : ""}" data-o="kset" data-kf="${f}" data-v="${v}">${lab ? lab(v) : v}</button>`).join("")}</div>`;
       const refL = v => ({ c1: "Main", c2: "Second", c3: "Third" })[v] || v, row = (l, ctl) => `<div class="krow"><span>${l}</span>${ctl}</div>`, col = (f, v) => `<label class="kcol"><input type="color" value="${v}" oninput="window.__kitCol && __kitCol('${f}', this.value)"><b style="background:${v}"></b><code>${v}</code></label>`;
@@ -9319,20 +9637,45 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (kitTab === "colours") ctl = row("Main colour", col("c1", K.c1)) + row("Second colour", col("c2", K.c2)) + row("Third colour", col("c3", K.c3)) + `<p class="ksub">Your home shirt's main and second colours are also your club colours in matches and on the crest's default.</p>`;
         if (kitTab === "trim") ctl = row("Collar", seg("collar", Kit.REF, K.collar, refL)) + row("Cuffs", seg("cuffs", Kit.REF, K.cuffs, refL)) + row("Shoulders", seg("shoulder", Kit.SH, K.shoulder, v => ({ none: "None", panel: "Panel", piping: "Piping" })[v])) + row("Side panels", seg("side", Kit.SIDE, K.side, v => v === "none" ? "None" : refL(v)));
         if (kitTab === "number") ctl = row("Number colour", seg("num", Kit.REF, K.num, refL)) + `<div class="kdiscs">${[1, 7, 10, 23].map(n => Kit.disc(K, 64, n)).join("")}</div><p class="ksub">This is how your players look on the pitch in the 2D view.</p>`;
-      } else { const d = kdraft.crest;
-        if (kitTab === "shape") ctl = `<div class="kgrid">${Badge.SHAPES.map(v => tile(d.shape === v, `data-o="cset" data-kf="shape" data-v="${v}"`, crestDraft({ shape: v }, 64), v[0].toUpperCase() + v.slice(1))).join("")}</div>`;
-        if (kitTab === "pattern") ctl = `<div class="kgrid">${Badge.PATTERNS.map(v => tile(d.pattern === v, `data-o="cset" data-kf="pattern" data-v="${v}"`, crestDraft({ pattern: v }, 64), v[0].toUpperCase() + v.slice(1))).join("")}</div>`;
-        if (kitTab === "emblem") ctl = `<div class="kgrid">${Badge.EMBLEMS.map(v => tile(d.emblem === v, `data-o="cset" data-kf="emblem" data-v="${v}"`, crestDraft({ emblem: v }, 64), v[0].toUpperCase() + v.slice(1))).join("")}</div>`;
-        if (kitTab === "colours") ctl = row("Main colour", col("ca", d.ca)) + row("Second colour", col("cb", d.cb)) + row("Outline", d.c ? col("c", d.c) : `<button class="kbtn" data-o="cset" data-kf="c" data-v="#d4a537">Add a gold outline</button>`) + (d.c ? row("", `<button class="kbtn" data-o="cset" data-kf="c" data-v="">Remove the outline</button>`) : "");
-        if (kitTab === "text") ctl = row("Letters on top", `<input class="ktext" maxlength="4" value="${esc(d.top)}" placeholder="${esc(Badge.initials(Gw.clubs[club].name))}" oninput="window.__kitCol && __kitCol('top', this.value)">`) + row("Founded", `<input class="ktext" type="number" min="1850" max="2026" value="${d.year}" oninput="window.__kitCol && __kitCol('year', this.value)">`); }
+      } else { const d = kdraft.crest, sp = crestSpecOf(), pl = Badge2.plan(sp), cap = v => v[0].toUpperCase() + v.slice(1), on = v => v ? " on" : "";
+        const text = (f, val, ph, max, wide) => `<input class="ktext${wide ? " wide" : ""}" data-f="${f}" maxlength="${max}" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false" oninput="window.__kitCol && __kitCol('${f}', this.value)">`;
+        const pick = (f, opts, cur) => `<div class="kseg">${opts.map(([v, l]) => `<button class="${v === cur ? "on" : ""}" data-o="cset" data-kf="${f}" data-n="1" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join("")}</div>`;
+        if (kitTab === "shape") ctl = `<div class="kgrid">${Badge2.SHAPES.map(v => tile(d.shape === v, `data-o="cset" data-kf="shape" data-v="${v}"`, crestDraft({ shape: v, stars: 0, ribbon: 0 }, 64), cap(v))).join("")}</div>`;
+        if (kitTab === "pattern") ctl = `<div class="kgrid">${Badge2.PATTERNS.map(v => tile(d.pattern === v, `data-o="cset" data-kf="pattern" data-v="${v}"`, crestDraft({ pattern: v, stars: 0, ribbon: 0 }, 64), cap(v))).join("")}</div>`;
+        if (kitTab === "emblem") ctl = `<div class="kgrid emb">${Badge2.EMBLEMS.map(v => tile(d.emblem === v, `data-o="cset" data-kf="emblem" data-v="${v}" title="${cap(v)}"`, v === "monogram" ? `<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="6"/><path d="M34 68L44 32L54 68M37.6 56H50.4M60 68V32H68Q76 32 76 41Q76 50 68 50H60" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg>` : `<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><path d="${Badge2.emblem(v)}" fill="currentColor"/></svg>`, cap(v))).join("")}</div>`;
+        if (kitTab === "colours") { const H = Badge2.harmonies(sp.a), cr = pl.contrast;
+          ctl = row("Main", col("ca", sp.a)) + row("Second", col("cb", sp.b)) + row("Trim", d.c ? col("c", d.c) + `<button class="kbtn" data-o="cset" data-kf="c" data-v="">Remove</button>` : `<button class="kbtn" data-o="cset" data-kf="c" data-v="${Badge2.GOLD}">Add a trim colour</button>`)
+            + `<h4 class="csth">Goes with your main colour</h4><div class="charm">${H.map((h, k) => `<button data-o="charm" data-k="${k}" class="${h.b === sp.b && h.c === d.c ? "on" : ""}" aria-label="${h.name}: second ${h.b}, trim ${h.c}"><i style="background:${sp.a}"></i><i style="background:${h.b}"></i><i style="background:${h.c}"></i><span>${h.name}</span></button>`).join("")}</div>`
+            + `<p class="cstcr ${cr >= 4.5 ? "g" : cr >= 3 ? "o" : "b"}"><b class="tnum">${cr.toFixed(1)}:1</b><span>Emblem against what is behind it. ${pl.ink !== sp.b && pl.ink !== sp.a ? "Your two colours are too close there, so the emblem is drawn in a readable tone instead." : cr >= 4.5 ? "Reads clearly at every size." : "Readable. Aim for 4.5 if you want it crisp in small lists."}</span></p>`
+            + (d.touch ? `<button class="kbtn" data-o="ckit">Follow the home kit colours again</button>` : `<p class="ksub">The crest follows your home kit until you change a colour here.</p>`); }
+        if (kitTab === "text") ctl = row("Letters", text("top", d.top, Badge2.initials(Gw.clubs[club].name), 4) + pick("nolet", [[0, "Show"], [1, "Hide"]], d.nolet ? 1 : 0))
+          + row("Founded", `<input class="ktext" data-f="year" type="number" inputmode="numeric" min="1850" max="2026" value="${d.year || ""}" placeholder="None" oninput="window.__kitCol && __kitCol('year', this.value)">`)
+          + row("Name line", text("ring", d.ring, Badge2.shortName(Gw.clubs[club].name) || "CLUB NAME", 22, 1))
+          + `<p class="ksub">${pl.isRing ? "Runs round the ring, with the letters and year underneath." : pl.S.ring ? "Type a name to turn the roundel into a ring badge." : "Sits across the top in place of the letters."}</p>`
+          + row("Ribbon", pl.S.ring && pl.isRing ? `<span class="ksub">Not on a ring badge</span>` : pick("ribbon", [[0, "Off"], [1, "On"]], d.ribbon ? 1 : 0))
+          + row("Stars", pick("stars", [0, 1, 2, 3, 4, 5].map(n => [n, String(n)]), d.stars | 0));
+        const nd0 = Object.keys(kdirty).length, big = crestDraft({}, 300), before = crest(club, 300).replace(' class="crest"', ""), ic = p => `<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        return ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><button class="cl" data-o="finances">Finances</button><b class="cl on">Kits & crest</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span>
+          <button class="cl" data-o="kreset" ${nd0 ? "" : "disabled"}>Discard changes</button><button class="cl kgo" data-o="ksave" ${nd0 ? "" : "disabled"}>Save changes${nd0 ? " (" + nd0 + ")" : ""}</button></div>
+        <div class="kroom cst"><nav class="glassD klist" aria-label="Kits">${Kit.KINDS.concat(["crest"]).map(k => `<button class="${kitSel === k ? "on" : ""}" data-o="ksel" data-k="${k}">${k === "crest" ? crestDraft({}, 30) : Kit.svg(kdraft.kits[k], 34, "l" + k)}<b>${KNAME[k]}</b><small>${kdirty[k] ? "Not saved" : "Saved"}</small></button>`).join("")}</nav>
+          <section class="glassD kctl"><div class="ktabs" role="tablist">${tabs.map(x => `<button class="${kitTab === x ? "on" : ""}" data-o="ktab" data-k="${x}" role="tab" aria-selected="${kitTab === x}">${cap(x)}</button>`).join("")}</div><div class="kbody">${ctl}</div></section>
+          <section class="glassD kprev cstprev" aria-label="Crest preview">
+            <div class="csttools" role="toolbar" aria-label="Crest tools"><button data-o="cundo" ${chist.length ? "" : "disabled"} aria-label="Undo" title="Undo (Ctrl Z)">${ic("M8 5L3 9.5L8 14M3.5 9.5H12Q17 9.5 17 14.5")}</button><button data-o="credo" ${credo.length ? "" : "disabled"} aria-label="Redo" title="Redo (Ctrl Shift Z)">${ic("M12 5L17 9.5L12 14M16.5 9.5H8Q3 9.5 3 14.5")}</button><i></i>
+              <button data-o="crand" title="A new design from the next seed">${ic("M3 6H6Q9 6 10.5 10Q12 14 15 14H17M14.5 11.5L17 14L14.5 16.5M3 14H6Q7.6 14 8.6 12.8M17 6H15Q13.4 6 12.4 7.2M14.5 3.5L17 6L14.5 8.5")}<span>Randomise</span></button>${cseed ? `<code class="cstseed tnum" title="Same seed, same design">#${cseed}</code>` : ""}<i></i>
+              <button data-o="ccmp" class="${ccmp ? "on" : ""}" aria-pressed="${ccmp}">${ic("M10 2.5V17.5M3 5.5H7.5V14.5H3ZM12.5 5.5H17V14.5H12.5")}<span>Compare</span></button></div>
+            <div class="kbig cststage${ccmp ? " cmp" : ""}" style="--sp:50%">${ccmp ? `<div class="cstlay b">${before}</div><div class="cstlay a">${big}</div><i class="cstdiv" aria-hidden="true"></i><span class="cstl l">Saved</span><span class="cstl r">Draft</span><input type="range" min="0" max="100" value="50" aria-label="Slide to compare the saved crest with your draft" oninput="this.parentNode.style.setProperty('--sp', this.value + '%')">` : big}</div>
+            <div class="cstsizes"><span class="dk">${[16, 22, 34, 56].map(z => crestDraft({}, z)).join("")}</span><span class="lt">${[16, 22, 34, 56].map(z => crestDraft({}, z)).join("")}</span></div>
+            <div class="cstexp"><span>Export, transparent</span><button data-o="cexp" data-f="png" data-n="256">PNG 256</button><button data-o="cexp" data-f="png" data-n="1024">PNG 1024</button><button data-o="cexp" data-f="webp" data-n="1024">WebP 1024</button><button data-o="cexp" data-f="svg" data-n="1024">SVG</button></div>
+          </section></div>`); }
       const nd = Object.keys(kdirty).length;
       ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><button class="cl" data-o="finances">Finances</button><b class="cl on">Kits & crest</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span>
-          <button class="cl" data-o="kreset" ${nd ? "" : "disabled"}>Undo changes</button><button class="cl kgo" data-o="ksave" ${nd ? "" : "disabled"}>Save changes${nd ? " (" + nd + ")" : ""}</button></div>
+          <button class="cl" data-o="kreset" ${nd ? "" : "disabled"}>Discard changes</button><button class="cl kgo" data-o="ksave" ${nd ? "" : "disabled"}>Save changes${nd ? " (" + nd + ")" : ""}</button></div>
         <div class="kroom"><nav class="glassD klist" aria-label="Kits">${Kit.KINDS.concat(["crest"]).map(k => `<button class="${kitSel === k ? "on" : ""}" data-o="ksel" data-k="${k}">${k === "crest" ? crestDraft({}, 30) : Kit.svg(kdraft.kits[k], 34, "l" + k)}<b>${KNAME[k]}</b><small>${kdirty[k] ? "Not saved" : "Saved"}</small></button>`).join("")}</nav>
           <section class="glassD kprev"><small class="up">${KNAME[kitSel]}</small><div class="kbig">${isC ? crestDraft({}, 230) : Kit.svg(K, 340, "big")}</div>${isC ? `<div class="kcrestrow">${[22, 34, 56].map(z => crestDraft({}, z)).join("")}<span>How it looks around the game</span></div>` : `<div class="kcrestrow">${Kit.disc(K, 60)}<span>How it looks on the pitch</span></div>`}</section>
           <section class="glassD kctl"><div class="ktabs">${tabs.map(x => `<button class="${kitTab === x ? "on" : ""}" data-o="ktab" data-k="${x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}</div><div class="kbody">${ctl}</div></section></div>`); }
-    window.__kitCol = (f, v) => { if (!kdraft) return; if (kitSel === "crest") { if (f === "year") { const y = parseInt(v, 10); if (!(y >= 1850 && y <= 2026)) return; kdraft.crest.year = y; } else { if (f === "ca" || f === "cb") kdraft.crest.touch = 1; kdraft.crest[f] = f === "top" ? v.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 4).toUpperCase() : v; } kdirty.crest = 1; }
-      else { kdraft.kits[kitSel][f] = v; kdirty[kitSel] = 1; } clearTimeout(window.__kitT); window.__kitT = setTimeout(() => { const y = frontEl.scrollTop, ae = document.activeElement, ff = ae && ae.classList.contains("ktext") ? ae.value : null; kits(); frontEl.scrollTop = y; if (ff != null) { const el = frontEl.querySelector(".ktext"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } } }, 120); };
+    window.__kitCol = (f, v) => { if (!kdraft) return; if (kitSel === "crest") { const d = kdraft.crest; if (f === "year") { const y = parseInt(v, 10); if (v !== "" && !(y >= 1850 && y <= 2026)) return; cpush(1); d.year = v === "" ? 0 : y; }
+        else { cpush(1); if (f === "ca" || f === "cb") { if (!d.touch) { d.ca = kdraft.kits.home.c1; d.cb = kdraft.kits.home.c2; } d.touch = 1; } d[f] = f === "top" ? v.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 4).toUpperCase() : f === "ring" ? v.toUpperCase().replace(/[^\p{L}\p{N} .'&-]/gu, "").slice(0, 22) : v; } cmark(); }
+      else { kdraft.kits[kitSel][f] = v; kdirty[kitSel] = 1; } clearTimeout(window.__kitT); window.__kitT = setTimeout(() => { const y = frontEl.scrollTop, ae = document.activeElement, ff = ae && ae.classList.contains("ktext") ? ae.dataset.f || "" : null; kits(); frontEl.scrollTop = y; if (ff != null) { const el = frontEl.querySelector(ff ? `.ktext[data-f="${ff}"]` : ".ktext"); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (x) {} } } }, 120); };
     // ---------- club: finances ----------
     function finances() { screen = "club"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby();
       const days = 14, pts = []; for (let d = days; d >= 0; d--) { const tt = t - d * 864e5; if (tt < (S.t0 || t)) continue; pts.push([tt, econ(tt).cash[club]]); } ecache = null; econ(t);
@@ -9468,7 +9811,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     function enter(mid, fromMin) { const M = S.matches[mid]; if (!M) return; setTimeout(() => { try { trackWorld(); } catch (x) {} }, 800); const Gw = world(), mine = myClub(), rep = RO || (M.result && now() > M.kickoff + 30 * 60000) || (fromMin != null && M.result) ? Date.now() - (fromMin > 0 ? 5000 + fromMin * 60 / PACE * 1000 : 0) : 0, side = rep ? -1 : M.h === mine ? 0 : M.a === mine ? 1 : -1;   // a finished match is watched again from kick-off, as a spectator
       if (side >= 0 && now() < M.kickoff - 3000 && !M.sheets[side]) emit("sheet", { mid, side });   // "I'm in the dugout": without it the assistant makes the substitutions
       cur = { M, side, built: false, rep }; screen = "match"; clearInterval(timer); closeFront(); if (G) G.live = null;
-      document.body.classList.add("online"); ME = side < 0 ? 0 : side; NAMES[0] = Gw.clubs[M.h].name; NAMES[1] = Gw.clubs[M.a].name; flip = false; setSides(true);
+      document.body.classList.add("online"); ME = side < 0 ? 0 : side; NAMES[0] = Gw.clubs[M.h].name; NAMES[1] = Gw.clubs[M.a].name; flip = false; setSides(true, crest(M.h, 28), crest(M.a, 28));
       const kh = Gw.clubs[M.h].kit, ka = Gw.clubs[M.a].kit; try { const set = c => Object.assign(Kit.defaults(c, Gw.clubs[c].kit.a, Gw.clubs[c].kit.b, Gw.clubs[c].kit.pattern), FMSoc.kitsOf(c) || {}), look = k => ({ a: k.c1, b: k.c2, n: k[k.num] });
       const H0 = set(M.h), A0 = set(M.a), Hk = Object.assign({}, H0.home, { c1: kh.a, c2: kh.b }), Ak = near(kh.a, ka.a) ? A0.away : Object.assign({}, A0.home, { c1: ka.a, c2: ka.b });   // a colour clash sends the visitors out in their away kit
       window.__fm.setLook(Object.assign(look(Hk), { g: H0.gk.c1 }), Object.assign(look(near(kh.a, Ak.c1) ? { c1: ka.b, c2: ka.a, num: "c2" } : Ak), { g: near(H0.gk.c1, A0.gk.c1) ? A0.gk.c2 : A0.gk.c1 }), optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); } catch (x) { console.error("kits", x); const clash = near(kh.a, ka.a); window.__fm.setLook({ a: kh.a, b: kh.b }, clash ? { a: ka.b, b: ka.a } : { a: ka.a, b: ka.b }, optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); }   // a kit problem never stops a match
@@ -9667,9 +10010,17 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (o === "ksel") { kitSel = b.dataset.k; return kits(); }
         if (o === "ktab") { kitTab = b.dataset.k; return kits(); }
         if (o === "kset") { const K = kdraft.kits[kitSel]; K[b.dataset.kf] = b.dataset.v; kdirty[kitSel] = 1; const y = frontEl.scrollTop; kits(); frontEl.scrollTop = y; return; }
-        if (o === "cset") { kdraft.crest[b.dataset.kf] = b.dataset.v; kdirty.crest = 1; const y = frontEl.scrollTop; kits(); frontEl.scrollTop = y; return; }
+        if (o === "cset") { cpush(); kdraft.crest[b.dataset.kf] = b.dataset.n ? +b.dataset.v : b.dataset.v; cmark(); const y = frontEl.scrollTop; kits(); frontEl.scrollTop = y; return; }
+        if (o === "cundo") return cstep(chist, credo);
+        if (o === "credo") return cstep(credo, chist);
+        if (o === "crand") { cpush(); cseed = cseed ? (cseed * 48271) % 99991 || 1 : 1 + Badge2.hash(world().clubs[myClub()].name + "|" + (S.seed || 0)) % 99990; const r = Badge2.random(cseed), d = kdraft.crest; d.shape = r.shape; d.pattern = r.pattern; d.emblem = r.emblem; d.ribbon = r.ribbon; d.c = r.trim && Badge2.contrast(crestSpecOf().a, r.trim) >= 2.2 ? r.trim : ""; cmark(); const y = frontEl.scrollTop; kits(); frontEl.scrollTop = y; return; }
+        if (o === "ccmp") { ccmp = !ccmp; const y = frontEl.scrollTop; kits(); frontEl.scrollTop = y; return; }
+        if (o === "charm") { const h = Badge2.harmonies(crestSpecOf().a)[+b.dataset.k]; if (!h) return; cpush(); const d = kdraft.crest; if (!d.touch) d.ca = kdraft.kits.home.c1; d.touch = 1; d.cb = h.b; d.c = h.c; cmark(); const y = frontEl.scrollTop; kits(); frontEl.scrollTop = y; return; }
+        if (o === "ckit") { cpush(); kdraft.crest.touch = false; cmark(); const y = frontEl.scrollTop; kits(); frontEl.scrollTop = y; return; }
+        if (o === "cexp") { const sp = crestSpecOf(), px = +b.dataset.n || 1024, f = b.dataset.f, name = (world().clubs[myClub()].short || "club").toLowerCase() + "-crest" + (f === "svg" ? "" : "-" + px) + "." + f, dl = href => { const a = document.createElement("a"); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+          try { if (f === "svg") { const u = URL.createObjectURL(new Blob([Badge2.svg(sp, px)], { type: "image/svg+xml" })); dl(u); setTimeout(() => URL.revokeObjectURL(u), 4000); } else dl(await Badge2.raster(sp, px, "image/" + f)); note("Crest exported: " + name); } catch (x) { note("The export did not work in this browser. Try SVG."); } return; }
         if (o === "kreset") { kitLoad(); return kits(); }
-        if (o === "ksave") { b.disabled = true; const ks = Object.keys(kdirty); for (const k of ks) { if (k === "crest") { const d = kdraft.crest; await emit("soc", { act: "crest", shape: d.shape, pattern: d.pattern, emblem: d.emblem, ca: d.touch ? d.ca : "", cb: d.touch ? d.cb : "", c: d.c, top: d.top, year: d.year }); } else await emit("soc", { act: "kit", kind: k, kit: kdraft.kits[k] }); }
+        if (o === "ksave") { b.disabled = true; const ks = Object.keys(kdirty); for (const k of ks) { if (k === "crest") { const d = kdraft.crest; await emit("soc", { act: "crest", v: 2, shape: d.shape, pattern: d.pattern, emblem: d.emblem, ca: d.touch ? d.ca : "", cb: d.touch ? d.cb : "", c: d.c || "", top: d.top, year: d.year | 0, ring: Badge2.clean(d.ring, 22), stars: d.stars | 0, ribbon: d.ribbon ? 1 : 0, nolet: d.nolet ? 1 : 0 }); } else await emit("soc", { act: "kit", kind: k, kit: kdraft.kits[k] }); }
           W0 = null; ecache = null; kitLoad(); note(ks.length + " change" + (ks.length > 1 ? "s" : "") + " saved. Everyone in the league now sees them."); return kits(); }
         if (o === "close") return roomClose(b.dataset.k);
         if (o === "closeback") return closeBack();
