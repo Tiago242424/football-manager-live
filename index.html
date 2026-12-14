@@ -128,6 +128,44 @@
   .trhero small { font: 700 13px/1 Barlow, system-ui; letter-spacing: .08em; text-transform: uppercase; color: #ffd27a; } .front.fm .trhero h2 { margin: 6px 0 4px; font: 800 44px/1 "Barlow Condensed", system-ui; text-transform: uppercase; color: #fff; letter-spacing: 0; } .trhero p { margin: 0; font-size: 15px; color: #e6e9ee; font-variant-numeric: tabular-nums; }
   .front.fm .trhero button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #ffd27a; color: #1a1209; box-shadow: 0 8px 20px rgba(0,0,0,.35); font: 800 17px/1 "Barlow Condensed", system-ui; text-transform: uppercase; cursor: pointer; white-space: nowrap; transition: transform .12s ease-out; } .front.fm .trhero button:hover { background: #ffe0a0; } .front.fm .trhero button:active { transform: scale(.97); }
   @media (max-width: 760px) { .trhero { flex-direction: column; align-items: flex-start; min-height: 220px; } .front.fm .trhero h2 { font-size: 32px; } }
+  /* close-ups: the camera zooms into the object, a panel drawn for it slides in */
+  .ofcstage { transition: transform .7s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 50%; will-change: transform; }
+  .ofcroom::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(ellipse at 30% 50%, transparent 30%, rgba(6,8,12,.7) 85%); opacity: 0; transition: opacity .5s ease-out; }
+  .ofcroom.zoomed::after { opacity: 1; } .ofcroom.zoomed .ofcspot, .ofcroom.zoomed .ofcdoors { opacity: 0; pointer-events: none; } .ofcspot, .ofcdoors { transition: opacity .25s ease-out; }
+  .ofcclose { position: absolute; z-index: 6; top: 18px; right: 18px; bottom: 72px; text-align: left; width: min(500px, 44%); display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; color: #f2f4f7; opacity: 0; transform: translateX(24px); transition: opacity .35s ease-out .25s, transform .45s cubic-bezier(.2,.8,.2,1) .25s; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .ofcclose.in { opacity: 1; transform: none; } .ofcclose.left { right: auto; left: 18px; transform: translateX(-24px); } .ofcclose.left.in { transform: none; } .ofcroom:has(.ofcclose.left)::after { background: radial-gradient(ellipse at 70% 50%, transparent 30%, rgba(6,8,12,.7) 85%); }
+  .ofcclose header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 10px; } .ofcclose header b { font: 800 22px/1.1 "Barlow Condensed", system-ui; text-transform: uppercase; letter-spacing: .02em; }
+  .front.fm .ofcclose .cx { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: inherit; font-size: 16px; cursor: pointer; }
+  .ofcclose .cbody { flex: 1; overflow-y: auto; padding: 4px 18px 14px; } .ofcclose footer { display: flex; justify-content: space-between; gap: 10px; padding: 12px 18px 16px; border-top: .5px solid rgba(255,255,255,.12); }
+  .front.fm .ofcclose footer button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: .5px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: inherit; font: 700 15px/1 Barlow, system-ui; cursor: pointer; } .front.fm .ofcclose footer .cfull { background: #ffd27a; color: #1a1209; border: 0; }
+  .front.fm .ofcclose .cgo { display: block; width: 100%; min-height: 48px; margin: 12px 0 6px; border: 0; border-radius: 12px; background: #ffd27a; color: #1a1209; font: 800 18px/1 "Barlow Condensed", system-ui; text-transform: uppercase; cursor: pointer; transition: transform .12s ease-out; }
+  .front.fm .ofcclose .cgo:active { transform: scale(.98); } .front.fm .ofcclose .cgo:disabled { background: rgba(255,255,255,.14); color: rgba(255,255,255,.55); cursor: default; }
+  .ofcclose .cnote { display: block; font-size: 13.5px; opacity: .8; margin: 6px 0; } .ofcclose p { margin: 6px 0; line-height: 1.45; } .ofcclose .neg { color: #ff8a7a; } .ofcclose .pos { color: #7be3a4; }
+  .ofcclose.glassC { background: rgba(16,20,27,.82); backdrop-filter: blur(24px) saturate(1.2); -webkit-backdrop-filter: blur(24px) saturate(1.2); border: .5px solid rgba(255,210,122,.3); }
+  .cbar { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; } .cbar b { display: block; height: 100%; border-radius: 4px; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .clist { display: grid; gap: 6px; margin-top: 12px; } .clist > div { display: grid; grid-template-columns: minmax(0, 1fr) 34px 90px 40px auto; align-items: center; gap: 8px; font-size: 14px; } .clist span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .clist em { font-style: normal; opacity: .6; font-size: 12px; } .clist b { font-variant-numeric: tabular-nums; text-align: right; }
+  .front.fm .clist button { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: #2fb7d6; color: #04202a; font-weight: 800; cursor: pointer; } .front.fm .clist button:disabled { opacity: .35; }
+  .cbig { display: grid; justify-items: start; } .cbig b { font: 800 56px/1 "Barlow Condensed", system-ui; font-variant-numeric: tabular-nums; } .cbig small { opacity: .7; }
+  .pips { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; } .pips i { width: 44px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.15); } .pips i.on { background: #ffd27a; box-shadow: 0 0 12px rgba(255,210,122,.6); } .pips i.build { background: repeating-linear-gradient(45deg, #ffd27a 0 6px, rgba(255,210,122,.3) 6px 12px); } .pips span { margin-left: 6px; font-weight: 700; }
+  .bottles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .bottles i { width: 18px; height: 42px; border-radius: 6px 6px 4px 4px; background: rgba(255,255,255,.12); position: relative; } .bottles i::before { content: ""; position: absolute; left: 5px; top: -6px; width: 8px; height: 7px; border-radius: 2px; background: rgba(255,255,255,.3); } .bottles i.full { background: linear-gradient(180deg, #5fe0ff, #1495c9); box-shadow: 0 0 14px rgba(47,183,214,.55); } .bottles span { font-size: 13.5px; opacity: .85; margin-left: 6px; }
+  .cmatch { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 10px 0; text-align: center; } .cmatch div { display: grid; justify-items: center; gap: 8px; } .cmatch b { font: 800 18px/1.1 "Barlow Condensed", system-ui; text-transform: uppercase; } .cmatch em { font: 800 28px/1 "Barlow Condensed", system-ui; font-style: normal; color: #ffd27a; font-variant-numeric: tabular-nums; }
+  .ctable { display: grid; gap: 4px; margin-top: 6px; } .ctable div { display: grid; grid-template-columns: 26px 26px minmax(0, 1fr) auto 34px; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); } .ctable div.me { background: rgba(255,210,122,.2); outline: 1px solid rgba(255,210,122,.6); } .ctable em { font-style: normal; font-weight: 800; } .ctable span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ctable b { text-align: right; font-variant-numeric: tabular-nums; }
+  /* whiteboard */
+  .ofcclose.wb { background: linear-gradient(170deg, #fbfcfd, #e9eef2); color: #1c2733; border: 6px solid #c9ced3; } .ofcclose.wb header .cx { background: rgba(0,0,0,.08); } .ofcclose.wb footer { border-top-color: rgba(0,0,0,.1); } .front.fm .ofcclose.wb footer button { color: #1c2733; border-color: rgba(0,0,0,.2); background: rgba(0,0,0,.04); } .front.fm .ofcclose.wb footer .cfull { background: #1f4f96; color: #fff; }
+  .ofcclose.wb .cbody, .ofcclose.wb header b { font-family: "Marker Felt", "Chalkboard SE", "Comic Sans MS", system-ui; } .ofcclose.wb header b { text-transform: none; font-size: 24px; color: #1f4f96; }
+  .wbbig { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; align-items: center; } .wbbig b { display: block; font-size: 24px; color: #1f4f96; } .wbbig small { display: block; font-size: 14px; margin-top: 4px; } .ofcclose.wb .neg { color: #c0392b; } .ofcclose.wb .pos { color: #18864b; }
+  .front.fm .ofcclose.wb .cgo { background: #d63a3a; color: #fff; font-family: inherit; text-transform: none; font-size: 18px; } .wbsub { font-size: 14px; color: #4b5866; }
+  .wbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; } .front.fm .wbgrid button { display: grid; justify-items: center; gap: 2px; padding: 6px; border-radius: 10px; border: 1.5px dashed rgba(31,79,150,.3); background: transparent; color: #1c2733; cursor: pointer; font: inherit; font-size: 13px; } .front.fm .wbgrid button.on { border-style: solid; border-color: #d63a3a; background: rgba(214,58,58,.06); }
+  .dline { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dline 1.1s ease-out forwards; } @keyframes dline { to { stroke-dashoffset: 0; } }
+  /* paper: ledger and letters */
+  .ofcclose.paper { background: linear-gradient(180deg, #f7efdc, #efe3c6); color: #2a1d10; border: .5px solid #d6c39b; font-family: Georgia, "Times New Roman", serif; } .ofcclose.paper header .cx { background: rgba(0,0,0,.08); } .ofcclose.paper footer { border-top-color: rgba(60,40,10,.2); } .front.fm .ofcclose.paper footer button { color: #2a1d10; border-color: rgba(60,40,10,.3); background: rgba(60,40,10,.05); } .front.fm .ofcclose.paper footer .cfull { background: #2a1d10; color: #f7efdc; }
+  .lbal { display: flex; align-items: baseline; justify-content: space-between; padding: 6px 0 10px; border-bottom: 2px solid #2a1d10; } .lbal b { font-size: 30px; font-variant-numeric: tabular-nums; }
+  .lrows > div { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; text-align: left; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(120,90,40,.25); font-size: 14px; } .lrows b { font-variant-numeric: tabular-nums; } .ofcclose.paper .neg { color: #a5281b; } .ofcclose.paper .pos { color: #1d6b3a; }
+  .letters { display: grid; gap: 10px; } .letters > div { padding: 12px 14px; border-radius: 4px; background: #fffaf0; box-shadow: 0 2px 8px rgba(60,40,10,.15); transform: rotate(-.4deg); } .letters > div:nth-child(2n) { transform: rotate(.5deg); } .letters small { opacity: .65; font-family: system-ui; } .letters b { display: block; margin: 4px 0; } .letters p { font-size: 13.5px; }
+  /* chalk tactics board */
+  .ofcclose.chalk { background: #23342b; color: #eef3ec; border: 8px solid #5b4128; } .chpitch { width: 100%; } .chpitch text { fill: #eef3ec; font: 600 10px "Chalkboard SE", "Marker Felt", system-ui; } .chp { opacity: 0; animation: chp .5s ease-out forwards; } @keyframes chp { to { opacity: 1; } }
+  @media (max-width: 900px) { .ofcclose { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(140px + env(safe-area-inset-bottom)); width: auto; max-height: 62vh; transform: translateY(24px); } .front.fm .ofcclose footer button { flex: 1; font-size: 14px; padding: 0 10px; } .wbbig { grid-template-columns: 1fr; } .clist > div { grid-template-columns: minmax(0, 1fr) 30px 60px 36px auto; } }
+  @media (prefers-reduced-motion: reduce) { .ofcstage, .ofcclose, .ofcroom::after { transition: none; } .dline { animation: none; stroke-dashoffset: 0; } .chp { animation: none; opacity: 1; } }
   /* the manager's office: a picture with clickable objects */
   .ofc { display: block; margin: 10px -16px 0; }
   .ofcroom { position: relative; container-type: size; width: 100%; height: calc(100vh - 128px); min-height: 420px; overflow: hidden; background: linear-gradient(160deg, #2a1c14, #0e1218 70%); }
@@ -8954,25 +8992,25 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
     const ROOMS = {
       office: { img: "art/office.webp", w: 1024, h: 1024, name: "Office", title: "the manager's office", alt: "A wood-panelled office with a desk, a tactics board and a window onto the stadium",
         spots: c => [
-          [56, 25, 33, 34, "b", c.nxAct, "Stadium window", c.nxLine],
-          [46, 61, 17, 7, "t", `data-o="inbox"`, "Desk", c.un ? c.un + " unread in the inbox" : "Inbox · nothing new"],
-          [66.5, 63, 11, 6, "t", `data-o="finances"`, "Ledger", "Bank · " + c.bank],
+          [56, 25, 33, 34, "b", c.nxAct, "Stadium window", c.nxLine, "window"],
+          [46, 61, 17, 7, "t", `data-o="inbox"`, "Desk", c.un ? c.un + " unread in the inbox" : "Inbox · nothing new", "desk"],
+          [66.5, 63, 11, 6, "t", `data-o="finances"`, "Ledger", "Bank · " + c.bank, "ledger"],
           [41.5, 61, 4.5, 4.5, "l", `data-o="mkmsg"`, "Phone", c.mk ? c.mk + " new message" + (c.mk > 1 ? "s" : "") : "Messages from other clubs"],
-          [15, 31, 16, 20, "b", `data-o="sheet"`, "Tactics board", "Team sheet and set pieces"],
+          [15, 31, 16, 20, "b", `data-o="sheet"`, "Tactics board", "Team sheet and set pieces", "tactics"],
           [0.5, 37, 13.5, 30, "r", `data-o="squad"`, "Jacket", "Squad · " + c.n + " players, " + c.fit + "% fit"],
-          [40.5, 30, 8.5, 24, "l", `data-o="lobby"`, "Trophy shelf", "League table and results"],
+          [40.5, 30, 8.5, 24, "l", `data-o="lobby"`, "Trophy shelf", "League table and results", "shelf"],
           [91, 17, 9, 45, "l", `data-o="market"`, "Scouting files", "Recruitment and auctions"],
           [63.5, 56.5, 11, 6, "t", c.go("training", "training"), "Chair", "Go down to the training ground"]] },
       // the other rooms switch on (off removed) once their picture is in art/ and the spots are placed on it
       training: { img: "art/room-training.webp", w: 1280, h: 720, name: "Training", title: "the training ground", alt: "A training ground at golden hour with cones, mannequins, small goals, a gym and a physio tent",
         spots: c => [
-          [12, 60, 12, 22, "r", `data-o="training"`, "Whiteboard", c.left > 0 ? c.left + " of 3 sessions left today" : "All sessions used today"],
-          [36, 44, 46, 13, "t", `data-o="training"`, "Drill grid", "Run a training session"],
+          [12, 60, 12, 22, "r", `data-o="training"`, "Whiteboard", c.left > 0 ? c.left + " of 3 sessions left today" : "All sessions used today", "board"],
+          [36, 44, 46, 13, "t", `data-o="training"`, "Drill grid", "Run a training session", "board"],
           [3.5, 33, 26, 9, "b", `data-o="sheet"`, "Mannequin wall", "Set pieces and the team sheet"],
           [31, 34, 8, 7, "b", `data-o="cptrain"`, "Small goals", "Plan the week's training"],
-          [60, 20, 38, 14, "b", `data-o="finances"`, "Gym", "Training ground level " + c.F.training + " · upgrade"],
-          [87.5, 42, 12.5, 29, "l", c.recovAct, "Physio tent", "Recovery session · " + c.recov],
-          [73, 73, 26, 26, "t", `data-o="training"`, "Kit bench", "Energy drinks · " + c.drinks]] },
+          [60, 20, 38, 14, "b", `data-o="finances"`, "Gym", "Training ground level " + c.F.training + " · upgrade", "gym"],
+          [87.5, 42, 12.5, 29, "l", `data-o="training"`, "Physio tent", "Recovery session · " + c.recov, "physio"],
+          [73, 73, 26, 26, "t", `data-o="training"`, "Kit bench", "Energy drinks · " + c.drinks, "bench"]] },
       dressing: { off: 1, img: "art/room-dressing.webp", w: 1280, h: 720, name: "Dressing room", title: "the dressing room", alt: "A dressing room with wooden lockers, shirts, a bench and a tactics board",
         spots: c => [
           [10, 20, 40, 45, "b", `data-o="squad"`, "Lockers", "Squad · " + c.n + " players, " + c.fit + "% fit"],
@@ -9018,14 +9056,71 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         drinks: cs ? cs.drink + " of " + SHOP.drink.perDay + " left today · " + CR.fmt(SHOP.drink.cost) : "Opens with the new economy",
         recov: cs ? (cs.recover >= 1 && !cs.busy && ec.cash[club] >= SHOP.recover.cost ? "Whole squad +8% · " + CR.fmt(SHOP.recover.cost) : "Used today, or a match is on") : "Opens with the new economy",
         recovAct: cs && cs.recover >= 1 && !cs.busy && ec.cash[club] >= SHOP.recover.cost ? `data-o="recover"` : `data-o="training"` }; }
+    // ---------- close-ups: clicking an object zooms the camera into it and opens a panel drawn for that object ----------
+    let closeK = null, drillSel = -1;
+    const DPAT = {   // drill diagrams on a 200x120 board: [paths], cones, the ball follows the first path
+      attacking: [["M30 60 C60 30 100 30 120 55", "M120 55 L175 60"], [[60, 45], [95, 40]]], passing: [["M40 30 L100 90 L160 30 L40 30"], [[40, 30], [100, 90], [160, 30]]],
+      defending: [["M40 40 L40 80", "M70 30 L70 90", "M100 40 L100 80"], [[150, 60]]], speed: [["M20 30 L180 30", "M20 60 L180 60", "M20 90 L180 90"], [[20, 30], [20, 60], [20, 90], [180, 30], [180, 60], [180, 90]]],
+      fitness: [["M40 60 C40 20 160 20 160 60 C160 100 40 100 40 60"], [[100, 20], [100, 100]]], keeper: [["M60 30 L178 52", "M60 90 L178 68", "M40 60 L178 60"], [[178, 45], [178, 75]]],
+      recovery: [["M60 60 C80 40 120 40 140 60 C120 80 80 80 60 60"], []], teamgame: [["M30 60 L70 35 L110 70 L150 40 L180 60"], [[20, 40], [20, 80], [180, 40], [180, 80]]],
+      prepatt: [["M30 90 L90 60 L150 80 L178 60"], [[90, 60], [150, 80]]], prepdef: [["M60 30 L60 90", "M90 30 L90 90"], [[150, 40], [150, 80]]], preppos: [["M60 40 L140 40 L140 80 L60 80 L60 40"], [[100, 60]]] };
+    function drillSvg(k, big) { const [P, cones] = DPAT[k] || DPAT.passing, id = "dp" + k + (big ? "b" : "");
+      return `<svg class="dsvg" viewBox="0 0 200 120" ${big ? "" : 'width="120" height="72"'} aria-hidden="true"><rect x="2" y="2" width="196" height="116" rx="6" fill="none" stroke="#2b5d9b" stroke-width="1.2" opacity=".5"/><path d="M100 2 V118 M2 40 H22 V80 H2 M198 40 H178 V80 H198" stroke="#2b5d9b" stroke-width="1" fill="none" opacity=".45"/>
+        ${cones.map(([x, y]) => `<path d="M${x - 4} ${y + 4} L${x} ${y - 5} L${x + 4} ${y + 4}Z" fill="#e8662c"/>`).join("")}
+        ${P.map((d, i) => `<path id="${id}${i}" class="dline" d="${d}" pathLength="1" stroke="${i ? "#d63a3a" : "#1f4f96"}" stroke-width="2.6" fill="none" stroke-linecap="round" style="animation-delay:${i * .35}s"/>`).join("")}
+        ${big ? `<circle r="4.5" fill="#fff" stroke="#111" stroke-width="1"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#${id}0"/></animateMotion></circle>` : ""}</svg>`; }
+    const bar = (v, col) => `<i class="cbar"><b style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${col}"></b></i>`;
+    const CLOSE = {
+      board: c => { const done = c.ec.trainedToday(c.club), sel = drillSel >= 0 ? drillSel : 0, D = DRILLS[sel];
+        return { cls: "wb", title: "Whiteboard · today's sessions", html: `<div class="wbbig">${drillSvg(D.k, 1)}<div><b>${D.name}</b><small>${D.txt}</small><small class="${D.cost < 0 ? "neg" : "pos"}">${D.cost < 0 ? Math.round(D.cost * 100) + "% condition" : "+" + Math.round(D.cost * 100) + "% condition"}${D.prep ? " · boosts the next match" : ""}</small>
+          <button class="cgo" data-o="ctrain" data-i="${sel}" ${c.left > 0 && !c.cs?.busy ? "" : "disabled"}>${c.left > 0 ? "Run this session" : "No sessions left today"}</button></div></div>
+          <p class="wbsub">${done} of 3 sessions done today · pick a drill</p><div class="wbgrid">${DRILLS.map((d, i) => `<button class="${i === sel ? "on" : ""}" data-o="cdrill" data-i="${i}">${drillSvg(d.k)}<span>${d.name}</span></button>`).join("")}</div>` }; },
+      gym: c => { const k = "training", l = c.F[k], q = (c.F.q || {})[k], cost = FAC[k].cost[l];
+        return { cls: "glassC", title: "Gym · training ground", html: `<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 3</span></div><p>${FAC[k].txt(l)}.</p>
+          ${q ? `<p class="cnote">Level ${q.lvl} is being built: ready ${when(q.ready)}.</p>${bar(1 - (q.ready - c.t) / (FAC[k].days[q.lvl - 1] * 864e5), "#ffd27a")}` : l < 3 ? `<p class="cnote">Next: ${FAC[k].txt(l + 1)} · ${CR.fmt(cost)} · ${FAC[k].days[l]} days to build · upkeep ${CR.fmt(FAC_UPKEEP)} a day per level.</p><button class="cgo" data-o="cbuild" data-fac="${k}" ${c.ec.cash[c.club] >= cost ? "" : "disabled"}>Build level ${l + 1} · ${CR.fmt(cost)}</button>` : `<p class="cnote">Fully built.</p>`}` }; },
+      medgym: c => { const k = "medical", l = c.F[k], q = (c.F.q || {})[k], cost = FAC[k].cost[l];
+        return { cls: "glassC", title: "Medical centre", html: `<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 3</span></div><p>${FAC[k].txt(l)}.</p>
+          ${q ? `<p class="cnote">Level ${q.lvl} is being built: ready ${when(q.ready)}.</p>` : l < 3 ? `<p class="cnote">Next: ${FAC[k].txt(l + 1)} · ${CR.fmt(cost)} · ${FAC[k].days[l]} days.</p><button class="cgo" data-o="cbuild" data-fac="${k}" ${c.ec.cash[c.club] >= cost ? "" : "disabled"}>Build level ${l + 1} · ${CR.fmt(cost)}</button>` : `<p class="cnote">Fully built.</p>`}` }; },
+      physio: c => { const L = c.sq.map(p => [p, c.ec.form(p.id)[0]]).sort((a, b) => a[1] - b[1]), avg = L.reduce((s, x) => s + x[1], 0) / (L.length || 1), ok = c.recovAct.includes("recover");
+        return { cls: "glassC", title: "Physio · squad condition", html: `<div class="cbig"><b style="color:${condCol(avg)}">${Math.round(avg * 100)}%</b><small>average condition</small></div>
+          <button class="cgo" data-o="crecover" ${ok ? "" : "disabled"}>${ok ? "Book a recovery session · " + CR.fmt(SHOP.recover.cost) : "Recovery session used today, or a match is on"}</button><small class="cnote">Everyone +8% condition and a little happier · once a day</small>
+          <div class="clist">${L.slice(0, 12).map(([p, f]) => `<div><span>${esc(p.name)}</span><em>${p.pos}</em>${bar(f, condCol(f))}<b>${Math.round(f * 100)}%</b></div>`).join("")}</div>` }; },
+      bench: c => { const L = c.sq.map(p => [p, c.ec.form(p.id)[0]]).filter(x => x[1] < 0.85).sort((a, b) => a[1] - b[1]), n = c.cs ? c.cs.drink : 0;
+        return { cls: "glassC", title: "Kit bench · energy drinks", html: `<div class="bottles">${Array.from({ length: SHOP.drink.perDay }, (_, i) => `<i class="${i < n ? "full" : ""}"></i>`).join("")}<span>${n} of ${SHOP.drink.perDay} left today · ${CR.fmt(SHOP.drink.cost)} each · +20% condition</span></div>
+          ${L.length ? `<div class="clist">${L.slice(0, 10).map(([p, f]) => `<div><span>${esc(p.name)}</span><em>${p.pos}</em>${bar(f, condCol(f))}<b>${Math.round(f * 100)}%</b><button data-o="cdrink" data-pid="${p.id}" ${n > 0 && !c.cs.busy ? "" : "disabled"}>Drink</button></div>`).join("")}</div>` : `<p class="cnote">Everyone is above 85%: nobody needs a drink.</p>`}` }; },
+      window: c => { const M = c.nx; if (!M) return { cls: "glassC", title: "Stadium window", html: `<p>No fixture yet.</p>` };
+        const cd = M.kickoff - c.t; return { cls: "glassC match", title: "Next match", html: `<div class="cmatch"><div>${crest(M.h, 72)}<b>${esc(c.Gw.clubs[M.h].name)}</b></div><em>${cd > 0 ? fmtT(cd) : "Live"}</em><div>${crest(M.a, 72)}<b>${esc(c.Gw.clubs[M.a].name)}</b></div></div>
+          <p class="cnote">${new Date(M.kickoff).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })} · ${M.h === c.club ? "home" : "away"}</p><button class="cgo" data-o="enter" data-mid="${M.mid}">${cd > 0 ? "Go to the match" : "Watch live"}</button>` }; },
+      ledger: c => { const L = (c.ec.ledger || []).filter(x => x.club === c.club && x.amt).slice(-9).reverse();
+        return { cls: "paper", title: "Club ledger", html: `<div class="lbal"><small>In the bank</small><b>${c.bank}</b></div><div class="lrows">${L.length ? L.map(x => `<div><span>${new Date(x.t).toLocaleDateString([], { day: "numeric", month: "short" })}</span><span>${esc(x.why)}</span><b class="${x.amt < 0 ? "neg" : "pos"}">${x.amt < 0 ? "−" : "+"}${CR.fmt(Math.abs(x.amt))}</b></div>`).join("") : `<p>No entries yet: income and wages are booked after each match day.</p>`}</div>` }; },
+      desk: c => { const L = inboxItems().filter(i => i.t <= c.t).sort((a, b) => b.t - a.t).slice(0, 4);
+        return { cls: "paper", title: "On the desk", html: L.length ? `<div class="letters">${L.map(i => `<div><small>${esc(i.cat)} · ${ago(i.t)}</small><b>${esc(i.title)}</b>${i.body ? `<p>${i.body}</p>` : ""}</div>`).join("")}</div>` : `<p>The desk is clear.</p>` }; },
+      shelf: c => { const T = table(), me = T.findIndex(r => r.i === c.club), rows = T.slice(0, 5).concat(me >= 5 ? [T[me]] : []);
+        return { cls: "glassC", title: "Trophy shelf · the table", html: `<div class="ctable">${rows.map(r => `<div class="${r.i === c.club ? "me" : ""}"><em>${T.indexOf(r) + 1}</em>${crest(r.i, 22)}<span>${esc(r.name)}</span><small>${r.p} pl</small><b>${r.pts}</b></div>`).join("")}</div>` }; },
+      tactics: c => { const plan = (S.plans[c.club] || []).slice(-1)[0], f = plan && plan.tactic && Sim.FORMATIONS[plan.tactic.formation] ? plan.tactic.formation : "4-3-3", F = Sim.FORMATIONS[f], ids = plan ? plan.order : c.ec.squads[c.club];
+        return { cls: "chalk", title: "Tactics board · " + f, html: `<svg viewBox="0 0 300 200" class="chpitch" aria-label="Your starting eleven in a ${f}"><rect x="6" y="6" width="288" height="188" rx="4" fill="none" stroke="#e9efe6" stroke-opacity=".55"/><path d="M150 6V194M6 70H40V130H6M294 70H260V130H294" stroke="#e9efe6" stroke-opacity=".5" fill="none"/><circle cx="150" cy="100" r="22" stroke="#e9efe6" stroke-opacity=".5" fill="none"/>
+          ${F.map((r, i) => { const x = 12 + r[1] * 276, y = 8 + r[2] * 184, p = c.ec.players[ids[i]]; return `<g class="chp" style="animation-delay:${i * 60}ms"><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 19}" text-anchor="middle">${p ? esc(p.name.split(" ").slice(-1)[0]) : r[0]}</text></g>`; }).join("")}</svg>` }; } };
+    function roomSpot(id) { const R = ROOMS[roomCur]; return R ? R.spots(roomCtx()).find(x => x[8] === id) : null; }
+    function closeHtml(id) { const sp = roomSpot(id), P = CLOSE[id](roomCtx());
+      return `<header><b>${P.title}</b><button class="cx" data-o="closeback" aria-label="Back to the room">✕</button></header><div class="cbody">${P.html}</div><footer><button data-o="closeback">‹ Back to the room</button>${sp ? `<button class="cfull" ${sp[5]}>Open full screen ›</button>` : ""}</footer>`; }
+    function roomClose(id) { const el = frontEl.querySelector(".ofcroom"), sp = roomSpot(id); if (!el || !sp || !CLOSE[id]) return; closeK = id;
+      const st = el.querySelector(".ofcstage"), W = st.offsetWidth, H = st.offsetHeight, Rw = el.clientWidth, Rh = el.clientHeight, phone = innerWidth <= 900;
+      const cx = (sp[0] + sp[2] / 2) / 100 * W - W / 2, cy = (sp[1] + sp[3] / 2) / 100 * H - H / 2, s = Math.max(1.3, Math.min(2.4, (phone ? 0.5 : 0.32) * Rw / Math.max(1, sp[2] / 100 * W))), onRight = sp[0] + sp[2] / 2 > 62, ox = phone ? 0 : (onRight ? 1 : -1) * Rw * 0.22, oy = phone ? -Rh * 0.12 : 0;
+      const mx = Math.max(0, (W * s - Rw) / 2), my = Math.max(0, (H * s - Rh) / 2), tx = Math.max(-mx, Math.min(mx, ox - cx * s)), ty = Math.max(-my, Math.min(my, oy - cy * s));   // never pan past the picture's edge
+      st.style.transform = `translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${s})`; el.classList.add("zoomed");
+      let p = el.querySelector(".ofcclose"); if (!p) { p = document.createElement("section"); p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "false"); el.appendChild(p); }
+      p.className = "ofcclose " + CLOSE[id](roomCtx()).cls + (onRight && !phone ? " left" : ""); p.setAttribute("aria-label", sp[6]); p.innerHTML = closeHtml(id); requestAnimationFrame(() => p.classList.add("in")); const f = p.querySelector(".cgo, .cx"); f && f.focus({ preventScroll: true }); }
+    function closeRefresh() { const p = frontEl.querySelector(".ofcclose"); if (p && closeK) { const y = p.querySelector(".cbody").scrollTop; p.innerHTML = closeHtml(closeK); p.querySelector(".cbody").scrollTop = y; } }
+    function closeBack() { const el = frontEl.querySelector(".ofcroom"); closeK = null; drillSel = -1; if (!el) return; const st = el.querySelector(".ofcstage"), p = el.querySelector(".ofcclose"); st.style.transform = ""; el.classList.remove("zoomed"); if (p) { p.classList.remove("in"); setTimeout(() => p.remove(), 260); } }
+    addEventListener("keydown", e => { if (e.key === "Escape" && closeK && frontEl.querySelector(".ofcclose")) closeBack(); });
     function office() { return room("office"); }
-    function room(k) { if (!roomReady(k)) k = "office"; roomCur = k; screen = "office"; clearInterval(timer); if (myClub() < 0) return lobby();
+    function room(k) { if (!roomReady(k)) k = "office"; roomCur = k; closeK = null; drillSel = -1; screen = "office"; clearInterval(timer); if (myClub() < 0) return lobby();
       const R = ROOMS[k], c = roomCtx(), spots = R.spots(c), others = Object.keys(ROOMS).filter(x => x !== k && roomReady(x)), ar = (R.w / R.h).toFixed(4);
       ofront("office", `<div class="fmsub"><span class="fmclub">${esc(c.Gw.clubs[c.club].name)} · ${R.title}</span><span class="cl">Click anything in the room</span></div>
         <div class="ofc"><div class="ofcroom" data-room="${k}" style="--ar:${ar}"><div class="ofcstage"><img src="${R.img}" alt="${esc(R.alt)}" width="${R.w}" height="${R.h}" decoding="async" onerror="this.closest('.ofcroom').classList.add('noart')">
-          ${spots.map(([x, y, w, h, side, act, name, line]) => `<button class="ofcspot ${side}" ${act} style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-label="${esc(name)}: ${String(line).replace(/"/g, "")}"><i></i><span><b>${name}</b><small>${line}</small></span></button>`).join("")}</div>
+          ${spots.map(([x, y, w, h, side, act, name, line, cl]) => `<button class="ofcspot ${side}" ${cl && CLOSE[cl] ? `data-o="close" data-k="${cl}"` : act} style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-label="${esc(name)}: ${String(line).replace(/"/g, "")}"><i></i><span><b>${name}</b><small>${line}</small></span></button>`).join("")}</div>
           ${others.length ? `<nav class="ofcdoors" aria-label="Other rooms">${others.map(x => `<button data-o="room" data-k="${x}"><img src="${ROOMS[x].img}" alt="" width="64" height="36" loading="lazy"><span>${ROOMS[x].name}</span></button>`).join("")}</nav>` : ""}</div>
-          <nav class="ofclist glassD" aria-label="Everything in the room">${spots.map(([, , , , , act, name, line]) => `<button ${act}><b>${name}</b><small>${line}</small></button>`).join("")}${others.map(x => `<button data-o="room" data-k="${x}"><b>Go to: ${ROOMS[x].name}</b><small>${ROOMS[x].title}</small></button>`).join("")}</nav></div>`);
+          <nav class="ofclist glassD" aria-label="Everything in the room">${spots.map(([, , , , , act, name, line, cl]) => `<button ${cl && CLOSE[cl] ? `data-o="close" data-k="${cl}"` : act}><b>${name}</b><small>${line}</small></button>`).join("")}${others.map(x => `<button data-o="room" data-k="${x}"><b>Go to: ${ROOMS[x].name}</b><small>${ROOMS[x].title}</small></button>`).join("")}</nav></div>`);
       officeFit(); if (!officeFit.on) { officeFit.on = 1; addEventListener("resize", officeFit); } }
     function officeFit() { const el = frontEl.querySelector(".ofcroom"); if (!el) return; if (innerWidth <= 900) { el.style.width = el.style.height = ""; return; }   // desktop: the room runs to the right edge of the window and down to the news ticker
       const r = el.getBoundingClientRect(), tk = document.querySelector(".fmticker, .ticker"), bot = tk && tk.getBoundingClientRect().top > r.top ? tk.getBoundingClientRect().top : innerHeight; el.style.width = Math.max(280, innerWidth - r.left) + "px"; el.style.height = Math.max(320, bot - r.top) + "px"; }
@@ -9355,6 +9450,13 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
         if (o === "overview") return overview();
         if (o === "office") return office();
         if (o === "room") return room(b.dataset.k);
+        if (o === "close") return roomClose(b.dataset.k);
+        if (o === "closeback") return closeBack();
+        if (o === "cdrill") { drillSel = +b.dataset.i; return closeRefresh(); }
+        if (o === "ctrain") { const i = +b.dataset.i; b.disabled = true; await emit("train", { drill: i }); ecache = null; note(DRILLS[i].name + " done."); return closeRefresh(); }
+        if (o === "cdrink") { const pid = +b.dataset.pid, c1 = econ(now()).form(pid)[0]; b.disabled = true; await emit("econ", { act: "drink", pid }); ecache = null; const E1 = econ(now()); note(E1.form(pid)[0] > c1 + 0.05 ? E1.players[pid].name + " is back up to " + Math.round(E1.form(pid)[0] * 100) + "%." : "No drink: the daily limit is used, the bank is short, or a match is on."); return closeRefresh(); }
+        if (o === "crecover") { b.disabled = true; await emit("econ", { act: "recover" }); ecache = null; note("Recovery session done: the whole squad is +8% condition."); return closeRefresh(); }
+        if (o === "cbuild") { const k = b.dataset.fac; b.disabled = true; await emit("econ", { act: "build", fac: k }); ecache = null; note(econ(now()).fac[myClub()].q[k] ? FAC[k].name + " upgrade started." : "The build did not start: check the bank balance."); return closeRefresh(); }
         if (o === "stats") return statsScreen();
         if (o === "world") return worldScreen();
         if (o === "pickdiv") { pickDiv = +b.dataset.d; return lobby(); }
