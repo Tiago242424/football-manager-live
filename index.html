@@ -124,6 +124,10 @@
   .fm h3::after { content: ""; position: absolute; left: 14px; top: 38px; width: 120px; height: 2px; background: rgba(255,255,255,.55); } .fm h3 span { opacity: .6; font-size: 16px; } .fm h3 em { margin-left: auto; font-style: normal; font-size: 14px; opacity: .8; }
   .fm .sub { display: block; font-size: 12.5px; color: rgba(243,237,230,.72); margin: 6px 0; } .fm .sub.up { text-transform: uppercase; font-weight: 700; letter-spacing: .04em; font-size: 11px; }
   .fm button { font: inherit; color: inherit; } .fm .more { background: none; border: 0; padding: 4px 0; font-size: 12.5px; font-weight: 600; color: rgba(243,237,230,.85); cursor: pointer; float: right; min-height: 0; }
+  .trhero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: 220px; margin: 12px 0; padding: 22px 24px; border-radius: 18px; background-size: cover; background-position: center 60%; color: #fff; border: .5px solid rgba(255,210,122,.3); box-shadow: 0 18px 44px rgba(0,0,0,.4); }
+  .trhero small { font: 700 13px/1 Barlow, system-ui; letter-spacing: .08em; text-transform: uppercase; color: #ffd27a; } .trhero h2 { margin: 6px 0 4px; font: 800 40px/1 "Barlow Condensed", system-ui; text-transform: uppercase; } .trhero p { margin: 0; font-size: 15px; color: #e6e9ee; font-variant-numeric: tabular-nums; }
+  .trhero button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #ffd27a; color: #1a1209; font: 800 17px/1 "Barlow Condensed", system-ui; text-transform: uppercase; cursor: pointer; white-space: nowrap; transition: transform .12s ease-out; } .trhero button:active { transform: scale(.97); }
+  @media (max-width: 760px) { .trhero { flex-direction: column; align-items: flex-start; min-height: 200px; } .trhero h2 { font-size: 30px; } }
   /* the manager's office: a picture with clickable objects */
   .ofc { display: block; margin: 10px -16px 0; }
   .ofcroom { position: relative; container-type: size; width: 100%; height: calc(100vh - 128px); min-height: 420px; overflow: hidden; background: linear-gradient(160deg, #2a1c14, #0e1218 70%); }
@@ -8957,7 +8961,53 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
           [0.5, 37, 13.5, 30, "r", `data-o="squad"`, "Jacket", "Squad · " + c.n + " players, " + c.fit + "% fit"],
           [40.5, 30, 8.5, 24, "l", `data-o="lobby"`, "Trophy shelf", "League table and results"],
           [91, 17, 9, 45, "l", `data-o="market"`, "Scouting files", "Recruitment and auctions"],
-          [63.5, 56.5, 11, 6, "t", c.go("training", "training"), "Chair", "Go down to the training ground"]] } };
+          [63.5, 56.5, 11, 6, "t", c.go("training", "training"), "Chair", "Go down to the training ground"]] },
+      // the other rooms switch on (off removed) once their picture is in art/ and the spots are placed on it
+      training: { off: 1, img: "art/room-training.webp", w: 1280, h: 720, name: "Training", title: "the training ground", alt: "A training ground at golden hour with cones, mannequins, small goals and a gym",
+        spots: c => [
+          [10, 40, 14, 30, "r", `data-o="training"`, "Whiteboard", c.left > 0 ? c.left + " of 3 sessions left today" : "All sessions used today"],
+          [35, 52, 28, 16, "t", `data-o="training"`, "Drill grid", "Run a training session"],
+          [40, 36, 16, 12, "b", `data-o="sheet"`, "Mannequin wall", "Set pieces and the team sheet"],
+          [70, 25, 26, 30, "l", `data-o="finances"`, "Gym", "Training ground level " + c.F.training + " · upgrade"],
+          [58, 30, 10, 14, "b", c.recovAct, "Physio tent", "Recovery session · " + c.recov],
+          [72, 70, 22, 22, "t", `data-o="training"`, "Water bench", "Energy drinks · " + c.drinks],
+          [2, 70, 14, 26, "r", `data-o="cptrain"`, "Weekly plan", "Plan the week's training"],
+          [86, 2, 12, 20, "l", c.go("office", "overview"), "Back inside", "The manager's office"]] },
+      dressing: { off: 1, img: "art/room-dressing.webp", w: 1280, h: 720, name: "Dressing room", title: "the dressing room", alt: "A dressing room with wooden lockers, shirts, a bench and a tactics board",
+        spots: c => [
+          [10, 20, 40, 45, "b", `data-o="squad"`, "Lockers", "Squad · " + c.n + " players, " + c.fit + "% fit"],
+          [52, 15, 18, 25, "b", `data-o="sheet"`, "Tactics board", "Team sheet and set pieces"],
+          [15, 66, 45, 18, "t", `data-o="dynamics"`, "Bench", "Morale and dressing-room dynamics"],
+          [68, 45, 16, 25, "t", c.recovAct, "Massage table", "Recovery session · " + c.recov],
+          [86, 15, 13, 60, "l", c.nxAct, "Tunnel", c.nxLine]] },
+      boardroom: { off: 1, img: "art/room-boardroom.webp", w: 1280, h: 720, name: "Boardroom", title: "the boardroom", alt: "A boardroom with a long table, a wall screen, a trophy cabinet and a window over the stadium",
+        spots: c => [
+          [30, 52, 30, 18, "t", `data-o="finances"`, "Ledger", "Bank · " + c.bank],
+          [38, 15, 22, 25, "b", `data-o="finances"`, "Wall screen", "Income, wages and facilities"],
+          [2, 20, 20, 50, "r", `data-o="lobby"`, "Trophy cabinet", "League table and results"],
+          [70, 15, 28, 45, "l", `data-o="stats"`, "Stadium window", "Club and player statistics"]] },
+      scouting: { off: 1, img: "art/room-scouting.webp", w: 1280, h: 720, name: "Scouting", title: "the scouting room", alt: "A scouting room with a wall of monitors, a corkboard of player cards and a world map",
+        spots: c => [
+          [30, 10, 38, 35, "b", `data-o="market"`, "Monitor wall", "Recruitment and auctions"],
+          [4, 15, 22, 40, "r", `data-o="market"`, "Player board", "Your shortlist and targets"],
+          [72, 12, 25, 35, "l", `data-o="world"`, "World map", "Managers around the world"],
+          [30, 58, 40, 22, "t", `data-o="mkmsg"`, "Desk", c.mk ? c.mk + " new message" + (c.mk > 1 ? "s" : "") : "Deals and messages with other clubs"]] },
+      academy: { off: 1, img: "art/room-academy.webp", w: 1280, h: 720, name: "Academy", title: "the youth academy", alt: "A small floodlit youth pitch beside a clubhouse at dusk",
+        spots: c => [
+          [20, 35, 40, 25, "b", `data-o="mkacad"`, "Youth pitch", "The youth squad"],
+          [66, 20, 30, 40, "l", `data-o="mkacad"`, "Clubhouse", "Academy level and intake"],
+          [10, 68, 30, 25, "t", `data-o="mkacad"`, "Kit bags", "Promote a youngster"]] },
+      medical: { off: 1, img: "art/room-medical.webp", w: 1280, h: 720, name: "Medical", title: "the medical centre", alt: "A medical and recovery centre with a treatment table, an ice bath and a drinks fridge",
+        spots: c => [
+          [25, 45, 25, 25, "t", c.recovAct, "Treatment table", "Recovery session · " + c.recov],
+          [55, 50, 20, 25, "t", c.recovAct, "Ice bath", "Recovery session · " + c.recov],
+          [78, 20, 16, 45, "l", `data-o="training"`, "Drinks fridge", "Energy drinks · " + c.drinks],
+          [5, 15, 18, 45, "r", `data-o="finances"`, "Equipment", "Medical centre level " + c.F.medical + " · upgrade"]] },
+      tunnel: { off: 1, img: "art/room-tunnel.webp", w: 1280, h: 720, name: "Tunnel", title: "the players' tunnel", alt: "A players' tunnel looking out at a floodlit stadium",
+        spots: c => [
+          [35, 25, 30, 45, "b", c.nxAct, "Pitch", c.nxLine],
+          [5, 20, 18, 40, "r", `data-o="sheet"`, "Team sheet", "Pick the starting eleven"],
+          [78, 20, 18, 40, "l", `data-o="calendar"`, "Fixture screen", "Season calendar"]] } };
     const roomReady = k => ROOMS[k] && !ROOMS[k].off;
     function roomCtx() { const Gw = world(), t = now(), club = myClub(), ec = econ(t), nx = Object.values(S.matches).filter(M => !M.result && (M.h === club || M.a === club)).sort((a, b) => a.kickoff - b.kickoff)[0];
       const sq = Object.values(ec.players).filter(p => ec.owner[p.id] === club), fit = sq.length ? Math.round(sq.reduce((a, p) => a + ec.form(p.id)[0], 0) / sq.length * 100) : 0;
@@ -9052,6 +9102,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
       const avgC = forms.reduce((s, f) => s + f[0], 0) / (forms.length || 1), avgM = forms.reduce((s, f) => s + f[1], 0) / (forms.length || 1), md = moodOf(avgM);
       const nx = Object.values(S.matches).filter(M => !M.result && (M.h === club || M.a === club) && M.kickoff > t).sort((a, b) => a.kickoff - b.kickoff)[0];
       ofront("training", `<div class="fmsub"><span class="fmclub">Training ground</span><b class="cl on">Sessions</b><button class="cl" data-o="cptrain">Weekly plan</button><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span><span class="cl">${left > 0 ? left + " of 3 sessions left today" : "All sessions used · new ones in " + fmtT(dayEnd - t)}</span></div>
+        ${roomReady("training") ? `<section class="trhero" style="background-image:linear-gradient(90deg, rgba(8,10,14,.88) 0%, rgba(8,10,14,.55) 45%, rgba(8,10,14,.05) 80%), url(${ROOMS.training.img})"><div><small>Training ground · level ${(ec.fac[club] || {}).training || 0}</small><h2>${left > 0 ? left + " session" + (left > 1 ? "s" : "") + " left today" : "Sessions done for today"}</h2><p>Squad condition <b style="color:${condCol(avgC)}">${Math.round(avgC * 100)}%</b> · morale ${md[0]} ${md[1]}${nx ? " · next match in " + fmtT(nx.kickoff - t) : ""}</p></div><button data-o="room" data-k="training">Walk the ground ›</button></section>` : ""}
         ${t >= ECON2_T ? (() => { const cs = ec.canShop(club, t), F = ec.fac[club]; return `<section class="glassD p shopbar"><div><b>Recovery</b><small>Medical centre level ${F.medical}: ${FAC.medical.txt(F.medical)} · Training ground level ${F.training}: ${FAC.training.txt(F.training)}</small></div>
           <div class="acts"><button class="go" data-o="recover" ${cs.recover < 1 || cs.busy || ec.cash[club] < SHOP.recover.cost ? "disabled" : ""}>Team recovery session · ${CR.fmt(SHOP.recover.cost)}<small>+8% condition for everyone · once a day</small></button><span class="cl">Energy drinks left today: <b>${cs.drink}</b> of ${SHOP.drink.perDay} · ${CR.fmt(SHOP.drink.cost)} each, +20% for one player under 85%</span><button data-o="finances">Upgrade facilities ›</button></div></section>`; })() : ""}
         <section class="glassD p tsum"><div class="kpis"><div><small>Squad condition</small><b style="color:${condCol(avgC)}">${Math.round(avgC * 100)}%</b></div><div><small>Team morale</small><b style="color:${md[2]}">${md[1]} ${md[0]}</b></div><div><small>Sessions today</small><b>${done}/3</b></div><div><small>Next match</small><b>${nx ? fmtT(nx.kickoff - t) : "–"}</b></div><div><small>Match preparation</small><b>${(() => { const pb = nx ? econ(Math.min(nx.kickoff - 2000, t + DAY - 1)).prep(club) : {}, ks = Object.keys(pb); return ks.length ? ks.map(k => Sim.ATTR_NAMES[k].slice(0, 3) + " +" + Math.round(pb[k] * 5)).join(" ") : "None yet"; })()}</b></div></div>
