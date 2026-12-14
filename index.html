@@ -1136,6 +1136,21 @@
   .front.fm .fdc { background: var(--lq), rgba(14,18,26,.5) !important; backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgba(255,255,255,.15) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 20px 50px rgba(0,0,0,.3) !important; }
   .mkhow summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-weight: 600; } .mkhow summary::-webkit-details-marker { display: none; } .mkhow summary span { transition: transform .2s ease-out; } .mkhow[open] summary span { transform: rotate(90deg); } .mkhow p { max-width: 75ch; line-height: 1.5; opacity: .85; }
   @media (max-width: 760px) { #front.front.fm .fldock { width: 48px !important; height: 48px !important; min-height: 48px !important; padding: 0 !important; border-radius: 50% !important; justify-content: center !important; gap: 0 !important; } #front.front.fm .fldock > span { display: none !important; } #front.front.fm .fldock .fldot { margin: 0 !important; width: 12px; height: 12px; } }
+  /* ===== Liquid Glass, one material everywhere (desktop) ===== */
+  @media (min-width: 761px) {
+    #front.front.fm { --lqbg: var(--lq), rgba(16,20,28,.44); --lqline: 1px solid rgba(255,255,255,.14); --lqsh: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.04), 0 18px 48px rgba(0,0,0,.32); }
+    #front.front.fm :is(.glass, .glassD, .fdash, .box, .panel, .card, .ocard, .tile, .fdc, .fdnews, .fdtask, .fdgrid > div, .fdstrip, .fmsub, .tabbar, .moresheet, .trhero, .ofcclose, .ofcdoors, table.tbl, .mkcard) {
+      background: var(--lqbg) !important; border: var(--lqline) !important; box-shadow: var(--lqsh) !important;
+      backdrop-filter: blur(28px) saturate(1.8) !important; -webkit-backdrop-filter: blur(28px) saturate(1.8) !important; border-radius: 22px;
+    }
+    #front.front.fm :is(.glass, .glassD, .fdash, .box, .panel, .card, .ocard, .tile, .fdc) :is(.glass, .glassD, .box, .card, .tile, .fdit, .fdr, .fdday) {
+      background: rgba(255,255,255,.05) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 14px;
+    }
+    #front.front.fm :is(input:not([type=checkbox]):not([type=range]), select, textarea, .fdsearch) { background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.14) !important; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+    #front.front.fm :is(.fdchip, .fdtag, .fdtabs button, .fmsub button) { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; }
+    #front.front.fm :is(.fdtabs button, .fmsub button).on, #front.front.fm :is(.fdtabs button, .fmsub button)[aria-selected=true] { background: rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+    #front.front.fm.light { --lqbg: var(--lq), rgba(255,255,255,.55); --lqline: 1px solid rgba(255,255,255,.7); --lqsh: inset 0 1px 0 rgba(255,255,255,.9), 0 18px 40px rgba(15,39,64,.14); }
+  }
   /* one primary button style: warm gold, like the rooms */
   .front.fm button.go:not(:disabled), .front.fm .btn.go:not(:disabled) { background: linear-gradient(180deg, #ffe2a6, #ffc95c) !important; color: #1a1209 !important; border: 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 22px rgba(255,190,80,.25) !important; }
   .front.fm button.go:not(:disabled) small, .front.fm button.go:not(:disabled) * { color: inherit !important; opacity: .85; }
