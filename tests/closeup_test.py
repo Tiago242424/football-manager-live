@@ -27,8 +27,9 @@ async def main():
             await A.screenshot(path="/tmp/close_board.png")
             n0 = await A.evaluate(f"()=>{{{E} return E.trainedToday(c)}}"); await A.click(".wbbig .cgo"); await A.wait_for_timeout(1200)
             ok("Run this session trains (sessions today +1) and the panel stays open", await A.evaluate(f"()=>{{{E} return E.trainedToday(c)}}") == n0 + 1 and await A.locator(".ofcclose.in").count() == 1)
-            for k in range(2): await A.click(".wbbig .cgo"); await A.wait_for_timeout(1000)
+            for k in range(2): await A.keyboard.press("Escape"); await A.wait_for_timeout(400); await A.click(".wbbig .cgo"); await A.wait_for_timeout(1000)
             ok("after three sessions the button is disabled", await A.locator(".wbbig .cgo").is_disabled())
+            await A.keyboard.press("Escape"); await A.wait_for_timeout(400)  # first Escape closes the training impact scene
             await A.keyboard.press("Escape"); await A.wait_for_timeout(500); ok("Escape zooms back out", await A.locator(".ofcclose").count() == 0 and not await A.evaluate("()=>document.querySelector('.ofcroom').classList.contains('zoomed')"))
             # physio: recovery session
             await go("physio"); cash0 = await A.evaluate(f"()=>{{{E} return E.cash[c]}}"); await A.screenshot(path="/tmp/close_physio.png")
