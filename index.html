@@ -563,6 +563,16 @@
   .pc-fig { width: 64%; margin-top: 6px; } .pc-name { font-size: 14px; font-weight: 900; letter-spacing: .02em; border-bottom: 1px solid currentColor; padding-bottom: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px 10px; font-variant-numeric: tabular-nums; margin-top: 4px; } .pc-stats span { display: flex; gap: 4px; justify-content: space-between; font-size: 12px; } .pc-stats i { font-style: normal; font-weight: 600; opacity: .8; } .pc-stats b { font-weight: 900; }
   .pc-foot { font-size: 10px; font-weight: 700; opacity: .75; margin-top: 2px; }
+  /* mod cards (FMArt): one SVG per card, glass foil sheen on hover (transform/opacity only) */
+  .mcard { position: relative; display: block; width: 150px; aspect-ratio: 220 / 330; border-radius: 18px; overflow: hidden; cursor: pointer; transition: transform .14s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+  .mcard.big { width: 220px; } .mcard svg { display: block; width: 100%; height: 100%; }
+  .mcard:hover { transform: translateY(-3px) rotate(-.4deg); } .mcard:active { transform: scale(.97); } .mcard:focus-visible { outline: 3px solid var(--accent, #7fb3ff); outline-offset: 3px; }
+  .mcard .mfoil { position: absolute; inset: -20%; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.08) 40%, rgba(255,255,255,.5) 47%, rgba(190,220,255,.22) 52%, transparent 62%); mix-blend-mode: soft-light; opacity: 0; transform: translateX(-60%); transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease-out; }
+  .mcard:hover .mfoil { opacity: 1; transform: translateX(60%); }
+  .mcard.legend .mfoil { opacity: .55; }
+  .mcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; justify-items: center; padding: 6px 2px 10px; } .mcgrid .mcard { width: 100%; max-width: 170px; }
+  .ph-card .mcard { width: 190px; } .ph-card { display: grid; justify-items: center; gap: 8px; } .mcpng { min-height: 36px; padding: 0 14px; border-radius: 12px; border: 0; background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .mcard, .mcard .mfoil { transition: none; } .mcard:hover { transform: none; } }
   .pcwrap { display: grid; place-items: center; margin: 4px 0 14px; } button.pcard.big { width: 230px; } .pcard.big .pc-ovr { font-size: 40px; } .pcard.big .pc-stats span { font-size: 14px; }
   .officep { padding: 0; overflow: hidden; background: #0d0f11; } .office { display: block; width: 100%; height: auto; } .offwrap { position: relative; }
   .office .hot { cursor: pointer; } .office .hot:hover rect, .office .hot:focus rect { stroke: #2bd576; } .office .hot:focus { outline: none; }
@@ -6231,6 +6241,100 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     return { init, script, effFor, effPanel, fitChip, totwPanel, awardsHTML, inbox, report, ftTabs, drawBtn, click, debug, complexity, similar };
   })();
   window.FMMg = FMMg;
+  // ================= Faces and player cards (mods) =================
+  // Faces are generated, stylised illustrations from a small spec { sk skin 0-9, hs hair style 0-11, hc hair colour 0-7, bd beard 0-5, ey eyes 0-3 }.
+  // No photos and no likenesses: a mod's spec is a hash of the player's id, the game's own players get one from their id.
+  const FMArt = (() => {
+    const SK = ["#f6d5bd", "#eec4a2", "#e2b08a", "#d29b72", "#bf865d", "#a8704a", "#8f5b3a", "#77482c", "#5f3822", "#4a2b1a"];
+    const HC = ["#1b1512", "#2e2019", "#4a3020", "#6b4528", "#8f6436", "#b88a4e", "#d8b878", "#8a8580"];
+    const sh = (c, f) => { const n = parseInt(c.slice(1), 16), k = x => Math.max(0, Math.min(255, Math.round(f < 0 ? x * (1 + f) : x + (255 - x) * f))); return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(k).map(v => v.toString(16).padStart(2, "0")).join(""); };
+    const h32 = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+    const specOf = seed => { const x = h32("face|" + seed); return { sk: x % 10, hs: (x >>> 4) % 12, hc: (x >>> 8) % 8, bd: (x >>> 16) % 3 ? (x >>> 12) % 6 : 0, ey: (x >>> 18) % 4 }; };
+    // hair: back layer (behind the head) and front layer (over the forehead), on a 100x100 head box centred at 50,46
+    const HAIR = [
+      ["", "M30 40 Q31 20 50 19 Q69 20 70 40 Q66 30 50 30 Q34 30 30 40Z"],                                     // 0 short crop
+      ["", "M31 38 Q33 22 50 22 Q67 22 69 38 Q64 33 50 33 Q36 33 31 38Z"],                                      // 1 buzz
+      ["M27 46 Q22 18 50 14 Q78 18 73 46 Q70 30 50 28 Q30 30 27 46Z", "M29 38 Q30 16 50 15 Q70 16 71 38 Q60 26 44 29 Q35 31 29 38Z"],   // 2 side part
+      ["M25 50 Q16 14 50 10 Q84 14 75 50 Q72 26 50 24 Q28 26 25 50Z", "M27 40 Q24 12 50 11 Q76 12 73 40 Q70 22 50 22 Q30 22 27 40Z"],   // 3 curly / afro
+      ["", "M30 38 Q28 18 46 13 Q60 9 68 20 Q72 28 70 38 Q62 24 48 26 Q36 28 30 38Z"],                         // 4 quiff
+      ["M26 70 Q20 30 30 20 Q50 8 70 20 Q80 30 74 70 Q72 40 68 34 Q50 26 32 34 Q28 40 26 70Z", "M29 40 Q30 17 50 16 Q70 17 71 40 Q62 28 50 29 Q38 28 29 40Z"],   // 5 long
+      ["", ""],                                                                                                   // 6 shaved
+      ["", "M30 37 Q32 21 50 20 Q68 21 70 37 Q60 30 50 31 Q40 30 30 37Z M44 20 Q50 6 56 20Z"],                 // 7 mohawk fade
+      ["M28 44 Q24 22 50 18 Q76 22 72 44Z", "M29 38 Q29 19 50 18 Q71 19 71 38 Q66 28 58 30 Q50 24 42 30 Q34 28 29 38Z"],   // 8 textured
+      ["", "M31 36 Q32 20 50 19 Q68 20 69 36 Q50 30 31 36Z M46 18 Q50 8 54 18Z"],                             // 9 slick back
+      ["M27 46 Q24 20 50 16 Q76 20 73 46 Q70 30 50 27 Q30 30 27 46Z M44 14 Q50 2 56 14 Q50 10 44 14Z", "M30 38 Q31 19 50 18 Q69 19 70 38 Q60 28 50 30 Q40 28 30 38Z"],   // 10 bun
+      ["M24 46 Q20 16 50 13 Q80 16 76 46 Q74 26 50 24 Q26 26 24 46Z", "M28 38 Q26 16 40 16 Q46 10 54 14 Q62 10 68 18 Q74 24 72 38 Q64 26 50 28 Q36 26 28 38Z"],   // 11 twists
+    ];
+    const BEARD = ["", "M36 60 Q50 74 64 60 Q62 70 50 73 Q38 70 36 60Z", "M33 52 Q34 74 50 78 Q66 74 67 52 Q62 64 50 66 Q38 64 33 52Z", "M43 64 Q50 70 57 64 Q56 72 50 74 Q44 72 43 64Z", "M33 50 Q33 80 50 82 Q67 80 67 50 Q64 66 50 67 Q36 66 33 50Z", "M41 60 Q50 57 59 60 Q55 62 50 61 Q45 62 41 60Z"];
+    // one illustrated bust on a 100x100 board; uid keeps gradient ids unique when many faces share a page
+    function face(spec, kit, size, uid) { const f = spec || specOf(uid), sk = SK[f.sk % 10], hc = HC[f.hc % 8], H = HAIR[f.hs % 12], k = kit || { a: "#3a6ea5", b: "#ffffff" }, u = "f" + String(uid).replace(/[^A-Za-z0-9]/g, "");
+      const eyes = [["M40 47 q3 -2 6 0", "M54 47 q3 -2 6 0"], ["M40 47 h6", "M54 47 h6"], ["M40 48 q3 -3 6 0", "M54 48 q3 -3 6 0"], ["M40 46 q3 2 6 0", "M54 46 q3 2 6 0"]][f.ey % 4];
+      return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" class="fface"><defs><radialGradient id="${u}s" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${sh(sk, .16)}"/><stop offset=".65" stop-color="${sk}"/><stop offset="1" stop-color="${sh(sk, -.28)}"/></radialGradient>
+        <linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sh(k.a, .12)}"/><stop offset="1" stop-color="${sh(k.a, -.4)}"/></linearGradient><linearGradient id="${u}h" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${sh(hc, .22)}"/><stop offset="1" stop-color="${sh(hc, -.25)}"/></linearGradient></defs>
+        <path d="M8 100 Q12 76 36 72 L64 72 Q88 76 92 100Z" fill="url(#${u}k)"/><path d="M40 72 L50 84 L60 72" fill="none" stroke="${k.b}" stroke-width="3.2" stroke-linejoin="round"/>
+        ${H[0] ? `<path d="${H[0]}" fill="url(#${u}h)"/>` : ""}<path d="M41 62 L41 75 Q50 80 59 75 L59 62Z" fill="${sh(sk, -.18)}"/>
+        <ellipse cx="30" cy="48" rx="4" ry="6" fill="${sh(sk, -.1)}"/><ellipse cx="70" cy="48" rx="4" ry="6" fill="${sh(sk, -.1)}"/>
+        <path d="M30 44 Q30 22 50 22 Q70 22 70 44 Q70 62 60 70 Q50 76 40 70 Q30 62 30 44Z" fill="url(#${u}s)"/>
+        <path d="M37 42 q5 -3 10 -1 M53 41 q5 -2 10 1" stroke="${sh(hc, -.1)}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="${eyes[0]}" stroke="#1d1713" stroke-width="2" fill="none" stroke-linecap="round"/><path d="${eyes[1]}" stroke="#1d1713" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M50 49 Q48 56 46 58 Q50 60 53 58" fill="none" stroke="${sh(sk, -.3)}" stroke-width="1.6" stroke-linecap="round"/><path d="M44 64 Q50 67 56 64" fill="none" stroke="${sh(sk, -.38)}" stroke-width="1.8" stroke-linecap="round"/>
+        ${f.bd ? `<path d="${BEARD[f.bd % 6]}" fill="${hc}" opacity=".92"/>` : ""}${H[1] ? `<path d="${H[1]}" fill="url(#${u}h)"/>` : ""}
+        <path d="M34 34 Q40 26 50 25" stroke="#fff" stroke-opacity=".22" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`; }
+    // simple flags: stripes (h = horizontal, v = vertical) or a few special designs; unknown codes get a neutral plate with the code
+    const FL = { PT: ["v", "#046a38", "#da291c", "#da291c"], ES: ["h", "#aa151b", "#f1bf00", "#f1bf00", "#aa151b"], FR: ["v", "#002395", "#fff", "#ed2939"], IT: ["v", "#009246", "#fff", "#ce2b37"], DE: ["h", "#000", "#dd0000", "#ffce00"], NL: ["h", "#ae1c28", "#fff", "#21468b"],
+      BE: ["v", "#000", "#fdda24", "#ef3340"], IE: ["v", "#169b62", "#fff", "#ff883e"], AT: ["h", "#ed2939", "#fff", "#ed2939"], PL: ["h", "#fff", "#dc143c"], UA: ["h", "#0057b7", "#ffd700"], RU: ["h", "#fff", "#0039a6", "#d52b1e"], RO: ["v", "#002b7f", "#fcd116", "#ce1126"],
+      HU: ["h", "#ce2939", "#fff", "#477050"], BG: ["h", "#fff", "#00966e", "#d62612"], LT: ["h", "#fdb913", "#006a44", "#c1272d"], EE: ["h", "#0072ce", "#000", "#fff"], LU: ["h", "#ed2939", "#fff", "#00a1de"], AM: ["h", "#d90012", "#0033a0", "#f2a800"],
+      CO: ["h", "#fcd116", "#fcd116", "#003893", "#ce1126"], NG: ["v", "#008751", "#fff", "#008751"], CI: ["v", "#f77f00", "#fff", "#009e60"], ML: ["v", "#14b53a", "#fcd116", "#ce1126"], GN: ["v", "#ce1126", "#fcd116", "#009460"], CM: ["v", "#007a5e", "#ce1126", "#fcd116"],
+      SN: ["v", "#00853f", "#fdef42", "#e31b23"], TD: ["v", "#002664", "#fecb00", "#c60c30"], PE: ["v", "#d91023", "#fff", "#d91023"], MX: ["v", "#006847", "#fff", "#ce1126"], GA: ["h", "#009e60", "#fcd116", "#3a75c4"], SL: ["h", "#1eb53a", "#fff", "#0072c6"],
+      AR: ["h", "#74acdf", "#fff", "#74acdf"], UY: ["h", "#fff", "#0038a8", "#fff", "#0038a8", "#fff"], PY: ["h", "#d52b1e", "#fff", "#0038a8"], VE: ["h", "#ffcc00", "#00247d", "#cf142b"], EC: ["h", "#ffdd00", "#ffdd00", "#034ea2", "#ed1c24"], BO: ["h", "#d52b1e", "#f9e300", "#007934"],
+      AO: ["h", "#cc092f", "#000"], GH: ["h", "#ce1126", "#fcd116", "#006b3f"], GW: ["h", "#fcd116", "#009e49"], MZ: ["h", "#009a44", "#fff", "#000", "#fff", "#fce100"], RS: ["h", "#c6363c", "#0c4076", "#fff"], HR: ["h", "#ff0000", "#fff", "#171796"], SI: ["h", "#fff", "#0000ff", "#ff0000"],
+      SK: ["h", "#fff", "#0b4ea2", "#ee1c25"], CZ: ["h", "#fff", "#d7141a"], GR: ["h", "#0d5eaf", "#fff", "#0d5eaf", "#fff", "#0d5eaf"], US: ["h", "#b22234", "#fff", "#b22234", "#fff", "#b22234"], LV: ["h", "#9e3039", "#9e3039", "#fff", "#9e3039", "#9e3039"] };
+    function flag(code, w) { code = String(code || "").toUpperCase(); const h = Math.round(w * 2 / 3), F = FL[code]; let body;
+      if (code === "BR") body = `<rect width="30" height="20" fill="#009c3b"/><path d="M15 2 L28 10 L15 18 L2 10Z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/>`;
+      else if (code === "CV") body = `<rect width="30" height="20" fill="#003893"/><rect y="11" width="30" height="3" fill="#fff"/><rect y="12" width="30" height="1" fill="#cf2027"/><circle cx="11" cy="12.5" r="4" fill="none" stroke="#f7d116" stroke-width=".9" stroke-dasharray="1 1.3"/>`;
+      else if (code === "JP") body = `<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>`;
+      else if (code === "CH") body = `<rect width="30" height="20" fill="#da291c"/><path d="M13 4h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#fff"/>`;
+      else if (code === "DK" || code === "SE" || code === "NO" || code === "FI" || code === "IS") { const c = { DK: ["#c8102e", "#fff"], SE: ["#006aa7", "#fecc00"], NO: ["#ba0c2f", "#fff"], FI: ["#fff", "#003580"], IS: ["#02529c", "#fff"] }[code]; body = `<rect width="30" height="20" fill="${c[0]}"/><rect x="8" width="4" height="20" fill="${c[1]}"/><rect y="8" width="30" height="4" fill="${c[1]}"/>`; }
+      else if (code === "GB" || code === "EN") body = `<rect width="30" height="20" fill="#fff"/><rect x="13" width="4" height="20" fill="#ce1124"/><rect y="8" width="30" height="4" fill="#ce1124"/>`;
+      else if (code === "MA") body = `<rect width="30" height="20" fill="#c1272d"/><path d="M15 5 L17 12 L11 7.5 H19 L13 12Z" fill="none" stroke="#006233" stroke-width="1"/>`;
+      else if (code === "TR") body = `<rect width="30" height="20" fill="#e30a17"/><circle cx="12" cy="10" r="5" fill="#fff"/><circle cx="13.3" cy="10" r="4" fill="#e30a17"/><circle cx="18" cy="10" r="1.6" fill="#fff"/>`;
+      else if (F) { const n = F.length - 1; body = F.slice(1).map((c, i) => F[0] === "h" ? `<rect y="${(20 * i / n).toFixed(2)}" width="30" height="${(20 / n + .05).toFixed(2)}" fill="${c}"/>` : `<rect x="${(30 * i / n).toFixed(2)}" width="${(30 / n + .05).toFixed(2)}" height="20" fill="${c}"/>`).join(""); }
+      else body = `<rect width="30" height="20" fill="#59606a"/><text x="15" y="13.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="system-ui">${code.replace(/[^A-Z]/g, "").slice(0, 3) || "?"}</text>`;
+      return `<svg viewBox="0 0 30 20" width="${w}" height="${h}" aria-hidden="true" class="fflag">${body}<rect width="30" height="20" fill="none" stroke="#000" stroke-opacity=".25"/></svg>`; }
+    // card tiers: legend, gold 75+, silver 65-74, bronze below
+    const TIERS = { gold: ["#fff0b3", "#e2bd5a", "#9c6f1c", "#3a2a0c"], silver: ["#ffffff", "#c9d0d6", "#7d868f", "#22272c"], bronze: ["#f6cfa6", "#c0834d", "#6e3f1d", "#2a170a"], legend: ["#6b4f9c", "#2a1d45", "#120b22", "#fff1c9"] };
+    const POSC = p => p === "GK" ? "#e8a23a" : /^(CB|LB|RB|DC|DL|DR|FB|WB)$/.test(p) ? "#3b82f6" : /^(DM|CM|AM|MC|ML|MR|AMC|AML|AMR|WM)$/.test(p) ? "#22a35a" : "#e0483e";
+    const tierOf = (r, legend) => legend ? "legend" : r >= 75 ? "gold" : r >= 65 ? "silver" : "bronze";
+    // d: { uid, name, pos, r, legend, stats [[label, value] x6], face (svg string), crest (svg string), nat, club }
+    function card(d) { const t = tierOf(d.r, d.legend), C = TIERS[t], u = "c" + String(d.uid).replace(/[^A-Za-z0-9]/g, ""), ink = t === "legend" ? "#fff6dc" : C[3], sur = String(d.name || "").replace(/^\S+\s(?=\S)/, "").toUpperCase().slice(0, 16);
+      const inner = s => String(s || "").replace(/^<svg[^>]*?viewBox="([^"]+)"[^>]*>/, (m, vb) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" WH>`);
+      const place = (s, x, y, w, hh) => inner(s).replace("WH", `x="${x}" y="${y}" width="${w}" height="${hh}"`);
+      const st = (d.stats || []).slice(0, 6).map(([l, v], i) => `<text x="${i < 3 ? 54 : 138}" y="${262 + (i % 3) * 22}" font-size="17" font-weight="800" fill="${ink}" text-anchor="end">${Math.max(1, Math.min(99, Math.round(v)))}</text><text x="${i < 3 ? 59 : 143}" y="${262 + (i % 3) * 22}" font-size="13" font-weight="600" fill="${ink}" opacity=".8">${l}</text>`).join("");
+      return `<svg viewBox="0 0 220 330" class="mcard-svg" role="img" aria-label="${String(d.name).replace(/"/g, "")}, ${d.pos}, rating ${d.r}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+        <defs><linearGradient id="${u}g" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".45" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient>
+        <linearGradient id="${u}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".4" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="${u}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t === "legend" ? "#fff6d8" : sh(C[3], .25)}"/><stop offset="1" stop-color="${t === "legend" ? "#e2b85a" : C[3]}"/></linearGradient>
+        <linearGradient id="${u}f" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff7ad9" stop-opacity="0"/><stop offset=".45" stop-color="#7ad7ff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff59a" stop-opacity=".18"/><stop offset="1" stop-color="#ff7ad9" stop-opacity="0"/></linearGradient>
+        <pattern id="${u}p" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="none"/><path d="M0 0 V8" stroke="#fff" stroke-opacity=".06" stroke-width="3"/></pattern>
+        <clipPath id="${u}c"><path d="M14 22 Q14 8 30 8 L84 8 Q110 0 136 8 L190 8 Q206 8 206 22 L206 280 Q206 300 186 308 L110 326 L34 308 Q14 300 14 280Z"/></clipPath></defs>
+        <g clip-path="url(#${u}c)"><rect width="220" height="330" fill="url(#${u}g)"/>${t === "legend" ? `<path d="M0 0 L220 0 L220 150 Q110 120 0 170Z" fill="#fff" opacity=".08"/><path d="M-10 200 Q110 150 230 190" stroke="#d8c48a" stroke-width="1.2" fill="none" opacity=".7"/>` : `<path d="M-20 120 Q110 40 240 140 L240 0 L-20 0Z" fill="#fff" opacity=".12"/>`}
+        <rect width="220" height="330" fill="url(#${u}p)"/><rect width="220" height="330" fill="url(#${u}f)"/><rect width="220" height="330" fill="url(#${u}l)"/><path d="M14 228 Q110 214 206 228 L206 330 L14 330Z" fill="#000" opacity=".08"/>${place(d.face, 64, 30, 140, 140)}<rect x="22" y="168" width="176" height="1.2" fill="${ink}" opacity=".35"/></g>
+        <path d="M14 22 Q14 8 30 8 L84 8 Q110 0 136 8 L190 8 Q206 8 206 22 L206 280 Q206 300 186 308 L110 326 L34 308 Q14 300 14 280Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
+        <text x="45" y="65.5" font-size="42" font-weight="900" fill="#000" opacity=".28" text-anchor="middle">${d.r}</text><text x="43.4" y="63.4" font-size="42" font-weight="900" fill="#fff" opacity=".55" text-anchor="middle">${d.r}</text><text x="44" y="64.5" font-size="42" font-weight="900" fill="url(#${u}e)" text-anchor="middle">${d.r}</text>
+        <rect x="26" y="72" width="36" height="17" rx="8.5" fill="${POSC(d.pos)}"/><rect x="26" y="72" width="36" height="8" rx="4" fill="#fff" opacity=".22"/><text x="44" y="85" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">${d.pos}</text>
+        ${t === "legend" ? `<path d="M186 22 l4.2 8.6 9.4 1.4 -6.8 6.6 1.6 9.4 -8.4 -4.4 -8.4 4.4 1.6 -9.4 -6.8 -6.6 9.4 -1.4Z" fill="#f2d27a" stroke="#fff" stroke-opacity=".6"/>` : ""}
+        ${d.nat ? place(flag(d.nat, 30), 30, 96, 28, 19) : ""}${d.crest ? place(d.crest, 30, 122, 28, 28) : ""}
+        <text x="110" y="196" font-size="${sur.length > 12 ? 17 : 21}" font-weight="900" fill="${ink}" text-anchor="middle" letter-spacing=".5">${sur.replace(/[<>&]/g, "")}</text>
+        ${d.legend ? `<text x="110" y="216" font-size="10" font-weight="700" fill="${ink}" text-anchor="middle" letter-spacing="3" opacity=".85">LEGEND</text>` : `<text x="110" y="216" font-size="10" font-weight="600" fill="${ink}" text-anchor="middle" opacity=".7">${String(d.club || "").replace(/[<>&]/g, "")}</text>`}
+        <rect x="109.4" y="244" width="1.2" height="58" fill="${ink}" opacity=".3"/>${st}</svg>`; }
+    function cardHTML(d, opts) { opts = opts || {}; return `<div class="mcard ${tierOf(d.r, d.legend)}${opts.big ? " big" : ""}"${opts.attr ? " " + opts.attr : ""}>${card(d)}<i class="mfoil" aria-hidden="true"></i></div>`; }
+    // PNG export: the card is one self-contained SVG, drawn onto a canvas at 3x
+    function png(svgEl, name) { return new Promise(ok => { try { const xml = new XMLSerializer().serializeToString(svgEl), img = new Image(), W = 660, H = 990;
+      img.onload = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(img, 0, 0, W, H); c.toBlob(b => { if (!b) return ok(false); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (name || "card").replace(/[^\w.-]+/g, "-") + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); ok(true); }, "image/png"); };
+      img.onerror = () => ok(false); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml); } catch (x) { ok(false); } }); }
+    return { face, flag, card, cardHTML, png, specOf, tierOf };
+  })();
+  window.FMArt = FMArt;
   // ================= manager-to-manager market, direct messages, youth academy, wonderkids, milestones =================
   // Everything that changes squads or money is decided inside the economy reducer (FMMk.econ, called from econ() in online.js)
   // from the league's event log in server order, so every browser agrees. New event types only: "deal", "academy", "dm".
@@ -6258,7 +6362,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       for (const g of GROUPS) by[g] = m.players.filter(p => p.g === g).sort((a, b) => b.v - a.v || (a.n < b.n ? -1 : 1));
       return (pools = { m, by, young }); };
     const realOf = (p, r) => Object.assign({}, p, { name: r.n, gname: p.gname || p.name, real: { nat: r.nat, age: r.age, v: r.v } });
-    function dress(Gw) { const m = load(); if (!m || !Gw || !Gw.players) return Gw; if (cache.has(Gw)) return cache.get(Gw); const { by } = poolsOf(m), used = new Set();
+    function dress(Gw) { if (activePack()) return dressPack(Gw); const m = league && league.id ? null : load(); if (!m || !Gw || !Gw.players) return Gw; if (cache.has(Gw)) return cache.get(Gw); const { by } = poolsOf(m), used = new Set();
       const res = {}; for (const g of GROUPS) { res[g] = by[g].filter(r => r.age && r.age <= 21).slice(0, 40); res[g].forEach(r => used.add(r.n)); }   // the best young players of each position are kept for the wonderkids
       const pool = g => by[g].filter(r => !used.has(r.n));
       const players = Object.assign({}, Gw.players), ids = Object.keys(players).map(Number).filter(id => id < 500000);   // every generated senior player, free agents included
@@ -6272,28 +6376,61 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       const out = Object.assign({}, Gw, { players, clubs, realYoung: young, realWk: res }); cache.set(Gw, out); return out; }
     // the economy's own players (wonderkids 900000+, academy and later intakes 500000+): renamed from the young pool, wonderkids first, then by id
     const pcache = new WeakMap();
-    function dressP(P, Gw) { const m = load(); if (!m || !P || !Gw || !Gw.realYoung) return P; if (pcache.has(P)) return pcache.get(P);
+    function dressP(P, Gw) { if (activePack()) return dressPackP(P, Gw); const m = league && league.id ? null : load(); if (!m || !P || !Gw || !Gw.realYoung) return P; if (pcache.has(P)) return pcache.get(P);
       const out = Object.assign({}, P), left = {}, wkL = {}; for (const g of GROUPS) { left[g] = Gw.realYoung[g].slice(); wkL[g] = Gw.realWk[g].slice(); }
       const take = (id, g) => { let r = left[g].shift(); if (!r) for (const h of GROUPS) if ((r = left[h].shift())) break; if (r) out[id] = realOf(out[id], r); };
       Object.keys(P).map(Number).filter(id => id >= 950000 && P[id].rn).forEach(id => { out[id] = Object.assign({}, out[id], { name: P[id].rn, gname: P[id].name }); });
       Object.keys(P).map(Number).filter(id => id >= 900000 && id < 950000).sort((a, b) => a - b).forEach(id => { const g = grp(P[id].pos), r = wkL[g].shift(); if (r) out[id] = realOf(out[id], r); else take(id, g); });
       Object.keys(P).map(Number).filter(id => id >= 500000 && id < 900000).sort((a, b) => a - b).forEach(id => take(id, grp(P[id].pos)));
       pcache.set(P, out); return out; }
-    const info = () => { const m = load(); return m ? { name: m.name, n: m.players.length, clubs: (m.clubs || []).length } : null; };
-    const groups = () => { const m = load(); return m && m.groups ? m.groups : null; };
-    // face folder: images the person picks from their own device, kept in this browser's IndexedDB and never uploaded. A file named like the
-    // player ("Kylian Mbappe.png", "kylian-mbappe.jpg") is shown as his face in this browser.
-    const slug = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    const faces = new Map(); let facesN = 0;
-    const idb = () => new Promise((ok, no) => { const r = indexedDB.open("fml-faces", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-    async function loadFaces() { try { const db = await idb(); await new Promise(ok => { const st = db.transaction("f").objectStore("f"), q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return ok(); faces.set(c.key, URL.createObjectURL(c.value)); c.continue(); }; q.onerror = () => ok(); }); facesN = faces.size; } catch (x) {} }
-    async function addFaces(files) { const db = await idb(), L = Array.from(files).filter(f => /^image\/(png|jpe?g|webp)$/.test(f.type) && f.size < 2e6); let n = 0;
-      await new Promise(ok => { const tx = db.transaction("f", "readwrite"), st = tx.objectStore("f"); for (const f of L) { const k = slug(f.name.replace(/\.[^.]+$/, "")); if (k) { st.put(f, k); n++; } } tx.oncomplete = ok; tx.onerror = ok; });
-      for (const u of faces.values()) URL.revokeObjectURL(u); faces.clear(); await loadFaces(); return n; }
-    async function clearFaces() { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction("f", "readwrite"); tx.objectStore("f").clear(); tx.oncomplete = ok; }); } catch (x) {} for (const u of faces.values()) URL.revokeObjectURL(u); faces.clear(); facesN = 0; }
-    const faceOf = name => (load() && name ? faces.get(slug(name)) : null) || null;
-    loadFaces();
-    return { install, remove, dress, dressP, info, groups, addFaces, clearFaces, faceOf, faceCount: () => facesN };
+    const info = () => { const k = activePack(); if (k) return { name: k.name, n: k.players.length, clubs: k.clubs.length, id: k.id, v: k.version, pack: true }; const m = league && league.id ? null : load(); return m ? { name: m.name, n: m.players.length, clubs: (m.clubs || []).length } : null; };
+    const groups = () => { const k = activePack(); if (k) return k.groups; const m = league && league.id ? null : load(); return m && m.groups ? m.groups : null; };
+    // ---- mod packs (format "fml-mod"): mods/<id>/manifest.json + clubs.json + players.json (+ overrides.json), see mods/README.md ----
+    // A pack renames club by club: at game club i (the i-th mod club), the strongest generated keeper takes the best real keeper, and so on per
+    // position group; the club's reborn legend takes the club's real legend. Squads, attributes and money stay the game's own, so every browser
+    // replays the same economy. The pack's own ratings (mods/ratings.md) only decide who stands in for whom and are shown on the cards.
+    // A private league stores { id, v } of its pack (soc act "mod", commissioner only), so every manager in it sees the same names.
+    const PKEY = "fml-modpack", AK = ["sho", "pas", "tac", "hea", "pac", "sta", "dri", "kee"]; let pack, league = null, pcache2 = new WeakMap(), pcacheP = new WeakMap();
+    function loadPack() { if (pack !== undefined) return pack; try { pack = JSON.parse(localStorage.getItem(PKEY) || "null"); if (!pack || pack.format !== "fml-mod" || !Array.isArray(pack.clubs)) pack = null; } catch (x) { pack = null; } return pack; }
+    function activePack() { const k = loadPack(); if (!k) return null; if (league && league.id !== undefined && league.id !== k.id) return null; return k; }
+    function setLeague(ref) { const nx = ref && typeof ref.id === "string" ? { id: ref.id, v: ref.v || "" } : null; if (JSON.stringify(nx) === JSON.stringify(league)) return false; league = nx; cache = new WeakMap(); pcache2 = new WeakMap(); pcacheP = new WeakMap(); return true; }
+    const txt = (v, n) => String(v == null ? "" : v).replace(/[<>&"]/g, "").trim().slice(0, n), hexc = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
+    const n99 = v => { v = Math.round(+v); return Number.isFinite(v) && v >= 1 && v <= 100 ? Math.min(99, v) : null; }, fi = (v, m) => Number.isInteger(v) && v >= 0 && v < m ? v : 0;
+    function cleanP(p, club) { if (!p || typeof p !== "object") return null; const n = txt(p.n, 32), g = p.g, r = n99(p.r); if (n.length < 2 || !GROUPS.includes(g) || r == null) return null;
+      const a = {}; for (const k of AK) { const v = n99(p.a && p.a[k]); a[k] = v == null ? r : v; } const f = p.face && typeof p.face === "object" ? p.face : {};
+      return { id: txt(p.id, 16), club, n, g, pos: txt(p.pos, 3).toUpperCase().replace(/[^A-Z]/g, ""), r, age: Math.max(15, Math.min(45, Math.round(+p.age) || 27)), nat: txt(p.nat, 2).toUpperCase().replace(/[^A-Z]/g, ""), a, face: { sk: fi(f.sk, 10), hs: fi(f.hs, 12), hc: fi(f.hc, 8), bd: fi(f.bd, 6), ey: fi(f.ey, 4) } }; }
+    function checkPack(man, clubs, players, ov) {
+      if (!man || man.format !== "fml-mod" || typeof man.id !== "string" || !/^[a-z0-9-]{2,40}$/.test(man.id)) return "This is not a mod manifest.";
+      if (!Array.isArray(clubs) || !Array.isArray(players)) return "The mod is missing its clubs or players.";
+      const O = ov && ov.players && typeof ov.players === "object" ? ov.players : {}, edit = p => p && typeof p === "object" && p.id && O[p.id] && typeof O[p.id] === "object" ? Object.assign({}, p, O[p.id], { a: Object.assign({}, p.a, O[p.id].a || {}), face: Object.assign({}, p.face, O[p.id].face || {}) }) : p;
+      const CL = []; for (const c of clubs.slice(0, 200)) { if (!c || typeof c.n !== "string") continue; const s = String(c.s || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase(); if (!s || CL.some(x => x.s === s)) continue;
+        const L = c.legend ? cleanP(Object.assign({}, edit(c.legend), { age: (c.legend && c.legend.peak) || 27 }), s) : null; if (L) L.born = Math.round(+c.legend.born) || 0; CL.push({ n: txt(c.n, 32), s, a: hexc(c.a), b: hexc(c.b), legend: L }); }
+      if (!CL.length) return "The mod has no clubs.";
+      const seen = new Set(), PL = []; for (const p of players.slice(0, 20000)) { if (!p || !CL.some(c => c.s === p.club)) continue; const q = cleanP(edit(p), p.club); if (!q || (q.id && seen.has(q.id))) continue; if (q.id) seen.add(q.id); PL.push(q); }
+      const bad = CL.filter(c => PL.filter(p => p.club === c.s).length < 18 || !c.legend); if (bad.length) return "Every club needs 18 players and a legend: check " + bad.map(c => c.s).join(", ") + ".";
+      const GR = Array.isArray(man.groups) && man.groups.length === 5 ? man.groups.map(g => txt(g, 32)) : null;
+      return { format: "fml-mod", id: man.id, version: txt(man.version, 20), name: txt(man.name, 48) || man.id, groups: GR, clubs: CL, players: PL }; }
+    function installPack(b) { const k = b && b.format === "fml-mod" && b.clubs && b.players ? checkPack(b, b.clubs, b.players, b.overrides) : b && b.manifest ? checkPack(b.manifest, b.clubs, b.players, b.overrides) : "This is not a mod file.";
+      if (typeof k === "string") return k; try { localStorage.setItem(PKEY, JSON.stringify(k)); } catch (x) { return "Not enough space in this browser to store the mod."; } pack = k; cache = new WeakMap(); pcache2 = new WeakMap(); pcacheP = new WeakMap(); return ""; }
+    async function fetchPack(id) { if (!/^[a-z0-9-]{2,40}$/.test(id || "")) return "Unknown mod."; try { const g = async f => { const r = await fetch("mods/" + id + "/" + f, { cache: "no-cache" }); if (!r.ok) throw new Error(f); return r.json(); };
+        const man = await g("manifest.json"), F = man.files || {}; const [cl, pl] = await Promise.all([g(F.clubs || "clubs.json"), g(F.players || "players.json")]); let ov = null; try { ov = await g(F.overrides || "overrides.json"); } catch (x) {}
+        return installPack({ manifest: man, clubs: cl, players: pl, overrides: ov }); } catch (x) { return "The mod could not be loaded (" + (x && x.message || "network") + ")."; } }
+    function removePack() { try { localStorage.removeItem(PKEY); } catch (x) {} pack = null; cache = new WeakMap(); pcache2 = new WeakMap(); pcacheP = new WeakMap(); }
+    const realOf2 = (p, r, extra) => Object.assign({}, p, { name: r.n, gname: p.gname || p.name, real: Object.assign({ nat: r.nat, age: r.age, r: r.r, a: r.a, face: r.face, pos: r.pos, id: r.id }, extra || {}) });
+    function dressPack(Gw) { const k = activePack(); if (!k || !Gw || !Gw.players) return Gw; if (pcache2.has(Gw)) return pcache2.get(Gw);
+      try { const players = Object.assign({}, Gw.players), clubs = Object.assign([], Gw.clubs), legends = {};
+        Gw.clubs.forEach((C, i) => { const MC = k.clubs[i]; if (!C || C.foreign || C.custom || !MC || i < 0) return;
+          clubs[i] = Object.assign({}, C, { name: MC.n, short: MC.s, gname: C.name, kit: Object.assign({}, C.kit, MC.a ? { a: MC.a } : {}, MC.b ? { b: MC.b } : {}), mod: MC.s }); legends[i] = MC.legend;
+          const mine = Object.keys(players).map(Number).filter(id => id < 500000 && players[id].club === i), left = [];
+          const real = k.players.filter(p => p.club === MC.s).sort((a, b) => b.r - a.r || (a.n < b.n ? -1 : 1)), taken = new Set();
+          for (const g of GROUPS) { const L = mine.filter(id => grp(players[id].pos) === g).sort((a, b) => CR.ovr(players[b]) - CR.ovr(players[a]) || a - b), R = real.filter(p => p.g === g);
+            L.forEach((id, x) => { const r = R[x]; if (r) { players[id] = realOf2(players[id], r, { club: MC.s }); taken.add(r); } else left.push(id); }); }
+          const rest = real.filter(r => !taken.has(r)); left.sort((a, b) => CR.ovr(players[b]) - CR.ovr(players[a]) || a - b).forEach((id, x) => { const r = rest[x]; if (r) players[id] = realOf2(players[id], r, { club: MC.s }); }); });
+        const out = Object.assign({}, Gw, { players, clubs, modLegends: legends, realYoung: null }); pcache2.set(Gw, out); return out; } catch (x) { console.error("mod", x); return Gw; } }   // bad data never stops the game: it falls back to the game's own names
+    function dressPackP(P, Gw) { if (!P || !Gw || !Gw.modLegends) return P; if (pcacheP.has(P)) return pcacheP.get(P); const out = Object.assign({}, P);
+      Object.keys(P).map(Number).filter(id => id >= 950000).forEach(id => { const L = Gw.modLegends[id - 950000]; if (L) out[id] = realOf2(P[id], L, { legend: true, born: L.born }); else if (P[id].rn) out[id] = Object.assign({}, P[id], { name: P[id].rn, gname: P[id].name }); });
+      pcacheP.set(P, out); return out; }
+    return { install, remove, dress, dressP, info, groups, checkPack, installPack, fetchPack, removePack, setLeague, has: id => { const p = loadPack(); return !!p && p.id === id; }, pack: () => activePack(), wanted: () => league && league.id && !(loadPack() && loadPack().id === league.id) ? league.id : "", BUNDLED: [["liga-portugal", "Liga Portugal 2026-27", "18 clubs, 400+ real players and a legend at each club"]] };
   })();
   window.FMMod = FMMod;
   const FMMk = (() => {
@@ -7183,7 +7320,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     const RX = ["👍", "🔥", "😂", "😮", "⚽"];   // reactions managers can leave on a message
     const ROOMS0 = [["lobby", "Lobby"], ["market", "Market place"], ["tactics", "Tactics"], ["help", "Help"]], ROOMK = new Set(["market", "tactics", "help"]);
     const rms = () => ROOMS0.concat(X && window.FMLive ? FMLive.rooms(X.uid()) : []), roomName = k => (rms().find(r => r[0] === k) || ["", "this room"])[1];
-    const ACTS = new Set(["advert", "unadvert", "chal", "chalyes", "chalno", "comp", "cinv", "cjoin", "cdecl", "cleave", "corg", "cstart", "ccancel", "fb", "bio", "clip", "unclip", "club", "kit", "crest"]);
+    const ACTS = new Set(["advert", "unadvert", "chal", "chalyes", "chalno", "comp", "cinv", "cjoin", "cdecl", "cleave", "corg", "cstart", "ccancel", "fb", "bio", "clip", "unclip", "club", "kit", "crest", "mod"]);   // "mod": the league's mod pack { mod: id, v }, commissioner only (id "" = off)
     const MONEY = new Set(["comp", "cjoin", "cleave", "ccancel"]);
     const SPLITS = { "100": [100], "70-30": [70, 30], "60-30-10": [60, 30, 10] }, SPLITN = { "100": "Winner takes all", "70-30": "70% winner, 30% runner-up", "60-30-10": "60% / 30% / 10%" };
     const FB = ["Sportsmanship", "Conduct", "Community spirit", "Helpfulness"];
@@ -7199,7 +7336,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       if (e.type !== "soc" || typeof e.act !== "string" || !ACTS.has(e.act)) return; try { if (JSON.stringify(e).length > 4000) return; } catch (x) { return; }
       so.ev.push(e); so.ev.sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)); so.cache = null;
       if (MONEY.has(e.act)) S.raw.push(e);
-      if ((e.act === "club" || e.act === "kit" || e.act === "crest") && X) X.resetWorld();
+      if ((e.act === "club" || e.act === "kit" || e.act === "crest" || e.act === "mod") && X) X.resetWorld();
       ensure(S); }
 
     // =============== the pure social state ===============
@@ -7208,7 +7345,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       for (let r = 0; r < n - 1; r++) { const rd = []; for (let i = 0; i < n / 2; i++) { const x = a[i], y = a[n - 1 - i]; if (x != null && y != null) rd.push(r % 2 ? [y, x] : [x, y]); } out.push(rd); a.splice(1, 0, a.pop()); } return out; }
     function reduce(S) { const so = S && S.soc; if (!so) return EMPTY; const key = so.ev.length + "|" + S.seasons.length + "|" + Object.values(S.members).map(m => m.since ? m.club + "@" + m.since : m.club).join() + "|" + (window.FMLive ? FMLive.ver(S) : 0); if (so.cache && so.cache.key === key) return so.cache;
       const club = (u, tt) => S.members[u] && !(S.members[u].since > tt) ? S.members[u].club : -1, member = u => typeof u === "string" && !!S.members[u];   // the club he ran at that moment (late join: none before his take-over)
-      const out = { key, ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {}, lastAd: {} }, lastAd = out.lastAd, booked = {}, slots = [];
+      const out = { key, ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {}, lastAd: {}, mod: null }, lastAd = out.lastAd, booked = {}, slots = [];
       for (const SN of S.seasons) for (const k of SN.kickoffs || []) { slots.push(k); slots.push(k + CUP_GAP); }   // the scheduled league and cup slots: fixed when a season starts, so every device sees the same
       const clash = (c, k) => slots.some(s => Math.abs(s - k) < NEAR) || (booked[c] || []).some(s => Math.abs(s - k) < NEAR), book = (c, k) => (booked[c] = booked[c] || []).push(k);
       const no = (e, w) => { out.why[e.id] = w; };
@@ -7216,6 +7353,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         if (a === "advert") { if (c < 0 || !int(e.pid, 0, 1e6) || !int(e.price, 1000, 5e8)) continue;
           if (lastAd[u] != null && t - lastAd[u] < AD_GAP) { no(e, "One advert every ten minutes. Try again in " + Math.ceil((lastAd[u] + AD_GAP - t) / MIN) + " min."); continue; }
           lastAd[u] = t; out.ads = out.ads.filter(x => !(x.u === u && x.pid === e.pid)); out.ads.push({ id: e.id, u, c, pid: e.pid, price: e.price, instant: !!e.instant, text: typeof e.text === "string" ? e.text.slice(0, 120) : "", at: t }); if (out.ads.length > 40) out.ads.shift(); }
+        else if (a === "mod") { if (u !== S.owner || S.pub || typeof e.mod !== "string" || !/^[a-z0-9-]{0,40}$/.test(e.mod)) continue; out.mod = { id: e.mod, v: typeof e.v === "string" ? e.v.slice(0, 20) : "" }; }
         else if (a === "unadvert") out.ads = out.ads.filter(x => !(x.id === e.ref && x.u === u));
         else if (a === "chal") { if (c < 0 || !member(e.to) || e.to === u || club(e.to, t) < 0) continue;
           for (const k in out.chal) { const Q = out.chal[k]; if (Q.status === "open" && Q.from === u && Q.to === e.to) Q.status = "replaced"; }
@@ -7568,7 +7706,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         <ol class="flsteps">${st.map((s, i) => `<li class="flstep${s.done ? " done" : ""}${s.locked ? " locked" : ""}${cur === s ? " cur" : ""}" data-k="${s.k}"><i class="flnum">${s.done ? "✓" : i + 1}</i><span><b>${s.title}</b><small>${s.locked ? "Finish the step before this one first." : s.txt}</small></span><button class="${cur === s ? "go" : ""}" data-o="${acts[s.k][0]}" data-k="${s.k}" ${s.locked || c < 0 ? "disabled" : ""}>${s.done ? "Again" : acts[s.k][1]}</button></li>`).join("")}</ol>
         ${nd === 7 ? `<p class="flwin"><b>All set.</b> You know your way around. Good luck out there.</p>` : ""}</section>${panel}</div>`, true); }
     // ---- squad views ----
-    const SQV = [["general", "General"], ["contract", "Contract"], ["technical", "Technical"], ["physical", "Physical"], ["goalkeeping", "Goalkeeping"], ["season", "Season stats"], ["youth", "Youth"]];
+    const SQV = [["general", "General"], ["contract", "Contract"], ["technical", "Technical"], ["physical", "Physical"], ["goalkeeping", "Goalkeeping"], ["season", "Season stats"], ["youth", "Youth"], ["cards", "Cards"]];
     const sqTabs = () => `<div class="flsqv" role="group" aria-label="Squad view">${SQV.map(([k, l]) => `<button data-o="flsqv" data-k="${k}" aria-pressed="${sqv === k}">${l}</button>`).join("")}</div>`;
     const sqOn = () => sqv !== "general";
     function squad() { X.setScreen("squad"); const c = club(), t = X.now(), E = ec(), Gw = W(), st = X.seasonStats(X.curSeason()), PO = { GK: 0, LB: 1, CB: 2, RB: 3, DM: 4, CM: 5, AM: 6, LW: 7, RW: 8, ST: 9 };
@@ -7582,6 +7720,8 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         goalkeeping: base.concat([rt, num("kee"), num("pas"), num("hea"), num("pac"), ["apps", "Apps", r => r.apps]]), season: base.concat([["apps", "Apps", r => r.apps], ["g", "Gls", r => r.g], ["a", "Ast", r => r.a], ["avg", "Av rat", r => r.apps ? r.avg.toFixed(2) : "–"], ["cnd", "Condition", r => Math.round(r.cnd * 100) + "%"]]),
         youth: base.concat([rt, ["pot", "Potential", r => CR.R(r.pot)], ["foc", "Focus", r => esc(String(r.foc).replace(/^./, m => m.toUpperCase()))], ["val", "Value", r => fmt(r.val)]]) }[sqv];
       const K = sqSort.k; rows.sort((x, y) => ((x[K] > y[K]) - (x[K] < y[K])) * sqSort.d || x.pos - y.pos || x.id - y.id);
+      if (sqv === "cards") { rows.sort((x, y) => x.pos - y.pos || y.ovr - x.ovr || x.id - y.id); return X.ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[c].name)}</span><b class="cl on">Squad</b><button class="cl" data-o="dynamics">Dynamics</button><button class="cl" data-o="sheet">Tactics</button><button class="cl" data-o="market">Transfers</button><span class="fill"></span><span class="cl">${rows.length} cards</span></div>${sqTabs()}
+        <section class="glassD p sq"><div class="mcgrid">${rows.map(r => X.card(r.p, c, { big: false, attr: `data-o="player" data-pid="${r.id}" tabindex="0" role="button"` })).join("")}</div><p class="sub">Gold 75+, silver 65 to 74, bronze below; legends have their own card. Click a card for the profile.</p></section>`, true); }
       X.ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[c].name)}</span><b class="cl on">Squad</b><button class="cl" data-o="dynamics">Dynamics</button><button class="cl" data-o="sheet">Tactics</button><button class="cl" data-o="market">Transfers</button><span class="fill"></span><span class="cl">${rows.length} player${rows.length === 1 ? "" : "s"} · ${SQV.find(v => v[0] === sqv)[1].toLowerCase()} view</span></div>${sqTabs()}
         <section class="glassD p sq"><table class="tbl sqt flsqt"><thead><tr>${COLS.map(([k, l]) => `<th><button class="srt" data-o="flsqsort" data-k="${k}" aria-sort="${sqSort.k === k ? (sqSort.d > 0 ? "ascending" : "descending") : "none"}">${l}${sqSort.k === k ? (sqSort.d > 0 ? " ▴" : " ▾") : ""}</button></th>`).join("")}</tr></thead>
           <tbody>${rows.map(r => `<tr class="clk" data-o="player" data-pid="${r.id}" tabindex="0">${COLS.map(([k, , f]) => `<td>${f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>
@@ -7731,7 +7871,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     const debug = { me: () => me(), sig: () => { const R0 = Rd(), E = ec(); return JSON.stringify({ ads: ads().map(a => [a.id, a.pid, a.price, a.instant]), chal: Object.values(R0.chal).map(Q => [Q.id, Q.status, Q.mid || "", Q.kickoff || 0]), comps: Object.values(comps()).map(C => [C.id, C.name, C.status, C.entrants, C.orgs, C.clubs || [], C.ks || [], C.places]),
         elo: elo(), fb: Object.keys(S().members).sort().map(u => [u, feedback(u)]), bio: R0.bio, clips: R0.clips, custom: R0.custom, pay: E.soc.payouts, fees: E.soc.fees, say: ((S().soc || {}).say || []).map(m => [m.room, m.text]) }); },
       online: () => counts(), steps, ads, why: id => Rd().why[id] || "", elo, comps, feedback, ticker, feed: feedRows, feedReady, profile: u => profile(u), lastClip: () => lastClip, retrack: () => X.trackWorld(), crest: c => X.crest(c, 40), sqview: k => { sqv = k; X.squadScreen(); }, reduce: () => Rd() };
-    return { subnav, statusOf, lobby, profile, setRoom: k => { room = k; say = ""; }, compsAll: () => comps(), init, take, ensure, econ, label, click, onEvent, onPresence, typing, status, dress, crestSpec, kitsOf, dock, ticker, inbox, badge, sqTabs, sqOn, squad, debug };
+    return { subnav, statusOf, lobby, profile, setRoom: k => { room = k; say = ""; }, compsAll: () => comps(), init, take, ensure, econ, label, click, onEvent, onPresence, typing, status, dress, crestSpec, modRef: S0 => { try { return S0 && S0.soc ? reduce(S0).mod : null; } catch (x) { return null; } }, kitsOf, dock, ticker, inbox, badge, sqTabs, sqOn, squad, debug };
   })();
   window.FMSoc = FMSoc;
   // ================= "Live" layer: proxy bidding, automatic sell-on, manager trait tree, football associations, holiday mode, contacts, votes, TV lounge, discipline =================
@@ -8586,7 +8726,10 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     const sinceOf = u => (S.members[u] && S.members[u].since) || 0, clubAt = (u, t) => { const m = S.members[u]; return m && m.club >= 0 && !(m.since > t) ? m.club : -1; };
     const humanAt = (c, t) => Object.keys(S.members).find(u => S.members[u].club === c && !(S.members[u].since > t)), clubSince = c => { const u = humanOf(c); return u ? sinceOf(u) : 0; };
     const busyTill = (c, t) => { let r = 0; for (const k in S.matches) { const M = S.matches[k]; if ((M.h === c || M.a === c) && t >= M.kickoff && t < M.kickoff + TAKE_HOLD) r = Math.max(r, M.kickoff + TAKE_HOLD); } return r; };
-    const world = () => W0 || (W0 = FMMod.dress(FMSoc.dress(FMCt.dress(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal })), S)));   // FMMod: optional real-names mod, names only (display), so every browser still replays the same economy   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
+    let modWant = "";   // a league's mod that this browser still has to load (mods/<id>/), fetched once
+    const leagueMod = () => { const r = S && S.soc && !S.pub ? FMSoc.modRef(S) : null; if (FMMod.setLeague(r)) { W0 = null; ecache = null; }
+      const want = FMMod.wanted(); if (want && want !== modWant) { modWant = want; FMMod.fetchPack(want).then(msg => { if (!msg) { W0 = null; ecache = null; try { if (screen === "lobby") lobby(); } catch (x) {} } }); } };
+    const world = () => W0 || (leagueMod(), W0) || (W0 = FMMod.dress(FMSoc.dress(FMCt.dress(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal })), S)));   // FMMod: optional real-names mod, names only (display), so every browser still replays the same economy   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
     const BIG = () => (S.size || 8) === 100, DIVN0 = ["Primeira Liga", "Segunda Liga", "Liga 3", "Campeonato de Portugal", "Liga Regional"], GROUPN = ["Group A", "Group B", "Group C", "Group D", "Group E"], LEVEL = () => BIG() && !!S.equal, divN = () => LEVEL() ? (FMMod.groups() || GROUPN) : DIVN0;
     // divisions (big leagues): 5 x 20. Season 1 follows the generated strength order; afterwards the top 3 go up and the bottom 3 go down
     const divCache = {};
@@ -8857,9 +9000,10 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       const d = new Date(now() + daysAhead * 864e5), p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false }).formatToParts(d).reduce((o, x) => (o[x.type] = +x.value, o), {});
       let t = Date.UTC(p.year, p.month - 1, p.day, 19); const off = (new Date(new Date(t).toLocaleString("en-US", { timeZone: "Europe/Lisbon" })) - new Date(new Date(t).toLocaleString("en-US", { timeZone: "UTC" }))); t -= off; return t; }
     let modFile = false; fetch("mods/realnames.json", { method: "HEAD" }).then(r => { modFile = r.ok; if (modFile && screen === "home") home(); }, () => {});
-    const modHTML = () => { const m = FMMod.info();
-      return `<section class="modbox"><b>Real-names mod</b><small>${m ? esc(m.name) + " · " + m.n.toLocaleString() + " players" + (m.clubs ? " and " + m.clubs + " clubs" : "") + " installed in this browser. Names and colours only: squads, ratings and money stay level." : "Real names in this browser: footballers, 100 Portuguese clubs and their colours, and the competitions, like a licensing fix in FM. Download the mod file, then install it."}</small>
-        <div class="menu two">${modFile ? `<a class="btn" href="mods/realnames.json" download="fml-realnames.json">Download mod</a>` : ""}${m ? `<label class="filebtn" for="ofaces"><span>Add face folder</span><small>${FMMod.faceCount() ? FMMod.faceCount() + " faces on this device" : "Images named after players, from your device"}</small><input type="file" id="ofaces" accept="image/png,image/jpeg,image/webp" multiple webkitdirectory></label>${FMMod.faceCount() ? `<button data-o="facesoff">Remove faces</button>` : ""}<button data-o="modoff">Remove mod</button>` : `<label class="filebtn" for="omod"><span>Install mod file</span><input type="file" id="omod" accept=".json,application/json"></label>`}</div></section>`; };
+    const modHTML = () => { const m = FMMod.info(), k = FMMod.pack();
+      const bundled = FMMod.BUNDLED.map(([id, nm, sub]) => FMMod.has(id) ? `<button data-o="packoff" data-id="${id}">Switch off ${esc(nm)}<small>Back to the game's own names</small></button>` : `<button data-o="packon" data-id="${id}">${esc(nm)}<small>${esc(sub)}</small></button>`).join("");
+      return `<section class="modbox"><b>Mods</b><small>${k ? esc(k.name) + " · version " + esc(k.version) + " · " + k.players.length + " players, " + k.clubs.length + " clubs. Names, colours, generated faces and cards: squads, ratings and money stay level." : m ? esc(m.name) + " · " + m.n.toLocaleString() + " players" + (m.clubs ? " and " + m.clubs + " clubs" : "") + " installed in this browser. Names and colours only." : "Real club and player names from open data, a club legend at every club, generated faces and player cards. Squads stay level."}</small>
+        <div class="menu two">${bundled}${m && !m.pack ? `<button data-o="modoff">Remove name file</button>` : !m ? `<label class="filebtn" for="omod"><span>Install mod file</span><input type="file" id="omod" accept=".json,application/json"></label>` : ""}${modFile && !k ? `<a class="btn" href="mods/realnames.json" download="fml-realnames.json">Download name file</a>` : ""}</div></section>`; };
     let wcount = null;   // managers per public world, read from the server for the home screen
     async function countWorlds() { if (!CFG) return WORLDS.map(() => 0); try { const a = window.supabase.createClient(CFG.url, CFG.key);
       return await Promise.all(WORLDS.map(async ([c]) => { const { data } = await a.from("fml_events").select("data").eq("world", c).eq("data->>type", "join").limit(1000); return new Set((data || []).map(r => r.data && r.data.uid)).size; })); } catch (x) { return WORLDS.map(() => 0); } }
@@ -8914,6 +9058,8 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       const inviteHTML = !S.pub && isOwner && !RO && Gw ? `<section class="glassD p lbinvite"><h3>Invite a friend</h3><p class="sub">${!S.started ? "Friends join with the league code or the link below, then pick a club." : freeClubs.length ? "The league has started, but friends can still join: they take over one of the " + freeClubs.length + " computer-run club" + (freeClubs.length === 1 ? "" : "s") + " as it stands." : "Every club has a manager now, so the league is full."}</p><p class="lbinv"><span>Code <b>${esc(code)}</b></span><span class="lblink">${esc(link)}</span></p><div class="menu">${navigator.share ? `<button class="go" data-o="share">Send the invite</button>` : ""}<button class="${navigator.share ? "" : "go"}" data-o="copy">Copy invite link</button></div></section>` : "";
       ofront("lobby", `<div class="lobby"><section class="glassD p lbhead"><div class="lbcode"><span class="eyebrow">${S.pub ? "Game world" : BIG() ? "Big league" : "League"}${S.pub ? "" : " code"}</span><b>${esc(S.pub ? wname(code) : code)}</b></div><div class="lbshare">${navigator.share && !S.pub ? `<button class="go" data-o="share">Invite friends</button>` : ""}${S.started ? `<button data-o="cal">Add matches to calendar</button>` : ""}<button data-o="export">Download world</button>${S.pub ? "" : `<button data-o="copy">Copy invite link</button>`}</div>
         <p class="lbmem"><span>${mem.length} manager${mem.length === 1 ? "" : "s"}</span>${mem.slice(0, S.pub ? 24 : 999).map(([u, x]) => `<i${u === uid ? ' class="me"' : ""}>${esc(x.name)}${u === S.owner && !S.pub ? " · commissioner" : ""}</i>`).join("")}${S.pub && mem.length > 24 ? `<i>+${mem.length - 24} more</i>` : ""}<small>${S.started ? "The league is under way." : "Pick a club each, then the commissioner starts the league."}</small></p></section>
+        ${S.pub ? "" : (() => { const r = FMSoc.modRef(S), on = r && r.id, nm = on ? ((FMMod.BUNDLED.find(x => x[0] === r.id) || [r.id, r.id])[1]) : "";
+          return `<section class="glassD p lbmod"><h3>World</h3><p class="sub">${on ? esc(nm) + (r.v ? " · version " + esc(r.v) : "") + ". Every manager in this league sees the same real names, faces and cards." : "The game's own fictional clubs and players."}${isOwner ? "" : " The commissioner chooses this."}</p>${isOwner && !RO ? `<div class="menu two">${on ? `<button data-o="leaguemod" data-id="">Use the game's own names</button>` : FMMod.BUNDLED.map(([id, n2]) => `<button data-o="leaguemod" data-id="${id}" data-v="2026.12.1">Real names: ${esc(n2)}</button>`).join("")}</div>` : ""}</section>`; })()}
         ${createHTML}${S.pub ? "" : takeHTML}${mine < 0 ? "" : inviteHTML}${!S.started && !S.pub ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
         ${S.started || mine < 0 ? "" : `<div class="menu">${isOwner ? `<button class="go" data-o="start">Start the league<small>Round 1 at 19:00 Lisbon</small></button>` : ""}${others.map(([u, x]) => `<button data-o="friendly" data-u="${u}">Friendly v ${esc(x.name)}<small>5 minutes to set up, or sooner when both are ready</small></button>`).join("")}<button data-o="friendlyai">Friendly v an AI club<small>Kicks off in 30 seconds</small></button></div>`}
         ${!S.started && !S.pub ? "</section>" : ""}${mine < 0 ? inviteHTML : ""}${S.pub ? worldsHTML() : ""}<div class="lbcols"><div class="lbmain">
@@ -9109,9 +9255,8 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         for (const [pid, team, g, a, r] of M.result.st) { const x = agg[pid] || (agg[pid] = { pid, club: -1, apps: 0, g: 0, a: 0, rs: 0 }); x.apps++; x.g += g; x.a += a; x.rs += r / 10; x.club = team ? M.a : M.h; } }
       for (const x of Object.values(agg)) x.avg = x.rs / x.apps; return agg; }
     const crest = (c, s) => { const C = world().clubs[c], k = C.kit, h = 0; return Badge.svg(Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0, idx: c }, FMSoc.crestSpec(c)), s).replace("<svg ", '<svg class="crest" '); };
-    const face = (pid, c, s) => { if (FMMod.faceCount()) { let p = null; try { p = econ(now()).players[pid]; } catch (x) {} const u = p && FMMod.faceOf(p.name); if (u) return `<img class="rface" src="${u}" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px;object-fit:cover;border-radius:${Math.round(s / 6)}px">`; }
-      const k = world().clubs[c >= 0 ? c : 0].kit, sk = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"][pid % 6], hair = ["#2b1d14", "#5a3a22", "#111", "#8a6a3a", "#3b2a1d", "#c9a36b"][(pid >> 2) % 6];
-      return `<svg viewBox="0 0 60 60" width="${s}" height="${s}" aria-hidden="true"><defs><linearGradient id="fg${pid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ea"/><stop offset="1" stop-color="#9eacb6"/></linearGradient></defs><rect width="60" height="60" fill="url(#fg${pid})"/><path d="M6 60 Q9 41 30 39 Q51 41 54 60Z" fill="${k.a}"/><path d="M23 40 L30 48 L37 40" fill="${k.b}"/><rect x="25" y="31" width="10" height="11" fill="${sk}"/><ellipse cx="30" cy="24" rx="11" ry="13" fill="${sk}"/><path d="M18.5 22 Q19 9 30 9 Q42 9 41.5 22 Q38 14 30 15 Q22 14 18.5 22Z" fill="${hair}"/></svg>`; };
+    const face = (pid, c, s) => { let sp = null; if (FMMod.info()) { try { const p = econ(now()).players[pid]; sp = p && p.real && p.real.face; } catch (x) {} }   // generated illustration only (FMArt): never a photo
+      return FMArt.face(sp, world().clubs[c >= 0 ? c : 0].kit, s, pid + "_" + s); };
     const cup = (col, s) => `<svg viewBox="0 0 40 52" width="${s}" height="${s * 1.3}" aria-hidden="true"><path d="M8 4 h24 v10 q0 14 -12 17 q-12 -3 -12 -17z" fill="${col}"/><path d="M8 8 q-7 0 -6 7 q1 7 9 8 M32 8 q7 0 6 7 q-1 7 -9 8" fill="none" stroke="${col}" stroke-width="3"/><rect x="17" y="31" width="6" height="8" fill="${col}"/><rect x="10" y="39" width="20" height="8" rx="1.5" fill="#3b2a1a"/><path d="M12 8 q2 12 8 16" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/></svg>`;
     const groundOf = sk => { const v = (sk || {}).infrastructure || 0; return v >= 4 ? 3 : v >= 2 ? 2 : 1; };   // stadium level shown in matches: Infrastructure 0-1 small ground, 2-3 two tiers and roofs, 4+ three tiers and screens
     const capOf = (c, ec) => 14000 + Math.round(world().clubs[c].lvl * 2400 / 500) * 500 + 2500 * ((ec.skills[c] || {}).infrastructure || 0);
@@ -9295,10 +9440,13 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     const POSO = { GK: 0, DR: 1, DC: 2, DL: 3, DM: 4, MC: 5, MR: 6, ML: 7, AMC: 8, AMR: 9, AML: 10, ST: 11, CB: 2, FB: 1, CM: 5, WM: 6, AM: 8, W: 9, LB: 3, RB: 1, LW: 10, RW: 9, CF: 11 };
     const tierOf = r => r >= 80 ? "elite" : r >= 70 ? "good" : r >= 60 ? "ok" : "low";
     const attrCol = v => { const r = CR.R(v); return r >= 80 ? "#2ecc71" : r >= 70 ? "#a3d977" : r >= 60 ? "#e8d36a" : r >= 45 ? "#e8a04c" : "#e5584d"; };
-    function futCard(p, c) { const k = c >= 0 ? world().clubs[c].kit : { a: "#555", b: "#ddd" }, o = CR.R(CR.ovr(p)), tier = o >= 75 ? "gold" : o >= 65 ? "silver" : "bronze", A = p.a,
-        st = [["PAC", A.pac], ["SHO", A.sho], ["PAS", A.pas], ["DRI", A.dri], ["DEF", A.tac], ["PHY", (A.sta + A.hea) / 2]];
-      return `<div class="pcard big ${tier}" aria-label="${esc(p.name)}, ${p.pos}, overall ${o}"><span class="pc-top"><b class="pc-ovr">${o}</b><span class="pc-pos">${p.pos}</span>${c >= 0 ? `<span class="pc-crest" style="background:${k.a};color:${k.b}">${esc(world().clubs[c].short)}</span>` : ""}</span>
-        <span class="pc-face">${face(p.id, c, 92)}</span><span class="pc-name">${esc(p.name.replace(/^\S+\s/, "").toUpperCase())}</span><span class="pc-stats">${st.map(([l, v]) => `<span><i>${l}</i><b>${CR.R(v)}</b></span>`).join("")}</span></div>`; }
+    // FIFA-style card (FMArt): the game's own rating and attributes (what the match engine uses); mod players add their flag and face spec
+    function cardData(p, c) { const A = p.a, R = CR.R, gk = p.pos === "GK", rl = p.real || {};
+      const stats = gk ? [["DIV", A.kee], ["HAN", A.kee * 0.9 + A.hea * 0.1], ["KIC", A.pas], ["REF", A.kee * 0.8 + A.pac * 0.2], ["SPD", A.pac], ["POS", A.kee * 0.7 + A.sta * 0.3]] : [["PAC", A.pac], ["SHO", A.sho], ["PAS", A.pas], ["DRI", A.dri], ["DEF", A.tac], ["PHY", (A.sta + A.hea) / 2]];
+      const C = c >= 0 ? world().clubs[c] : null;
+      return { uid: p.id, name: p.name, pos: p.pos, r: R(CR.ovr(p)), legend: !!(p.legend || rl.legend), stats: stats.map(([l, v]) => [l, R(v)]), nat: rl.nat || "", club: C ? C.name : "Free agent",
+        face: FMArt.face(rl.face || null, C ? C.kit : null, 100, "card" + p.id), crest: C && c >= 0 ? crest(c, 40) : "" }; }
+    function futCard(p, c, opts) { return FMArt.cardHTML(cardData(p, c), Object.assign({ big: true }, opts || {})); }
     // ---------- player profile ----------
     let talkDays = 28;
     function talkBox(ec, p, days) { const pid = p.id, T = ec.talk[pid], n = ec.talkN(pid), last = T && T.last && n > 0 ? T.last : null, ask = ec.askOf(pid, talkDays), F = CR.fair(p);
@@ -9322,7 +9470,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         <section class="fmhead glassD phead"><div class="ph-face">${face(pid, c, 132)}</div><div class="fmid"><h1>${esc(p.name)}</h1><p>${esc(CR.POS_NAME && CR.POS_NAME[p.pos] || p.pos)} · ${p.age} years old · #${p.num || "–"} · ${esc(temper)} temperament</p>${FMMg.fitChip(p)}${FMMk.chip(pid)}${FMLive.chip(pid)}
           <div class="fmmgr">${c >= 0 ? crest(c, 40) : ""}<span><small>Club</small><b>${c >= 0 ? esc(Gw.clubs[c].name) : c === -2 ? "Retired" : "Free agent"}</b><small>${own ? "Your player" : c >= 0 && humanOf(c) ? "Managed by " + esc(S.members[humanOf(c)].name) : c >= 0 ? "AI club" : "Available"}</small></span><span class="sep"></span>
           <span><small>Value</small><b>${CR.fmt(CR.value(p))}</b></span><span class="sep"></span><span><small>Wage</small><b>${CR.fmt(ec.wage[pid] || 0)}/day</b></span><span class="sep"></span><span><small>Contract</small><b>${days == null ? "–" : days + " days"}</b></span></div></div>
-          <div class="ph-ovr"><small>CURRENT</small><b class="${tierOf(o)}">${fog ? show(CR.ovr(p)) : o}</b>${pot ? `<small>POTENTIAL</small><b class="pot">${fog ? "?" : pot}</b>` : ""}</div><div class="ph-card">${futCard(p, c)}</div></section>
+          <div class="ph-ovr"><small>CURRENT</small><b class="${tierOf(o)}">${fog ? show(CR.ovr(p)) : o}</b>${pot ? `<small>POTENTIAL</small><b class="pot">${fog ? "?" : pot}</b>` : ""}</div><div class="ph-card">${futCard(p, c)}<button class="mcpng" data-o="cardpng" data-pid="${p.id}">Save card as PNG</button></div></section>
         <div class="pgrid"><section class="glassD p"><h3>Attributes <span>›</span><em>1–99${fog ? " · scouted ±" + fog : ""}</em></h3>${groups.map(([g, ks]) => `<small class="sub up">${g}</small>${ks.map(k => `<div class="attr2"><span>${Sim.ATTR_NAMES[k]}</span><i style="--v:${p.a[k] * 5}%;--c:${attrCol(p.a[k])}"></i><b style="color:${attrCol(p.a[k])}">${show(p.a[k])}</b></div>`).join("")}`).join("")}
             ${radar(p)}</section>
           <section class="glassD p"><h3>Analysis <span>›</span></h3>${pizza(p, ec, fog)}</section>
@@ -9829,8 +9977,8 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       code = String(o.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "SAVED"; S = fresh(); events = []; seen = new Set(); W0 = null; ecache = null; cur = null; cupN = null; pickDiv = null; for (const k in divCache) delete divCache[k];
       RO = { at: evs.reduce((m, e) => Math.max(m, e.at), Number.isFinite(ex) ? ex : 0), n: evs.length };
       try { evs.forEach(e => take(e, true)); if (!S.owner || !Number.isFinite(S.seed) || !S.seed) throw 0; world(); ensureFixtures(); } catch (x) { RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; throw new Error("That saved world is damaged: no league could be rebuilt from it."); } }
-    frontEl.addEventListener("change", async e => { if (e.target && e.target.id === "ofaces") { const n = await FMMod.addFaces(e.target.files || []); note(n ? n + " faces added on this device." : "No player images found (PNG, JPG or WebP)."); return home(); }
-      if (e.target && e.target.id === "omod") { const f = e.target.files && e.target.files[0]; if (!f) return; const msg = FMMod.install(await f.text()); W0 = null; ecache = null; err = msg; if (!msg) note("Mod installed: real names are on."); return home(); }
+    frontEl.addEventListener("change", async e => { 
+      if (e.target && e.target.id === "omod") { const f = e.target.files && e.target.files[0]; if (!f) return; const tx = await f.text(); let j = null; try { j = JSON.parse(tx); } catch (x) {} const msg = j && (j.format === "fml-mod" || j.manifest) ? FMMod.installPack(j) : FMMod.install(tx); W0 = null; ecache = null; err = msg; if (!msg) note("Mod installed: real names are on."); return home(); }
       if (!e.target || e.target.id !== "oworld") return; const f = e.target.files && e.target.files[0]; if (!f) return; err = "";
       try { if (f.size > 80e6) throw new Error("That file is too large to be a saved world."); openSaved(await f.text()); lobby(); } catch (x) { err = x && x.message || "That file could not be opened."; home(); } });
     frontEl.addEventListener("click", async e => { if (dndSuppress) { e.stopPropagation(); return; } const b = e.target.closest("[data-o]"); if (!b || b.disabled) return; const o = b.dataset.o; err = ""; if (o !== "more") moreOpen = false;
@@ -9844,7 +9992,10 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
         if (o.startsWith("lv") && await FMLive.click(o, b)) return;   // proxy bids, traits, associations, votes, holiday, contacts, discipline (live.part.js)   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
-        if (o === "facesoff") { await FMMod.clearFaces(); note("Faces removed from this device."); return home(); }
+        if (o === "packon") { b.disabled = true; const msg = await FMMod.fetchPack(b.dataset.id); W0 = null; ecache = null; if (msg) err = msg; else note("Mod on: real names, faces and cards."); return screen === "lobby" ? lobby() : home(); }
+        if (o === "packoff") { FMMod.removePack(); W0 = null; ecache = null; note("Mod off: back to the game's own names."); return screen === "lobby" ? lobby() : home(); }
+        if (o === "leaguemod") { b.disabled = true; await emit("soc", { act: "mod", mod: b.dataset.id || "", v: b.dataset.v || "" }); W0 = null; ecache = null; note(b.dataset.id ? "This league now plays with the mod." : "This league now plays with the game's own names."); return lobby(); }
+        if (o === "cardpng") { const el = document.querySelector(".ph-card .mcard-svg"); const ok = el && await FMArt.png(el, "card-" + b.dataset.pid); if (!ok) note("The card could not be saved here."); return; }
         if (o === "modoff") { FMMod.remove(); W0 = null; ecache = null; note("Mod removed: back to the game's own names."); return home(); }
         if (o === "play") { b.disabled = true; const n = wcount || await countWorlds(), order = WORLDS.map((w, k) => [n[k] || 0, k]).filter(x => x[0] < 100);   // worlds fill in order, so friends who press play land together
           if (!order.length) { err = "Every world is full right now."; return home(); } const c = WORLDS[order[0][1]][0]; S = fresh(); await connect(c);
@@ -9979,7 +10130,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });   // continental cup + home dashboard
     FMMk.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, clubSince, crest, face, ofront, curSeason, seasonDone, standings, BIG, divOf, cupDraw, cupWinner, emit, player, lastPlayer: () => lastPid,
       typingSend: p => { try { if (chan && sb) chan.send({ type: "broadcast", event: "typing", payload: p }); } catch (x) {} }, setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
-    FMSoc.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, crest, face, ofront, emit, phaseOf, compOf, fmtT, curSeason, seasonStats, standings, scriptFor, optsFor, planFor, enter, settle, squadScreen, tierOf, cupPens, unread, SK, PACE, RATE, HT, TO,
+    FMSoc.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, crest, face, card: futCard, ofront, emit, phaseOf, compOf, fmtT, curSeason, seasonStats, standings, scriptFor, optsFor, planFor, enter, settle, squadScreen, tierOf, cupPens, unread, SK, PACE, RATE, HT, TO,
       online: () => online, tzPos, trackWorld, hasNet: () => !!(sb && CFG), RO: () => !!RO, resetWorld: () => { W0 = null; ecache = null; }, joinedAt: u => { const e = events.find(x => x.type === "join" && x.uid === u); return e ? e.at : 0; }, lastSeen: u => events.reduce((m, x) => x.uid === u && x.at > m ? x.at : m, 0),
       typingSend: p => { try { if (chan && sb) chan.send({ type: "broadcast", event: "typing", payload: p }); } catch (x) {} }, setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
     FMLive.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, crest, ofront, emit, phaseOf, compOf, fmtT, curSeason, PACE, market: () => market(), online: () => online, RO: () => !!RO,
