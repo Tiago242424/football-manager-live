@@ -19,7 +19,7 @@ async def main():
             await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(2500)
             E = "const O=window.__online,E=O.econ(Date.now()),c=O._world().clubs.map(x=>x.name).indexOf('Atlético Ribeira');"
             async def go(k):
-                await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
+                await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
                 await A.click(f".ofcspot[data-k={k}]", force=True); await A.wait_for_selector(".ofcclose.in", timeout=5000); await A.wait_for_timeout(900)
             # whiteboard: pick a drill, run it
             await go("board"); ok("whiteboard opens zoomed with 11 drills", await A.locator(".wbgrid button").count() == 11 and await A.evaluate("()=>document.querySelector('.ofcroom').classList.contains('zoomed')"))
@@ -48,7 +48,7 @@ async def main():
             ok("gym: level 1 build starts and shows as building", await A.locator(".pips i.build").count() == 1 and await A.evaluate(f"()=>{{{E} return !!E.fac[c].q.training}}")); await A.screenshot(path="/tmp/close_gym.png")
             # office close-ups render
             for k, sel in (("ledger", ".lbal"), ("desk", ".letters, .cbody p"), ("shelf", ".ctable div"), ("tactics", ".chp"), ("window", ".cmatch")):
-                await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(300); await A.click(f".ofcspot[data-k={k}]", force=True); await A.wait_for_selector(".ofcclose.in", timeout=5000); await A.wait_for_timeout(900)
+                await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(f".ofcspot[data-k={k}]", force=True); await A.wait_for_selector(".ofcclose.in", timeout=5000); await A.wait_for_timeout(900)
                 ok(f"office close-up {k} renders", await A.locator(f".ofcclose {sel}").count() >= 1); await A.screenshot(path=f"/tmp/close_{k}.png")
             # phone: close-up is a bottom sheet
             await A.set_viewport_size({"width": 390, "height": 844}); await A.click(".ofcclose [data-o=closeback] >> nth=0"); await A.wait_for_timeout(400)

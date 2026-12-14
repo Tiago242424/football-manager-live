@@ -17,13 +17,16 @@ async def main():
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(60000)
             await A.goto(f"http://localhost:{port}/index.html"); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname", "Tiago"); await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(2500)
             await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(2500)
-            await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(800)
+            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(800)
             scr = lambda: A.evaluate("()=>document.getElementById('front').dataset.scr")
             ok("office opens from the top bar", await scr() == "office", str(await scr()))
-            ok("picture loaded", await A.evaluate("()=>{const i=document.querySelector('.ofcroom img');return i.complete&&i.naturalWidth===1024&&!i.parentNode.classList.contains('noart')}"))
+            ok("picture loaded", await A.evaluate("()=>{const i=document.querySelector('.ofcroom img');return i.complete&&i.naturalWidth===1280&&!i.parentNode.classList.contains('noart')}"))
             n = await A.locator(".ofcspot").count(); ok("nine hotspots, nine list rows", n == 9 and await A.locator(".ofclist button").count() >= 9 and not await A.locator(".ofclist").is_visible(), str(n))
             r = await A.evaluate("()=>{const r=document.querySelector('.ofcroom').getBoundingClientRect(), f=document.querySelector('.fw').getBoundingClientRect(); return [r.width, r.height, f.width, innerHeight, [...document.querySelectorAll('.ofcspot')].every(e=>{const q=e.getBoundingClientRect(); return q.left+q.width/2>r.left&&q.left+q.width/2<r.right&&q.top+q.height/2>r.top&&q.top+q.height/2<r.bottom})]}")
             ok("room fills the tab and every hotspot's centre is inside the visible picture", r[0] >= r[2] - 2 and r[1] >= r[3] - 140 and r[4] and await A.evaluate("()=>Math.abs(document.querySelector('.ofcroom').getBoundingClientRect().right-innerWidth)<2"), str(r))
+            await A.mouse.move(800, 450); await A.wait_for_timeout(500)
+            r = await A.evaluate("()=>[...document.querySelectorAll('.ofcspot')].filter(e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return h!==e}).map(e=>e.getAttribute('aria-label').split(':')[0])")
+            ok("every object can be clicked at its centre (nothing covers it)", not r, str(r))
             ok("every hotspot is at least 44px", await A.evaluate("()=>[...document.querySelectorAll('.ofcspot')].every(e=>{const r=e.getBoundingClientRect();return r.width>=43.5&&r.height>=43.5})"))
             ok("ledger shows the bank balance", "€" in (await A.locator(".ofclist button", has_text="Ledger").text_content()))
             await A.screenshot(path="/tmp/office_1470.png")
@@ -31,7 +34,7 @@ async def main():
             names = await A.evaluate("()=>[...document.querySelectorAll('.ofcspot')].map(e=>e.getAttribute('aria-label').split(':')[0])")
             for k, nm in enumerate(names):
                 if nm in ("Chair", "Stadium window"): continue
-                await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400); sp = A.locator(".ofcspot").nth(k); isc = await sp.get_attribute("data-o") == "close"
+                await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(400); sp = A.locator(".ofcspot").nth(k); isc = await sp.get_attribute("data-o") == "close"
                 await sp.click(force=True)
                 if isc:
                     await A.wait_for_selector(".ofcclose.in", timeout=5000); zoom = await A.evaluate("()=>document.querySelector('.ofcroom').classList.contains('zoomed')&&getComputedStyle(document.querySelector('.ofcstage')).transform!=='none'")
@@ -39,19 +42,19 @@ async def main():
                 await A.wait_for_function("()=>document.getElementById('front').dataset.scr!=='office'", timeout=20000); got = await scr()
                 ok(f"office · {nm}: {'close-up (zoomed) then ' if isc else ''}opens {got}", got != "office" and (not isc or zoom), str(got))
             # the chair leads down to the training ground room
-            await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(800)
+            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(400); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(800)
             r = await A.evaluate("()=>{const r=document.querySelector('.ofcroom'), i=r&&r.querySelector('img'); return [r&&r.dataset.room, i&&i.complete&&i.naturalWidth, document.querySelectorAll('.ofcspot').length, document.querySelectorAll('.ofcdoors button').length]}")
             ok("chair opens the training ground room: picture, 7 objects, a door back", r[0] == "training" and r[1] == 1280 and r[2] == 7 and r[3] >= 1, str(r))
             await A.screenshot(path="/tmp/room_training.png")
             for o, s in {"cptrain": None, "sheet": "sheet"}.items():
-                await A.evaluate("()=>document.querySelector('.ofcdoors button')&&0"); await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
+                await A.evaluate("()=>document.querySelector('.ofcdoors button')&&0"); await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
                 await A.click(f".ofcspot[data-o={o}]", force=True); await A.wait_for_timeout(1200); got = await scr(); ok(f"training room: {o} leaves the room", got != "office", str(got))
-            await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
-            await A.click(".ofcdoors button[data-k=office]"); await A.wait_for_timeout(500)
+            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
+            await A.mouse.move(760, 860); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=office]"); await A.wait_for_timeout(500)
             ok("door goes back to the office", await A.evaluate("()=>document.querySelector('.ofcroom').dataset.room") == "office")
             await A.evaluate("()=>document.querySelector('.fmtop [data-o=training]').click()"); await A.wait_for_timeout(800)
             ok("training screen has the photo header", await A.locator(".trhero").count() == 1); await A.screenshot(path="/tmp/train_hero.png")
-            await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(400)
+            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(400)
             await A.locator(".ofcspot").first.click(force=True); await A.wait_for_selector(".ofcclose.in", timeout=5000)
             mid = await A.locator(".ofcclose .cgo").get_attribute("data-mid"); go = await A.evaluate("()=>{const g=document.querySelector('.fmtop .fmgo');return g?g.dataset.mid:null}")
             ok("stadium window close-up points at the same next match as the Continue button", mid and mid == go, f"{mid} {go}")
