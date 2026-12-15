@@ -26,3 +26,13 @@ These projects are under GPL, LGPL or unclear terms. They were read for concepts
 - helios-base / librcsc (GPL/LGPL in practice) — a single chaser per side.
 - Pyrus2D (provenance unclear) — a blocker who runs to the dribbler's path instead of to the ball.
 - openfootmanager (GPL-3.0) — labelling each calibration band with where it comes from (measured, cited, our own target).
+
+# Third-party material in the interface
+
+### Barlow Condensed — SIL Open Font License 1.1
+- Files: `fonts/barlow-condensed-latin-600.woff2`, `fonts/barlow-condensed-latin-800.woff2` (player-card lettering, also embedded in exported card PNGs).
+- Source: the npm package `@fontsource/barlow-condensed` (The Barlow Project Authors, https://github.com/jpt/barlow), Latin and Latin Extended merged and subset with fonttools by `tools/build_fonts.sh`.
+- Licence text: `fonts/OFL-BarlowCondensed.txt`.
+
+### Flags
+- The nation flags on cards are drawn in code (`FMArt` in `index.html`, table `FLAGS`) from plain geometry; emblems are simplified. No flag artwork files were copied.
