@@ -32,8 +32,16 @@ async def main():
             # into a match
             await A.click("[data-o=open] >> visible=true"); await A.fill("#oname", "Tiago"); await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(2500)
             await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(2500)
-            await A.evaluate("()=>document.querySelector('.fmtop [data-o=lobby]').click()"); await A.mouse.move(800, 450); await A.wait_for_timeout(800)
-            await A.evaluate("()=>{const b=document.querySelector('[data-o=friendlyai]'); b&&b.click()}")
+            for attempt in range(4):   # the lobby can take a moment to draw its practice-match button; try again if the friendly does not start
+                for k in range(30):
+                    if await A.evaluate("()=>!!document.querySelector('[data-o=friendlyai]')"): break
+                    await A.evaluate("()=>{const b=document.querySelector('.fmtop [data-o=lobby]')||[...document.querySelectorAll('[data-o=fllobby]')].find(x=>x.offsetParent); b&&b.click()}"); await A.mouse.move(800, 450); await A.wait_for_timeout(1000)
+                await A.evaluate("()=>{const b=document.querySelector('[data-o=friendlyai]'); b&&b.click()}")
+                for k in range(40):
+                    await A.wait_for_timeout(1000); await A.evaluate("()=>{const r=document.getElementById('readyb'); r&&r.offsetParent&&r.click()}")
+                    if await A.evaluate("()=>document.body.classList.contains('inmatch')"): break
+                if await A.evaluate("()=>document.body.classList.contains('inmatch')"): break
+                await A.screenshot(path=f"{SHOTS}/entry-{attempt}.png")
             await A.wait_for_function("()=>document.body.classList.contains('inmatch') && window.__fm.am && window.__fm.am.tick>50", timeout=120000)
             r = await A.evaluate("()=>[document.body.dataset.bc, document.body.dataset.bcs, Broadcast.cur.id, Broadcast.key, !!document.getElementById('bcintro')]")
             ok("the league's package is applied on the match screen (body tags, intro card)", r[0] == r[2] and r[1] and r[4], str(r))
