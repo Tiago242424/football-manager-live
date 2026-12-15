@@ -136,29 +136,13 @@ async def main():
             ok("two viewers, each within the draw-call budget", await A.evaluate("()=>Model3D.live===2&&[...document.querySelectorAll('.m3dcab .m3d')].every(e=>e.__m3d.calls>0&&e.__m3d.calls<=6)")); await A.screenshot(path=f"{SHOTS}/asset3d_cabinet_1470.png")
             await A.set_viewport_size({"width": 390, "height": 844}); await A.wait_for_timeout(700); ok("phone: the cabinet fits the sheet", await A.evaluate("()=>{const s=document.querySelector('.ofcclose').getBoundingClientRect();return [...document.querySelectorAll('.m3dcab .m3d')].every(e=>{const r=e.getBoundingClientRect();return r.left>=s.left&&r.right<=s.right+1&&r.height<=160})}")); await A.screenshot(path=f"{SHOTS}/asset3d_cabinet_390.png")
             await A.set_viewport_size({"width": 1470, "height": 900}); await A.click(".ofcclose [data-o=closeback] >> nth=0"); await A.wait_for_timeout(700); ok("leaving the cabinet frees both viewers", await A.evaluate("()=>Model3D.live") == 0)
-            # training ground: the whiteboard shows the kit for the chosen drill, turning slowly, in club colours
-            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(700)
-            await A.click(".ofcspot[data-k=board]", force=True); await A.wait_for_selector(".ofcclose.in"); await A.wait_for_selector(".ofcclose .kit3d .m3d[data-state=ready] canvas", timeout=30000); await A.wait_for_timeout(500)
-            ok("whiteboard: the first drill's kit is shown in 3D (finishing: the goal)", (await A.locator(".kit3d .m3d").get_attribute("data-m3d")).endswith("goal.glb") and "goal" in (await A.locator(".kit3d figcaption strong").inner_text()).lower())
-            f0 = await A.evaluate("()=>document.querySelector('.kit3d .m3d').__m3d.frames"); spun = True   # the spin starts after 1.2 s of drawn time; software WebGL draws few frames a second, so wait for the frames rather than for the clock
-            try: await A.wait_for_function("f=>document.querySelector('.kit3d .m3d').__m3d.frames>f+5", arg=f0, timeout=45000)
-            except Exception: spun = False
-            ok("the drill kit turns slowly on its own", spun)
-            seen = {}
-            for i, want in ((1, "football"), (2, "mannequin"), (3, "poles"), (4, "cones"), (7, "mini-goal"), (8, "ball-bag"), (10, "bibs"), (6, "treatment-bed")):
-                await A.click(f".wbgrid [data-o=cdrill][data-i='{i}']"); await A.wait_for_selector(f".kit3d .m3d[data-m3d$='{want}.glb'][data-state=ready] canvas", timeout=30000); await A.wait_for_timeout(350)
-                nc, im = colours(await A.locator(".kit3d .m3d").screenshot()); seen[want] = nc
-                if want in ("cones", "bibs"): await A.screenshot(path=f"{SHOTS}/asset3d_drill_{want}.png")
-            ok("each drill swaps in its own kit, and each one draws (cones, poles, mannequin, bibs, ball bag, mini goal, ball, bed)", len(seen) == 8 and min(seen.values()) > 40 and await A.evaluate("()=>Model3D.live") == 1, str(seen))
-            kc = await A.evaluate("()=>{const O=window.__online,W=O._world(),k=W.clubs[W.clubs.map(x=>x.name).indexOf('Atlético Ribeira')].kit,e=document.querySelector('.kit3d .m3d');return [k.a,e.dataset.a,k.b,e.dataset.b,e.dataset.slots]}")
-            ok("the kit is tinted with the club's colours", kc[0] == kc[1] and kc[2] == kc[3] and "club_primary" in kc[4], str(kc))
-            ok("the drill list and the run button are still there", await A.locator(".wbgrid button").count() == 11 and await A.locator(".wbbig .cgo").count() == 1)
-            await A.keyboard.press("Escape"); await A.wait_for_timeout(600); await A.click(".ofcspot[data-k=physio]", force=True); await A.wait_for_selector(".ofcclose .kit3d .m3d[data-state=ready] canvas", timeout=30000); await A.wait_for_timeout(500)
-            ok("physio close-up: the treatment bed in 3D, above the squad's condition", (await A.locator(".kit3d .m3d").get_attribute("data-m3d")).endswith("treatment-bed.glb") and await A.locator(".ofcclose .cbig").count() == 1); await A.screenshot(path=f"{SHOTS}/asset3d_physio.png")
-            await A.set_viewport_size({"width": 390, "height": 844}); await A.wait_for_timeout(600); await A.click(".ofcclose [data-o=closeback] >> nth=0"); await A.wait_for_timeout(500)
-            await A.evaluate("()=>document.querySelector('.ofclist [data-k=board]').click()"); await A.wait_for_selector(".ofcclose .kit3d .m3d[data-state=ready] canvas", timeout=30000); await A.wait_for_timeout(700)
-            ok("phone: the drill kit sits inside the sheet, above the fold", await A.evaluate("()=>{const r=document.querySelector('.kit3d').getBoundingClientRect(),s=document.querySelector('.ofcclose').getBoundingClientRect();const b=document.querySelector('.cbody').getBoundingClientRect();return r.left>=s.left&&r.right<=s.right+1&&r.height<=190&&r.bottom<=b.bottom+1}")); await A.screenshot(path=f"{SHOTS}/asset3d_drill_390.png")
-            await A.click(".ofcclose [data-o=closeback] >> nth=0"); await A.wait_for_timeout(600); ok("leaving the close-up frees the viewer", await A.evaluate("()=>Model3D.live") == 0)
+            # training ground and medical stay 2D (Tiago, 15 Dec): no 3D viewer in those close-ups
+            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(1200); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(1500)
+            await A.click(".ofcspot[data-k=board]", force=True); await A.wait_for_selector(".ofcclose.in"); await A.wait_for_timeout(600)
+            ok("whiteboard stays 2D: no 3D viewer", await A.locator(".ofcclose .m3d").count() == 0 and await A.locator(".wbgrid button").count() == 11)
+            await A.keyboard.press("Escape"); await A.wait_for_timeout(600); await A.click(".ofcspot[data-k=physio]", force=True); await A.wait_for_selector(".ofcclose.in"); await A.wait_for_timeout(600)
+            ok("physio stays 2D: no 3D viewer", await A.locator(".ofcclose .m3d").count() == 0)
+            await A.keyboard.press("Escape"); await A.wait_for_timeout(600)
             # ---- round 3: office props in the close-ups, and readable light panels
             KIT = "()=>{const O=window.__online,W=O._world();return W.clubs[W.clubs.map(x=>x.name).indexOf('Atlético Ribeira')].kit}"
             async def office(k, phone=False):
