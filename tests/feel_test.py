@@ -24,7 +24,7 @@ async def contrast(A, tag):
     await A.add_style_tag(content="#front *, #front *::before, #front *::after{animation:none!important;transition:none!important}"); await A.wait_for_timeout(100)
     info = await A.evaluate("""(sel)=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect(); return e.offsetParent&&r.width>4&&r.height>4&&r.top>=0&&r.bottom<=innerHeight&&e.textContent.trim()}).slice(0,60).map(e=>{const r=e.getBoundingClientRect(), cs=getComputedStyle(e); let a=1; for(let x=e;x&&x.nodeType===1;x=x.parentElement) a*=+getComputedStyle(x).opacity;
         const m=cs.color.match(/[\\d.]+/g).map(Number); return {t:e.textContent.trim().slice(0,24), c:m.slice(0,3), a:a*(m[3]==null?1:m[3]), r:[r.left,r.top,r.width,r.height]}})""", SAMPLES)
-    await A.add_style_tag(content="#front .fw *{color:transparent!important;text-shadow:none!important} #front .fw svg text{fill:transparent!important} .fsdust{display:none!important}")
+    await A.add_style_tag(content="#front .fw *{color:transparent!important;text-shadow:none!important} #front .fw svg text{fill:transparent!important} .fmfx{display:none!important}")
     await A.wait_for_timeout(150); img = Image.open(io.BytesIO(await A.screenshot())).convert("RGB")
     await A.evaluate("()=>document.querySelectorAll('style:not([id])').forEach(s=>{if(s.textContent.includes('color:transparent!important'))s.remove()})")
     worst = (99, None)
@@ -85,7 +85,7 @@ async def main():
                     ok("inbox items slide in when the inbox opens", await A.evaluate("()=>!!document.querySelector('.mnpage.fsarrive') && getComputedStyle(document.querySelector('.mninbox tbody tr')).animationName==='fsin'"))
                     # dust: at most 40 motes, paused when the tab is hidden
                     r = await A.evaluate("()=>new Promise(res=>{let n=0; const o=window.requestAnimationFrame; const t0=performance.now(); setTimeout(()=>res(1),10); })")
-                    ok("dust canvas is up on the menu pages", await A.locator("#front > .fmscene canvas.fsdust").count() == 1)
+                    ok("dust canvas is up on the menu pages", await A.locator("#front > .fmfx canvas.fsdust").count() == 1)
                     await A.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true}); document.dispatchEvent(new Event('visibilitychange'))}")
                     r = await A.evaluate("()=>new Promise(res=>{const c=document.querySelector('.fsdust'), g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height); setTimeout(()=>{const d=g.getImageData(0,0,c.width,c.height).data; let s=0; for(let i=3;i<d.length;i+=4) s+=d[i]; res(s)},400)})")
                     ok("dust stops drawing while the tab is hidden", r == 0, str(r))
@@ -133,7 +133,7 @@ async def main():
             # reduced motion: static scene, no dust, no rain animation, no parallax, no cross-fade
             ctx, A, errs = await boot(b, 1470, 920, SHIFT(22, 0), reduce="reduce")
             await go(A, "squad"); await A.mouse.move(1400, 900); await A.wait_for_timeout(300); await A.evaluate(GO, "market"); await A.wait_for_timeout(60)
-            r = await A.evaluate("()=>{const s=document.querySelector('#front > .fmscene'), L=s.querySelectorAll('.fsl'); return [L.length, s.style.getPropertyValue('--fx')||'', getComputedStyle(s.querySelector('.fsdust')).display, getComputedStyle(L[0]).transitionDuration, getComputedStyle(s.querySelector('.fsimg')).transitionDuration]}")
+            r = await A.evaluate("()=>{const s=document.querySelector('#front > .fmscene'), L=s.querySelectorAll('.fsl'); return [L.length, s.style.getPropertyValue('--fx')||'', getComputedStyle(document.querySelector('.fsdust')).display, getComputedStyle(L[0]).transitionDuration, getComputedStyle(s.querySelector('.fsimg')).transitionDuration]}")
             ok("reduced motion: one static scene, no parallax, no dust, no transitions", r[0] == 1 and r[1] == "" and r[2] == "none" and r[3] == "0s" and r[4] == "0s", str(r))
             await A.screenshot(path=f"{OUT}/market-reduced-1470.png")
             ok("reduced motion: no page errors", not [e for e in errs if "track is not a function" not in e])
