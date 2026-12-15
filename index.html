@@ -10934,8 +10934,167 @@ window.XRay = XRay;
       frontEl.addEventListener("dragover", e => { if (hpDrag && e.target.closest && e.target.closest(".hpedit .hpw")) e.preventDefault(); });
       frontEl.addEventListener("drop", e => { const w = e.target.closest && e.target.closest(".hpedit .hpw"); if (!w || !hpDrag || !homeEdit) return; e.preventDefault(); const from = hpDrag; hpDrag = null; if (w.dataset.hp !== from) { homeMove(from, homeEdit.findIndex(x => x.k === w.dataset.hp)); homeRedraw(); } });
       frontEl.addEventListener("dragend", () => { hpDrag = null; frontEl.querySelectorAll(".hpdrag").forEach(x => x.classList.remove("hpdrag")); }); }
-    function ofront(active, html, wide) { const same = frontEl.dataset.scr === active; frontEl.classList.toggle("ro", !!RO);
-      front(fmNav(active) + (RO ? `<div class="robanner" role="status"><b>Saved world · read-only</b><span>League ${esc(code)} as it stood on ${new Date(RO.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}. You can look at everything and replay matches; nothing can be changed.</span><button data-o="leave">Close</button></div>` : "") + html + FMSoc.dock() + tickerHTML()); frontEl.dataset.scr = active; if (!same) frontEl.scrollTop = 0; frontEl.classList.add("fm"); frontEl.style.setProperty("--scene", `url(${(active === "training" || active === "skills") && roomReady("training") ? ROOMS.training.img : ROOMS.office.img})`); if (!frontEl.querySelector(":scope > .fmscene")) frontEl.insertAdjacentHTML("afterbegin", '<div class="fmscene" aria-hidden="true"></div>'); frontEl.classList.toggle("wide", !!wide); frontEl.classList.toggle("light", themeOf() === "light"); if (MN_SCR[active]) try { mnLayout(active); } catch (x) { console.error(x); }
+    // ================= feel (round 4): every menu page is a place in the club =================
+    // one .fmscene per page (photo or drawn stadium, graded, blurred, 8px parallax) that cross-fades on navigation, tinted by the
+    // real local clock, the next match's weather, matchday and the last result. All of it from S.matches; nothing is invented.
+    const FEEL_SC = { overview: "home", squad: "dressing", sheet: "training", market: "scouting", club: "boardroom", lobby: "stadium", inbox: "office" };
+    const FEEL_IMG = { home: "art/office.webp", dressing: "art/room-dressing.webp", training: "art/room-training.webp", scouting: "art/room-scouting.webp", boardroom: "art/room-boardroom.webp", office: "art/room-office.webp" };
+    const feelMQ = q => { try { return matchMedia(q).matches; } catch (x) { return false; } }, feelStill = () => feelMQ("(prefers-reduced-motion: reduce)");
+    function feelTod(t) { const h = new Date(t).getHours(); if (h >= 5 && h < 12) return "morning"; if (h >= 12 && h < 17) return "afternoon"; if (h >= 17 && h < 21) return "evening"; return "night"; }
+    function feelState() { const c = myClub(), t = Date.now(), H = 3600e3, nx = c >= 0 ? mnNext(c) : null; let md = null;
+      if (nx) { const k = nx.kickoff; if ((new Date(k).toDateString() === new Date(t).toDateString() && k > t - 3 * H) || (k - t < 12 * H && k - t > -3 * H)) md = nx; }
+      const wx = nx && nx.kickoff - t < 3 * 24 * H ? ["clear", "clear", "rain", "clear", "snow"][(nx.seed >>> 0) % 5] : "clear";
+      const last = c >= 0 ? Object.values(S.matches).filter(M => M.result && (M.h === c || M.a === c) && M.kickoff <= t).sort((a, b) => b.kickoff - a.kickoff)[0] : null; let mood = "", res = null;
+      if (last && t - last.kickoff < 2 * 24 * H) { const [a, b] = last.result.score, d = last.h === c ? a - b : b - a; mood = d > 0 ? "win" : d < 0 ? "loss" : "draw"; res = { M: last, d, opp: last.h === c ? last.a : last.h, mine: last.h === c ? [a, b] : [b, a] }; }
+      return { tod: feelTod(t), md, wx, mood, res, nx }; }
+    // the League backdrop: a drawn stadium bowl with four floodlight pylons, in the club's colours
+    function feelStadium(c) { let k = "#c8102e"; try { const K = world().clubs[c].kit; k = (K && (K.a || K.c1 || K[0])) || k; } catch (x) {}
+      const pyl = (x, h) => `<g transform="translate(${x} ${h})"><path d="M-4 0 L4 0 L9 700 L-9 700Z" fill="#070a10"/><rect x="-46" y="-34" width="92" height="38" rx="4" fill="#0e131c"/><g class="fslamp" fill="#fff6dc">${[0, 1, 2, 3, 4].map(i => `<rect x="${-42 + i * 17}" y="-30" width="14" height="13" rx="3"/><rect x="${-42 + i * 17}" y="-14" width="14" height="13" rx="3"/>`).join("")}</g></g>`;
+      const P = [[150, 300], [520, 250], [1080, 250], [1450, 300]];
+      return `<svg class="fsstad" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="fsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1222"/><stop offset=".5" stop-color="#1a2640"/><stop offset="1" stop-color="#2a3550"/></linearGradient>
+        <linearGradient id="fsPitch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8a46"/><stop offset="1" stop-color="#1c5228"/></linearGradient><radialGradient id="fsGlow"><stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/><stop offset=".2" stop-color="#ffe9b0" stop-opacity=".4"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="fsBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d6" stop-opacity=".22"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></linearGradient></defs>
+        <rect width="1600" height="900" fill="url(#fsSky)"/>${P.map(([x, h]) => pyl(x, h)).join("")}<g class="fsglow">${P.map(([x, h]) => `<circle cx="${x}" cy="${h - 14}" r="200" fill="url(#fsGlow)"/>`).join("")}</g><path d="M-40 560 Q800 380 1640 560 L1640 900 L-40 900Z" fill="#0b1018"/><path d="M-40 600 Q800 440 1640 600 L1640 900 L-40 900Z" fill="${k}" opacity=".38"/>
+        <path d="M-40 560 Q800 380 1640 560" stroke="#3b4660" stroke-width="3" fill="none"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M-40 ${605 + i * 22} Q800 ${452 + i * 20} 1640 ${605 + i * 22}" stroke="#04070c" stroke-opacity=".55" stroke-width="2" fill="none"/>`).join("")}
+        <path d="M80 900 L400 660 L1200 660 L1520 900Z" fill="url(#fsPitch)"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${400 + i * 100} 660 L${80 + i * 180} 900 L${170 + i * 180} 900 L${450 + i * 100} 660Z" fill="#fff" opacity=".045"/>`).join("")}
+        <path d="M400 660 L1200 660 L1520 900 L80 900Z M800 660 L800 900" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/><ellipse cx="800" cy="760" rx="120" ry="36" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/>
+        <g class="fsbeam">${P.map(([x, h]) => `<path d="M${x - 40} ${h} L${800 - (800 - x) * 0.2 - 260} 900 L${800 - (800 - x) * 0.2 + 260} 900 L${x + 40} ${h}Z" fill="url(#fsBeam)"/>`).join("")}</g>
+        </svg>`; }
+    // the office wall clock: real local time, drawn in SVG, updated by the feel ticker
+    const feelClock = () => `<svg class="fsclock" viewBox="0 0 100 100" role="img" aria-label="Office clock"><circle cx="50" cy="50" r="47" fill="#f3ead8" stroke="#3a2a1c" stroke-width="5"/>${Array.from({ length: 12 }, (_, i) => `<rect x="49" y="8" width="2" height="${i % 3 ? 5 : 9}" fill="#2a2018" transform="rotate(${i * 30} 50 50)"/>`).join("")}<rect class="hh" x="48" y="27" width="4" height="25" rx="2" fill="#1e1712"/><rect class="mm" x="49" y="15" width="2.4" height="37" rx="1.2" fill="#1e1712"/><rect class="ss" x="49.6" y="12" width=".9" height="44" fill="#b3261e"/><circle cx="50" cy="50" r="3" fill="#1e1712"/></svg>`;
+    function feelClockSet(root) { const el = root && root.querySelector(".fsclock"); if (!el) return; const d = new Date(Date.now()), s = d.getSeconds(), m = d.getMinutes() + s / 60, h = d.getHours() % 12 + m / 60;
+      el.querySelector(".hh").setAttribute("transform", `rotate(${h * 30} 50 50)`); el.querySelector(".mm").setAttribute("transform", `rotate(${m * 6} 50 50)`); el.querySelector(".ss").setAttribute("transform", `rotate(${s * 6} 50 50)`); el.dataset.t = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+    function feelCountdown(ms) { if (ms <= 0) return "Live"; const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}:${String(s % 60).padStart(2, "0")}`; }
+    // dust motes (at most 40) and, on a rainy matchday, 28 rain streaks: one half-resolution canvas at 30fps above the glass,
+    // paused when the tab is hidden, the page is not a menu page, motion is reduced, or for 0.7s after a tap while the next screen renders
+    const DUST = { cv: null, P: [], Q: [], raf: 0, last: 0, hold: 0 };
+    addEventListener("pointerdown", () => { DUST.hold = performance.now() + 700; }, { passive: true, capture: true });
+    function dustRun() { cancelAnimationFrame(DUST.raf); DUST.raf = 0; const cv = DUST.cv; if (!cv || !cv.isConnected || document.hidden || feelStill() || !frontEl.classList.contains("feel")) return;
+      const g = cv.getContext("2d"); if (!g) return; const W = cv.width = Math.round(innerWidth / 2), H = cv.height = Math.round(innerHeight / 2);
+      if (!DUST.P.length) { const r = Sim.rng(0xd057); for (let i = 0; i < 40; i++) DUST.P.push({ x: r() * W, y: r() * H, r: 0.5 + r() * 1.3, v: 0.05 + r() * 0.12, p: r() * 6.28, a: 0.12 + r() * 0.3 }); for (let i = 0; i < 28; i++) DUST.Q.push({ x: r() * W * 1.2, y: r() * H, l: 10 + r() * 14, v: 7 + r() * 5, a: 0.08 + r() * 0.12 }); }
+      const step = ts => { DUST.raf = 0; if (!cv.isConnected || document.hidden) return; if (ts - DUST.last > 33 && ts > DUST.hold) { DUST.last = ts; g.clearRect(0, 0, W, H);
+          if (frontEl.classList.contains("wx-rain")) { g.strokeStyle = "#d2e4ff"; g.lineWidth = 0.8; for (const q of DUST.Q) { q.y += q.v; q.x -= q.v * 0.22; if (q.y > H + 20) { q.y = -20; q.x = (q.x + W * 0.37) % (W * 1.2); } g.globalAlpha = q.a; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x + q.l * 0.22, q.y - q.l); g.stroke(); } }
+          g.fillStyle = "#fff4dc";
+          for (const q of DUST.P) { q.p += 0.01; q.y -= q.v; q.x += Math.sin(q.p) * 0.15; if (q.y < -4) { q.y = H + 4; } if (q.x < -4) q.x = W + 4; if (q.x > W + 4) q.x = -4; g.globalAlpha = q.a * (0.6 + 0.4 * Math.sin(q.p * 1.7)); g.beginPath(); g.arc(q.x, q.y, q.r, 0, 6.283); g.fill(); } }
+        DUST.raf = requestAnimationFrame(step); };
+      DUST.raf = requestAnimationFrame(step); }
+    // crowd murmur on matchday: filtered brown noise through Web Audio, only when UI sound is on, never before a user gesture
+    const MUR = { ac: null, g: null, want: false };
+    const murOn = () => { try { return localStorage.getItem("fml-uisnd") === "1"; } catch (x) { return false; } };
+    function murmur(want) { MUR.want = want && murOn() && !document.hidden; if (!MUR.ac) return; const t = MUR.ac.currentTime; MUR.g.gain.cancelScheduledValues(t); MUR.g.gain.setTargetAtTime(MUR.want ? 0.018 : 0, t, 0.8); if (MUR.want && MUR.ac.state === "suspended") MUR.ac.resume(); }
+    function murStart() { if (MUR.ac || !MUR.want) return; try { const ac = new (window.AudioContext || window.webkitAudioContext)(), n = ac.sampleRate * 3, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let l = 0; const r = Sim.rng(0xc40d);
+        for (let i = 0; i < n; i++) { l = (l + 0.02 * (r() * 2 - 1)) / 1.02; d[i] = l * 3.5; }
+        const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 520; const g = ac.createGain(); g.gain.value = 0; src.connect(f).connect(g).connect(ac.destination); src.start(); MUR.ac = ac; MUR.g = g; murmur(true); } catch (x) {} }
+    addEventListener("pointerdown", () => { if (MUR.want) murStart(); }, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(DUST.raf); DUST.raf = 0; murmur(false); } else if (frontEl.classList.contains("feel")) { dustRun(); murmur(!!frontEl.classList.contains("md")); } });
+    // parallax: the backdrop drifts against the pointer, at most 8px, one rAF per frame
+    let feelPx = null, feelPr = 0; addEventListener("mousemove", e => { if (!frontEl.classList.contains("feel") || feelStill()) return; feelPx = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1];
+      if (!feelPr) feelPr = requestAnimationFrame(() => { feelPr = 0; const sc = frontEl.querySelector(":scope > .fmscene"); if (sc && feelPx) { sc.style.setProperty("--fx", (-feelPx[0] * 8).toFixed(2) + "px"); sc.style.setProperty("--fy", (-feelPx[1] * 8).toFixed(2) + "px"); } }); }, { passive: true });
+    // one ticker for the countdown and the office clock; it stops itself when no menu page is up or the tab is hidden
+    let feelTick = 0; function feelTicker() { clearInterval(feelTick); feelTick = setInterval(() => { if (document.hidden) return; if (!frontEl.classList.contains("feel")) { clearInterval(feelTick); feelTick = 0; return; }
+      const sc = frontEl.querySelector(":scope > .fmscene"); feelClockSet(sc); const ko = frontEl.querySelector(".mnkick b[data-ko]"); if (ko) ko.textContent = feelCountdown(+ko.dataset.ko - Date.now()); }, 1000); }
+    function feel(active) { const key = FEEL_SC[active], page = frontEl.querySelector(".mnpage"); let sc = frontEl.querySelector(":scope > .fmscene");
+      const all = ["feel", "md", "tod-morning", "tod-afternoon", "tod-evening", "tod-night", "wx-rain", "wx-snow", "mood-win", "mood-loss", "mood-draw"];
+      if (!key || !page || !sc) { frontEl.classList.remove(...all); if (sc && sc.classList.contains("feel")) { sc.className = "fmscene"; sc.removeAttribute("data-scene"); sc.innerHTML = ""; } frontEl.querySelector(":scope > .fmfx")?.remove(); murmur(false); return; }
+      const st = feelState(); frontEl.classList.remove(...all); frontEl.classList.add("feel", "tod-" + st.tod); if (st.md) frontEl.classList.add("md"); if (st.wx !== "clear") frontEl.classList.add("wx-" + st.wx); if (st.mood) frontEl.classList.add("mood-" + st.mood);
+      if (!sc.classList.contains("feel")) { sc.classList.add("feel"); sc.innerHTML = `<div class="fstod"></div><div class="fslights"></div><div class="fsmood"></div><div class="fswx"></div>`; }
+      // moving things (dust, falling rain) sit in a thin layer above the glass, so the panels' backdrop blur never has to redraw for them
+      let fx = frontEl.querySelector(":scope > .fmfx"); if (!fx) { frontEl.insertAdjacentHTML("beforeend", `<div class="fmfx" aria-hidden="true"><canvas class="fsdust"></canvas></div>`); fx = frontEl.querySelector(":scope > .fmfx"); }
+      const prev = sc.dataset.scene; sc.dataset.scene = key;
+      if (prev !== key) { const old = [...sc.querySelectorAll(".fsl")], L = document.createElement("div"); L.className = "fsl"; L.dataset.k = key;
+        L.innerHTML = key === "stadium" ? feelStadium(myClub()) : `<div class="fsimg" style="background-image:url(${FEEL_IMG[key]})"></div>` + (key === "office" ? feelClock() : "");
+        if (old.length) old[old.length - 1].after(L); else sc.prepend(L);   // the new place fades in over the old one, which leaves once it is covered
+        if (!old.length || feelStill()) { L.classList.add("on"); old.forEach(o => o.remove()); } else { let done = false; const fin = () => { if (done) return; done = true; old.forEach(o => o.remove()); }; L.addEventListener("transitionend", fin, { once: true }); setTimeout(fin, 1400); requestAnimationFrame(() => requestAnimationFrame(() => L.classList.add("on"))); }
+        if (key === "inbox" || key === "office") feelClockSet(sc); }
+      feelClockSet(sc);
+      // context bar: kick-off countdown on matchday, a result ribbon for two days after a game
+      const ctx = page.querySelector(".mnctx"), nxb = ctx && ctx.querySelector(".mnnext");
+      if (ctx && st.md && nxb && !ctx.querySelector(".mnkick")) nxb.insertAdjacentHTML("beforebegin", `<span class="mnk mnkick" role="timer" aria-label="Kick-off countdown"><small>Matchday · kick-off</small><b class="tn" data-ko="${st.md.kickoff}">${feelCountdown(st.md.kickoff - Date.now())}</b></span>`);
+      if (ctx && st.res && !ctx.querySelector(".mnrib")) { const Gw = world(), R = st.res; ctx.querySelector(".mnid").insertAdjacentHTML("afterend", `<button class="mnrib ${st.mood}" data-o="enter" data-mid="${R.M.mid}" aria-label="Last result: ${st.mood} ${R.mine[0]}–${R.mine[1]} against ${esc(Gw.clubs[R.opp].name)}"><small>Result</small><b><i>${st.mood === "win" ? "W" : st.mood === "loss" ? "L" : "D"}</i><span class="tn">${R.mine[0]}–${R.mine[1]}</span> ${esc(Gw.clubs[R.opp].short)}</b></button>`); }
+      if (active === "inbox" && frontEl.dataset.feelIn !== "inbox") page.classList.add("fsarrive"); frontEl.dataset.feelIn = active;
+      DUST.cv = fx.querySelector(".fsdust"); if (!DUST.raf) dustRun(); feelTicker(); murmur(!!st.md); }
+    const FEEL_CSS = `
+      #front.fm > .fmscene.feel { background: #0b0f16; filter: none; transform: none; overflow: hidden; --fx: 0px; --fy: 0px; }
+      .fmscene.feel > * { position: absolute; inset: 0; pointer-events: none; }
+      .fmscene.feel .fsl { opacity: 0; transition: opacity .6s cubic-bezier(.2,.8,.2,1); }
+      .fmscene.feel .fsl.on { opacity: 1; }
+      .fmscene.feel .fsimg, .fmscene.feel .fsstad { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); background: center / cover no-repeat; transform: translate3d(var(--fx), var(--fy), 0) scale(1.04); transition: transform .5s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+      .fmscene.feel .fsimg { filter: blur(7px) brightness(.5) saturate(1.1); }
+      .fmscene.feel .fsstad { filter: blur(2.5px) brightness(.78); }
+      .fmscene.feel .fsl[data-k=home] .fsimg { filter: blur(4px) brightness(.55) saturate(1.1) sepia(.12); }
+      .fmscene.feel .fsl[data-k=dressing] .fsimg { filter: blur(7px) brightness(.48) saturate(.85) contrast(1.08) hue-rotate(-8deg); }
+      .fmscene.feel .fsl[data-k=training] .fsimg { filter: blur(6px) brightness(.5) saturate(1.35) sepia(.35) hue-rotate(-18deg); }
+      .fmscene.feel .fsl[data-k=training]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(88,52,140,.42), rgba(255,128,64,.2) 55%, rgba(10,14,22,.35)); }
+      .fmscene.feel .fsl[data-k=scouting] .fsimg { filter: blur(7px) brightness(.46) saturate(.9) hue-rotate(14deg); }
+      .fmscene.feel .fsl[data-k=scouting]::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 50% at 70% 30%, rgba(60,170,200,.18), transparent 70%), linear-gradient(180deg, rgba(6,22,34,.25), rgba(6,12,20,.45)); }
+      .fmscene.feel .fsl[data-k=boardroom] .fsimg { filter: blur(7px) brightness(.46) saturate(1.2) sepia(.25); }
+      .fmscene.feel .fsl[data-k=boardroom]::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 0%, rgba(255,196,110,.16), transparent 70%), linear-gradient(180deg, transparent 40%, rgba(24,10,4,.45)); }
+      .fmscene.feel .fsl[data-k=office] .fsimg { filter: blur(6px) brightness(.5) saturate(1.1) sepia(.18); }
+      .fmscene.feel .fsl::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(4,6,10,.55)); }
+      .fmscene.feel .fsclock { position: absolute; z-index: 2; right: 64px; bottom: 150px; width: 104px; height: 104px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); opacity: .92; }
+      .fmscene.feel .fsstad .fsglow, .fmscene.feel .fsstad .fsbeam { opacity: .25; transition: opacity 1.2s ease-out; } .fmscene.feel .fsstad .fslamp { opacity: .55; }
+      /* time of day: graded light over the room */
+      .fmscene.feel .fstod { z-index: 2; transition: opacity 1s ease-out, background .8s ease-out; }
+      #front.tod-morning .fstod { background: linear-gradient(160deg, rgba(255,214,150,.2), rgba(255,240,210,.06) 45%, transparent 70%); }
+      #front.tod-afternoon .fstod { background: linear-gradient(180deg, rgba(255,250,235,.08), transparent 60%); }
+      #front.tod-evening .fstod { background: linear-gradient(180deg, rgba(255,120,70,.2), rgba(120,50,120,.16) 50%, rgba(10,10,30,.2)); }
+      #front.tod-night .fstod { background: linear-gradient(180deg, rgba(8,14,40,.55), rgba(6,10,26,.5)); }
+      #front.tod-night .fsstad { filter: blur(2.5px) brightness(.7); } #front.tod-night .fsstad .fsglow, #front.md .fsstad .fsglow, #front.tod-evening .fsstad .fsglow, #front.md .fsstad .fsbeam, #front.tod-night .fsstad .fsbeam { opacity: 1; } #front.md .fsstad .fslamp, #front.tod-night .fsstad .fslamp { opacity: 1; }
+      /* matchday: floodlights wash in from the top corners */
+      .fmscene.feel .fslights { z-index: 3; opacity: 0; transition: opacity 1.2s ease-out; mix-blend-mode: screen; background: radial-gradient(38% 46% at 6% -6%, rgba(220,235,255,.42), transparent 70%), radial-gradient(38% 46% at 94% -6%, rgba(220,235,255,.42), transparent 70%), radial-gradient(60% 30% at 50% -10%, rgba(255,248,225,.16), transparent 70%); }
+      #front.md .fslights { opacity: 1; }
+      /* the last result: a warm glow after a win, a cooler tone after a loss */
+      .fmscene.feel .fsmood { z-index: 3; opacity: 0; transition: opacity 1s ease-out; }
+      #front.mood-win .fsmood { opacity: 1; background: radial-gradient(80% 60% at 50% 105%, rgba(255,176,64,.3), transparent 70%); }
+      #front.mood-loss .fsmood { opacity: 1; background: linear-gradient(180deg, rgba(40,70,120,.22), rgba(20,40,80,.3)); mix-blend-mode: multiply; }
+      /* weather on the glass */
+      .fmscene.feel .fswx { z-index: 4; overflow: hidden; display: none; }
+      #front.wx-rain .fswx, #front.wx-snow .fswx { display: block; }
+      #front.wx-rain .fswx { background: repeating-linear-gradient(103deg, transparent 0 46px, rgba(200,220,255,.1) 46px 47px, transparent 47px 91px), repeating-linear-gradient(98deg, transparent 0 71px, rgba(200,220,255,.07) 71px 72px, transparent 72px 133px); }
+      #front.fm > .fmfx { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; } .fmfx > * { position: absolute; pointer-events: none; }
+      #front.wx-rain .fswx::after { content: ""; position: absolute; inset: 0; background: radial-gradient(3px 4px at 12% 22%, rgba(255,255,255,.22), transparent), radial-gradient(2px 3px at 31% 64%, rgba(255,255,255,.2), transparent), radial-gradient(3px 4px at 58% 18%, rgba(255,255,255,.18), transparent), radial-gradient(2px 3px at 77% 71%, rgba(255,255,255,.2), transparent), radial-gradient(3px 4px at 89% 37%, rgba(255,255,255,.18), transparent), linear-gradient(180deg, rgba(40,60,90,.12), rgba(40,60,90,.2)); }
+      #front.wx-snow .fswx { background: radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(225,238,255,.28) 85%, rgba(240,248,255,.42)); }
+      #front.wx-snow .fswx::before { content: ""; position: absolute; inset: 0; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.25'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E"); -webkit-mask: radial-gradient(130% 100% at 50% 50%, transparent 50%, #000 90%); mask: radial-gradient(130% 100% at 50% 50%, transparent 50%, #000 90%); }
+      .fmfx .fsdust { inset: 0; width: 100%; height: 100%; }
+      /* the UI shifts with the mood: hairlines warm up after a win, cool after a loss; matchday puts a floodlit edge on the context bar */
+      #front.mood-win .mnpage .mnctx { box-shadow: var(--lqsh), 0 0 0 1px rgba(255,190,90,.22), 0 10px 40px -12px rgba(255,170,60,.35); }
+      #front.mood-loss .mnpage .mnctx { box-shadow: var(--lqsh), 0 0 0 1px rgba(120,160,230,.2); }
+      #front.md .mnpage .mnctx { background-image: linear-gradient(90deg, rgba(255,255,255,.07), transparent 30%); }
+      #front.fm .mnkick b { font: 800 22px/1 "Barlow Condensed", Barlow, system-ui; color: #ffe28a; letter-spacing: .02em; }
+      #front.fm .mnrib { display: grid; gap: 2px; align-content: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; color: inherit; font: inherit; text-align: left; cursor: pointer; background: rgba(255,255,255,.06); transition: transform .12s ease-out; margin-right: 6px; }
+      #front.fm .mnrib:active { transform: scale(.97); } #front.fm .mnrib small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+      #front.fm .mnrib b { display: flex; align-items: center; gap: 7px; font: 700 16px/1 Barlow, system-ui; white-space: nowrap; } #front.fm .mnrib b i { font-style: normal; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font: 800 13px/1 "Barlow Condensed", system-ui; }
+      #front.fm .mnrib.win { background: linear-gradient(90deg, rgba(255,184,77,.24), rgba(255,184,77,.06)); } #front.fm .mnrib.win b i { background: #f5c542; color: #2a1a00; }
+      #front.fm .mnrib.loss { background: linear-gradient(90deg, rgba(110,150,220,.22), rgba(110,150,220,.05)); } #front.fm .mnrib.loss b i { background: #8fb0e8; color: #0b1730; }
+      #front.fm .mnrib.draw b i { background: rgba(255,255,255,.8); color: #111; }
+      /* legibility over the live backdrop: secondary text never drops under 4.5:1 (checked in tests/feel_test.py) */
+      #front.fm.feel .mnctx small, #front.fm.feel .mnkv dt, #front.fm.feel .mnpan h4, #front.fm.feel .mnnote, #front.fm.feel .mnpan h3 small { opacity: .84; }
+      #front.fm.feel:not(.light) .mnpan, #front.fm.feel:not(.light) .mnctx { --lqbg: var(--lq), rgba(12,16,24,.6); }
+      /* typography: display page titles, tabular numbers everywhere on the page */
+      #front.fm .mnpage { font-variant-numeric: tabular-nums; }
+      #front.fm .mntabs .fmsub .fmclub { font: 800 34px/1 "Barlow Condensed", Barlow, system-ui; letter-spacing: .005em; text-transform: uppercase; padding: 6px 0 8px; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+      #front.fm .mnbig, #front.fm .mnstat b, #front.fm .mnko b { font-family: "Barlow Condensed", Barlow, system-ui; font-weight: 800; }
+      /* three glass depths: base panel, raised card, floating detail */
+      #front.fm .mnpage { --gd1: inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px -6px rgba(0,0,0,.35); --gd2: inset 0 1px 0 rgba(255,255,255,.14), 0 16px 36px -10px rgba(0,0,0,.5); --gd3: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.05), 0 28px 60px -14px rgba(0,0,0,.6); }
+      #front.fm .mnmain .mnpan, #front.fm .mnmain > section { box-shadow: var(--gd1); }
+      #front.fm .mnside .mnpan, #front.fm .mnhero, #front.fm .mnctx { box-shadow: var(--gd2); }
+      #front.fm .mnside .mnpc, #front.fm .mnside .iread { box-shadow: var(--gd3); border-radius: 14px; }
+      #front.fm .mnside .mnpan:has(.mnpc), #front.fm .mnside .mnpan.iread { background: rgba(22,27,38,.62); }
+      /* a light sweep on hover, on actionable items only */
+      #front.fm .mnpage :is(.mnacts button, button.mnnext, .mnrib, .mnfxc, .mnmsg, .mnrow, .mntk button, .mnmain .mnt tbody tr[data-o]) { position: relative; overflow: hidden; }
+      #front.fm .mnpage :is(.mnacts button, button.mnnext, .mnrib, .mnfxc, .mnmsg, .mnrow, .mntk button)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,255,255,.13), transparent); transform: translateX(-120%); transition: none; }
+      #front.fm .mnpage :is(.mnacts button, button.mnnext, .mnrib, .mnfxc, .mnmsg, .mnrow, .mntk button):hover::after { transform: translateX(240%); transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+      /* inbox items arrive with a soft slide, once, when you open the inbox */
+      #front.fm .mnpage.fsarrive .mninbox tbody tr { animation: fsin .42s cubic-bezier(.2,.8,.2,1) both; }
+      ${Array.from({ length: 10 }, (_, i) => `#front.fm .mnpage.fsarrive .mninbox tbody tr:nth-child(${i + 1}) { animation-delay: ${i * 40}ms; }`).join("\n      ")}
+      @keyframes fsin { from { opacity: 0; transform: translateX(18px); } }
+      @media (max-width: 760px) { .fmscene.feel .fsclock { width: 52px; height: 52px; bottom: 90px; } #front.fm .mntabs .fmsub .fmclub { font-size: 24px; } }
+      @media (prefers-reduced-motion: reduce) { .fmscene.feel .fsl, .fmscene.feel .fsimg, .fmscene.feel .fsstad, .fmscene.feel .fstod, .fmscene.feel .fslights, .fmscene.feel .fsmood { transition: none; } .fmscene.feel .fsimg, .fmscene.feel .fsstad { transform: scale(1.04); }
+        .fmfx .fsdust { display: none; } #front.fm .mnpage.fsarrive .mninbox tbody tr { animation: none; } #front.fm .mnpage :is(.mnacts button, button.mnnext, .mnrib, .mnfxc, .mnmsg, .mnrow, .mntk button)::after { display: none; } }
+      @media (prefers-reduced-transparency: reduce) { .fmscene.feel .fsimg { filter: blur(14px) brightness(.32) saturate(.8); } .fmscene.feel .fswx, .fmfx, .fmscene.feel .fslights { display: none !important; } #front.fm .mnpan, #front.fm .mnctx { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #161b25 !important; } }`;
+    { const s = document.createElement("style"); s.id = "feelcss"; s.textContent = FEEL_CSS; document.head.appendChild(s); }
+    function ofront(active, html, wide) { const same = frontEl.dataset.scr === active; frontEl.classList.toggle("ro", !!RO); const oldSc = frontEl.querySelector(":scope > .fmscene.feel"), oldFx = frontEl.querySelector(":scope > .fmfx");
+      front(fmNav(active) + (RO ? `<div class="robanner" role="status"><b>Saved world · read-only</b><span>League ${esc(code)} as it stood on ${new Date(RO.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}. You can look at everything and replay matches; nothing can be changed.</span><button data-o="leave">Close</button></div>` : "") + html + FMSoc.dock() + tickerHTML()); frontEl.dataset.scr = active; if (!same) frontEl.scrollTop = 0; frontEl.classList.add("fm"); frontEl.style.setProperty("--scene", `url(${(active === "training" || active === "skills") && roomReady("training") ? ROOMS.training.img : ROOMS.office.img})`); if (oldFx) frontEl.append(oldFx); if (oldSc) frontEl.prepend(oldSc); else if (!frontEl.querySelector(":scope > .fmscene")) frontEl.insertAdjacentHTML("afterbegin", '<div class="fmscene" aria-hidden="true"></div>'); frontEl.classList.toggle("wide", !!wide); frontEl.classList.toggle("light", themeOf() === "light"); if (MN_SCR[active]) try { mnLayout(active); } catch (x) { console.error(x); } try { feel(MN_SCR[active] ? active : ""); } catch (x) { console.error(x); }
       if (typeof echarts !== "undefined") frontEl.querySelectorAll("[data-pz]").forEach(el => { const d = JSON.parse(el.dataset.pz); el.innerHTML = ""; const c = echarts.init(el, null, { renderer: "svg" });   // Apache ECharts polar chart; the plain SVG stays if the library is missing
         c.setOption({ animationDuration: 500, textStyle: { fontFamily: "Barlow, system-ui" }, tooltip: { backgroundColor: "#0b0f14", borderColor: "#2a3440", textStyle: { color: "#e8edf2", fontSize: 12 }, formatter: p => p.name + ": better than " + p.value + "% of his position" }, polar: { radius: ["8%", "72%"] }, angleAxis: { type: "category", data: d.map(x => x[0]), startAngle: 90, axisLine: { lineStyle: { color: "rgba(255,255,255,.25)" } }, axisTick: { show: false }, axisLabel: { color: "#d8dee6", fontSize: 10.5 } }, radiusAxis: { min: 0, max: 100, interval: 25, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: "rgba(255,255,255,.12)" } } },
           series: [{ type: "bar", coordinateSystem: "polar", barCategoryGap: "6%", data: d.map(x => ({ value: Math.max(4, x[1]), name: x[0], itemStyle: { color: x[2] } })), label: { show: true, position: "middle", color: "#fff", fontSize: 10, fontWeight: 700, formatter: p => d[p.dataIndex][1] } }] }); }); }
