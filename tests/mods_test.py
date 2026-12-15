@@ -6,6 +6,7 @@ MOCK = open(os.path.join(HERE, 'full_online_test.py')).read().split('MOCK = r"""
 PIN = open(os.path.join(HERE, 'fair_test.py')).read().split('PIN = "')[1].split('"\n')[0]
 SHIFT = "(()=>{const d=Date.now,b=d(),T=Date.UTC(2026,11,12,13,0); window.__adv=0; Date.now=()=>T+(d()-b)+window.__adv;})();"
 from playwright.async_api import async_playwright
+import _settle
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
 PK = os.path.join(ROOT, "mods", "liga-portugal")

@@ -7,6 +7,7 @@ MOCK = open(os.path.join(HERE, 'full_online_test.py')).read().split('MOCK = r"""
 PIN = open(os.path.join(HERE, 'fair_test.py')).read().split('PIN = "')[1].split('"\n')[0]
 SHOTS = os.environ.get("SHOTS", "/tmp/topdown")
 from playwright.async_api import async_playwright
+import _settle
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
 def three_js():   # the page loads three.js from cdn.jsdelivr; tests serve the same pinned file from a local npm cache

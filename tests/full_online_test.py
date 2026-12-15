@@ -1,5 +1,7 @@
+import os
 import asyncio, subprocess, time, json
 from playwright.async_api import async_playwright
+import _settle
 
 MOCK = r"""
 window.FML_CONFIG={url:"mock",key:"k",tabIdentity:true};
@@ -21,7 +23,7 @@ _w = Page.wait_for_timeout
 async def _slow(self, ms): return await _w(self, ms + (900 if "--server" in sys.argv else 0))
 Page.wait_for_timeout = _slow
 async def main():
-    srv = subprocess.Popen(["python3","-m","http.server","8771","--directory","/home/claude/fm"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+    srv = subprocess.Popen(["python3","-m","http.server","8771","--directory",os.path.dirname(os.path.dirname(os.path.abspath(__file__)))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
     try:
         async with async_playwright() as p:
             b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width":390,"height":844}); errs=[]

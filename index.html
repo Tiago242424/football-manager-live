@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Football">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@500;600;700&family=Bitter:wght@600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@500;600;700&family=Bitter:wght@600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@500;600;700&family=Bitter:wght@600;700&display=swap"></noscript>
 <meta property="og:title" content="Football manager">
 <meta property="og:description" content="A friends' league with live matches every evening at 19:00.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b6b3a'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23fff'/%3E%3C/svg%3E">
@@ -871,6 +871,7 @@
   @media (max-width: 360px) { .qtac button { padding: 0 7px; font-size: 12px; } .advb { padding: 0 9px; font-size: 11.5px; } }
 
   /* overlap fixes found on the live site: one thing at a time in each spot */
+  @media (max-width: 700px) { .coach { padding: 10px 12px; max-height: 22vh; overflow: auto; bottom: 74px; border-radius: 18px; } .coach p { font-size: 13px; margin-top: 3px; } .coach .coachh button, .coach button { min-height: 36px; } }   /* phone: the assistant coach card stays a strip above the controls, the pitch stays visible */
   body:has(#coach.on) .advb { visibility: hidden; }                                 /* the coach card replaces its own button while it is open */
   body:has(.h2g.on) .reelbar, body:has(.h2g.on) .idlec, body:has(.gcard.on) .idlec, body:has(.gcard.on) .reelbar { opacity: 0 !important; }   /* the goal band and card own the top while a goal is shown */
   .reelbar, .idlec { transition: opacity .25s cubic-bezier(.23,1,.32,1); }
@@ -1628,6 +1629,7 @@
   </div>
   <div id="pane" role="tabpanel"></div>
 </aside>
+<script src="launch.js"></script>
 <script src="config.js"></script>
 <script>
 /* Tweaks: named tactic presets (both shapes, instructions, roles, set pieces, plays), saved on this device, loaded in one tap on the Tactics screen or during a match. */
@@ -2866,7 +2868,7 @@ function hash(s) {
 const Sim = { SHOUTS, TWEAKS, DUG7, setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash, DM };
 if (typeof module !== "undefined") module.exports = Sim;
 </script>
-<script src="echarts.min.js"></script>
+<script src="echarts.min.js" defer></script>
 <script>
 // Deterministic match simulation core (M2). No DOM, no Date, no Math.random.
 // Same seed + same number of ticks => identical match.
@@ -9943,7 +9945,7 @@ window.XRay = XRay;
     let draftPrev = null;
     // ---- tie-ins ----
     function homeCard() { try { const c = club(); if (!X || c < 0) return ""; const t = X.now(), E = ec(), W = where(), n = counts(W), tg = tagOf("training", c, E, t), ts = todaySession(c, E, t), tot = Object.keys(W).length;
-      return `<section class="glassD cphome"><button class="cphm" data-o="cpmap" aria-label="Open the club campus map"><img src="${thumb(c)}" alt="" width="320" height="240"></button><div><h3>Club campus <small>${tot} manager${tot === 1 ? "" : "s"} online</small></h3><div class="cphc">${["plaza", "stadium", "training", "market", "academy", "offices"].map(k => `<button class="cpg" data-o="cpb0" data-b="${k}"><i>${B[k].ico}</i>${B[k].name} <b class="tnum">${n[k]}</b></button>`).join("")}</div><p class="sub">${t < GATE ? "Weekly training plans open soon." : ts ? "Today on the training ground: " + SES[ts.k].name.toLowerCase() + "." : "No training planned for today."}${tg && tg[1] === "gold" ? ` <button data-o="cptrain">Plan the week ›</button>` : ""}</p></div><button class="go" data-o="cpmap">Open the map ›</button></section>`; } catch (x) { return ""; } }
+      return `<section class="glassD cphome"><button class="cphm" data-o="cpmap" aria-label="Open the club campus map"><img src="${thumb(c)}" alt="" width="320" height="240" loading="lazy" decoding="async"></button><div><h3>Club campus <small>${tot} manager${tot === 1 ? "" : "s"} online</small></h3><div class="cphc">${["plaza", "stadium", "training", "market", "academy", "offices"].map(k => `<button class="cpg" data-o="cpb0" data-b="${k}"><i>${B[k].ico}</i>${B[k].name} <b class="tnum">${n[k]}</b></button>`).join("")}</div><p class="sub">${t < GATE ? "Weekly training plans open soon." : ts ? "Today on the training ground: " + SES[ts.k].name.toLowerCase() + "." : "No training planned for today."}${tg && tg[1] === "gold" ? ` <button data-o="cptrain">Plan the week ›</button>` : ""}</p></div><button class="go" data-o="cpmap">Open the map ›</button></section>`; } catch (x) { return ""; } }
     function tasks(list, c, t, E) { try { if (t < GATE || c < 0 || !S().started) return; const tg = tagOf("training", c, E, t); if (tg && tg[1] === "gold" && E.trainedToday(c) < slotsOf(E, c)) list.splice(Math.min(1, list.length), 0, { t: "No training planned for today", btn: "Plan the week", act: `data-o="cptrain"` }); } catch (x) {} }
     function away(c, since, t) { try { const E = X.econ(t), L = ((E.cp && E.cp.log[c]) || []).filter(D => D.ss.some(s => s.at > since && s.at <= t)); if (!L.length) return ""; const ss = L.flatMap(D => D.ss.filter(s => s.at > since && s.at <= t)), g = ss.reduce((s, x) => s + x.g, 0), inj = ss.reduce((s, x) => s + x.inj.length, 0), best = ss.flatMap(s => s.imp).sort((a, b) => (b[3] - b[2]) - (a[3] - a[2]))[0];
       return `Training: ${ss.length} session${ss.length > 1 ? "s" : ""} on ${L.length} day${L.length > 1 ? "s" : ""}, +${g.toFixed(2)} attribute points across the squad${best && E.players[best[0]] ? ` (best: ${esc(nm(E.players[best[0]]))}, ${AN(best[1])})` : ""}${inj ? `, ${inj} training injur${inj > 1 ? "ies" : "y"}` : ""}`; } catch (x) { return ""; } }
@@ -11967,9 +11969,9 @@ window.XRay = XRay;
     function room(k) { if (!roomReady(k)) k = "office"; roomCur = k; closeK = null; drillSel = -1; screen = "office"; clearInterval(timer); if (myClub() < 0) return lobby();
       const R = ROOMS[k], c = roomCtx(), spots = R.spots(c), others = Object.keys(ROOMS).filter(x => x !== k && roomReady(x)), ar = (R.w / R.h).toFixed(4);
       ofront("office", `<div class="fmsub"><span class="fmclub">${esc(c.Gw.clubs[c.club].name)} · ${R.title}</span><span class="cl">Click anything in the room</span></div>
-        <div class="ofc"><div class="ofcroom hint" data-room="${k}" style="--ar:${ar}"><p class="ofctitle" aria-hidden="true"><small>${esc(c.Gw.clubs[c.club].name)}</small>${R.title}</p><div class="ofcstage"><img src="${R.img}" alt="${esc(R.alt)}" width="${R.w}" height="${R.h}" decoding="async" onerror="this.closest('.ofcroom').classList.add('noart')">${R.ph ? `<div class="ofcph">${R.ph}</div>` : ""}${R.decor ? R.decor(c) : ""}
+        <div class="ofc"><div class="ofcroom hint" data-room="${k}" style="--ar:${ar}"><p class="ofctitle" aria-hidden="true"><small>${esc(c.Gw.clubs[c.club].name)}</small>${R.title}</p><div class="ofcstage"><img src="${R.img}" decoding="async" alt="${esc(R.alt)}" width="${R.w}" height="${R.h}" decoding="async" onerror="this.closest('.ofcroom').classList.add('noart')">${R.ph ? `<div class="ofcph">${R.ph}</div>` : ""}${R.decor ? R.decor(c) : ""}
           ${spots.map(([x, y, w, h, side, act, name, line, cl]) => `<button class="ofcspot ${side}" ${cl && CLOSE[cl] ? `data-o="close" data-k="${cl}"` : act} style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-label="${esc(name)}: ${String(line).replace(/"/g, "")}"><i></i><span><b>${name}</b><small>${line}</small></span></button>`).join("")}</div>
-          ${others.length ? `<div class="ofcdock"><nav class="ofcdoors" aria-label="Other rooms">${others.map(x => `<button data-o="room" data-k="${x}"><img src="${ROOMS[x].img}" alt="" width="64" height="36" loading="lazy"><span>${ROOMS[x].name}</span></button>`).join("")}</nav></div>` : ""}</div>
+          ${others.length ? `<div class="ofcdock"><nav class="ofcdoors" aria-label="Other rooms">${others.map(x => `<button data-o="room" data-k="${x}"><img src="${ROOMS[x].img}" alt="" width="64" height="36" loading="lazy" decoding="async"><span>${ROOMS[x].name}</span></button>`).join("")}</nav></div>` : ""}</div>
           <nav class="ofclist glassD" aria-label="Everything in the room">${spots.map(([, , , , , act, name, line, cl]) => `<button ${cl && CLOSE[cl] ? `data-o="close" data-k="${cl}"` : act}><b>${name}</b><small>${line}</small></button>`).join("")}${others.map(x => `<button data-o="room" data-k="${x}"><b>Go to: ${ROOMS[x].name}</b><small>${ROOMS[x].title}</small></button>`).join("")}</nav></div>`);
       officeFit(); if (!officeFit.on) { officeFit.on = 1; addEventListener("resize", officeFit); } setTimeout(() => { const r = frontEl.querySelector(".ofcroom.hint"); r && r.classList.remove("hint"); }, 2600);
       if (!room.mm) { room.mm = 1; addEventListener("mousemove", e => { const r = frontEl.querySelector(".ofcroom"); if (!r) return; const d = r.querySelector(".ofcdoors"), q = d && d.getBoundingClientRect(), keep = r.classList.contains("near") && q && e.clientX > q.left - 16 && e.clientX < q.right + 16 && e.clientY > q.top - 16;   // once shown, it stays while the pointer is on it
@@ -12584,7 +12586,7 @@ window.XRay = XRay;
         if (o === "copy") { const link = location.origin + location.pathname + "?league=" + code; try { await navigator.clipboard.writeText(link); note("Invite link copied."); } catch (x) { note("League code: " + code); } return; }
         if (o === "leave" && RO) { clearInterval(timer); RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; ecache = null; code = ""; screen = ""; return home(); }
         if (o === "leave") { clearInterval(timer); screen = ""; frontEl.classList.remove("fm", "wide"); try { store.removeItem("fml-last"); } catch (x) {} return title(); }
-      } catch (x) { err = x.message || "Something went wrong. Try again."; screen === "lobby" ? lobby() : home(); } });
+      } catch (x) { err = x.message || "Something went wrong. Try again."; screen === "lobby" ? lobby() : home(); if (window.FMLaunch) FMLaunch.fail(x, b); } });
     document.getElementById("lobby").onclick = back; document.getElementById("readyb").onclick = ready; document.getElementById("tob").onclick = timeout; document.getElementById("prot").onclick = protest;
     FMMg.init({ S: () => S, nEvents: () => events.length, code: () => code, now, world, econ, planFor, orderOf, tacRate, fitOf, roleSet, seasonStats, standings, BIG, divisionsOf, curSeason, seasonDone, myClub, humanOf, crest, face, engOf, scriptFor, optsFor, compOf, when, cupDraw, cupOn, cupRound, CUPNAME, ofront, lobby, cupScreen,
       setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
