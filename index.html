@@ -1467,6 +1467,19 @@
   #front.fm .mnmsg { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 4px 0; text-align: left; background: none !important; border: 0 !important; box-shadow: none !important; border-bottom: 1px solid rgba(255,255,255,.06) !important; border-radius: 0; color: inherit; } #front.fm .mnmsg span { display: grid; gap: 2px; flex: 1; min-width: 0; } #front.fm .mnmsg b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #front.fm .mnmsg small { font-size: 12px; opacity: .6; } #front.fm .mnmsg.un b::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #f5c542; vertical-align: middle; } #front.fm .mnmsg em { font-style: normal; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(245,197,66,.2); color: #f5c542; }
   #front.fm .mnnews article b { display: block; font: 700 17px/1.25 Barlow, system-ui; } #front.fm .mnnews article p { margin: 6px 0; font-size: 13.5px; opacity: .8; } #front.fm .mnnews article small { font-size: 12px; opacity: .55; } #front.fm .mnhl { display: grid; gap: 2px; padding: 10px 0 0; margin-top: 10px; border-top: 1px solid rgba(255,255,255,.07); font-size: 13.5px; } #front.fm .mnhl small { opacity: .55; font-size: 11.5px; }
   @media (max-width: 1300px) { #front.fm .mnbody { grid-template-columns: minmax(0, 1fr) 320px; } #front.fm .mnleague { grid-template-columns: 1fr; } }
+  /* custom home (edit mode) and club business screens (FMBiz) */
+  #front.fm .mnhome.cust { grid-template-areas: none; grid-auto-flow: row dense; } #front.fm .mnhome.cust > .hpw { grid-column: span 7; min-width: 0; display: flex; flex-direction: column; } #front.fm .mnhome.cust > .hpw > .mnpan { flex: 1; } #front.fm .hptool { flex: none; } #front.fm .mnhome.cust > .hpw.hp-s { grid-column: span 5; } #front.fm .mnhome.cust > .hpw > .mnpan { grid-area: auto; }
+  #front.fm .hpedit > .hpw { outline: 1px dashed rgba(255,255,255,.28); outline-offset: 3px; border-radius: 18px; cursor: grab; transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s ease-out; } #front.fm .hpedit > .hpw.hp-off { opacity: .45; } #front.fm .hpedit > .hpw.hpdrag { opacity: .6; transform: scale(.98); }
+  #front.fm .hptool { display: flex; gap: 6px; align-items: center; padding: 6px 8px; margin-bottom: 6px; border-radius: 12px; background: var(--lqbg, rgba(16,20,28,.6)); backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgba(255,255,255,.14); font-size: 12.5px; } #front.fm .hptool b { flex: 1; } #front.fm .hpgrip { width: 10px; height: 16px; background: radial-gradient(circle, rgba(255,255,255,.6) 1.2px, transparent 1.6px) 0 0 / 5px 5px; }
+  #front.fm .hptool button, #front.fm .hpbar button { transition: transform .12s ease-out; } #front.fm .hptool button:active { transform: scale(.96); }
+  #front.fm .bzworld { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 14px; } #front.fm .bzmapp { grid-row: span 2; } #front.fm .bzmap { width: 100%; height: auto; display: block; }
+  #front.fm .bzpin { cursor: pointer; } #front.fm .bzpin .bzhit { fill: transparent; } #front.fm .bzpin .bzdot { fill: #e8b04a; } #front.fm .bzpin.own .bzdot { fill: #4ade80; } #front.fm .bzpin .bzring { fill: none; stroke: #4ade80; stroke-width: .8; } #front.fm .bzpin.on .bzdot { stroke: #fff; stroke-width: 1.2; } #front.fm .bzpin text { font: 600 6px Barlow, system-ui; fill: #e8edf2; opacity: .85; }
+  #front.fm .bzslots { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 10px; } #front.fm .bzslot { display: flex; gap: 8px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); } #front.fm .bzslot span { display: grid; flex: 1; min-width: 0; } #front.fm .bzslot em { display: none; } #front.fm .bzslot small { opacity: .6; } #front.fm .bzslot.empty { opacity: .5; }
+  #front.fm .bzch { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; } #front.fm .bzch span { display: grid; } #front.fm .bzch b { font: 700 22px Barlow, system-ui; } #front.fm .bzch small { opacity: .7; }
+  #front.fm .bzspons { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 14px; } #front.fm .bzprev { grid-column: 2; grid-row: 1 / span 2; } #front.fm .bzspons > section:not(.bzprev) { grid-column: 1; } #front.fm .bzname { font: 800 26px "Barlow Condensed", Barlow, system-ui; margin: 4px 0 8px; }
+  #front.fm .bzkit { display: grid; justify-items: center; gap: 6px; } #front.fm .bzled { overflow: hidden; margin: 12px 0 6px; border-radius: 8px; background: #0c1118; } #front.fm .bzled div { display: flex; width: max-content; animation: bzled 24s linear infinite; } #front.fm .bzled span { padding: 8px 26px; font: 800 15px "Barlow Condensed", Barlow, system-ui; color: #f5f7fa; text-transform: uppercase; } #front.fm .bzled span:nth-child(2n) { background: #e8b04a; color: #0c1118; }
+  @keyframes bzled { to { transform: translateX(-50%); } } @media (prefers-reduced-motion: reduce) { #front.fm .bzled div { animation: none; } #front.fm .hpedit > .hpw { transition: none; } }
+  @media (max-width: 1100px) { #front.fm .bzworld, #front.fm .bzspons { grid-template-columns: minmax(0,1fr); } #front.fm .bzprev, #front.fm .bzspons > section:not(.bzprev) { grid-column: 1; grid-row: auto; } #front.fm .mnhome.cust > .hpw, #front.fm .mnhome.cust > .hpw.hp-s { grid-column: 1 / -1; } }
   @media (max-width: 1100px) { #front.fm .mnbody, #front.fm .mnsearch { grid-template-columns: minmax(0, 1fr); } #front.fm .mnside, #front.fm .mnfilt { position: static; } #front.fm .mnhome { grid-template-columns: 1fr; grid-template-areas: "hero" "snap" "form" "task" "inb" "news"; } }
   @media (max-width: 760px) { #front.fm .mnctx { flex-wrap: wrap; gap: 10px 14px; padding: 10px 12px; } #front.fm .mnctx .mnid { flex: 1 1 60%; } #front.fm .mnk { padding-left: 12px; } #front.fm .mntabs .fmsub { flex-wrap: nowrap; overflow-x: auto; } #front.fm .mntabs .fmsub .fmclub { font-size: 18px; } #front.fm .mnres, #front.fm .mntbl, #front.fm .mninbox, #front.fm .mnsnap { overflow-x: auto; } #front.fm .mnt td.pts .mnbar { display: none; } #front.fm .mnvs .mnko b { font-size: 40px; } }
   #front.fm.light .mnpan, #front.fm.light .mnctx { color: #1c2733; } #front.fm.light .mnk { border-color: rgba(15,39,64,.15); } #front.fm.light .mnt th { border-color: rgba(15,39,64,.18); } #front.fm.light .mnt tbody tr:nth-child(even) td { background: rgba(15,39,64,.04); }
@@ -4531,7 +4544,7 @@ const Stadium = (() => {
       for (const z of [-3.66, 3.66]) { const sd = add(new T.PlaneGeometry(2, 2.44, 6, 8), nm, gx + s, 1.22, z); sd.geometry.attributes.uv.array.forEach((v, i, a) => (a[i] = v * (i % 2 ? 2.44 : 2) / 0.14)); }
       nets.push(nu); }
     // LED boards: a canvas of fictional sponsors, scrolled through the texture offset
-    const BP = typeof Broadcast !== "undefined" ? Broadcast.cur : null; const led = canvasTex(2048, 64, (g, w, h) => { let x = 0, i = 0; while (x < w) { const t = SPONSORS[i % SPONSORS.length], bgc = BP ? (i % 2 ? BP.led[1] : BP.led[0]) : i % 2 ? o.home.a : "#0c1118"; g.font = "800 38px Barlow, system-ui, sans-serif"; const tw = g.measureText(t).width + 80; g.fillStyle = bgc; g.fillRect(x, 0, tw, h); g.fillStyle = BP ? (i % 2 ? BP.led[0] : BP.led[2]) : i % 2 ? o.home.b : "#f5f7fa"; g.textBaseline = "middle"; g.fillText(t, x + 40, h / 2 + 2); x += tw; i++; } });
+    const BP = typeof Broadcast !== "undefined" ? Broadcast.cur : null, SPL = BP && Broadcast.sponsors.length ? Broadcast.sponsors.concat(SPONSORS) : SPONSORS; const led = canvasTex(2048, 64, (g, w, h) => { let x = 0, i = 0; while (x < w) { const t = SPL[i % SPL.length], bgc = BP ? (i % 2 ? BP.led[1] : BP.led[0]) : i % 2 ? o.home.a : "#0c1118"; g.font = "800 38px Barlow, system-ui, sans-serif"; const tw = g.measureText(t).width + 80; g.fillStyle = bgc; g.fillRect(x, 0, tw, h); g.fillStyle = BP ? (i % 2 ? BP.led[0] : BP.led[2]) : i % 2 ? o.home.b : "#f5f7fa"; g.textBaseline = "middle"; g.fillText(t, x + 40, h / 2 + 2); x += tw; i++; } });
     const goalT = [0, 1].map(v => { const t2 = canvasTex(1024, 64, (g, w, h) => { g.fillStyle = v ? "#ffffff" : o.home.a; g.fillRect(0, 0, w, h); g.fillStyle = v ? o.home.a : o.home.b; g.font = "900 44px Barlow, system-ui, sans-serif"; g.textBaseline = "middle"; for (let x = 20; x < w; x += 200) g.fillText(BP ? BP.word : "GOLO", x, h / 2 + 2); }); t2.wrapS = T.RepeatWrapping; t2.repeat.set(2, 1); return t2; });
     led.wrapS = T.RepeatWrapping; led.repeat.set(2, 1); const ledM = new T.MeshBasicMaterial({ map: led, toneMapped: false }), ledDark = std(0x15181c);
     for (const [x, z, ry, len] of [[0, -37.5, 0, 110], [0, 37.5, Math.PI, 110], [-57, 0, Math.PI / 2, 72], [57, 0, -Math.PI / 2, 72]]) { const b = add(new T.BoxGeometry(len, 0.9, 0.2), [ledDark, ledDark, ledDark, ledDark, ledM, ledDark], x, 0.45, z); b.rotation.y = ry; }
@@ -4828,7 +4841,9 @@ const Broadcast = (() => {
   function goal(team, name, score) { const B = document.body; let el = document.getElementById("bcgl"); if (!el) { el = document.createElement("div"); el.id = "bcgl"; el.setAttribute("role", "status"); B.appendChild(el); }
     const e = s => String(s || "").replace(/[<>&"]/g, ""); el.className = "bcg s" + cur.sbv; el.innerHTML = `<b>${e(cur.word)}</b><span>${e(name)}</span><em class="tn">${e(score)}</em><small>${e(cur.name)}</small>`;
     el.dataset.team = team; void el.offsetWidth; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3200); }
-  return { list: () => PK.slice(), forLeague, apply, introCard, goal, get cur() { return cur; }, get key() { return curKey; } };
+  let spons = [];   // the home club's signed sponsors (FMBiz): the 3D stadium's LED boards show them first
+  const setSponsors = L => { const n = (Array.isArray(L) ? L : []).map(x => String(x || "").replace(/[<>&"]/g, "").toUpperCase().slice(0, 28)).filter(Boolean).slice(0, 4), ch = n.join("|") !== spons.join("|"); spons = n; return ch; };
+  return { list: () => PK.slice(), forLeague, apply, introCard, goal, setSponsors, get sponsors() { return spons.slice(); }, get cur() { return cur; }, get key() { return curKey; } };
 })();
 window.Broadcast = Broadcast;
 
@@ -6925,7 +6940,8 @@ window.XRay = XRay;
         away: clean({ model: m, pat: ["plain", "sash", "hoops", "halves", "gradient"][idx % 5], c1: b, c2: a, c3: a, collar: "c2", cuffs: "c2", shoulder: "none", side: idx % 2 ? "c2" : "none", num: "c2" }),
         third: clean({ model: MODELS[(idx + 1) % 3], pat: ["plain", "pinstripes", "chevron"][idx % 3], c1: "#16191f", c2: a, c3: b, collar: "c2", cuffs: "c3", shoulder: "piping", side: "none", num: "c2" }),
         gk: clean({ model: "crew", pat: "plain", c1: gk, c2: "#111827", c3: "#ffffff", collar: "c2", cuffs: "c2", shoulder: "panel", side: "none", num: "c2" }) }; }
-    function svg(k0, size, uid) { const k = clean(k0), C = { c1: k.c1, c2: k.c2, c3: k.c3 }, id = "k" + (uid || Math.random().toString(36).slice(2, 8)), a = k.c1, b = k.c2;
+    function svg(k0, size, uid, spons) { const k = clean(k0), C = { c1: k.c1, c2: k.c2, c3: k.c3 }, id = "k" + (uid || Math.random().toString(36).slice(2, 8)), a = k.c1, b = k.c2;
+      const sp = String(spons || "").replace(/[<>&"]/g, "").toUpperCase().slice(0, 24), chest = sp ? `<text class="kspons" x="100" y="116" text-anchor="middle" font-family="'Barlow Condensed', Barlow, system-ui" font-weight="700" font-size="${Math.min(15, Math.round(150 / sp.length * 1.7))}" letter-spacing=".4" fill="${C[k.num]}">${sp}</text>` : "";   // the kit sponsor as small chest text (FMBiz)
       const fld = { plain: "", stripes: [64, 88, 112, 136].map(x => `<rect x="${x}" y="0" width="12" height="200" fill="${b}"/>`).join(""), pinstripes: Array.from({ length: 16 }, (_, i) => `<rect x="${20 + i * 10}" y="0" width="2" height="200" fill="${b}" opacity=".85"/>`).join(""),
         hoops: [62, 102, 142].map(y => `<rect x="0" y="${y}" width="200" height="20" fill="${b}"/>`).join(""), halves: `<rect x="100" y="0" width="100" height="200" fill="${b}"/>`, sash: `<path d="M40 0 L80 0 L190 200 L150 200 Z" fill="${b}"/>`,
         quarters: `<rect x="100" y="0" width="100" height="100" fill="${b}"/><rect x="0" y="100" width="100" height="100" fill="${b}"/>`, gradient: `<rect width="200" height="200" fill="url(#${id}gr)"/>`,
@@ -6938,7 +6954,7 @@ window.XRay = XRay;
         v: `<path d="M72 24 L100 58 L128 24 L119 22 L100 44 L81 22 Z" fill="${C[k.collar]}"/>`, wrap: `<path d="M72 24 L104 60 L110 52 L84 22 Z M128 24 L98 56 L94 48 L116 22 Z" fill="${C[k.collar]}"/>` }[k.model];
       return `<svg viewBox="0 0 200 200" width="${size || 120}" height="${size || 120}" role="img" aria-label="Kit"><defs><clipPath id="${id}c"><path d="${BODY}"/></clipPath><linearGradient id="${id}gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
         <linearGradient id="${id}sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>
-        <g clip-path="url(#${id}c)"><rect width="200" height="200" fill="${a}"/>${fld}${sleeves}${side}${piping}${cuff}<rect width="200" height="200" fill="url(#${id}sh)"/><path d="M70 120 Q84 150 76 186 M130 112 Q118 150 126 186" stroke="#000" stroke-opacity=".08" stroke-width="5" fill="none"/></g>
+        <g clip-path="url(#${id}c)"><rect width="200" height="200" fill="${a}"/>${fld}${sleeves}${side}${piping}${cuff}${chest}<rect width="200" height="200" fill="url(#${id}sh)"/><path d="M70 120 Q84 150 76 186 M130 112 Q118 150 126 186" stroke="#000" stroke-opacity=".08" stroke-width="5" fill="none"/></g>
         ${col}<path d="${BODY}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.6"/></svg>`; }
     // the shirt as a match disc: what the player looks like on the pitch
     function disc(k0, size, n) { const k = clean(k0), C = { c1: k.c1, c2: k.c2, c3: k.c3 }; return `<svg viewBox="0 0 60 60" width="${size || 56}" height="${size || 56}" role="img" aria-label="On the pitch"><circle cx="30" cy="30" r="27" fill="${k.c1}" stroke="${k.c2}" stroke-width="5"/><circle cx="30" cy="30" r="22" fill="none" stroke="#000" stroke-opacity=".15"/><text x="30" y="38" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="900" font-size="24" fill="${C[k.num]}">${n || 10}</text></svg>`; }
@@ -7916,7 +7932,7 @@ window.XRay = XRay;
         const wv = {}; for (const id in wk) wv[id] = Object.assign({}, wk[id], { club: owner[id] });
         return { deals: dv, loans: Object.assign({}, loans), sellOn: Object.assign({}, sellOn), youth: youth.map(y => y.slice()), focus: Object.assign({}, focus), yloan: Object.assign({}, yloan),
           acad: acad.map(A => ({ lvl: A.lvl, up: A.up && Object.assign({}, A.up) })), wk: wv, feed: feed.slice(), ylog: ylog.slice(), notes: Object.assign({}, notes), apps, aiAsk, aiWhy }; }
-      return { take, advance, day, season, yOn, extra, qual, addYouth, ageOut, wonder, reborn, onPlay, sellOnCut, setSellOn: (pid, c, pct) => { if (c >= 0) sellOn[pid] = { club: c, pct }; }, view, loaned: pid => !!loans[pid], isYouth: pid => yset.has(pid) };
+      return { youthN: c => youth[c].length, take, advance, day, season, yOn, extra, qual, addYouth, ageOut, wonder, reborn, onPlay, sellOnCut, setSellOn: (pid, c, pct) => { if (c >= 0) sellOn[pid] = { club: c, pct }; }, view, loaned: pid => !!loans[pid], isYouth: pid => yset.has(pid) };
     }
 
     // =============== UI ===============
@@ -8602,7 +8618,7 @@ window.XRay = XRay;
     const RX = ["👍", "🔥", "😂", "😮", "⚽"];   // reactions managers can leave on a message
     const ROOMS0 = [["lobby", "Lobby"], ["market", "Market place"], ["tactics", "Tactics"], ["help", "Help"]], ROOMK = new Set(["market", "tactics", "help"]);
     const rms = () => ROOMS0.concat(X && window.FMLive ? FMLive.rooms(X.uid()) : []), roomName = k => (rms().find(r => r[0] === k) || ["", "this room"])[1];
-    const ACTS = new Set(["advert", "unadvert", "chal", "chalyes", "chalno", "comp", "cinv", "cjoin", "cdecl", "cleave", "corg", "cstart", "ccancel", "fb", "bio", "clip", "unclip", "club", "kit", "crest", "mod"]);   // "mod": the league's mod pack { mod: id, v }, commissioner only (id "" = off)
+    const ACTS = new Set(["advert", "unadvert", "chal", "chalyes", "chalno", "comp", "cinv", "cjoin", "cdecl", "cleave", "corg", "cstart", "ccancel", "fb", "bio", "clip", "unclip", "club", "kit", "crest", "mod", "pref"]);   // "pref": a manager's own screen preferences ({ home: layout }), follows him to every device; "mod": the league's mod pack { mod: id, v }, commissioner only (id "" = off)
     const MONEY = new Set(["comp", "cjoin", "cleave", "ccancel"]);
     const SPLITS = { "100": [100], "70-30": [70, 30], "60-30-10": [60, 30, 10] }, SPLITN = { "100": "Winner takes all", "70-30": "70% winner, 30% runner-up", "60-30-10": "60% / 30% / 10%" };
     const FB = ["Sportsmanship", "Conduct", "Community spirit", "Helpfulness"];
@@ -8627,7 +8643,7 @@ window.XRay = XRay;
       for (let r = 0; r < n - 1; r++) { const rd = []; for (let i = 0; i < n / 2; i++) { const x = a[i], y = a[n - 1 - i]; if (x != null && y != null) rd.push(r % 2 ? [y, x] : [x, y]); } out.push(rd); a.splice(1, 0, a.pop()); } return out; }
     function reduce(S) { const so = S && S.soc; if (!so) return EMPTY; const key = so.ev.length + "|" + S.seasons.length + "|" + Object.values(S.members).map(m => (m.since ? m.club + "@" + m.since : m.club) + (m.till ? "~" + m.till : "")).join() + "|" + (window.FMLive ? FMLive.ver(S) : 0); if (so.cache && so.cache.key === key) return so.cache;
       const club = (u, tt) => S.members[u] && !(S.members[u].since > tt) ? S.members[u].club : -1, member = u => typeof u === "string" && !!S.members[u];   // the club he ran at that moment (late join: none before his take-over)
-      const out = { key, ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {}, lastAd: {}, mod: null }, lastAd = out.lastAd, booked = {}, slots = [];
+      const out = { key, ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {}, lastAd: {}, mod: null, pref: {} }, lastAd = out.lastAd, booked = {}, slots = [];
       for (const SN of S.seasons) for (const k of SN.kickoffs || []) { slots.push(k); slots.push(k + CUP_GAP); }   // the scheduled league and cup slots: fixed when a season starts, so every device sees the same
       const clash = (c, k) => slots.some(s => Math.abs(s - k) < NEAR) || (booked[c] || []).some(s => Math.abs(s - k) < NEAR), book = (c, k) => (booked[c] = booked[c] || []).push(k);
       const no = (e, w) => { out.why[e.id] = w; };
@@ -8636,6 +8652,7 @@ window.XRay = XRay;
           if (lastAd[u] != null && t - lastAd[u] < AD_GAP) { no(e, "One advert every ten minutes. Try again in " + Math.ceil((lastAd[u] + AD_GAP - t) / MIN) + " min."); continue; }
           lastAd[u] = t; out.ads = out.ads.filter(x => !(x.u === u && x.pid === e.pid)); out.ads.push({ id: e.id, u, c, pid: e.pid, price: e.price, instant: !!e.instant, text: typeof e.text === "string" ? e.text.slice(0, 120) : "", at: t }); if (out.ads.length > 40) out.ads.shift(); }
         else if (a === "mod") { if (u !== S.owner || typeof e.mod !== "string" || !/^[a-z0-9-]{0,40}$/.test(e.mod)) continue; out.mod = { id: e.mod, v: typeof e.v === "string" ? e.v.slice(0, 20) : "" }; }
+        else if (a === "pref") { if (!member(u) || !Array.isArray(e.home) || e.home.length > 12) continue; out.pref[u] = { at: t, L: e.home.filter(x => x && typeof x.k === "string" && /^[a-z]{2,8}$/.test(x.k)).map(x => ({ k: x.k, on: x.on !== false, sz: x.sz === "s" ? "s" : "l" })) }; }
         else if (a === "unadvert") out.ads = out.ads.filter(x => !(x.id === e.ref && x.u === u));
         else if (a === "chal") { if (c < 0 || !member(e.to) || e.to === u || club(e.to, t) < 0) continue;
           for (const k in out.chal) { const Q = out.chal[k]; if (Q.status === "open" && Q.from === u && Q.to === e.to) Q.status = "replaced"; }
@@ -9155,7 +9172,7 @@ window.XRay = XRay;
     const debug = { me: () => me(), sig: () => { const R0 = Rd(), E = ec(); return JSON.stringify({ ads: ads().map(a => [a.id, a.pid, a.price, a.instant]), chal: Object.values(R0.chal).map(Q => [Q.id, Q.status, Q.mid || "", Q.kickoff || 0]), comps: Object.values(comps()).map(C => [C.id, C.name, C.status, C.entrants, C.orgs, C.clubs || [], C.ks || [], C.places]),
         elo: elo(), fb: Object.keys(S().members).sort().map(u => [u, feedback(u)]), bio: R0.bio, clips: R0.clips, custom: R0.custom, pay: E.soc.payouts, fees: E.soc.fees, say: ((S().soc || {}).say || []).map(m => [m.room, m.text]) }); },
       online: () => counts(), steps, ads, why: id => Rd().why[id] || "", elo, comps, feedback, ticker, feed: feedRows, feedReady, profile: u => profile(u), lastClip: () => lastClip, retrack: () => X.trackWorld(), crest: c => X.crest(c, 40), sqview: k => { sqv = k; X.squadScreen(); }, reduce: () => Rd() };
-    return { subnav, statusOf, lobby, profile, setRoom: k => { room = k; say = ""; }, compsAll: () => comps(), init, take, ensure, econ, label, click, onEvent, onPresence, typing, status, dress, crestSpec, modRef: S0 => { try { return S0 && S0.soc ? reduce(S0).mod : null; } catch (x) { return null; } }, kitsOf, dock, ticker, inbox, badge, sqTabs, sqOn, squad, debug };
+    return { subnav, statusOf, lobby, profile, setRoom: k => { room = k; say = ""; }, compsAll: () => comps(), init, take, ensure, econ, label, click, onEvent, onPresence, typing, status, dress, crestSpec, pref: u => { try { const S0 = X && X.S(); return S0 && S0.soc ? reduce(S0).pref[u] || null : null; } catch (x) { return null; } }, modRef: S0 => { try { return S0 && S0.soc ? reduce(S0).mod : null; } catch (x) { return null; } }, kitsOf, dock, ticker, inbox, badge, sqTabs, sqOn, squad, debug };
   })();
   window.FMSoc = FMSoc;
   // ================= "Live" layer: proxy bidding, automatic sell-on, manager trait tree, football associations, holiday mode, contacts, votes, TV lounge, discipline =================
@@ -9858,6 +9875,135 @@ window.XRay = XRay;
     return { GATE, SES, OFF, econ, pb, pres, init, click, onPresence, homeCard, tasks, away, screen, debug };
   })();
   window.FMCampus = FMCampus;
+  // ================= club business: academies abroad and sponsor deals (World League Football-inspired; no art, names or code copied) =================
+  // Every euro and every prospect is replayed in econ() from "biz" events, the daily tick, results and the season event, so every browser agrees.
+  // Nothing happens before GATE, so no older league changes. A forged event fails the same checks in every browser and is ignored.
+  const FMBiz = (() => {
+    let X = null;
+    const GATE = Date.UTC(2026, 11, 16, 0, 0), DAY = 864e5, WEEK = 7 * DAY;
+    const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    // ---- academies abroad: every number, and where it comes from ----
+    // setup  €300k   = the youth academy's level 2 -> 3 upgrade (FMMk UPC[2])
+    // upkeep €5k/day = one facility level's daily upkeep (FAC_UPKEEP)
+    // max 3 academies; one prospect each per 7 days, counted from the day it was founded
+    // cap    no prospect while the youth squad already holds 25 (the first-team limit, FMMk MAXSQ)
+    // tilt   +2.0 on the country's first attribute and +1.0 on its second (1-20 scale; 10 and 5 points on the 1-99 card)
+    // level, age and potential: the same rules as the home academy's intake day (club level - 2 + 0-1.5 + academy quality; 16-18)
+    const AB = { max: 3, setup: 300000, upkeep: 5000, every: WEEK, tilt: [2, 1], cap: 25 };
+    // Talent tilt table: a football-culture cliché per country, chosen so each attribute is one country's speciality. [name, first, second, lat, lon]
+    const CTRY = { BRA: ["Brazil", "dri", "sho", -10, -52], ARG: ["Argentina", "sho", "pas", -34, -64], URU: ["Uruguay", "tac", "hea", -33, -56], ESP: ["Spain", "pas", "dri", 40, -4],
+      GER: ["Germany", "kee", "tac", 51, 10], SEN: ["Senegal", "hea", "pac", 14, -14], NGA: ["Nigeria", "pac", "sta", 9, 8], JPN: ["Japan", "sta", "pas", 36, 138] };
+    const ATN = { pac: "Pace", sho: "Shooting", pas: "Passing", dri: "Dribbling", tac: "Tackling", hea: "Heading", sta: "Stamina", kee: "Goalkeeping" };
+    const ROLES = ["GK", "CB", "CB", "LB", "RB", "DM", "CM", "CM", "AM", "LW", "RW", "ST"];   // the intake-day role list
+    // ---- sponsors ----
+    // A slot's daily fee = its share of the daily income the club's reputation earns (the econ income rule: 100k + 200k x rep, public worlds 85k + 40k x rep),
+    // times 0.8-1.2 by this season's league place (top 1.2, bottom 0.8; 1 before a match is played). Rounded to €1,000.
+    // Bonuses are counted in days of the deal's own fee: top-4 finish, paid at the end of the season; each cup tie won, paid on the result.
+    // A deal runs to the end of the season it was signed in. Offers change every week (week 0 starts when the league starts).
+    const SLOTS = { kit: ["Kit sponsor", 0.10], stadium: ["Stadium sponsor", 0.06] };
+    const STY = [["Steady", 1, 7, 1], ["Balanced", 0.85, 14, 2], ["Ambitious", 0.7, 28, 4]];   // [style, share of the slot fee a day, top-4 bonus days, cup bonus days per tie]
+    // fictional names only: invented roots and plain trade words
+    const ROOT = ["Marévia", "Corvalis", "Nortelha", "Serrado", "Lumio", "Vantra", "Brisolo", "Pedrava", "Altaluz", "Ondaro", "Quintela", "Ravessa", "Solmara", "Tejora", "Valdeca", "Zimbral"];
+    const SECT = { kit: ["Telecom", "Seguros", "Energia", "Mobilidade", "Digital", "Cafés"], stadium: ["Arena Group", "Logística", "Imobiliária", "Banca", "Turismo", "Águas"] };
+    const r1k = v => Math.round(v / 1000) * 1000;
+
+    // ---------------- the reducer: lives inside econ() ----------------
+    // H: { t0, seed, pub, nC, Gw, P, owner, wage, cash, book, human, MK, rep(tt), place(c, tt), season(tt), cupPens(M) }
+    function econ(H) {
+      const ab = Array.from({ length: H.nC }, () => []), deals = Array.from({ length: H.nC }, () => ({})), blog = [], seq = {};
+      let names = null;
+      const week = tt => Math.max(0, Math.floor((tt - (H.t0 || 0)) / WEEK));
+      const nameOf = (c, slot, w, i) => { const rr = Sim.rng((H.seed ^ Math.imul(c + 1, 0x9E3779B1) ^ Math.imul(w + 1, 0x85EBCA6B) ^ (slot === "kit" ? 0x51ED : 0xA7C3)) >>> 0), b = Math.floor(rr() * ROOT.length), s = Math.floor(rr() * 6);
+        return ROOT[(b + i * 5 + (slot === "kit" ? 0 : 3)) % ROOT.length] + " " + SECT[slot][(s + i * 2) % 6]; };
+      function fee(c, slot, tt) { const rep = (H.rep(tt) || [])[c] || 0, base = H.pub ? 85000 + 40000 * rep : 100000 + 200000 * rep, q = H.place(c, tt);
+        return { fee: r1k(base * SLOTS[slot][1] * (q == null ? 1 : 0.8 + 0.4 * q)), rep, q }; }
+      function offers(c, slot, tt) { const w = week(tt), F = fee(c, slot, tt);
+        return STY.map(([style, sh, b4, bc], i) => { const day = r1k(F.fee * sh); return { i, w, slot, style, name: nameOf(c, slot, w, i), day, top4: day * b4, cup: day * bc, b4, bc, rep: F.rep, q: F.q }; }); }
+      const active = (c, slot) => { const D = deals[c][slot]; return D && !D.end ? D : null; };
+      function take(e, c, tt) { if (tt < GATE || !H.human(c, tt) || typeof e.act !== "string") return; const L = ab[c];
+        if (e.act === "found") { const C = CTRY[e.cc]; if (!C || L.length >= AB.max || L.some(A => A.cc === e.cc) || H.cash[c] < AB.setup) return;
+          H.book(c, tt, -AB.setup, "Academy abroad founded · " + C[0], "academy"); L.push({ cc: e.cc, at: tt, last: tt, made: 0, full: 0 }); blog.push({ t: tt, club: c, kind: "found", cc: e.cc }); return; }
+        if (e.act === "close") { const k = L.findIndex(A => A.cc === e.cc); if (k < 0) return; L.splice(k, 1); blog.push({ t: tt, club: c, kind: "close", cc: e.cc }); return; }
+        if (e.act === "sign") { const slot = e.slot; if (!SLOTS[slot] || active(c, slot) || !Number.isInteger(e.i) || e.i < 0 || e.i >= STY.length || e.w !== week(tt)) return;   // only this week's offers
+          const O = offers(c, slot, tt)[e.i]; if (!(O.day > 0)) return; deals[c][slot] = Object.assign({}, O, { at: tt, n: H.season(tt), paid: 0, bonus: 0, end: 0 }); blog.push({ t: tt, club: c, kind: "sign", slot, name: O.name }); return; } }
+      function prospect(c, A, tt) { const yl = H.MK.youthN(c); if (yl >= AB.cap) { A.full++; return; }
+        const n = (seq[c] = (seq[c] || 0) + 1); if (n > 999) return; const id = 700000 + c * 1000 + n, C = CTRY[A.cc];
+        const rr = Sim.rng((H.seed ^ 0xAB5EED ^ Math.imul(c + 1, 0x9E3779B1) ^ Math.imul(n, 0x85EBCA6B)) >>> 0);
+        if (!names) names = Object.values(H.Gw.players).map(p => p.name.split(" "));
+        const role = C[1] === "kee" && rr() < 0.5 ? "GK" : ROLES[Math.floor(rr() * ROLES.length)], age = 16 + Math.floor(rr() * 3), a = Sim.makeAttrs(rr, role, H.Gw.clubs[c].lvl - 2 + rr() * 1.5 + H.MK.qual(c));
+        a[C[1]] = Math.min(20, Math.round((a[C[1]] + AB.tilt[0]) * 5) / 5); a[C[2]] = Math.min(20, Math.round((a[C[2]] + AB.tilt[1]) * 5) / 5);
+        const nm = names[Math.floor(rr() * names.length)][0] + " " + names[Math.floor(rr() * names.length)].slice(-1)[0];
+        const p = { id, name: nm, age, pos: role, a, club: c, num: 0, st: { apps: 0, g: 0, a: 0, rs: 0, rn: 0 }, nat: A.cc, abroad: A.cc }; p.pot = Math.round((CR.ovr(p) + (24 - age) * (0.3 + rr() * 0.5)) * 10) / 10;
+        H.P[id] = p; H.owner[id] = c; H.wage[id] = CR.wage(p); H.MK.addYouth(c, id, H.season(tt), tt); A.made++; blog.push({ t: tt, club: c, kind: "prospect", pid: id, cc: A.cc }); }
+      function day(c, tt) { if (tt < GATE) return;
+        for (const A of ab[c]) { H.book(c, tt, -AB.upkeep, "Academy upkeep · " + CTRY[A.cc][0], "academy"); while (A.last + AB.every <= tt) { A.last += AB.every; prospect(c, A, tt); } }
+        for (const slot in SLOTS) { const D = active(c, slot); if (D) { H.book(c, tt, D.day, SLOTS[slot][0] + " · " + D.name, "sponsor"); D.paid += D.day; } } }
+      function season(nPrev, tt, T) { const any = T.some(x => x.p);   // the season that just ended: top-4 bonus, then every deal ends
+        for (let c = 0; c < H.nC; c++) for (const slot in SLOTS) { const D = active(c, slot); if (!D) continue; const k = T.findIndex(x => x.i === c);
+          if (any && k >= 0 && k < 4 && H.human(c, tt)) { H.book(c, tt, D.top4, SLOTS[slot][0] + " top-4 bonus · " + D.name, "sponsor"); D.bonus += D.top4; }
+          D.end = tt; D.place = k + 1; blog.push({ t: tt, club: c, kind: "end", slot, name: D.name, place: k + 1 }); } }
+      function result(M, g0, g1, tt) { if (!M.cup || M.kickoff < GATE) return; let w = g0 > g1 ? M.h : g1 > g0 ? M.a : -1;
+        if (w < 0) { const pn = H.cupPens(M); if (pn) w = pn[0] > pn[1] ? M.h : M.a; } if (w < 0 || !H.human(w, tt)) return;
+        for (const slot in SLOTS) { const D = active(w, slot); if (D && D.at <= M.kickoff) { H.book(w, tt, D.cup, "Cup bonus · " + D.name, "sponsor"); D.bonus += D.cup; } } }
+      function view(t) { return { GATE, AB, CTRY, ATN, SLOTS, STY, week: week(t), ab: ab.map(L => L.map(A => Object.assign({ next: A.last + AB.every }, A))), deals: deals.map(d => { const o = {}; for (const k in d) o[k] = Object.assign({}, d[k]); return o; }), blog: blog.slice(),
+        offers: (c, slot) => offers(c, slot, t), active: (c, slot) => { const D = active(c, slot); return D ? Object.assign({}, D) : null; },
+        names: c => c >= 0 && c < H.nC ? ["kit", "stadium"].map(s => active(c, s)).filter(Boolean).map(D => D.name) : [] }; }
+      return { take, day, season, result, view };
+    }
+
+    // ---------------- screens ----------------
+    let sel = "BRA";
+    const club = () => X.myClub(), E = () => X.econ(X.now()), fmt = v => CR.fmt(v);
+    const when = t => new Date(t).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+    // simple continents drawn for this game on an equirectangular 360 x 180 grid (x = lon + 180, y = 90 - lat); deliberately rough, low-poly shapes
+    const LAND = ["M18 26 L52 14 L96 12 L122 22 L118 38 L104 50 L98 62 L86 72 L78 80 L70 74 L58 62 L40 52 L24 42 Z", "M118 8 L140 4 L150 14 L138 24 L124 20 Z",
+      "M100 80 L116 78 L130 86 L146 96 L142 108 L128 122 L118 142 L110 136 L106 116 L100 96 Z", "M170 50 L168 40 L178 30 L192 20 L214 18 L222 30 L216 42 L204 50 L188 52 Z",
+      "M164 58 L184 52 L206 54 L222 66 L232 74 L222 92 L212 112 L202 124 L194 120 L188 100 L176 84 L162 74 Z", "M222 22 L256 12 L300 10 L340 18 L350 30 L336 44 L322 52 L314 64 L300 78 L284 84 L270 72 L254 66 L240 58 L226 50 Z",
+      "M294 108 L316 100 L334 110 L330 128 L306 132 L294 122 Z", "M316 46 L322 42 L326 52 L318 56 Z"];
+    const pin = cc => { const C = CTRY[cc]; return [C[4] + 180, 90 - C[3]]; };
+    function mapSvg(mine) { return `<svg class="bzmap" viewBox="0 0 360 160" role="img" aria-label="World map with the countries where you can found an academy"><defs><radialGradient id="bzsea" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#16365c" stop-opacity=".55"/><stop offset="1" stop-color="#0a1626" stop-opacity=".2"/></radialGradient></defs>
+      <rect width="360" height="160" rx="10" fill="url(#bzsea)"/><g fill="rgba(222,232,245,.16)" stroke="rgba(255,255,255,.32)" stroke-width=".5" stroke-linejoin="round">${LAND.map(d => `<path d="${d}"/>`).join("")}</g>
+      ${Object.keys(CTRY).map(cc => { const [x, y] = pin(cc), has = mine.some(A => A.cc === cc); return `<g class="bzpin${cc === sel ? " on" : ""}${has ? " own" : ""}" data-o="bzpick" data-cc="${cc}" tabindex="0" role="button" aria-label="${CTRY[cc][0]}${has ? ", your academy" : ""}" transform="translate(${x} ${y})"><circle r="9" class="bzhit"/><circle r="${has ? 4.2 : 3.2}" class="bzdot"/>${has ? '<circle r="7" class="bzring"/>' : ""}<text y="-7" text-anchor="middle">${CTRY[cc][0]}</text></g>`; }).join("")}</svg>`; }
+    const flag = (cc, w) => { try { return FMArt.flag(cc, w); } catch (x) { return ""; } };
+    function world() { X.setScreen("bzworld"); const c = club(), ec = E(), B = ec.biz, mine = B.ab[c] || [], t = X.now(), open = t >= GATE, C = CTRY[sel], has = mine.find(A => A.cc === sel), P = ec.players;
+      const youth = B.blog.filter(x => x.club === c && x.kind === "prospect").slice(-6).reverse();
+      const canFound = open && !X.RO() && !has && mine.length < AB.max && ec.cash[c] >= AB.setup;
+      const detail = `<section class="mnpan bzcountry"><div class="bzch">${flag(sel, 42)}<span><b>${esc(C[0])}</b><small>Prospects born stronger in ${ATN[C[1]].toLowerCase()} (+${AB.tilt[0].toFixed(1)}) and ${ATN[C[2]].toLowerCase()} (+${AB.tilt[1].toFixed(1)})</small></span></div>
+        <dl class="mnkv"><dt>Setup</dt><dd class="tn">${fmt(AB.setup)}</dd><dt>Upkeep</dt><dd class="tn">${fmt(AB.upkeep)} a day</dd><dt>Prospects</dt><dd class="tn">1 every 7 days</dd><dt>Your bank</dt><dd class="tn">${fmt(ec.cash[c])}</dd></dl>
+        ${has ? `<p class="mnnote">Your academy here has sent ${has.made} prospect${has.made === 1 ? "" : "s"}. Next one ${when(has.last + AB.every)}.</p><button data-o="bzclose" data-cc="${sel}" ${X.RO() ? "disabled" : ""}>Close this academy</button>`
+          : `<button class="go" data-o="bzfound" data-cc="${sel}" ${canFound ? "" : "disabled"}>Found an academy · ${fmt(AB.setup)}</button><p class="mnnote">${!open ? "Academies abroad open on " + when(GATE) + "." : mine.length >= AB.max ? "You run " + AB.max + " academies, the most a club may have." : ec.cash[c] < AB.setup ? "Not enough money in the bank." : "Prospects join your youth squad with " + esc(C[0]) + " nationality."}</p>`}</section>`;
+      const slots = Array.from({ length: AB.max }, (_, k) => mine[k]).map(A => A ? `<button class="bzslot" data-o="bzpick" data-cc="${A.cc}">${flag(A.cc, 28)}<span><b>${esc(CTRY[A.cc][0])}</b><small>${A.made} prospect${A.made === 1 ? "" : "s"} · next ${when(A.last + AB.every)}</small></span><em>${ATN[CTRY[A.cc][1]]}</em></button>` : `<div class="bzslot empty"><span><b>Free slot</b><small>Pick a country on the map</small></span></div>`).join("");
+      const pros = youth.length ? youth.map(x => { const p = P[x.pid]; return p ? `<button class="mnrow" data-o="player" data-pid="${p.id}">${flag(x.cc, 20)}<b class="posb g${Sim.group(p.pos)}">${p.pos}</b><span>${esc(p.name)} <small>${p.age}</small></span><b class="tn">${CR.R(CR.ovr(p))}</b></button>` : ""; }).join("") : `<p class="mnnote">No prospects yet. The first arrives seven days after an academy opens.</p>`;
+      X.ofront("club", `<div class="fmsub"><span class="fmclub">Academies abroad</span><button class="cl" data-o="club">Club</button><button class="cl on">World map</button><button class="cl" data-o="bzspons">Sponsors</button><button class="cl" data-o="mkacad">Youth academy</button></div>
+        <div class="bzworld"><section class="mnpan bzmapp"><h3>Scouting network <small class="tn">${mine.length} of ${AB.max}</small></h3>${mapSvg(mine)}<div class="bzslots">${slots}</div></section>${detail}
+        <section class="mnpan bzpros"><h3>Latest prospects</h3>${pros}</section></div>`, true); }
+    function kitOf(c) { const Gw = X.world(), C = Gw.clubs[c]; return Object.assign(Kit.defaults(c, C.kit.a, C.kit.b, C.kit.pattern), FMSoc.kitsOf(c) || {}).home; }
+    function sponsors() { X.setScreen("bzspons"); const c = club(), ec = E(), B = ec.biz, t = X.now(), open = t >= GATE, kitD = B.active(c, "kit"), stD = B.active(c, "stadium");
+      const card = slot => { const D = B.active(c, slot), L = B.offers(c, slot), [nm] = SLOTS[slot];
+        if (D) return `<section class="mnpan bzdeal" data-slot="${slot}"><h3>${nm} <small>${esc(D.style)}</small></h3><div class="bzname">${esc(D.name)}</div>
+          <dl class="mnkv"><dt>A day</dt><dd class="tn">${fmt(D.day)}</dd><dt>Paid so far</dt><dd class="tn">${fmt(D.paid)}</dd><dt>Top-4 finish</dt><dd class="tn">${fmt(D.top4)}</dd><dt>Each cup tie won</dt><dd class="tn">${fmt(D.cup)}</dd><dt>Bonuses paid</dt><dd class="tn">${fmt(D.bonus)}</dd><dt>Runs to</dt><dd>the end of season ${D.n + 1}</dd></dl></section>`;
+        const q = L[0].q;
+        return `<section class="mnpan bzoffers" data-slot="${slot}"><h3>${nm} <small>offers this week</small></h3><p class="mnnote">Reputation ${Math.round(L[0].rep * 100)}/100${q == null ? "" : " · league place counts " + (0.8 + 0.4 * q).toFixed(2) + "×"}. Bonuses are days of the deal's own fee.</p>
+          <table class="mnt"><thead><tr><th class="l">Sponsor</th><th class="l">Style</th><th>A day</th><th>Top 4</th><th>Cup tie</th><th></th></tr></thead><tbody>${L.map(O => `<tr><td class="l"><b>${esc(O.name)}</b></td><td class="l">${O.style}</td><td class="tn">${fmt(O.day)}</td><td class="tn">${fmt(O.top4)}</td><td class="tn">${fmt(O.cup)}</td><td><button class="go" data-o="bzsign" data-slot="${slot}" data-i="${O.i}" data-w="${O.w}" ${open && !X.RO() ? "" : "disabled"}>Sign</button></td></tr>`).join("")}</tbody></table>${open ? "" : `<p class="mnnote">Sponsor deals open on ${when(GATE)}.</p>`}</section>`; };
+      const led = (B.names(c).length ? B.names(c) : ["Your stadium sponsor here"]).concat(B.names(c).length ? B.names(c) : []);
+      const prev = `<section class="mnpan bzprev"><h3>On show</h3><div class="bzkit">${Kit.svg(kitOf(c), 150, "bzk", kitD ? kitD.name : "")}<small>${kitD ? "Home shirt with " + esc(kitD.name) : "No kit sponsor yet"}</small></div>
+        <div class="bzled" aria-label="Stadium LED boards"><div>${led.concat(led).map(n => `<span>${esc(n)}</span>`).join("")}</div></div><small class="mnnote">${stD || kitD ? "These names run on the LED boards of your 3D stadium." : "Signed sponsors run on the LED boards of your 3D stadium."}</small></section>`;
+      X.ofront("club", `<div class="fmsub"><span class="fmclub">Sponsors</span><button class="cl" data-o="club">Club</button><button class="cl" data-o="bzworld">World map</button><button class="cl on">Sponsors</button></div>
+        <div class="bzspons">${card("kit")}${card("stadium")}${prev}</div>`, true); }
+    const kitName = c => { try { const D = E().biz.active(c, "kit"); return D ? D.name : ""; } catch (x) { return ""; } };
+    const names = c => { try { return E().biz.names(c); } catch (x) { return []; } };
+    async function click(o, b) { const d = b.dataset;
+      if (o === "bzworld") { world(); return true; }
+      if (o === "bzspons") { sponsors(); return true; }
+      if (o === "bzpick") { if (CTRY[d.cc]) sel = d.cc; const y = X.frontEl().scrollTop; world(); X.frontEl().scrollTop = y; return true; }
+      if (X.RO()) return true;
+      if (o === "bzfound" || o === "bzclose") { b.disabled = true; await X.emit("biz", { act: o === "bzfound" ? "found" : "close", cc: d.cc }); world(); return true; }
+      if (o === "bzsign") { b.disabled = true; await X.emit("biz", { act: "sign", slot: d.slot, i: +d.i, w: +d.w }); sponsors(); return true; }
+      return false; }
+    function init(x) { X = x; }
+    return { GATE, AB, CTRY, SLOTS, STY, econ, init, click, world, sponsors, kitName, names };
+  })();
+  window.FMBiz = FMBiz;
   // ================= online: friends' leagues, timed live matches (event-sourced; lockstep replay of the deterministic engine) =================
   const Online = (() => {
     const DRILLS = [ // Top Eleven-style training: each session costs condition and builds attributes; three sessions a day
@@ -9983,7 +10129,7 @@ window.XRay = XRay;
       else if (e.type === "season" && (e.uid === S.owner || (S.pub && S.members[e.uid])) && S.started && e.n === S.seasons.length && seasonDone(e.n - 1) && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) {
         S.seasons.push({ n: e.n, at: e.at, kickoffs: e.kickoffs }); S.raw.push(e); ensureFixtures(); }   // a new season: new fixtures; the economy ages the squads at this moment
       else if (e.type === "chat") { if (!chatOk(S, e)) return; S.chat.push({ u: e.uid, name: (S.members[e.uid] || {}).name || "Guest", text: String(e.text || "").slice(0, 200), at: e.at, rid: e.rid || 0 }); S.chat.sort((x, y) => (x.rid || 0) - (y.rid || 0) || x.at - y.at); if (S.chat.length > 300) S.chat.shift(); }
-      else if (["list", "bid", "buynow", "lock", "renew", "learn", "train", "deal", "academy", "campus", "econ", "medical"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }
+      else if (["list", "bid", "buynow", "lock", "renew", "learn", "train", "deal", "academy", "campus", "econ", "medical", "biz"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }
       else if (e.type === "pro") { const m = S.members[e.uid]; if (!m || e.at < PRO_T || typeof e.act !== "string") return;   // Pro mode (the manager's own life): opt-in and resign change membership here; everything with money is checked again in econ()
         if (e.act === "join") { (S.pro = S.pro || {})[e.uid] = S.pro[e.uid] || e.at; }
         else if (e.act === "resign") { if (!S.pro || !S.pro[e.uid] || !S.started || m.club < 0 || m.till != null || !(e.at >= (m.since || 0)) || busyTill(m.club, e.at)) return; m.till = e.at; if (e.uid === uid) W0 = null; }
@@ -10143,6 +10289,8 @@ window.XRay = XRay;
       const LIVE_T = FMLive.GATE, LV = FMLive.econ({ nC, lvl: (c, k) => skills[c][k] || 0, pay: (c, tt, amt, why) => pay(c, tt, amt, why), human: (c, tt) => human(c, tt) });   // trait tree (live.part.js): every effect is 1 or 0 for a club without traits, so nothing older changes   // entry fees and prize money of user-run competitions (fml.part.js)
       const CP = FMCampus.econ({ t0, P, squads, sessions, prog, prepLog, injU, medlog, touch, cAt, DRILLS, LV, seed: S.seed, pay: (c, tt, amt, why) => pay(c, tt, amt, why), lvl: (c, k) => skills[c][k] || 0, humanAt: (c, tt) => humanAt(c, tt), matches: () => S.matches });   // weekly training plans (campus.part.js): nothing happens for a club without a plan, and no plan exists before its gate
       const PR = proEcon({ book, touch, squads, repAt: x => repAt(x), P, log, Gw, t0 });   // Pro mode
+      const BZ = FMBiz.econ({ t0, seed: S.seed, pub: !!S.pub, nC, Gw, P, owner, wage, cash, book, human, MK, rep: tt => repAt(tt), season: tt => Math.max(0, S.seasons.filter(x => x.at <= tt).length - 1), cupPens: M => cupPens(M),
+        place: (c, tt) => { const n = Math.max(0, S.seasons.filter(x => x.at <= tt).length - 1), T = ladder(n, tt); if (!T.some(x => x.p) || T.length < 2) return null; const r = T.findIndex(x => x.i === c); return r < 0 ? null : 1 - r / (T.length - 1); } });   // academies abroad and sponsor deals (FMBiz)
       const endA = a => a.over != null ? a.over : Math.max(a.base, a.first ? a.first + DAY : 0, a.last ? a.last + MIN5 : 0), openA = pid => Object.values(A).find(a => a.pid === pid && !a.done);
       const incOf = (a, x) => a.kind === "transfer" ? Math.ceil(x * 1.05 / 1000) * 1000 : Math.ceil(x * 1.05 / 100) * 100;
       const minBid = a => { const tb = a.bids[a.bids.length - 1]; return a.kind === "transfer" ? (tb ? Math.ceil(tb.amount * 1.05 / 1000) * 1000 : a.start) : (tb ? Math.ceil(tb.amount * 1.05 / 100) * 100 : CR.wage(P[a.pid])); };
@@ -10165,7 +10313,7 @@ window.XRay = XRay;
         if (w.club !== a.seller) { const fee2 = a.end >= LIVE_T && LV.feeMul(w.club) !== 1 ? Math.round(fee * LV.feeMul(w.club)) : fee, mg = a.end >= MED_T && human(w.club, a.end) ? medGrade(pid, a.end) : null; cash[w.club] -= fee2 + 10 * w.amount; if (a.seller >= 0) cash[a.seller] += fee2; move(pid, a.seller, w.club); addMed(pid, mg, { kind: "wage", buyer: w.club, seller: a.seller, paid: fee2 + 10 * w.amount, fee: fee2, got: a.seller >= 0 ? fee2 : 0, wage: w.amount, at: a.end, aid: a.aid }); log.push({ t: a.end, pid, from: a.seller, to: w.club, price: fee, wage: w.amount, kind: a.kind }); }
         wage[pid] = w.amount; cend[pid] = a.end + 28 * DAY; a.winner = w.club; a.price = w.amount; };
       // ---- end of season: prize money, ageing, retirements, youth intake (deterministic from the league seed) ----
-      const newSeason = (e, tt) => { const n = e.n, T = ladder(n - 1), rr = Sim.rng((S.seed ^ (n * 2654435761)) >>> 0), names = Object.values(Gw.players).map(p => p.name.split(" ")); MK.season(e, tt);
+      const newSeason = (e, tt) => { const n = e.n, T = ladder(n - 1), rr = Sim.rng((S.seed ^ (n * 2654435761)) >>> 0), names = Object.values(Gw.players).map(p => p.name.split(" ")); MK.season(e, tt); BZ.season(n - 1, tt, T);
         T.forEach((x, k) => { const kk = LEVEL() ? Math.floor(k / 5) * 5 : k; cash[x.i] += Math.round((nC - kk) * 250000 * 8 / nC * (S.pub ? 0.25 : 1)); });   // public worlds: a title is worth about a season's profit, not five   // level worlds: the same place in any group earns the same                                 // prize money: €2m for the champion down to €250k for last
         const step = v => Math.round(v * 5) / 5;
         for (const id of Object.keys(P)) { const p = P[id], q = Object.assign({}, p, { a: Object.assign({}, p.a), age: p.age + 1 }), o = CR.ovr(q);
@@ -10202,7 +10350,7 @@ window.XRay = XRay;
                (1 + 0.05 * lvl(c, "management") + 0.03 * lvl(c, "infrastructure") + LV.incAdd(c))); cash[c] += income[c] - w - Math.max(0, w - WAGE_SOFT);
             if (it.t >= ECON2_T) { ledger.push({ t: it.t, club: c, amt: income[c], why: "Match day income, sponsors and TV", kind: "income" }); ledger.push({ t: it.t, club: c, amt: -w, why: "Wages", kind: "wages" }); if (w > WAGE_SOFT) ledger.push({ t: it.t, club: c, amt: -(w - WAGE_SOFT), why: "Wage tax", kind: "wages" });
               const F = fac[c]; for (const k of ["medical", "training"]) { const q = F.q[k]; if (q && q.ready <= it.t) { F[k] = q.lvl; delete F.q[k]; ledger.push({ t: q.ready, club: c, amt: 0, why: FAC[k].name + " level " + q.lvl + " opens", kind: "build" }); } if (F[k] > 0) book(c, it.t, -FAC_UPKEEP * F[k], FAC[k].name + " upkeep", "upkeep"); } } const away = it.t >= LIVE_T && FMLive.onHoliday(S, humanAt(c, it.t), it.t); lastTick[c] = it.t;
-            MK.day(c, it.t);   // academy growth
+            MK.day(c, it.t); BZ.day(c, it.t);   // academy growth; academies abroad and sponsor deals
             for (const pid of squads[c].slice()) if (cend[pid] <= it.t) { if (locks[c].has(pid) || P[pid].age <= 19 || MK.loaned(pid) || away) cend[pid] += 28 * DAY;   // away: holiday mode renews instead of an auction
               else if (!openA(pid)) { const aid = "C" + pid + "-" + it.day; A[aid] = { aid, kind: "contract", pid, seller: c, base: it.t + DAY, first: it.t, at: it.t, bids: [{ club: c, amount: wage[pid], at: it.t }] }; if (it.t >= LIVE_T) FMLive.seedProxy(A[aid], c, wage[pid], it.t); cend[pid] = Infinity; } }
             if (cash[c] < 0 && squads[c].length > 11) { const pid = squads[c].filter(id => !openA(id) && !MK.loaned(id)).sort((x, y) => CR.value(P[y]) - CR.value(P[x]))[0]; if (pid != null) { cash[c] += feeOf(P[pid]); move(pid, c, -1); delete cend[pid]; log.push({ t: it.t, pid, from: c, to: -1, price: feeOf(P[pid]), kind: "administration" }); } } }
@@ -10216,7 +10364,7 @@ window.XRay = XRay;
             if (M.round >= 0) { if (fl & 4) { ban[pid] = (ban[pid] || 0) + 1; medlog.push({ t: it.t, pid, kind: "red" }); } else if (fl & 3) { yc[pid] = (yc[pid] || 0) + (fl & 3); if (yc[pid] >= 3) { yc[pid] -= 3; ban[pid] = (ban[pid] || 0) + 1; medlog.push({ t: it.t, pid, kind: "yel" }); } } } }
           for (const [pid, team, , , r10] of it.e.st) { if (P[pid] == null) continue; played.add(pid); MK.onPlay(pid, it.t); const d = team ? g1 - g0 : g0 - g1; touch(pid, it.t, -0.26, (d > 0 ? 0.22 : d < 0 ? LV.defeat(team ? M.a : M.h) : 0.03) + (r10 >= 75 ? 0.1 : r10 < 60 ? -0.08 : 0)); }
           for (const club of [M.h, M.a]) for (const pid of squads[club] || []) if (!played.has(pid)) touch(pid, it.t, 0, LV.benchMor(club));   // left out: a little unhappy
-          LV.result(M, g0, g1, it.t);
+          LV.result(M, g0, g1, it.t); BZ.result(M, g0, g1, it.t);
           if (M.round >= 0 && M.kickoff >= OBJ_T) for (const [club, gf, ga] of [[M.h, g0, g1], [M.a, g1, g0]]) { if (!human(club, M.kickoff)) continue;   // match objectives: win bonus, clean sheet, and a prepared team
             if (gf > ga) pay(club, it.t, 40000, "Win bonus"); else if (gf === ga) pay(club, it.t, 15000, "Draw bonus"); if (ga === 0) pay(club, it.t, 10000, "Clean sheet"); if (prepAt(club, M.kickoff)) pay(club, it.t, 10000, "Prepared for the match"); }
           continue; }
@@ -10225,6 +10373,7 @@ window.XRay = XRay;
         if (e.type === "deal" || e.type === "academy") { MK.take(e, c, it.t); continue; }
         if (e.type === "live") { LV.take(e, c, it.t); continue; }
         if (e.type === "campus") { CP.take(e, c, it.t); continue; }
+        if (e.type === "biz") { BZ.take(e, c, it.t); continue; }
         if (e.type === "list") { if (e.at >= CR.FAIR_T && P[e.pid]) { const F = CR.fair(P[e.pid]), st = Math.round(e.start) || 0, by = Math.round(e.buy) || 0; if (st < F.lo || st > F.hi || (by && (by < Math.max(st, F.lo) || by > F.hi))) continue; }   // fair-market bands
           if (owner[e.pid] === c && !openA(e.pid) && !medOpen(e.pid, e.at) && squads[c].length > 16 && !MK.loaned(e.pid) && !MK.isYouth(e.pid)) { const aid = "T" + e.pid + "-" + e.at; A[aid] = { aid, kind: "transfer", pid: e.pid, seller: c, base: e.at + DAY, at: e.at, start: Math.max(1000, Math.round(e.start) || 0), buy: Math.round(e.buy) || 0, bids: [] }; if (e.at >= LIVE_T) FMLive.seedProxy(A[aid], -1, 0, e.at); } }
         else if (e.type === "bid") { let a = e.aid ? A[e.aid] : openA(e.pid), fresh2 = false; if (!a && !e.aid && P[e.pid] && owner[e.pid] === -1) { a = { aid: "W" + e.pid + "-" + e.at, kind: "wage", pid: e.pid, seller: -1, base: 0, at: e.at, bids: [] }; fresh2 = true; }
@@ -10268,7 +10417,7 @@ window.XRay = XRay;
       }
       advance(t);
       for (const a of Object.values(A)) { a.ends = endA(a); a.min = minBid(a); }
-      const r = { pro: PR.view(t), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      const r = { pro: PR.view(t), biz: BZ.view(t), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     const planFor = (M, t) => (S.plans[t ? M.a : M.h] || []).filter(p => p.at <= M.kickoff - 2000).pop();
@@ -10717,7 +10866,7 @@ window.XRay = XRay;
       if (active === "club") { const F = ec.fac[c], ins = ec.log.filter(x => x.to === c && x.price), outs = ec.log.filter(x => x.from === c && x.price && x.to !== c), sum = a => a.reduce((s, x) => s + x.price, 0), sk = ec.skills[c] || {};
         return `<section class="mnpan mnclubp"><div class="mnopph">${crest(c, 72)}<span><b>${esc(Gw.clubs[c].name)}</b><small>Founded ${1890 + ((S.seed || 0) + c * 17) % 70} · reputation <span class="tn">${Math.round((ec.rep[c] || 0) * 100)}/100</span></small></span></div>
           <dl class="mnkv"><dt>Stadium</dt><dd class="tn">${capOf(c, ec).toLocaleString("en-GB")} seats</dd><dt>Medical centre</dt><dd class="tn">level ${F.medical}</dd><dt>Training ground</dt><dd class="tn">level ${F.training}</dd><dt>Squad</dt><dd class="tn">${ec.squads[c].length} players</dd><dt>Spent</dt><dd class="tn">${CR.fmt(sum(ins))}</dd><dt>Received</dt><dd class="tn">${CR.fmt(sum(outs))}</dd><dt>Skill levels</dt><dd class="tn">${Object.values(sk).reduce((a, b) => a + b, 0)}</dd></dl>
-          <div class="mnacts"><button data-o="kits">Kits & crest</button><button data-o="skills">Manager skills</button><button data-o="club" data-c="${c}">Club profile</button></div></section>`; }
+          <div class="mnacts"><button data-o="kits">Kits & crest</button><button data-o="skills">Manager skills</button><button data-o="club" data-c="${c}">Club profile</button><button data-o="bzspons">Sponsors</button><button data-o="bzworld">Academies abroad</button></div></section>`; }
       if (active === "lobby") { if (!S.seed) return ""; const T = standings(n), k = mnClub != null && T.some(x => x.i === mnClub) ? mnClub : c >= 0 ? c : T[0].i, r = T.findIndex(x => x.i === k), x = T[r], nx = mnNext(k), u = humanOf(k);
         return `<section class="mnpan"><div class="mnopph">${crest(k, 64)}<span><b>${esc(Gw.clubs[k].name)}</b><small>${u ? esc(S.members[u].name) : "AI manager"} · rating <span class="tn">${CR.R(CR.teamOvr(Gw, k))}</span></small></span></div>
           <div class="mnstat"><span><b class="tn">${x.p ? mnOrd(r + 1) : "–"}</b><small>Place</small></span><span><b class="tn">${x.pts}</b><small>Points</small></span><span><b class="tn">${x.gf}:${x.ga}</b><small>Goals</small></span></div>
@@ -10775,7 +10924,40 @@ window.XRay = XRay;
       const inbox = `<section class="mnpan mninb"><h3>Inbox <button class="mnlink" ${m.inbox.act}>Open ›</button></h3>${m.inbox.items.length ? m.inbox.items.slice(0, 5).map(x => `<button class="mnmsg ${x.unread ? "un" : ""}" ${x.act}><span><b>${esc(x.title)}</b><small>${esc(x.from)} · ${esc(x.day)}</small></span>${x.task ? '<em>Task</em>' : ""}</button>`).join("") : `<p class="mnnote">${esc(m.inbox.empty)}</p>`}</section>`;
       const tasks = `<section class="mnpan mntask"><h3>Waiting for you <span class="tn mncount">${m.tasks.length}</span></h3>${m.tasks.length ? m.tasks.slice(0, 5).map(x => `<div class="mntk"><span>${x.t}</span><button ${x.act}>${esc(x.btn)}</button></div>`).join("") : `<p class="mnnote">${esc(m.tasksEmpty)}</p>`}</section>`;
       const nw = m.news, news = `<section class="mnpan mnnews"><h3>${esc(nw.title)}</h3>${nw.top ? `<article><b>${esc(nw.top.h)}</b><p>${esc(nw.top.p)}</p><small>${esc(nw.top.src)} · ${esc(nw.top.when)}</small></article>${nw.more.slice(0, 3).map(h => `<div class="mnhl"><b>${esc(h.h)}</b><small>${esc(h.when)}</small></div>`).join("")}` : `<p class="mnnote">${esc(nw.empty)}</p>`}</section>`;
-      return sub + `<div class="mnhome">${hero}${league}${form}${tasks}${inbox}${news}</div>` + (m.banner || ""); }
+      const parts = { hero, snap: league, form, task: tasks, inb: inbox, news }, L = homeEdit || homeLayout(), ed = !!homeEdit;
+      const arr = RO ? "" : ed ? `<span class="hpbar" role="group" aria-label="Arrange the home screen"><button class="cl" data-o="hpreset">Default</button><button class="cl" data-o="hpcancel">Cancel</button><button class="cl on" data-o="hpdone">Done</button></span>` : `<button class="cl hparr" data-o="hpedit">Arrange</button>`;
+      const sub2 = sub.replace(/<\/div>$/, arr + "</div>");
+      if (!L) return sub2 + `<div class="mnhome">${hero}${league}${form}${tasks}${inbox}${news}</div>` + (m.banner || "");
+      const vis = L.filter(x => x.on || ed), name = k => (HP.find(h => h[0] === k) || [, k])[1];
+      const wrap = (x, i) => `<div class="hpw hp-${x.sz}${x.on ? "" : " hp-off"}" data-hp="${x.k}"${ed ? ` draggable="true"` : ""}>${ed ? `<div class="hptool"><span class="hpgrip" aria-hidden="true"></span><b>${esc(name(x.k))}</b><button data-o="hpmv" data-k="${x.k}" data-d="-1" ${i ? "" : "disabled"} aria-label="Move ${esc(name(x.k))} earlier">Up</button><button data-o="hpmv" data-k="${x.k}" data-d="1" ${i < vis.length - 1 ? "" : "disabled"} aria-label="Move ${esc(name(x.k))} later">Down</button><button data-o="hpsz" data-k="${x.k}" aria-pressed="${x.sz === "l"}">${x.sz === "l" ? "Wide" : "Narrow"}</button><button data-o="hpvis" data-k="${x.k}" aria-pressed="${x.on}">${x.on ? "Shown" : "Hidden"}</button></div>` : ""}${parts[x.k]}</div>`;
+      return sub2 + `<div class="mnhome cust${ed ? " hpedit" : ""}">${vis.map(wrap).join("")}</div>` + (m.banner || ""); }
+    // ---- custom home: panel order, show or hide, two sizes. Saved per manager in this browser and as a soc "pref" event, so it follows him to other devices ----
+    const HP = [["hero", "Next match"], ["snap", "League"], ["form", "Fixtures and form"], ["task", "Waiting for you"], ["inb", "Inbox"], ["news", "News"]], HP_DEF = ["l", "s", "l", "s", "l", "s"];
+    let homeEdit = null, hpDrag = null;
+    const homeKey = () => "fml-home-" + uid;
+    const homeClean = L => { if (!Array.isArray(L)) return null; const seen = new Set(), out = []; for (const x of L) { if (!x || !HP.some(h => h[0] === x.k) || seen.has(x.k)) continue; seen.add(x.k); out.push({ k: x.k, on: x.on !== false, sz: x.sz === "s" ? "s" : "l" }); }
+      HP.forEach(([k], i) => { if (!seen.has(k)) out.push({ k, on: true, sz: HP_DEF[i] }); }); return out; };
+    function homeLayout() { let loc = null; try { loc = JSON.parse(localStorage.getItem(homeKey()) || "null"); } catch (x) { loc = null; }
+      const soc = FMSoc.pref ? FMSoc.pref(uid) : null, pick = soc && (!loc || !(loc.at >= soc.at)) ? soc : loc; return pick && Array.isArray(pick.L) ? homeClean(pick.L) : null; }
+    const homeRedraw = () => { const y = frontEl.scrollTop; overview(); frontEl.scrollTop = y; };
+    function homeMove(k, to) { const L = homeEdit, i = L.findIndex(x => x.k === k); if (i < 0 || to < 0 || to >= L.length || to === i) return; const [x] = L.splice(i, 1); L.splice(to, 0, x); }
+    async function homeClick(o, b) { const k = b.dataset.k;
+      if (o === "hpedit") { homeEdit = homeLayout() || HP.map(([k2], i) => ({ k: k2, on: true, sz: HP_DEF[i] })); return homeRedraw(); }
+      if (!homeEdit) return homeRedraw();
+      if (o === "hpcancel") { homeEdit = null; return homeRedraw(); }
+      if (o === "hpreset") { homeEdit = HP.map(([k2], i) => ({ k: k2, on: true, sz: HP_DEF[i] })); return homeRedraw(); }
+      if (o === "hpmv") { const vis = homeEdit, i = vis.findIndex(x => x.k === k); homeMove(k, i + (+b.dataset.d)); return homeRedraw(); }
+      if (o === "hpsz") { const x = homeEdit.find(y => y.k === k); if (x) x.sz = x.sz === "l" ? "s" : "l"; return homeRedraw(); }
+      if (o === "hpvis") { const x = homeEdit.find(y => y.k === k); if (x) x.on = !x.on; return homeRedraw(); }
+      if (o === "hpdone") { const L = homeEdit.map(x => ({ k: x.k, on: x.on, sz: x.sz })), at = now(); homeEdit = null;
+        try { localStorage.setItem(homeKey(), JSON.stringify({ at, L })); } catch (x) {}
+        if (!RO && code) try { await emit("soc", { act: "pref", home: L }); } catch (x) {} note("Home layout saved."); return homeRedraw(); } }
+    // drag to reorder (edit mode): native drag and drop on the panel wrappers, delegated once on the front element
+    function homeDnD() { if (homeDnD.on) return; homeDnD.on = true;
+      frontEl.addEventListener("dragstart", e => { const w = e.target.closest && e.target.closest(".hpedit .hpw"); if (!w || !homeEdit) return; hpDrag = w.dataset.hp; w.classList.add("hpdrag"); try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", hpDrag); } catch (x) {} });
+      frontEl.addEventListener("dragover", e => { if (hpDrag && e.target.closest && e.target.closest(".hpedit .hpw")) e.preventDefault(); });
+      frontEl.addEventListener("drop", e => { const w = e.target.closest && e.target.closest(".hpedit .hpw"); if (!w || !hpDrag || !homeEdit) return; e.preventDefault(); const from = hpDrag; hpDrag = null; if (w.dataset.hp !== from) { homeMove(from, homeEdit.findIndex(x => x.k === w.dataset.hp)); homeRedraw(); } });
+      frontEl.addEventListener("dragend", () => { hpDrag = null; frontEl.querySelectorAll(".hpdrag").forEach(x => x.classList.remove("hpdrag")); }); }
     function ofront(active, html, wide) { const same = frontEl.dataset.scr === active; frontEl.classList.toggle("ro", !!RO);
       front(fmNav(active) + (RO ? `<div class="robanner" role="status"><b>Saved world · read-only</b><span>League ${esc(code)} as it stood on ${new Date(RO.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}. You can look at everything and replay matches; nothing can be changed.</span><button data-o="leave">Close</button></div>` : "") + html + FMSoc.dock() + tickerHTML()); frontEl.dataset.scr = active; if (!same) frontEl.scrollTop = 0; frontEl.classList.add("fm"); frontEl.style.setProperty("--scene", `url(${(active === "training" || active === "skills") && roomReady("training") ? ROOMS.training.img : ROOMS.office.img})`); if (!frontEl.querySelector(":scope > .fmscene")) frontEl.insertAdjacentHTML("afterbegin", '<div class="fmscene" aria-hidden="true"></div>'); frontEl.classList.toggle("wide", !!wide); frontEl.classList.toggle("light", themeOf() === "light"); if (MN_SCR[active]) try { mnLayout(active); } catch (x) { console.error(x); }
       if (typeof echarts !== "undefined") frontEl.querySelectorAll("[data-pz]").forEach(el => { const d = JSON.parse(el.dataset.pz); el.innerHTML = ""; const c = echarts.init(el, null, { renderer: "svg" });   // Apache ECharts polar chart; the plain SVG stays if the library is missing
@@ -10932,7 +11114,7 @@ window.XRay = XRay;
       const stats = gk ? [["DIV", A.kee], ["HAN", A.kee * 0.9 + A.hea * 0.1], ["KIC", A.pas], ["REF", A.kee * 0.8 + A.pac * 0.2], ["SPD", A.pac], ["POS", A.kee * 0.7 + A.sta * 0.3]] : [["PAC", A.pac], ["SHO", A.sho], ["PAS", A.pas], ["DRI", A.dri], ["DEF", A.tac], ["PHY", (A.sta + A.hea) / 2]];
       const C = c >= 0 ? world().clubs[c] : null;
       const imp = FMImp.find(p.name, rl.id, C ? C.name : ""), form = p.st && p.st.rn >= 3 ? p.st.rs / p.st.rn : 0, legend = !!(p.legend || rl.legend);   // an imported ratings file shows its own numbers exactly
-      return { uid: p.id, name: p.name, pos: imp ? imp.pos : p.pos, r: imp ? imp.ovr : R(CR.ovr(p)), legend, special: legend ? "" : form >= 7.3 ? "inform" : p.wk ? "hero" : "", stats: imp ? imp.six : stats.map(([l, v]) => [l, R(v)]), nat: (imp && imp.nat) || rl.nat || "", club: C ? C.name : "Free agent",
+      return { uid: p.id, name: p.name, pos: imp ? imp.pos : p.pos, r: imp ? imp.ovr : R(CR.ovr(p)), legend, special: legend ? "" : form >= 7.3 ? "inform" : p.wk ? "hero" : "", stats: imp ? imp.six : stats.map(([l, v]) => [l, R(v)]), nat: (imp && imp.nat) || rl.nat || p.nat || "", club: C ? C.name : "Free agent",
         face: FMArt.face(rl.face || null, C ? C.kit : null, 100, "card" + p.id), photo: FMImp.photo(p.name, imp && imp.id, rl.id), crest: C && c >= 0 ? crest(c, 40) : "" }; }
     function futCard(p, c, opts) { return FMArt.cardHTML(cardData(p, c), Object.assign({ big: true }, opts || {})); }
     // ---------- player profile ----------
@@ -11111,7 +11293,8 @@ window.XRay = XRay;
         spots: c => [
           [4, 46, 50, 28, "b", `data-o="mkacad"`, "Youth pitch", "The youth squad", "youth"],
           [52, 30, 46, 22, "b", `data-o="mkacad"`, "Clubhouse", "Academy level and intake", "clubhouse"],
-          [10, 75, 50, 24, "t", `data-o="mkacad"`, "Kit bags", "Promote a youngster"]] },
+          [10, 75, 50, 24, "t", `data-o="mkacad"`, "Kit bags", "Promote a youngster"],
+          [44, 6, 16, 24, "b", `data-o="bzworld"`, "Globe", ((c.ec.biz && c.ec.biz.ab[c.club]) || []).length + " of " + FMBiz.AB.max + " academies abroad"]] },
       medical: { img: "art/room-medical.webp", w: 1280, h: 720, name: "Medical", title: "the medical centre", alt: "A medical and recovery centre with a treatment table, an ice bath and a drinks fridge",
         spots: c => [
           [38, 62, 44, 36, "t", c.recovAct, "Treatment table", "Recovery session · " + c.recov, "physio"],
@@ -11424,7 +11607,7 @@ window.XRay = XRay;
       ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><button class="cl" data-o="finances">Finances</button><b class="cl on">Kits & crest</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span>
           <button class="cl" data-o="kreset" ${nd ? "" : "disabled"}>Discard changes</button><button class="cl kgo" data-o="ksave" ${nd ? "" : "disabled"}>Save changes${nd ? " (" + nd + ")" : ""}</button></div>
         <div class="kroom"><nav class="glassD klist" aria-label="Kits">${Kit.KINDS.concat(["crest"]).map(k => `<button class="${kitSel === k ? "on" : ""}" data-o="ksel" data-k="${k}">${k === "crest" ? crestDraft({}, 30) : Kit.svg(kdraft.kits[k], 34, "l" + k)}<b>${KNAME[k]}</b><small>${kdirty[k] ? "Not saved" : "Saved"}</small></button>`).join("")}</nav>
-          <section class="glassD kprev"><small class="up">${KNAME[kitSel]}</small><div class="kbig">${isC ? crestDraft({}, 230) : Kit.svg(K, 340, "big")}</div>${isC ? `<div class="kcrestrow">${[22, 34, 56].map(z => crestDraft({}, z)).join("")}<span>How it looks around the game</span></div>` : `<div class="kcrestrow">${Kit.disc(K, 60)}<span>How it looks on the pitch</span></div>`}</section>
+          <section class="glassD kprev"><small class="up">${KNAME[kitSel]}</small><div class="kbig">${isC ? crestDraft({}, 230) : Kit.svg(K, 340, "big", kitSel !== "gk" ? FMBiz.kitName(myClub()) : "")}</div>${isC ? `<div class="kcrestrow">${[22, 34, 56].map(z => crestDraft({}, z)).join("")}<span>How it looks around the game</span></div>` : `<div class="kcrestrow">${Kit.disc(K, 60)}<span>How it looks on the pitch</span></div>`}</section>
           <section class="glassD kctl"><div class="ktabs">${tabs.map(x => `<button class="${kitTab === x ? "on" : ""}" data-o="ktab" data-k="${x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}</div><div class="kbody">${ctl}</div></section></div>`); }
     window.__kitCol = (f, v) => { if (!kdraft) return; if (kitSel === "crest") { const d = kdraft.crest; if (f === "year") { const y = parseInt(v, 10); if (v !== "" && !(y >= 1850 && y <= 2026)) return; cpush(1); d.year = v === "" ? 0 : y; }
         else { cpush(1); if (f === "ca" || f === "cb") { if (!d.touch) { d.ca = kdraft.kits.home.c1; d.cb = kdraft.kits.home.c2; } d.touch = 1; } d[f] = f === "top" ? v.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 4).toUpperCase() : f === "ring" ? v.toUpperCase().replace(/[^\p{L}\p{N} .'&-]/gu, "").slice(0, 22) : v; } cmark(); }
@@ -11731,6 +11914,8 @@ window.XRay = XRay;
         if (o.startsWith("ct") && await FMCt.click(o, b)) return;
         if (o.startsWith("fl") && await FMSoc.click(o, b)) return;
         if (o.startsWith("cp") && await FMCampus.click(o, b)) return;   // club campus map and weekly training plans (campus.part.js)
+        if (o.startsWith("bz") && await FMBiz.click(o, b)) return;
+        if (/^hp(edit|done|cancel|reset|mv|sz|vis)$/.test(o)) { homeDnD(); return homeClick(o, b); }   // custom home   // academies abroad and sponsors (FMBiz)
         if (o.startsWith("lv") && await FMLive.click(o, b)) return;   // proxy bids, traits, associations, votes, holiday, contacts, discipline (live.part.js)   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
@@ -11910,6 +12095,7 @@ window.XRay = XRay;
       typingSend: p => { try { if (chan && sb) chan.send({ type: "broadcast", event: "typing", payload: p }); } catch (x) {} }, setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
     FMLive.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, crest, ofront, emit, phaseOf, compOf, fmtT, curSeason, PACE, market: () => market(), online: () => online, RO: () => !!RO,
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });
+    FMBiz.init({ now, world, econ, myClub, ofront, emit, RO: () => !!RO, setScreen: x => { screen = x; clearInterval(timer); }, frontEl: () => frontEl });
     FMCampus.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, crest, ofront, emit, phaseOf, fmtT, curSeason, seasonDone, standings, online: () => online, trackWorld: () => trackWorld(), inMatch: () => !!cur, RO: () => !!RO,
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });
     const boot = async () => { const st = new URLSearchParams(location.search).get("settle"); if (st) return settleOnly(st); await acctInit(); if (acctRestored && screen === "" && frontEl.querySelector("h1")) title();   /* new phone: show "Back to league" from the account */ const q = new URLSearchParams(location.search).get("league"); if (q) { home(); const i = document.getElementById("ocode"); if (i) i.value = q.toUpperCase(); } };
@@ -11934,6 +12120,7 @@ window.XRay = XRay;
     if (homeShort) loadStadium(homeShort, stadiumLevel || 2);
     try { let idx, crest = "", big = (stadiumLevel || 2) >= 3; const O = window.__online, Wd = O && O.on && O._world && O._world();   // the 3D stadium: club index for the spec, crest for the tifo
       if (Wd) { const i = Wd.clubs.findIndex(c => c.short === homeShort); if (i >= 0) { idx = i; const C = Wd.clubs[i], sd = (O.state && O.state.seed) || 0; crest = Badge.svg(Object.assign({ name: C.name, a: home.a, b: home.b, year: 1890 + (sd + i * 17) % 70, seed: sd, idx: i }, (window.FMSoc && FMSoc.crestSpec(i)) || {}), 128); } big = big || !!(O.ctx && O.ctx.cup); }
+      try { if (window.Broadcast && Broadcast.setSponsors(idx != null && window.FMBiz ? FMBiz.names(idx) : []) && Stadium.on) Stadium.unmount(); } catch (e) {}   // signed sponsors on the LED boards
       Stadium.setLook({ idx, short: homeShort || "", level: stadiumLevel || 2, home, away, wx, crest, big }); } catch (e) { console.warn("stadium3d look", e); }
   }
 
