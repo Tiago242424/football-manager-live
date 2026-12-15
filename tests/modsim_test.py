@@ -3,6 +3,7 @@ import asyncio, subprocess, time, os, sys, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = ROOT + "/tests"
 MOCK = open(T + "/full_online_test.py").read().split('MOCK = r"""')[1].split('"""')[0]; PIN = open(T + "/fair_test.py").read().split('PIN = "')[1].split('"\n')[0]
 from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from synth_realnames import make; SYN = make()   # mods/realnames.json is no longer bundled
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
 SIM = """async n=>{const O=window.__online, S=O.state, W=O._world(), out=[]; const ms=Object.values(S.matches).filter(M=>M.round===0).sort((a,b)=>a.mid<b.mid?-1:1).slice(0,n);
@@ -15,7 +16,7 @@ async def main():
         async def ctxpage(mod):
             ctx = await b.new_context(viewport={"width": 390, "height": 844}); await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN)
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); await A.goto("http://localhost:8861/index.html"); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname", "Tiago")
-            if mod: await A.set_input_files("#omod", ROOT + "/mods/realnames.json"); await A.wait_for_timeout(500)
+            if mod: await A.set_input_files("#omod", SYN); await A.wait_for_timeout(500)
             await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(3000); return A
         A = await ctxpage(True); m = await A.evaluate(SIM, 10)
         for x in m: print(f"  {x['h']} {x['score'][0]}-{x['score'][1]} {x['a']}  ·  goals: {', '.join(x['scorers']) or '–'}  ·  best: {x['motm']}")
