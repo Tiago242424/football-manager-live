@@ -11042,7 +11042,8 @@ window.XRay = XRay;
     // 3D kit (art/3d/*.glb, tools/asset3d): what each drill is run with
     const KIT = { attacking: ["goal", "Full-size goal"], passing: ["football", "Match ball"], defending: ["mannequin", "Free-kick mannequin"], speed: ["poles", "Slalom poles"], fitness: ["cones", "Cones and marker discs"], keeper: ["goal", "Full-size goal"],
       recovery: ["treatment-bed", "Treatment bed"], teamgame: ["mini-goal", "Mini goal"], prepatt: ["ball-bag", "Ball bag"], prepdef: ["mannequin", "Free-kick mannequin"], preppos: ["bibs", "Training bibs"] };
-    const kit3d = (c, file, name, note) => { const k = c.Gw.clubs[c.club].kit; return `<figure class="kit3d"><div class="m3d" data-m3d="art/3d/${file}.glb" data-a="${esc(k.a)}" data-b="${esc(k.b)}" role="img" aria-label="${esc(name)}, a 3D model turning slowly"></div><figcaption><strong>${esc(name)}</strong><small>${note}</small></figcaption></figure>`; };
+    const kit3d = () => "";   // training stays 2D (Tiago, 15 Dec)
+    const kit3dOld = (c, file, name, note) => { const k = c.Gw.clubs[c.club].kit; return `<figure class="kit3d"><div class="m3d" data-m3d="art/3d/${file}.glb" data-a="${esc(k.a)}" data-b="${esc(k.b)}" role="img" aria-label="${esc(name)}, a 3D model turning slowly"></div><figcaption><strong>${esc(name)}</strong><small>${note}</small></figcaption></figure>`; };
     const CLOSE = {
       board: c => { const done = c.ec.trainedToday(c.club), sel = drillSel >= 0 ? drillSel : 0, D = DRILLS[sel];
         return { cls: "wb", title: "Whiteboard · today's sessions", html: `<div class="wbbig">${drillSvg(D.k, 1)}<div><b>${D.name}</b><small>${D.txt}</small><small class="${D.cost < 0 ? "neg" : "pos"}">${D.cost < 0 ? Math.round(D.cost * 100) + "% condition" : "+" + Math.round(D.cost * 100) + "% condition"}${D.prep ? " · boosts the next match" : ""}</small>
