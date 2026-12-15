@@ -179,6 +179,7 @@
   .letters { display: grid; gap: 10px; } .letters > div { padding: 12px 14px; border-radius: 4px; background: #fffaf0; box-shadow: 0 2px 8px rgba(60,40,10,.15); transform: rotate(-.4deg); } .letters > div:nth-child(2n) { transform: rotate(.5deg); } .letters small { opacity: .65; font-family: system-ui; } .letters b { display: block; margin: 4px 0; } .letters p { font-size: 13.5px; }
   /* chalk tactics board */
   .ofcclose.chalk { background: #23342b; color: #eef3ec; border: 8px solid #5b4128; } .chpitch { width: 100%; } .chpitch text { fill: #eef3ec; font: 600 10px "Chalkboard SE", "Marker Felt", system-ui; } .chp { opacity: 0; animation: chp .5s ease-out forwards; } @keyframes chp { to { opacity: 1; } }
+  .stadpan .stad3d { grid-template-columns: 1fr; } .stadpan .stad3d .m3d { height: 210px; background: radial-gradient(ellipse at 50% 60%, #2c3746, #10151c 80%); } .stadpan .cnote { display: block; margin: 6px 0; } .front.fm .stadpan .cgo { display: block; width: 100%; min-height: 48px; margin: 8px 0 4px; border: 0; border-radius: 12px; background: #ffd27a; color: #1a1209; font: 800 18px/1 "Barlow Condensed", system-ui; text-transform: uppercase; cursor: pointer; transition: transform .12s ease-out; } .front.fm .stadpan .cgo:active { transform: scale(.98); } .front.fm .stadpan .cgo:disabled { background: rgba(255,255,255,.14); color: rgba(255,255,255,.55); cursor: default; }
   .m3dfig { margin: 0 0 12px; text-align: center; } .m3d { position: relative; height: 236px; border-radius: 14px; touch-action: pan-y; cursor: grab; background: radial-gradient(ellipse 46% 16% at 50% 92%, rgba(0,0,0,.5), transparent 70%), radial-gradient(ellipse at 50% 60%, rgba(255,210,122,.13), transparent 65%); } .m3d.drag { cursor: grabbing; }
   .m3d canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .4s ease-out; } .m3d[data-state=ready] canvas { opacity: 1; } .m3d svg { display: block; height: 100%; margin: 0 auto; }
   .m3dfig figcaption b { display: block; font: 800 15px/1.2 "Barlow Condensed", system-ui; text-transform: uppercase; letter-spacing: .06em; color: #ffd27a; } .m3dfig figcaption small { display: block; font-size: 12.5px; opacity: .75; margin-top: 2px; }
@@ -4444,7 +4445,7 @@ const Stadium = (() => {
   function lib() { if (T) return Promise.resolve(T); if (!libP) libP = import(LIB).then(m => (T = m)).catch(e => { libP = null; throw e; }); return libP; }
   function timeOfDay() { if (tod) return tod; const h = new Date().getHours(); return h >= 7 && h < 16 ? "day" : h >= 16 && h < 18 ? "dusk" : "night"; }
   function setLook(o) { look = o; if (st && st.key !== key(o)) unmount(); }
-  const key = o => o ? [o.short, o.level, o.home && o.home.a, o.away && o.away.a, o.wx, timeOfDay(), quality].join("|") : "";
+  const key = o => o ? [o.short, o.level, stadLv(o), o.bld ? 1 : 0, o.home && o.home.a, o.away && o.away.a, o.wx, timeOfDay(), quality].join("|") : "";
   function want() { return enabled && !failed && document.body.classList.contains("inmatch"); }
   function tick(f, ctx) {                      // called by the 2D renderer every frame with the interpolated snapshot; any error turns the 3D view off and the 2D match carries on
     try { if (!want()) { if (st) unmount(); return; } if (!look) look = { short: "", level: 2, home: { a: ctx.col.home, b: ctx.col["home-ring"] }, away: { a: ctx.col.away, b: ctx.col["away-ring"] }, wx: ctx.wx }; if (!st) return mount(); if (!st.ready) return; const t0 = performance.now(); update(f, ctx); const t1 = performance.now(); ren.render(scene, cam); const d = performance.now() - t0; ms.push(d); ums.push(t1 - t0); if (ms.length > 120) ms.shift(); if (ums.length > 120) ums.shift(); }
@@ -4453,7 +4454,7 @@ const Stadium = (() => {
   function fail() { failed = true; unmount(); syncBtn(); }
   function mount() {
     if (st) return; const k = key(look); st = { key: k, ready: false };
-    lib().then(() => { if (!st || st.key !== k || !want()) return; try { create(); } catch (e) { console.warn("stadium3d", e); fail(); } }).catch(e => { console.warn("three.js not loaded", e); fail(); });
+    lib().then(() => kitLoad(look)).then(kit => { if (!st || st.key !== k || !want()) return; st.kit = kit; try { create(); } catch (e) { console.warn("stadium3d", e); fail(); } }).catch(e => { console.warn("three.js not loaded", e); fail(); });
   }
   function unmount() {
     if (scene) scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value && u.value.isTexture) u.value.dispose(); m.dispose(); }); });
@@ -4463,6 +4464,47 @@ const Stadium = (() => {
   }
   const C = c => new T.Color(c);
   const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+  // ---- Blender stadium kit (tools/blender/build_stadium.py): one GLB per stadium level 1-5, seat-row anchors in a JSON beside it ----
+  const stadLv = o => Math.max(1, Math.min(5, (o && o.stad) | 0 || ({ 1: 1, 2: 2, 3: 4 })[(o && o.level) | 0] || 2));
+  const kitCache = {}; let atlasP = null;
+  function glbParse(buf) {   // reads what Blender's glTF exporter writes for the kit: one mesh, one primitive per material, float or normalised colours
+    const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546c67) throw new Error("not a GLB");
+    const jl = dv.getUint32(12, true), js = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 20 + jl + 8, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+    const acc = i => { const a = js.accessors[i], v = js.bufferViews[a.bufferView], off = bin + (v.byteOffset || 0) + (a.byteOffset || 0), n = a.count * N[a.type], ct = a.componentType;
+      const arr = ct === 5126 ? new Float32Array(buf.slice(off, off + n * 4)) : ct === 5125 ? new Uint32Array(buf.slice(off, off + n * 4)) : ct === 5123 ? new Uint16Array(buf.slice(off, off + n * 2)) : new Uint8Array(buf.slice(off, off + n));
+      return { arr, size: N[a.type], norm: !!a.normalized }; };
+    return js.meshes[0].primitives.map(p => { const g = new T.BufferGeometry(), A = p.attributes, pos = acc(A.POSITION);
+      g.setAttribute("position", new T.BufferAttribute(pos.arr, 3)); g.setAttribute("normal", new T.BufferAttribute(acc(A.NORMAL).arr, 3));
+      if (A.TEXCOORD_0 != null) g.setAttribute("uv", new T.BufferAttribute(acc(A.TEXCOORD_0).arr, 2));
+      if (A.COLOR_0 != null) { const c = acc(A.COLOR_0); g.setAttribute("color", new T.BufferAttribute(c.arr, c.size, c.norm)); }
+      g.setIndex(new T.BufferAttribute(acc(p.indices).arr, 1)); return { name: js.materials[p.material].name, geo: g }; }); }
+  function atlas() {   // art/3d/tex/stadium-atlas.jpg, 3 x 2 tiles: concrete, seats, roof steel / ad band, pitch-side wall, glass. Missing file: flat colours
+    if (!atlasP) atlasP = new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "art/3d/tex/stadium-atlas.jpg"; }); return atlasP; }
+  const TILE = { concrete: 0, seats: 1, roof_steel: 2, ad_band: 3, wall: 4, glass: 5 };
+  function kitLoad(o) {
+    const n = stadLv(o), get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return u.endsWith(".json") ? r.json() : r.arrayBuffer(); });
+    const one = u => kitCache[u] || (kitCache[u] = get(u).catch(e => { delete kitCache[u]; throw e; }));
+    return Promise.all([one("art/3d/stadium/level-" + n + ".glb"), one("art/3d/stadium/level-" + n + ".json"), o.bld && n < 5 ? one("art/3d/stadium/construction-" + (n + 1) + ".glb").catch(() => null) : null, atlas()])
+      .then(([glb, json, cons, img]) => ({ n, glb, json, cons, img })).catch(e => { console.warn("stadium kit", e); return null; }); }
+  function kitBuild(kit, o, lit, night, seatList, glows) {   // the stands, roofs and props of the club's level; returns the group (seat rows feed the crowd)
+    const grp = new T.Group(); grp.name = "stadium-kit"; const tex = {};
+    if (kit.img) for (const k in TILE) { const w = kit.img.width / 3, h = kit.img.height / 2, c = document.createElement("canvas"); c.width = c.height = 256; c.getContext("2d").drawImage(kit.img, (TILE[k] % 3) * w, Math.floor(TILE[k] / 3) * h, w, h, 0, 0, 256, 256);
+      const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; tex[k] = t; }
+    const dk = night ? 0.62 : 1, COL = { concrete: 0x9a9ea3, seats: o.home.a, roof_steel: 0xd5dade, glass: 0x9fc4dc, ad_band: 0x1b2430, wall: C(o.home.a).multiplyScalar(0.45), lamp: 0xfffbea, screen: 0x0e1824, crane: 0xf2b21b };
+    const mat = name => { if (name === "lamp") return new T.MeshBasicMaterial({ color: lit ? 0xfffbea : 0xc9cfd5, toneMapped: false });
+      if (name === "screen") return new T.MeshBasicMaterial({ color: C(o.home.a).lerp(new T.Color(0x0e1824), 0.55), toneMapped: false });
+      const m = new T.MeshLambertMaterial({ color: COL[name] != null ? C(COL[name]) : C(0x888888), vertexColors: true });
+      if (name !== "seats" && name !== "lamp") m.color.multiplyScalar(dk);
+      if (tex[name]) { m.map = tex[name]; if (name !== "seats" && name !== "wall") m.color.setScalar(dk); }
+      if (name === "glass") { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; } return m; };
+    for (const p of glbParse(kit.glb)) { const ms = new T.Mesh(p.geo, mat(p.name)); ms.name = p.name; grp.add(ms); }
+    if (kit.cons) { const cg = new T.Group(); cg.name = "construction"; for (const p of glbParse(kit.cons)) { const ms = new T.Mesh(p.geo, mat(p.name)); ms.name = p.name; cg.add(ms); } grp.add(cg); }
+    // seat rows -> the same seat list the procedural stands made: x, y, z, side, position along the row, row, section, tier
+    const AIS = 13; kit.json.rows.forEach((r, ri) => { const L = Math.hypot(r.b[0] - r.a[0], r.b[2] - r.a[2]), n = Math.floor(L / 0.55);
+      for (let c = 0; c < n; c++) { if (c % AIS === AIS - 1) continue; const f = (c + 0.5) / n; seatList.push(r.a[0] + (r.b[0] - r.a[0]) * f, r.a[1], r.a[2] + (r.b[2] - r.a[2]) * f, r.side, f, r.row, Math.floor(c / AIS) + r.tier * 100 + ri * 1000, r.tier); } });
+    if (lit) { for (const m of kit.json.masts) glows.push([m[0] * 0.985, m[1], m[2] * 0.985, m[1] > 30 ? 38 : 28]); for (const s of kit.json.screens) glows.push([s[0], s[1], s[2], 18]); }
+    grp.userData = { level: kit.n, building: !!kit.cons, capacity: kit.json.capacity, rows: kit.json.rows.length };
+    return grp; }
   function create() {
     glows = []; flares = []; const Q = QUAL[quality], o = look, sp = spec({ idx: o.idx, short: o.short, level: o.level, a: o.home.a, b: o.home.b }), P = build(sp), R = rngOf(sp.seed ^ 0x51ED), td = timeOfDay(), night = td === "night", dusk = td === "dusk", lit = night || dusk;
     cv = document.createElement("canvas"); cv.id = "c3d"; cv.setAttribute("aria-hidden", "true"); document.getElementById("c").after(cv);
@@ -4525,6 +4567,7 @@ const Stadium = (() => {
     const seatsI = seatMax ? new T.InstancedMesh(seatGeo, new T.MeshLambertMaterial(), seatMax) : null; let si = 0; const seatList = [];
     const place = (sd, x, y, d) => { const k = sd.k; return k === "S" ? [x, y, sd.front + d] : k === "N" ? [-x, y, -(sd.front + d)] : k === "W" ? [-(sd.front + d), y, x] : [sd.front + d, y, -x]; };
     const AISLE = 13;   // 12 seats then a stair aisle
+    if (st.kit) { const kg = kitBuild(st.kit, o, lit, night, seatList, glows); scene.add(kg); window.__st3kit = kg.userData; } else {   // no kit file: the procedural stands
     for (const sd of P.stands) { if (sd.k === "S") continue;   // the camera sits in the main stand: it is never in shot, so it is not built
       const rotY = { S: 0, N: Math.PI, W: -Math.PI / 2, E: Math.PI / 2 }[sd.k];
       sd.tiers.forEach((t, ti) => {
@@ -4569,6 +4612,7 @@ const Stadium = (() => {
       box(steel, at(0, 0.5, -0.4), [11, 7.2, 0.5], yaw, 0.35);
       for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) box(lamp, at(-4.5 + i * 1.8, -2.3 + j * 1.75 + 0.5, 0.1 - (j - 1.5) * 0.6), [1.35, 1.25, 0.3], yaw, 0.35);
       glows.push([x * 0.985, P.mastH + 0.5, z * 0.985, 38]); }
+    window.__st3kit = null; }
     // dugouts on the far touchline (the half-time bench camera looks at them)
     const perspex = new T.MeshLambertMaterial({ color: 0xbfd7ea, transparent: true, opacity: 0.35, depthWrite: false });
     const dugouts = [-8, 8].map((dx, i) => { const z = -36.3; box(concD, [dx, 0.1, z - 0.7], [6.4, 0.2, 1.8]); box(steel, [dx, 1.1, z - 1.45], [6.4, 2.2, 0.15]); box(i ? std(C(o.away.a)) : band, [dx, 0.45, z - 0.95], [6, 0.45, 0.6]); box(perspex, [dx, 2.25, z - 0.6], [6.4, 0.08, 1.9]); for (const e of [-1, 1]) box(perspex, [dx + e * 3.2, 1.15, z - 0.6], [0.08, 2.1, 1.8]); return [dx, z]; });
@@ -6260,7 +6304,7 @@ window.XRay = XRay;
       model.traverse(o => { if (!o.isMesh) return; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; const m = o.material; slots.push(m.name);
         if (tint[m.name] && /^#[0-9a-f]{6}$/i.test(tint[m.name])) m.color.set(tint[m.name]).convertSRGBToLinear(); if (m.map) m.map.anisotropy = 4; if (m.metalness < 0.5) m.envMapIntensity = 0.34; });   // the studio is bright enough for gold; painted and plastic parts take a third of it, or they wash out
       const bb = new T.Box3().setFromObject(model), size = bb.getSize(new T.Vector3()), mid = bb.getCenter(new T.Vector3()), pivot = new T.Group(); model.position.set(-mid.x, -mid.y, -mid.z); pivot.add(model); scene.add(pivot);
-      const cam = new T.PerspectiveCamera(28, w / ht, 0.01, 50), fit = () => { const r = Math.max(size.y * 0.5, Math.hypot(size.x, size.z) * 0.5 / cam.aspect) * 1.17, d = r / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, d * 0.16, d); cam.lookAt(0, 0, 0); };
+      const cam = new T.PerspectiveCamera(28, w / ht, 0.01, 50), fit = () => { const r = Math.max(size.y * 0.5, Math.hypot(size.x, size.z) * 0.5 / cam.aspect) * 1.17, d = r / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, d * (opts.elev || 0.16), d); cam.far = Math.max(50, d * 4); cam.near = Math.max(0.01, d / 400); cam.updateProjectionMatrix(); cam.lookAt(0, 0, 0); };
       fit(); el.innerHTML = ""; el.appendChild(ren.domElement);
       let yaw = opts.yaw == null ? -0.5 : opts.yaw, vel = 0, drag = null, last = 0, idle = 0, dirty = true;
       const cv = ren.domElement, down = e => { drag = { x: e.clientX, yaw }; vel = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add("drag"); },
@@ -6283,7 +6327,7 @@ window.XRay = XRay;
     function scan(root, keep) { if (!root) return; const old = !keep ? [] : keep.nodeType ? [keep] : Array.from(keep);   // keep: one element or a list
       root.querySelectorAll("[data-m3d]").forEach(el => { if (el.__m3d) return;
         const k = old.findIndex(o => o && o.__m3d && o.dataset.m3d === el.dataset.m3d && o.dataset.a === el.dataset.a && o.dataset.b === el.dataset.b); if (k >= 0) { el.replaceWith(old[k]); old[k] = null; return; }
-        show(el, el.dataset.m3d, { tint: { club_primary: el.dataset.a, club_secondary: el.dataset.b } }); }); old.forEach(o => o && hide(o)); }
+        show(el, el.dataset.m3d, { tint: { club_primary: el.dataset.a, club_secondary: el.dataset.b, seats: el.dataset.a }, elev: +el.dataset.elev || 0 }); }); old.forEach(o => o && hide(o)); }
     return { show, hide, scan, get live() { return live.size; } };
   })();
   window.Model3D = Model3D;
@@ -9879,6 +9923,8 @@ window.XRay = XRay;
     }
     // ---- world state = reduce(events) ----
     const EQ_T = Date.UTC(2026, 11, 7, 13, 10);
+    // stadium upgrades (from STAD_T): five levels built from the Blender kit; one level at a time, paid up front, built over days with a third of the seats shut
+    const STAD_T = Date.UTC(2026, 11, 16, 0, 0), STAD = { name: ["Small ground", "Four low stands", "Two-tier sides", "Bowl, partial roof", "Three-tier bowl"], cap: [4000, 12000, 25000, 45000, 70000], cost: [0, 400000, 1200000, 3000000, 6000000], days: [0, 2, 4, 6, 9], ticket: 8, shut: 0.3 };
     const FAC_UPKEEP = 5000, SHOP = { drink: { cost: 15000, perDay: 3 }, recover: { cost: 60000 } },
       FAC = { medical: { name: "Medical centre", cost: [150000, 300000, 600000], days: [2, 3, 4], txt: l => "Players recover " + (5 + 1.5 * l).toFixed(1) + "% an hour" }, training: { name: "Training ground", cost: [200000, 400000, 800000], days: [2, 3, 4], txt: l => "Sessions build " + (12 * l) + "% more and tire players " + (10 * l) + "% less" } };
     // public game worlds (FM Live style): five persistent 100-club worlds with fixed codes. No invites: a manager is placed automatically.
@@ -9915,7 +9961,7 @@ window.XRay = XRay;
       else if (e.type === "season" && (e.uid === S.owner || (S.pub && S.members[e.uid])) && S.started && e.n === S.seasons.length && seasonDone(e.n - 1) && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) {
         S.seasons.push({ n: e.n, at: e.at, kickoffs: e.kickoffs }); S.raw.push(e); ensureFixtures(); }   // a new season: new fixtures; the economy ages the squads at this moment
       else if (e.type === "chat") { if (!chatOk(S, e)) return; S.chat.push({ u: e.uid, name: (S.members[e.uid] || {}).name || "Guest", text: String(e.text || "").slice(0, 200), at: e.at, rid: e.rid || 0 }); S.chat.sort((x, y) => (x.rid || 0) - (y.rid || 0) || x.at - y.at); if (S.chat.length > 300) S.chat.shift(); }
-      else if (["list", "bid", "buynow", "lock", "renew", "learn", "train", "deal", "academy", "campus", "econ", "medical"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }   // deal, academy: manager-to-manager market and youth academy (market.part.js)
+      else if (["list", "bid", "buynow", "lock", "renew", "learn", "train", "deal", "academy", "campus", "econ", "medical", "stadium"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }   // deal, academy: manager-to-manager market and youth academy (market.part.js)
       else if (e.type === "say" || e.type === "soc") { if (e.type === "soc" || chatOk(S, e)) FMSoc.take(S, e); }
       else if (e.type === "react") FMSoc.take(S, e);
       else if (e.type === "live") FMLive.take(S, e);   // proxy bids, traits, associations, holiday, contacts, votes, discipline (live.part.js)   // the online world: rooms, adverts, challenges, competitions, profiles (fml.part.js)
@@ -10014,7 +10060,11 @@ window.XRay = XRay;
       const cond = {}, mor = {}, ct = {}, sessions = {}, prog = {}, prepLog = {}, bonus = [], injU = {}, ban = {}, yc = {}, medlog = [], OBJ_T = Date.UTC(2026, 11, 4, 0, 0);
       // Economy 2 (from ECON2_T): facilities bought with money and built over days, consumables with daily caps, upkeep, and a ledger of every euro.
       // Every rule here is replayed from the log in every browser, so a hacked client cannot buy what it cannot afford or beat a cap.
-      const fac = Gw.clubs.map(() => ({ medical: 0, training: 0, q: {} })), shop = {}, ledger = []; const aiBought = {};
+      const fac = Gw.clubs.map(() => ({ medical: 0, training: 0, q: {} })), shop = {}, ledger = [];
+      const stad = Gw.clubs.map(() => ({ lvl: 0, q: null })), stBase = c => { const v = (skills[c] || {}).infrastructure || 0; return v >= 4 ? 3 : v >= 2 ? 2 : 1; };   // a club starts on the ground its Infrastructure skill gave it
+      const stPromote = (c, tt) => { const q = stad[c].q; if (q && q.ready <= tt) { stad[c].lvl = q.lvl; stad[c].q = null; ledger.push({ t: q.ready, club: c, amt: 0, why: "Stadium level " + q.lvl + " opens · " + STAD.cap[q.lvl - 1].toLocaleString("en") + " seats", kind: "build" }); } };
+      const stLv = (c, tt) => { stPromote(c, tt); return Math.max(stBase(c), stad[c].lvl); }, stCap = (c, tt) => { const l = stLv(c, tt); return Math.round(STAD.cap[l - 1] * (stad[c].q ? 1 - STAD.shut : 1)); };
+      const stGate = (c, tt, rp) => { const cap = stCap(c, tt), fill = Math.min(1, 0.55 + 0.4 * (rp == null ? 0.5 : rp)), att = Math.floor(cap * fill); return { cap, fill, att, gate: Math.round(att * STAD.ticket * (S.pub ? 0.5 : 1) / 1000) * 1000 }; }; const aiBought = {};   // stGate: match-day gate = capacity x fill x ticket
       const book = (c, tt, amt, why, kind) => { cash[c] += amt; ledger.push({ t: tt, club: c, amt, why, kind }); };
       const busyNow = (c, tt) => Object.values(S.matches).some(M => (M.h === c || M.a === c) && tt >= M.kickoff - 120000 && tt <= M.kickoff + 25 * 60000);   // no drinks or builds during a match
       const shopDay = (c, tt, k) => shop[c + ":" + k + ":" + Math.floor((tt - (S.t0 || 0)) / DAY)] || 0, shopInc = (c, tt, k) => { const key = c + ":" + k + ":" + Math.floor((tt - (S.t0 || 0)) / DAY); shop[key] = (shop[key] || 0) + 1; };   // objectives pay out from 4 Dec; nothing earlier changes
@@ -10102,6 +10152,7 @@ window.XRay = XRay;
           LV.result(M, g0, g1, it.t);
           if (M.round >= 0 && M.kickoff >= OBJ_T) for (const [club, gf, ga] of [[M.h, g0, g1], [M.a, g1, g0]]) { if (!human(club, M.kickoff)) continue;   // match objectives: win bonus, clean sheet, and a prepared team
             if (gf > ga) pay(club, it.t, 40000, "Win bonus"); else if (gf === ga) pay(club, it.t, 15000, "Draw bonus"); if (ga === 0) pay(club, it.t, 10000, "Clean sheet"); if (prepAt(club, M.kickoff)) pay(club, it.t, 10000, "Prepared for the match"); }
+          if (M.round >= 0 && M.kickoff >= STAD_T && human(M.h, M.kickoff)) { const G1 = stGate(M.h, M.kickoff, repAt(M.kickoff)[M.h]); if (G1.gate > 0) book(M.h, it.t, G1.gate, "Gate receipts · " + G1.att.toLocaleString("en") + " fans", "gate"); }
           continue; }
         const e = it.e, c = clubAt(e.uid, it.t); if (c < 0) continue;
         if (e.type === "soc") { SOC.take(e, c, it.t); continue; }
@@ -10147,11 +10198,15 @@ window.XRay = XRay;
             shopInc(c, e.at, "recover"); book(c, e.at, -SHOP.recover.cost, "Team recovery session", "shop"); for (const pid of squads[c]) touch(pid, e.at, 0.08, 0.02); }
           else if (act === "build") { const k = e.fac; if (!FAC[k] || F.q[k]) continue; const nl = F[k] + 1; if (nl > FAC[k].cost.length || cash[c] < FAC[k].cost[nl - 1]) continue;
             book(c, e.at, -FAC[k].cost[nl - 1], FAC[k].name + " level " + nl + " · building", "build"); F.q[k] = { lvl: nl, ready: e.at + FAC[k].days[nl - 1] * DAY }; } }
+        else if (e.type === "stadium" && e.at >= STAD_T && human(c, e.at)) { const cur = stLv(c, e.at), nl = cur + 1;   // one level at a time: the event must name the next level, and nothing may be building
+          if (stad[c].q || (e.lvl | 0) !== nl || nl > 5 || cash[c] < STAD.cost[nl - 1] || busyNow(c, e.at)) continue;
+          book(c, e.at, -STAD.cost[nl - 1], "Stadium level " + nl + " · building", "build"); stad[c].lvl = cur; stad[c].q = { lvl: nl, at: e.at, ready: e.at + STAD.days[nl - 1] * DAY }; }
         else if (e.type === "learn") { const k = e.skill; if (SK[k] && !learning[c] && lvl(c, k) < 5) { if (!Object.keys(skills[c]).length) skills[c][k] = 1; else learning[c] = { k, ends: e.at + SKT[lvl(c, k)] * (1 - 0.05 * lvl(c, "learning")) }; } }
       }
       advance(t);
       for (const a of Object.values(A)) { a.ends = endA(a); a.min = minBid(a); }
-      const r = { meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      for (let c = 0; c < nC; c++) stPromote(c, t);
+      const r = { STAD, STAD_T, stad: c => ({ lvl: stLv(c, t), base: stBase(c), q: stad[c].q, cap: stCap(c, t) }), gateOf: (c, rp) => stGate(c, t, rp), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     const planFor = (M, t) => (S.plans[t ? M.a : M.h] || []).filter(p => p.at <= M.kickoff - 2000).pop();
@@ -11009,6 +11064,11 @@ window.XRay = XRay;
     ROOMS.tunnel.ph = PH(["#0b0e14", "#1b2230"], "#141820", `<path d="M0 0 H1280 V720 H0Z M448 180 H832 V504 H448Z" fill="#232a36" fill-rule="evenodd"/><rect x="448" y="180" width="384" height="324" fill="#2f6a3a"/><path d="M448 180 H832 V260 H448Z" fill="#141b29"/><circle cx="520" cy="200" r="10" fill="#fff6d8"/><circle cx="760" cy="200" r="10" fill="#fff6d8"/><rect x="64" y="144" width="230" height="288" rx="6" fill="#2b3442"/><rect x="998" y="144" width="230" height="288" rx="6" fill="#10151d" stroke="#ffd27a" stroke-opacity=".5"/>`);
     const roomPreview = () => { try { return localStorage.getItem("fml-rooms-preview") === "1"; } catch (x) { return false; } };
     const roomReady = k => !!ROOMS[k] && (!ROOMS[k].off || roomPreview());   // to switch a room on: delete its off: 1 (and drop its picture in art/)
+    const stadPanel = (c, E, t) => { const S0 = E.stad(c), ST = E.STAD, l = S0.lvl, q = S0.q, nl = l + 1, k = world().clubs[c].kit, show = q ? q.lvl : Math.min(5, nl), g = E.gateOf(c, (E.rep || [])[c]), open = t >= ST.STAD_T || t >= E.STAD_T;
+      return `<div class="stadpan"><figure class="kit3d stad3d"><div class="m3d" data-m3d="art/3d/stadium/level-${show}.glb" data-a="${esc(k.a)}" data-b="${esc(k.b)}" data-elev="0.55" role="img" aria-label="Level ${show} stadium, a 3D model turning slowly"></div><figcaption><strong>${q ? "Building" : l < 5 ? "Next" : "Your ground"} · level ${show}</strong><small>${ST.name[show - 1]} · ${ST.cap[show - 1].toLocaleString("en")} seats</small></figcaption></figure>
+        <div class="pips">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 5 · ${S0.cap.toLocaleString("en")} seats</span></div>
+        ${q ? `<p class="cnote">Level ${q.lvl} opens in ${fmtT(Math.max(0, q.ready - t))}. A third of the seats are shut while the cranes are in.</p>` : !open ? `<p class="cnote">Stadium upgrades open on 16 December.</p>` : nl <= 5 ? `<p class="cnote">Next: ${ST.name[nl - 1]}, ${ST.cap[nl - 1].toLocaleString("en")} seats · ${CR.fmt(ST.cost[nl - 1])} · ${ST.days[nl - 1]} days to build.</p><button class="cgo" data-o="stadup" data-lvl="${nl}" ${E.cash[c] >= ST.cost[nl - 1] ? "" : "disabled"}>Build level ${nl} · ${CR.fmt(ST.cost[nl - 1])}</button>` : `<p class="cnote">Fully built.</p>`}
+        <small class="cnote">Home league gate now: ${CR.fmt(g.gate)} (${g.att.toLocaleString("en")} fans, ${Math.round(g.fill * 100)}% full).</small></div>`; };
     function roomCtx() { const Gw = world(), t = now(), club = myClub(), ec = econ(t), nx = Object.values(S.matches).filter(M => !M.result && (M.h === club || M.a === club)).sort((a, b) => a.kickoff - b.kickoff)[0];
       const sq = Object.values(ec.players).filter(p => ec.owner[p.id] === club), fit = sq.length ? Math.round(sq.reduce((a, p) => a + ec.form(p.id)[0], 0) / sq.length * 100) : 0;
       const nxT = nx ? (nx.h === club ? "v " : "@ ") + Gw.clubs[nx.h === club ? nx.a : nx.h].short + " · " + (nx.kickoff - t < 864e5 ? new Date(nx.kickoff).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : new Date(nx.kickoff).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })) : "";
@@ -11062,9 +11122,9 @@ window.XRay = XRay;
       bench: c => { const L = c.sq.map(p => [p, c.ec.form(p.id)[0]]).filter(x => x[1] < 0.85).sort((a, b) => a[1] - b[1]), n = c.cs ? c.cs.drink : 0;
         return { cls: "glassC", title: "Kit bench · energy drinks", html: `<div class="bottles">${Array.from({ length: SHOP.drink.perDay }, (_, i) => `<i class="${i < n ? "full" : ""}"></i>`).join("")}<span>${n} of ${SHOP.drink.perDay} left today · ${CR.fmt(SHOP.drink.cost)} each · +20% condition</span></div>
           ${L.length ? `<div class="clist">${L.slice(0, 10).map(([p, f]) => `<div><span>${esc(p.name)}</span><em>${p.pos}</em>${bar(f, condCol(f))}<b>${Math.round(f * 100)}%</b><button data-o="cdrink" data-pid="${p.id}" ${n > 0 && !c.cs.busy ? "" : "disabled"}>Drink</button></div>`).join("")}</div>` : `<p class="cnote">Everyone is above 85%: nobody needs a drink.</p>`}` }; },
-      window: c => { const M = c.nx; if (!M) return { cls: "glassC", title: "Stadium window", html: `<p>No fixture yet.</p>` };
+      window: c => { const M = c.nx; if (!M) return { cls: "glassC", title: "Stadium window", html: `<p>No fixture yet.</p><h4>Stadium plans</h4>${stadPanel(c.club, c.ec, c.t)}` };
         const cd = M.kickoff - c.t; return { cls: "glassC match", title: "Next match", html: `<div class="cmatch"><div>${crest(M.h, 72)}<b>${esc(c.Gw.clubs[M.h].name)}</b></div><em>${cd > 0 ? fmtT(cd) : "Live"}</em><div>${crest(M.a, 72)}<b>${esc(c.Gw.clubs[M.a].name)}</b></div></div>
-          <p class="cnote">${new Date(M.kickoff).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })} · ${M.h === c.club ? "home" : "away"}</p><button class="cgo" data-o="enter" data-mid="${M.mid}">${cd > 0 ? "Go to the match" : "Watch live"}</button>` }; },
+          <p class="cnote">${new Date(M.kickoff).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })} · ${M.h === c.club ? "home" : "away"}</p><button class="cgo" data-o="enter" data-mid="${M.mid}">${cd > 0 ? "Go to the match" : "Watch live"}</button><h4>Stadium plans</h4>${stadPanel(c.club, c.ec, c.t)}` }; },
       ledger: c => { const L = (c.ec.ledger || []).filter(x => x.club === c.club && x.amt).slice(-9).reverse();
         return { cls: "paper", title: "Club ledger", html: `<div class="lbal"><small>In the bank</small><b>${c.bank}</b></div><div class="lrows">${L.length ? L.map(x => `<div><span>${new Date(x.t).toLocaleDateString([], { day: "numeric", month: "short" })}</span><span>${esc(x.why)}</span><b class="${x.amt < 0 ? "neg" : "pos"}">${x.amt < 0 ? "−" : "+"}${CR.fmt(Math.abs(x.amt))}</b></div>`).join("") : `<p>No entries yet: income and wages are booked after each match day.</p>`}</div>` }; },
       desk: c => { const L = inboxItems().filter(i => i.t <= c.t).sort((a, b) => b.t - a.t).slice(0, 4);
@@ -11257,12 +11317,13 @@ window.XRay = XRay;
             ${pts.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[1])}" r="3" fill="#cfe1ff"><title>${new Date(x[0]).toLocaleDateString("en-GB")} · ${CR.fmt(x[1])}</title></circle>`).join("")}<text x="36" y="${Y(hi) + 4}" text-anchor="end">${CR.fmt(hi)}</text><text x="36" y="${Y(lo) + 4}" text-anchor="end">${CR.fmt(lo)}</text></svg></section>
           <section class="glassD p"><h3>Each day <span>›</span></h3><div class="kv"><span>Income</span><b class="pos">+${CR.fmt(inc)}</b><span>Wages</span><b class="neg">−${CR.fmt(bill)}</b><span>Wage tax (above ${CR.fmt(WAGE_SOFT)})</span><b class="neg">−${CR.fmt(tax)}</b><span>Facility upkeep</span><b class="neg">−${CR.fmt(upkeep)}</b><span>Net per day</span><b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${CR.fmt(Math.abs(net))}</b><span>In 7 days</span><b>${CR.fmt(ec.cash[club] + 7 * net)}</b><span>End of season (${Math.max(0, 38 - dayN)} days)</span><b>${CR.fmt(ec.cash[club] + Math.max(0, 38 - dayN) * net)}</b></div>
             <p class="sub">Income grows with reputation (${Math.round((ec.rep[club] || 0) * 100)}/100), Management (+5% a level) and Infrastructure (+3% a level). Every club starts on the same money. If the bank is below zero at the daily tick, your most valuable player is sold.</p></section>
+          <section class="glassD p"><h3>Stadium <span>›</span><em>one level at a time</em></h3>${stadPanel(club, ec, t)}</section>
           <section class="glassD p"><h3>Facilities <span>›</span><em>bought with money, built over days</em></h3>${facHTML("medical")}${facHTML("training")}<p class="sub">Upkeep is paid every day a facility is open, so money spent here is gone for good: choose what wins matches.</p></section>
           <section class="glassD p"><h3>Transfers <span>›</span></h3><div class="two"><span><small>Spent (${ins.length})</small><b class="bigs">${CR.fmt(sum(ins))}</b></span><span><small>Received (${outs.length})</small><b class="bigs">${CR.fmt(sum(outs))}</b></span></div>
             <small class="sub up">Prize money if the season ended now</small><b class="bigs">${CR.fmt(prize)}</b><small class="sub">${pos}${CR.ordinal ? CR.ordinal(pos) : ""} place pays ${CR.fmt(prize)}${LEVEL() ? "; the same place in any group pays the same" : ""}.</small><div class="acts"><button data-o="market">Market place ›</button></div></section>
           <section class="glassD p ledger"><h3>Ledger <span>›</span><em>every euro, newest first</em></h3>${lines.length ? `<div class="lines">${lines.map(x => `<div class="tr"><small>${dstr(x.t)}</small><span>${esc(x.why)}</span><b class="${x.amt > 0 ? "pos" : x.amt < 0 ? "neg" : ""}">${x.amt > 0 ? "+" : x.amt < 0 ? "−" : ""}${x.amt ? CR.fmt(Math.abs(x.amt)) : ""}</b></div>`).join("")}</div>` : `<p class="sub">Income, wages, upkeep, drinks and builds will appear here from the next daily tick.</p>`}</section>
           <section class="glassD p"><h3>Bonuses <span>›</span><em>objectives paid</em></h3>${ec.bonus.filter(b => b.club === club).slice(-8).reverse().map(b => `<div class="tr"><span class="in">▲</span>${esc(b.why)} <small>${dstr(b.t)}</small><b>${CR.fmt(b.amt)}</b></div>`).join("") || `<p class="sub">Objectives pay from round 1: ${CR.fmt(40000)} for a league win, ${CR.fmt(15000)} for a draw, ${CR.fmt(10000)} for a clean sheet, ${CR.fmt(10000)} for a prepared team and ${CR.fmt(15000)} for a full training day.</p>`}</section>
-          <section class="glassD p"><h3>Manager skills <span>›</span></h3>${["management", "infrastructure", "coaching", "physio", "scouting", "tactics", "learning"].map(k => `<div class="fac"><span>${SK[k] ? SK[k][0] : k}</span><i style="--v:${(sk[k] || 0) * 20}%"></i><em>Level ${sk[k] || 0} of 5</em></div>`).join("")}<div class="acts"><button data-o="skills">Learn skills ›</button></div></section></div>`, true); }
+          <section class="glassD p"><h3>Manager skills <span>›</span></h3>${["management", "infrastructure", "coaching", "physio", "scouting", "tactics", "learning"].map(k => `<div class="fac"><span>${SK[k] ? SK[k][0] : k}</span><i style="--v:${(sk[k] || 0) * 20}%"></i><em>Level ${sk[k] || 0} of 5</em></div>`).join("")}<div class="acts"><button data-o="skills">Learn skills ›</button></div></section></div>`, true); Model3D.scan(frontEl); }
     // ================= Top Eleven-style training ground: drills, condition and morale =================
     const moodOf = m => m > 0.45 ? ["Superb", "😄", "#2ecc71"] : m > 0.15 ? ["Good", "🙂", "#a3d977"] : m > -0.15 ? ["Okay", "😐", "#e8d36a"] : m > -0.45 ? ["Low", "🙁", "#e8a04c"] : ["Unhappy", "😠", "#e5584d"];
     const condCol = c => c >= 0.85 ? "#2ecc71" : c >= 0.7 ? "#a3d977" : c >= 0.55 ? "#e8d36a" : "#e5584d";
@@ -11378,7 +11439,7 @@ window.XRay = XRay;
       document.body.classList.add("online"); ME = side < 0 ? 0 : side; NAMES[0] = Gw.clubs[M.h].name; NAMES[1] = Gw.clubs[M.a].name; flip = false; setSides(true, crest(M.h, 28), crest(M.a, 28));
       const kh = Gw.clubs[M.h].kit, ka = Gw.clubs[M.a].kit; try { const set = c => Object.assign(Kit.defaults(c, Gw.clubs[c].kit.a, Gw.clubs[c].kit.b, Gw.clubs[c].kit.pattern), FMSoc.kitsOf(c) || {}), look = k => ({ a: k.c1, b: k.c2, n: k[k.num] });
       const H0 = set(M.h), A0 = set(M.a), Hk = Object.assign({}, H0.home, { c1: kh.a, c2: kh.b }), Ak = near(kh.a, ka.a) ? A0.away : Object.assign({}, A0.home, { c1: ka.a, c2: ka.b });   // a colour clash sends the visitors out in their away kit
-      window.__fm.setLook(Object.assign(look(Hk), { g: H0.gk.c1 }), Object.assign(look(near(kh.a, Ak.c1) ? { c1: ka.b, c2: ka.a, num: "c2" } : Ak), { g: near(H0.gk.c1, A0.gk.c1) ? A0.gk.c2 : A0.gk.c1 }), optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); } catch (x) { console.error("kits", x); const clash = near(kh.a, ka.a); window.__fm.setLook({ a: kh.a, b: kh.b }, clash ? { a: ka.b, b: ka.a } : { a: ka.a, b: ka.b }, optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); }   // a kit problem never stops a match
+      window.__fm.setLook(Object.assign(look(Hk), { g: H0.gk.c1 }), Object.assign(look(near(kh.a, Ak.c1) ? { c1: ka.b, c2: ka.a, num: "c2" } : Ak), { g: near(H0.gk.c1, A0.gk.c1) ? A0.gk.c2 : A0.gk.c1 }), optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h]), (E0 => E0.stad ? E0.stad(M.h) : null)(econ(M.kickoff - 2000))); } catch (x) { console.error("kits", x); const clash = near(kh.a, ka.a); window.__fm.setLook({ a: kh.a, b: kh.b }, clash ? { a: ka.b, b: ka.a } : { a: ka.a, b: ka.b }, optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); }   // a kit problem never stops a match
       build(); showHub(false); setPaused(false); document.getElementById("ft").classList.remove("on"); cur.ft = false;
       try { const tg = document.getElementById("comptag"), lab = M.round < 0 ? "Friendly" : M.ct ? "Continental cup" : M.cup ? "Cup" : leagueName(M.season || 0, M.h), sub = M.round >= 0 && !M.cup && !M.ct ? (FMMod.groups() ? "Jornada " : "Round ") + (M.round + 1) : "";
         tg.innerHTML = `<b>${esc(lab)}</b>${esc(sub)}`; tg.classList.toggle("on", !!FMMod.info());
@@ -11505,7 +11566,7 @@ window.XRay = XRay;
     frontEl.addEventListener("pointerup", dndEnd);
     frontEl.addEventListener("pointercancel", () => { if (dnd && dnd.ghost) { dnd.ghost.remove(); dnd.el.classList.remove("dndsrc"); } dnd = null; spDrag = null; });
     // ---- saved worlds: a downloaded league opens from its file, read-only. Nothing is fetched and nothing is written ----
-    const RO_BLOCK = new Set(["medact", "renew", "pick", "start", "nextseason", "friendly", "friendlyai", "bid", "buynow", "sell", "lock", "hideloc", "train", "learn", "chat", "savesheet", "cal", "share", "copy", "world"]);
+    const RO_BLOCK = new Set(["medact", "stadup", "renew", "pick", "start", "nextseason", "friendly", "friendlyai", "bid", "buynow", "sell", "lock", "hideloc", "train", "learn", "chat", "savesheet", "cal", "share", "copy", "world"]);
     function openSaved(text) { const bad = "That file is not a saved world. Choose a world .json file downloaded from a league with Download world."; let o;
       try { o = JSON.parse(text); } catch (x) { throw new Error(bad); }
       if (!o || typeof o !== "object" || o.format !== "football-manager-world") throw new Error(bad);
@@ -11635,6 +11696,9 @@ window.XRay = XRay;
         if (o === "cupseason") { cupN = +b.dataset.n; return cupScreen(); }
         if (o === "calnav") { const d = +b.dataset.d; if (!d) { calM = new Date(new Date(now()).getFullYear(), new Date(now()).getMonth(), 1).getTime(); calK = dkey(now()); } else { const x = new Date(calM); calM = new Date(x.getFullYear(), x.getMonth() + d, 1).getTime(); } return calendar(); }
         if (o === "calday") { calK = b.dataset.k; return calendar(); }
+        if (o === "stadup") { const c0 = myClub(), nl = +b.dataset.lvl; b.disabled = true; await emit("stadium", { lvl: nl }); ecache = null; const q = ec().stad(c0).q;
+          note(q && q.lvl === nl ? "Stadium level " + nl + " is being built: ready in " + ec().STAD.days[nl - 1] + " days." : "The build did not start: check the bank balance and that nothing is being built.");
+          if (frontEl.querySelector(".ofcclose")) return closeRefresh(); return finances(); }
         if (o === "fbuild") { const k = b.dataset.fac, E0 = ec(), c0 = myClub(), nl = E0.fac[c0][k] + 1; b.disabled = true; await emit("econ", { act: "build", fac: k }); ecache = null; const E1 = ec();
           note(E1.fac[c0].q[k] ? FAC[k].name + " level " + nl + " is being built: ready in " + FAC[k].days[nl - 1] + " days." : "The build did not start: check the bank balance and that no build is already running."); return finances(); }
         if (o === "drink") { const pid = +b.dataset.pid, E0 = ec(), c0 = myClub(), c1 = E0.form(pid)[0]; b.disabled = true; await emit("econ", { act: "drink", pid }); ecache = null; const E1 = ec();
@@ -11722,13 +11786,13 @@ window.XRay = XRay;
     cam3d = cm === "3d"; classic = cm !== "3d" && cm !== "2d"; document.body.classList.toggle("classic", classic); resize();
     if (cm === "3d" || cm === "2d") { let seen = "1"; try { seen = localStorage.getItem("fm-cam-hint"); } catch (e) {}
       if (!seen) { const el = document.getElementById("camhint"); let n = 0; const done = () => { el.classList.remove("on"); clearInterval(iv); camBtn.removeEventListener("click", done); try { localStorage.setItem("fm-cam-hint", "1"); } catch (e) {} }, iv = setInterval(() => { if (document.body.classList.contains("inmatch") && el.offsetWidth && ++n > 10) done(); }, 1000); el.classList.add("on"); el.onclick = done; camBtn.addEventListener("click", done); } } } camLabel();
-  function setLook(home, away, weatherName, homeShort, stadiumLevel) {   // homeShort picks the Blender stadium of the home club      // kit colours for both teams, crowd colours and weather, before a match
+  function setLook(home, away, weatherName, homeShort, stadiumLevel, stad) {   // homeShort picks the Blender stadium of the home club      // kit colours for both teams, crowd colours and weather, before a match
     const r = document.documentElement.style; r.setProperty("--home", home.a); r.setProperty("--home-ring", home.b); r.setProperty("--away", away.a); r.setProperty("--away-ring", away.b);
     col.home = home.a; col["home-ring"] = home.b; col.away = away.a; col["away-ring"] = away.b; col["home-num"] = home.n || ""; col["away-num"] = away.n || ""; col["home-gk"] = home.g || ""; col["away-gk"] = away.g || ""; crowdCols = [home.a, home.b]; awayCrowd = [away.a]; wx = weatherName || "clear"; flakes = []; bg = null; wxChip();
     if (homeShort) loadStadium(homeShort, stadiumLevel || 2);
     try { let idx, crest = "", big = (stadiumLevel || 2) >= 3; const O = window.__online, Wd = O && O.on && O._world && O._world();   // the 3D stadium: club index for the spec, crest for the tifo
       if (Wd) { const i = Wd.clubs.findIndex(c => c.short === homeShort); if (i >= 0) { idx = i; const C = Wd.clubs[i], sd = (O.state && O.state.seed) || 0; crest = Badge.svg(Object.assign({ name: C.name, a: home.a, b: home.b, year: 1890 + (sd + i * 17) % 70, seed: sd, idx: i }, (window.FMSoc && FMSoc.crestSpec(i)) || {}), 128); } big = big || !!(O.ctx && O.ctx.cup); }
-      Stadium.setLook({ idx, short: homeShort || "", level: stadiumLevel || 2, home, away, wx, crest, big }); } catch (e) { console.warn("stadium3d look", e); }
+      Stadium.setLook({ idx, short: homeShort || "", level: stadiumLevel || 2, stad: stad ? stad.lvl : 0, bld: !!(stad && stad.q), home, away, wx, crest, big }); } catch (e) { console.warn("stadium3d look", e); }
   }
 
 

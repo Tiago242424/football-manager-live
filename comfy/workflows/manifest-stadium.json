@@ -1,0 +1,84 @@
+{
+ "models": {
+  "unet": "z_image_turbo_int8_convrot.safetensors",
+  "text_encoder": "qwen_3_4b_fp4_mixed.safetensors",
+  "vae": "ae.safetensors"
+ },
+ "after": "python3 tools/blender/pack_stadium_atlas.py",
+ "atlas": "art/3d/tex/stadium-atlas.jpg",
+ "grid": "3 x 2: concrete, seats, roof-steel / ad-band, pitch-wall, glass",
+ "tiles": [
+  {
+   "workflow": "comfy/workflows/stadium-01.json",
+   "tile": "concrete",
+   "cell": 0,
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 420201,
+   "prompt": "Cast concrete stadium terrace surface, smooth light grey, faint board-formwork lines and gentle weathering, matte. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/stadium-concrete.png"
+  },
+  {
+   "workflow": "comfy/workflows/stadium-02.json",
+   "tile": "seats",
+   "cell": 1,
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 420202,
+   "prompt": "Rows of plain moulded plastic stadium seats seen straight from the front, light grey, tidy regular grid, six rows, no numbers. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/stadium-seats.png"
+  },
+  {
+   "workflow": "comfy/workflows/stadium-03.json",
+   "tile": "roof-steel",
+   "cell": 2,
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 420203,
+   "prompt": "Profiled metal roof cladding sheet, light silver grey trapezoidal ribs running top to bottom, satin finish, clean. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/stadium-roof-steel.png"
+  },
+  {
+   "workflow": "comfy/workflows/stadium-04.json",
+   "tile": "ad-band",
+   "cell": 3,
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 420204,
+   "prompt": "Blank stadium fascia advertising band, matte dark navy printed vinyl with a faint diagonal weave, completely blank. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/stadium-ad-band.png"
+  },
+  {
+   "workflow": "comfy/workflows/stadium-05.json",
+   "tile": "pitch-wall",
+   "cell": 4,
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 420205,
+   "prompt": "Painted pitch-side perimeter wall of a football ground, smooth rendered surface, plain light grey paint, faint roller marks. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/stadium-pitch-wall.png"
+  },
+  {
+   "workflow": "comfy/workflows/stadium-06.json",
+   "tile": "glass",
+   "cell": 5,
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 420206,
+   "prompt": "Tinted architectural glazing panel seen straight on, cool blue grey, faint even reflections, thin vertical mullion lines. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/stadium-glass.png"
+  }
+ ]
+}
