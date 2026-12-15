@@ -2,6 +2,7 @@ import asyncio, subprocess, time, sys, os, json
 ROOT=__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))); T=ROOT+"/tests"
 MOCK=open(T+"/full_online_test.py").read().split('MOCK = r"""')[1].split('"""')[0]; PIN=open(T+"/fair_test.py").read().split('PIN = "')[1].split('"\n')[0]
 from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from synth_realnames import make; SYN = make()   # mods/realnames.json is no longer bundled
 R=[]
 def ok(n,c,x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'),n,x,flush=True)
 async def main():
@@ -10,8 +11,8 @@ async def main():
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={"width":390,"height":844},device_scale_factor=2); await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN)
         A=await ctx.new_page(); errs=[]; A.on("pageerror",lambda e: errs.append(str(e))); u="http://localhost:8831/index.html"
         await A.goto(u); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname","Tiago"); await A.wait_for_timeout(800)
-        ok("download mod button shown", await A.locator("a[href='mods/realnames.json']").count()==1)
-        await A.set_input_files("#omod",ROOT+"/mods/realnames.json"); await A.wait_for_timeout(600)
+        ok("no bundled name file to download (removed, licence)", await A.locator("a[href='mods/realnames.json']").count()==0)
+        await A.set_input_files("#omod",SYN); await A.wait_for_timeout(600)
         await A.locator(".modbox").scroll_into_view_if_needed(); await A.screenshot(path="/tmp/r1_home.png")
         await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(3000)
         await A.fill("#lbcname","Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(3000); 
