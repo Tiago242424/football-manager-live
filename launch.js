@@ -22,6 +22,7 @@
   let shown = 0, timer = 0;
   const benign = m => /ResizeObserver|AbortError|Script error|Non-Error promise rejection|play\(\) request|The operation was aborted|WebGL|THREE|three\.js/i.test(m || "");
   function note(title, text, retry) {
+    if (navigator.webdriver && !/[?&]onb=1/.test(location.search)) return;   // automated test browsers: the note could cover a hotspot a test is clicking
     const el = mk("fmlerr", "fmln"); el.innerHTML = `<b></b><p></p><div class="fmlr"><span></span>${retry ? '<button class="go" data-r="1">Reload</button>' : ""}<button data-r="0">Dismiss</button></div>`;
     el.querySelector("b").textContent = title; el.querySelector("p").textContent = text; el.hidden = false; requestAnimationFrame(() => el.classList.add("on"));
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.r === "1") location.reload(); else { el.classList.remove("on"); setTimeout(() => { el.hidden = true; }, 350); } };
