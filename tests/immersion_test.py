@@ -5,6 +5,7 @@ MOCK = open(os.path.join(HERE, 'full_online_test.py')).read().split('MOCK = r"""
 PIN = open(os.path.join(HERE, 'fair_test.py')).read().split('PIN = "')[1].split('"\n')[0]
 SHIFT = "(()=>{const d=Date.now,b=d(),T=Date.UTC(2026,11,14,10,0); Date.now=()=>T+(d()-b);})();"
 from playwright.async_api import async_playwright
+import _settle
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
 SNAP = "()=>{const O=window.__online,c=O._world().clubs.map(x=>x.name).indexOf('Atlético Ribeira');return O._imm.snap(c)}"

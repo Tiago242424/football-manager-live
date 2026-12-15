@@ -6,6 +6,7 @@ src = open(os.path.join(HERE, 'full_online_test.py')).read(); MOCK = src.split('
 PIN = "(()=>{let v={url:'mock',key:'k',tabIdentity:true}; Object.defineProperty(window,'FML_CONFIG',{get(){return v},set(x){v=Object.assign({},x,{url:'mock',key:'k',tabIdentity:true})},configurable:true});})();"
 SHIFT = "(()=>{const T=Date.UTC(2026,11,10,16,0), d=Date.now, k=T-Date.UTC(2026,11,10,10,0); Date.now=()=>d()+k;})();"
 from playwright.async_api import async_playwright
+import _settle
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
 async def main():
@@ -26,7 +27,7 @@ async def main():
             code = await A.evaluate("()=>window.__online.code")
             ok("big world shows the create-a-club form", await A.locator("#lbcname").count() == 1)
             ok("divisions are level groups, world auto-started", await A.evaluate("()=>document.body.innerText.includes('Group A') && !document.body.innerText.includes('Segunda Liga')"))
-            await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(1500)
+            await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_function("()=>{const O=window.__online; return O&&O._world&&O._world().clubs.some(x=>x.name==='Atlético Ribeira')}", timeout=20000)
             nmA = await A.evaluate("()=>{const O=window.__online, c=O._world().clubs; return c.map(x=>x.name).indexOf('Atlético Ribeira')}")
             ok("created club carries its name", nmA >= 0, str(nmA))
             await B.goto(url); await B.click("[data-o=open] >> visible=true"); await B.fill("#oname", "Rui"); await B.click("[data-o=play] >> visible=true"); await B.wait_for_timeout(2500)

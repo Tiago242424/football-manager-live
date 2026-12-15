@@ -1,12 +1,14 @@
+import os
 # Load test: 13 separate leagues, 8 human managers each (104 managers), through the database stand-in.
 import asyncio, subprocess, time, re, json, sys
 from playwright.async_api import async_playwright
-MOCK = re.search(r'MOCK = r"""(.*?)"""', open("/home/claude/fm/full_online_test.py").read(), re.S).group(1)
+import _settle
+MOCK = re.search(r'MOCK = r"""(.*?)"""', open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"full_online_test.py")).read(), re.S).group(1)
 NL = int(sys.argv[1]) if len(sys.argv) > 1 else 13
 R=[]
 def ok(n, c, x=""): R.append(bool(c)); print(("PASS " if c else "FAIL ")+n, x, flush=True)
 async def main():
-    srv = subprocess.Popen(["python3","-m","http.server","8791","--directory","/home/claude/fm"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+    srv = subprocess.Popen(["python3","-m","http.server","8791","--directory",os.path.dirname(os.path.dirname(os.path.abspath(__file__)))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width":1280,"height":800}); await ctx.add_init_script(MOCK); errs=[]
         U="http://localhost:8791/index.html"; owners=[]; codes=[]; t0=time.time()

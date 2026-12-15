@@ -6,6 +6,7 @@ MOCK = open(os.path.join(HERE, 'full_online_test.py')).read().split('MOCK = r"""
 PIN = open(os.path.join(HERE, 'fair_test.py')).read().split('PIN = "')[1].split('"\n')[0]
 SHIFT = "(()=>{const d=Date.now,b=d(),T=Date.UTC(2026,11,17,13,0); window.__adv=+(localStorage.getItem('__adv')||0); Date.now=()=>T+(d()-b)+window.__adv;})();"
 from playwright.async_api import async_playwright
+import _settle
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
 E = "const O=window.__online,E=O.econ(Date.now()),c=O._world().clubs.map(x=>x.name).indexOf('Atlético Ribeira'),DAY=864e5;"
@@ -79,7 +80,7 @@ async def main():
             ok("a second manager joins and lists a player who will fail a medical", isinstance(r, list) and r[1], str(r))
             if isinstance(r, list) and r[1]:
                 tp, aid, price, bcash0 = r
-                await A.wait_for_timeout(1500)
+                await A.wait_for_function("aid=>{const X=window.__online.econ(Date.now()); return !!X.auctions[aid]}", arg=aid, timeout=20000)
                 r = await A.evaluate(f"""async([pid,aid])=>{{{E} const cash=E.cash[c]; await O._emit('buynow',{{aid}}); const E2=O.econ(Date.now()), m=E2.meds[E2.medOf[pid]]; return m&&[m.kind, m.fail, m.paid, cash-E2.cash[c], m.got, m.seller]}}""", [tp, aid])
                 ok("buy now runs a medical: transfer, failed, buyer paid the price", r and r[0] == "transfer" and r[1] and r[2] == price and r[3] == price, str(r))
                 got = r[4] if r else 0

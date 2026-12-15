@@ -17,6 +17,7 @@ def vendor():    # three.js r128 + GLTFLoader (the Model3D viewer), as in asset3
     if not os.path.exists(core): subprocess.run(["npm", "install", "--prefix", V, "--silent", "three@0.128.0"], check=True)
     return core, os.path.join(V, "node_modules/three/examples/js/loaders/GLTFLoader.js")
 from playwright.async_api import async_playwright
+import _settle
 from PIL import Image
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)

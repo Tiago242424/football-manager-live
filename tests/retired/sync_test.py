@@ -1,6 +1,7 @@
+import os
 # Sync regression test: A misses B's live push, then A sends its own event. A must still get B's event, and in server order.
 import asyncio, subprocess, time, json, sys
-src=open('/home/claude/fm/full_online_test.py').read(); MOCK=src.split('MOCK = r"""')[1].split('"""')[0]
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'full_online_test.py')).read(); MOCK=src.split('MOCK = r"""')[1].split('"""')[0]
 R=json.load(open('/tmp/replay/rows.json'))
 for i,r in enumerate(R): r['id']=i+1
 rows=json.dumps(R)
@@ -8,9 +9,10 @@ DROP=r"""(()=>{const _BC=window.BroadcastChannel, d=Object.getOwnPropertyDescrip
  window.BroadcastChannel=function(n){const b=new _BC(n); if(n==='mockdb') Object.defineProperty(b,'onmessage',{set(f){d.set.call(b,ev=>{if(!window.__drop)f(ev)})},get(){return d.get.call(b)}}); return b;}; })();"""
 def init(uid, drop): return (DROP if drop else '')+MOCK+"\nif(!localStorage.getItem('mockdb'))localStorage.setItem('mockdb',%s);sessionStorage.setItem('fml-uid','%s');sessionStorage.setItem('fml-name','P');sessionStorage.setItem('fml-last','FJNDU9');"%(json.dumps(rows),uid)
 from playwright.async_api import async_playwright
+import _settle
 async def main():
     port=sys.argv[1] if len(sys.argv)>1 else "8775"
-    srv=subprocess.Popen(["python3","-m","http.server",port,"--directory","/home/claude/fm"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+    srv=subprocess.Popen(["python3","-m","http.server",port,"--directory",os.path.dirname(os.path.dirname(os.path.abspath(__file__)))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
     fails=0
     try:
         async with async_playwright() as p:

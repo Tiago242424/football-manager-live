@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-const { createMatch, hash, PITCH, DT } = require("./sim.js");
+const { createMatch, hash, PITCH, DT } = require("../engine/sim.js");
 const full = seed => { const m = createMatch(seed); let n = 0; while (m.phase !== "full" && n++ < 400000) m.step(); return m; };
 const W = PITCH.w, H = PITCH.h, CY = H / 2;
 const live = m => { let n = 0; while (m.phase !== "play" && n++ < 2000) m.step(); return m; };       // get past kick-off
@@ -84,7 +84,7 @@ test("stats are consistent and football-like across 30 matches", () => {
 });
 
 // ---- M3: tactics, substitutions, set pieces ----
-const { FORMATIONS } = require("./sim.js");
+const { FORMATIONS } = require("../engine/sim.js");
 const fullWith = (seed, script) => { const m = createMatch(seed, script); let n = 0; while (m.phase !== "full" && n++ < 400000) m.step(); return m; };
 test("same seed and the same manager inputs replay the same match; different inputs change it", () => {
   const a = createMatch(9); let n = 0;
@@ -161,7 +161,7 @@ test("team plays: a drawn run pulls that player toward his zone once the attack 
 });
 
 // ---- attributes and overall ----
-const { overall, makeAttrs, rng: mkRng, ATTRS } = require("./sim.js");
+const { overall, makeAttrs, rng: mkRng, ATTRS } = require("../engine/sim.js");
 const squad = (seed, level) => { const r = mkRng(seed), F433 = FORMATIONS["4-3-3"];
   return { players: F433.map((f, i) => ({ num: i + 1, name: "P" + i, a: makeAttrs(r, f[0], level) })), bench: ["GK", "CB", "CM", "LW", "ST"].map((role, i) => ({ role, num: 12 + i, a: makeAttrs(r, role, level - 1) })) }; };
 test("overall weights the attributes that matter for the position", () => {
@@ -199,6 +199,6 @@ test("roles: strikers score most, wingers cross and dribble, defenders shoot lea
   assert.ok(crosses / N > 6, "crosses happen"); assert.ok(assists > goals * 0.3 && assists <= goals, "most goals are assisted, never more assists than goals");
 });
 test("ratings: 6 for an ordinary game, goals push it up, bounded", () => {
-  const { rating } = require("./sim.js");
+  const { rating } = require("../engine/sim.js");
   assert.strictEqual(rating({}, "CM"), 6); assert.ok(rating({ g: 2, sh: 4 }, "ST") > 7.9); assert.ok(rating({ g: 9 }, "ST") <= 10);
 });

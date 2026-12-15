@@ -1,12 +1,14 @@
+import os
 # Set-piece board, team plays and drag-and-drop on the team sheet, then the saved plan carries them.
 import asyncio, subprocess, time, json, sys
-src=open('/home/claude/fm/full_online_test.py').read(); MOCK=src.split('MOCK = r"""')[1].split('"""')[0]
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'full_online_test.py')).read(); MOCK=src.split('MOCK = r"""')[1].split('"""')[0]
 from playwright.async_api import async_playwright
+import _settle
 res=[]
 def ck(n,ok,x=''): res.append(bool(ok)); print(('PASS' if ok else 'FAIL'),n,x,flush=True)
 async def main():
     port=sys.argv[1] if len(sys.argv)>1 else "8802"
-    srv=subprocess.Popen(["python3","-m","http.server",port,"--directory","/home/claude/fm"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+    srv=subprocess.Popen(["python3","-m","http.server",port,"--directory",os.path.dirname(os.path.dirname(os.path.abspath(__file__)))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
     try:
         async with async_playwright() as p:
             b=await p.chromium.launch()

@@ -3,6 +3,7 @@ import asyncio, subprocess, time, os, sys, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = ROOT + "/tests"
 MOCK = open(T + "/full_online_test.py").read().split('MOCK = r"""')[1].split('"""')[0]; PIN = open(T + "/fair_test.py").read().split('PIN = "')[1].split('"\n')[0]
 from playwright.async_api import async_playwright
+import _settle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from synth_realnames import make; SYN = make()   # mods/realnames.json is no longer bundled
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
