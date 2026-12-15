@@ -599,6 +599,8 @@
   .mcard.mlit .mfoil, .mcard.mlit .mglare { transition: opacity .35s ease-out, transform .1s linear; }
   .mcard.mlit .mfoil { opacity: .1; } .mcard.mlit .mglare { opacity: .42; }
   .mcard.icon.mlit .mfoil { opacity: .14; } .mcard.hero.mlit .mfoil, .mcard.inform.mlit .mfoil { opacity: .3; } .mcard.silver.mlit .mfoil { opacity: .13; }
+  .faceprog { position: relative; isolation: isolate; padding: 8px 12px; border-radius: 12px; font-size: 13px; overflow: hidden; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  .faceprog::before { content: ""; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p, 0)); background: rgba(120,200,255,.22); transition: transform .3s ease-out; z-index: -1; }
   .impbox { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); transition: background .2s ease-out; } .impbox.over { background: rgba(127,179,255,.16); }
   .impprev { display: grid; gap: 8px; } .imprep { margin: 0; font-weight: 600; } .imptbl { font-size: 12px; } .imptbl td, .imptbl th { padding: 4px 6px; }
   .impfix { display: grid; gap: 6px; } .impfix ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .impfix li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .impfix li > span { min-width: 9em; font-weight: 600; } .impfix li button { font-size: 12px; padding: 4px 8px; } .impfix input { flex: 1 1 10em; min-width: 8em; font-size: 12px; }
@@ -7596,7 +7598,7 @@ window.XRay = XRay;
           const six = gk ? [["DIV", av(A.one, A.agi)], ["HAN", A.han], ["KIC", A.kic], ["REF", A.ref], ["SPD", av(A.pac, A.acc)], ["POS", A.pos]] : [["PAC", av(A.pac, A.acc)], ["SHO", av(A.fin, A.lon)], ["PAS", A.pas], ["DRI", A.dri], ["DEF", av(A.tck, A.mar)], ["PHY", av(A.str, A.sta, A.hea)]];
           if (six.some(x => x[1] == null)) { skipped++; continue; }
           const ca = n(g("ca", "current ability")), w = gk ? [.25, .2, .05, .3, .05, .15] : groupOf(pos) === "DEF" ? [.15, .05, .15, .1, .35, .2] : groupOf(pos) === "MID" ? [.12, .15, .3, .23, .1, .1] : [.22, .33, .12, .23, 0, .1];
-          out.push({ id: String(g("uid", "unique id", "id") || "").trim(), n: nm, ln: "", ovr: c99(ca != null ? ca / 2 : six.reduce((s, [, v], i) => s + v * w[i], 0)), pot: null, pos, g: groupOf(pos), six: six.map(([l, v]) => [l, c99(v)]), club: (g("club", "team") || "").trim(), age: n(g("age")) || 0, nat: natOf(g("nat", "nation", "nationality")) }); } }
+          out.push({ id: String(g("uid", "unique id", "unique_id", "uniqueid", "fm uid", "fm id", "person uid", "player uid", "unique player id", "id") || "").replace(/\D/g, "") || String(g("id") || "").trim(), n: nm, ln: "", ovr: c99(ca != null ? ca / 2 : six.reduce((s, [, v], i) => s + v * w[i], 0)), pot: null, pos, g: groupOf(pos), six: six.map(([l, v]) => [l, c99(v)]), club: (g("club", "team") || "").trim(), age: n(g("age")) || 0, nat: natOf(g("nat", "nation", "nationality")) }); } }
       return { kind: ea ? "EA FC dataset" : "FM view", rows: out, skipped, file: String(fname || "file").slice(0, 60) }; }
     // match report against the names in use (an installed pack, else the given list)
     // names: [name] or [[name, club]]; fix: { game name: file name ("" = leave unmatched) }
@@ -7610,22 +7612,51 @@ window.XRay = XRay;
       const cl = Array.from(by.entries()).filter(([, L]) => L.length >= 18).sort((a, b) => b[1].reduce((s, r) => s + r.ovr, 0) / b[1].length - a[1].reduce((s, r) => s + r.ovr, 0) / a[1].length).slice(0, nClubs || 20);
       if (!cl.length) return "No club in the file has 18 or more players.";
       const pal = ["#c8102e", "#0047ab", "#006b3f", "#111111", "#f2c800", "#6a1b9a", "#e65100", "#00838f"], used = new Set();
-      const clubs = cl.map(([nm], i) => { let s = nm.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "CLB"; while (used.has(s)) s = s.slice(0, 2) + String.fromCharCode(65 + (used.size % 26)); used.add(s); return { n: nm, s, a: pal[i % pal.length], b: "#ffffff" }; });
+      const clubs = cl.map(([nm], i) => { let s = nm.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "CLB"; const s0 = s; for (let t = 0; used.has(s) && t < 26; t++) s = s0.slice(0, 2) + String.fromCharCode(65 + ((used.size + t) % 26)); if (used.has(s)) s = "C" + String(used.size).padStart(2, "0"); used.add(s); return { n: nm, s, a: pal[i % pal.length], b: "#ffffff" }; });
       const players = []; cl.forEach(([, L], i) => L.sort((a, b) => b.ovr - a.ovr).slice(0, 30).forEach(r => { const v = Object.fromEntries(r.six.map(([l, x]) => [l, x])), gk = r.g === "GK";
         players.push({ id: r.id || r.n, club: clubs[i].s, n: r.n, age: r.age || 25, nat: /^[A-Z]{2,3}$/.test(r.nat) ? r.nat : "", g: r.g, pos: r.pos.slice(0, 3), r: r.ovr, a: gk ? { kee: r.ovr, pac: v.SPD, pas: v.KIC, hea: 40, sta: 50, sho: 20, dri: 30, tac: 25 } : { pac: v.PAC, sho: v.SHO, pas: v.PAS, dri: v.DRI, tac: v.DEF, hea: v.PHY, sta: v.PHY, kee: 10 }, face: FMArt.specOf(r.id || r.n) }); }));
       return { manifest: { format: "fml-mod", id: "import", version: new Date().toISOString().slice(0, 10), name: "Imported: " + P.file, legends: false }, clubs, players }; }
-    // ---- faces: PNG/JPG/WebP keyed by file name (player name or id); a zip is read here, no library ----
+    // ---- faces: PNG/JPG/WebP keyed by FM UID (face_<UID>.png, <UID>.png, config.xml maps) or by player name. Big packs (the 550k-file megapack) are
+    // filtered by file NAME against the UIDs/names in the league before a single byte is read; zips are read entry by entry with Blob.slice (zip64 ok).
+    // Each kept image is downscaled to 256px WebP with OffscreenCanvas and stored in IndexedDB. Nothing is uploaded.
     const toURL = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(b); });
-    async function unzip(buf) { const u8 = new Uint8Array(buf), dv = new DataView(buf), out = []; let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) return out;
-      let p = dv.getUint32(e + 16, true); const cnt = dv.getUint16(e + 10, true);
-      for (let i = 0; i < cnt && p < u8.length; i++) { if (dv.getUint32(p, true) !== 0x02014b50) break; const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
-        const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl; if (!/\.(png|jpe?g|webp)$/i.test(name) || csz > 3e6) continue;
-        const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u8.subarray(ds, ds + csz); let data;
-        if (meth === 0) data = raw; else if (meth === 8 && typeof DecompressionStream !== "undefined") data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); else continue;
-        out.push(new File([data], name.split("/").pop(), { type: /png$/i.test(name) ? "image/png" : /webp$/i.test(name) ? "image/webp" : "image/jpeg" })); } return out; }
-    async function addFaces(files) { let L = []; for (const f of Array.from(files || [])) { if (/\.zip$/i.test(f.name) || f.type === "application/zip") L = L.concat(await unzip(await f.arrayBuffer())); else if (/^image\/(png|jpe?g|webp)$/.test(f.type) && f.size < 3e6) L.push(f); }
-      const put = []; for (const f of L) { const k = slug(f.name.replace(/\.[^.]+$/, "")); if (!k) continue; const u = await toURL(f); if (u) { put.push([k, u]); faces.set(k, u); } }
-      try { await tx("faces", "readwrite", s => { for (const [k, u] of put) s.put(u, k); }); } catch (x) {} ver++; return put.length; }
+    const IMG = /\.(png|jpe?g|webp)$/i, stemOf = p => String(p).split(/[\\/]/).pop().replace(/\.[^.]+$/, "");
+    const uidOf = stem => { const m = /^(?:face_)?(\d{3,})$/i.exec(stem); return m ? m[1] : null; };
+    // config.xml: <record from="faces/123" to="graphics/pictures/person/123/portrait"/> (attribute order free)
+    function cfgMap(text, into) { const re = /<record\b([^>]*)>/gi; let m; while ((m = re.exec(text))) { const a = m[1], fr = /\bfrom\s*=\s*"([^"]*)"/i.exec(a), to = /\bto\s*=\s*"([^"]*)"/i.exec(a);
+        const u = to && /graphics\/pictures\/person\/(\d+)\/portrait/i.exec(to[1]); if (fr && u) into.set(slug(stemOf(fr[1])), u[1]); } return into; }
+    const rd = async (f, a, b) => new Uint8Array(await f.slice(a, b).arrayBuffer());
+    // central directory of a zip File, without reading the whole file
+    async function zipList(f) { const sz = f.size, tl = await rd(f, Math.max(0, sz - 65557), sz), tv = new DataView(tl.buffer); let e = tl.length - 22; while (e >= 0 && tv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) return [];
+      let cnt = tv.getUint16(e + 10, true), cdsz = tv.getUint32(e + 12, true), cdo = tv.getUint32(e + 16, true);
+      if ((cdo === 0xffffffff || cnt === 0xffff) && e >= 20 && tv.getUint32(e - 20, true) === 0x07064b50) { const lo = Number(tv.getBigUint64(e - 12, true)), z = new DataView((await rd(f, lo, lo + 56)).buffer); cnt = Number(z.getBigUint64(32, true)); cdsz = Number(z.getBigUint64(40, true)); cdo = Number(z.getBigUint64(48, true)); }
+      const cd = await rd(f, cdo, cdo + cdsz), dv = new DataView(cd.buffer), out = [], td = new TextDecoder(); let p = 0;
+      for (let i = 0; i < cnt && p + 46 <= cd.length; i++) { if (dv.getUint32(p, true) !== 0x02014b50) break; const meth = dv.getUint16(p + 10, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+        let csz = dv.getUint32(p + 20, true), usz = dv.getUint32(p + 24, true), lo = dv.getUint32(p + 42, true); const name = td.decode(cd.subarray(p + 46, p + 46 + nl));
+        if (csz === 0xffffffff || usz === 0xffffffff || lo === 0xffffffff) { let q = p + 46 + nl; const qe = q + xl; while (q + 4 <= qe) { const id = dv.getUint16(q, true), l = dv.getUint16(q + 2, true); if (id === 1) { let r = q + 4; if (usz === 0xffffffff) { usz = Number(dv.getBigUint64(r, true)); r += 8; } if (csz === 0xffffffff) { csz = Number(dv.getBigUint64(r, true)); r += 8; } if (lo === 0xffffffff) lo = Number(dv.getBigUint64(r, true)); } q += 4 + l; } }
+        p += 46 + nl + xl + cl; if (!name.endsWith("/")) out.push({ name, meth, csz, lo, zip: f }); } return out; }
+    async function zipBlob(E) { const h = await rd(E.zip, E.lo, E.lo + 30), hv = new DataView(h.buffer), ds = E.lo + 30 + hv.getUint16(26, true) + hv.getUint16(28, true), raw = E.zip.slice(ds, ds + E.csz);
+      if (E.meth === 0) return raw; if (E.meth === 8 && typeof DecompressionStream !== "undefined") return new Blob([await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()]); return null; }
+    async function shrink(b) { try { if (typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") throw 0; const bm = await createImageBitmap(b), s = Math.min(1, 256 / Math.max(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * s)), h = Math.max(1, Math.round(bm.height * s));
+        const c = new OffscreenCanvas(w, h); c.getContext("2d").drawImage(bm, 0, 0, w, h); bm.close && bm.close(); const o = await c.convertToBlob({ type: "image/webp", quality: 0.85 }); return toURL(o); } catch (x) { return b.size < 3e6 ? toURL(b) : null; } }
+    // files: File list (folder input, drop, zips). opt: { names: [name|[name,club]] in the league, rows: FM rows not saved yet, progress(s) }
+    async function addFaces(files, opt) { opt = opt || {}; const prog = typeof opt.progress === "function" ? opt.progress : () => {}, st = { phase: "scan", scanned: 0, total: 0, kept: 0, done: 0, matched: 0, stored: 0 };
+      // what the league wants: UIDs of FM rows matched to league names (all row UIDs if no names), plus the league names themselves
+      const R = (opt.rows && opt.rows.length ? opt.rows : rows) || [], names = (opt.names || []).map(x => Array.isArray(x) ? x : [x, ""]), wantU = new Set(), wantN = new Set();
+      if (names.length) { const m = R.length ? matcher(R, (meta && meta.fix) || {}) : null; for (const [nm, cl] of names) { const s = slug(nm); if (s) wantN.add(s); const r = m && m(nm, cl); if (r && r.r.id) wantU.add(String(r.r.id)); } }
+      else for (const r of R) if (r.id) wantU.add(String(r.id));
+      const open = !wantU.size && !wantN.size, cfg = new Map(), src = [];
+      for (const f of Array.from(files || [])) { if (/\.zip$/i.test(f.name) || f.type === "application/zip") { try { for (const E of await zipList(f)) src.push(E); } catch (x) {} } else src.push({ name: f.webkitRelativePath || f.relPath || f.name, file: f.lazy ? null : f, lazy: f.lazy }); }
+      st.total = src.length; prog(st);
+      for (const E of src) if (/(^|\/)config\.xml$/i.test(E.name)) { try { cfgMap(await (E.file ? E.file.text() : E.zip ? (await zipBlob(E)).text() : ""), cfg); } catch (x) {} }
+      const pick = new Map();   // key -> entry; filtered on the name only
+      for (const E of src) { st.scanned++; if (!IMG.test(E.name)) continue; const stem = stemOf(E.name), s = slug(stem), u = uidOf(stem) || cfg.get(s) || (/^\d+$/.test(s) ? s : null);
+        const k = u && (open || wantU.has(u)) ? u : !u && s && (open || wantN.has(s)) ? s : null; if (k && !pick.has(k)) pick.set(k, E); if (st.scanned % 5000 === 0) { prog(st); await new Promise(r => setTimeout(r)); } }
+      st.phase = "read"; st.kept = pick.size; prog(st); const L = Array.from(pick.entries()), put = []; let i = 0;
+      const work = async () => { while (i < L.length) { const [k, E] = L[i++]; try { const fl = E.file || (E.lazy && await E.lazy()), b = fl ? (fl.size < 3e7 ? fl : null) : E.zip ? await zipBlob(E) : null; const u = b && await shrink(b); if (u) { put.push([k, u]); faces.set(k, u); } } catch (x) {} st.done++; if (st.done % 20 === 0) prog(st); } };
+      await Promise.all(Array.from({ length: 6 }, work));
+      try { await tx("faces", "readwrite", s => { for (const [k, u] of put) s.put(u, k); }); } catch (x) {}
+      st.stored = put.length; st.matched = put.filter(([k]) => wantU.has(k) || wantN.has(k)).length; st.phase = "done"; ver++; prog(st); return opt.stats ? st : put.length; }
     async function clearFaces() { faces.clear(); ver++; try { await tx("faces", "readwrite", s => { s.clear(); }); } catch (x) {} }
     async function load() { try { const v = await tx("kv", "readonly", s => req(s.get("ratings"))); if (v && Array.isArray(v.rows)) { rows = v.rows; meta = v.meta; index(); }
         const keys = await tx("faces", "readonly", s => req(s.getAllKeys())), vals = await tx("faces", "readonly", s => req(s.getAll())); (keys || []).forEach((k, i) => faces.set(k, vals[i])); ver++; } catch (x) {} }
@@ -10238,10 +10269,10 @@ window.XRay = XRay;
       const prev = impPrev ? `<div class="impprev"><b>${esc(impPrev.P.kind)} · ${esc(impPrev.P.file)}</b><p class="imprep">${impPrev.rep.against ? `${impPrev.rep.matched.toLocaleString()} players matched, ${impPrev.rep.unmatched.toLocaleString()} unmatched` : `${impPrev.rep.read.toLocaleString()} players read`}${impPrev.rep.against ? ` (${impPrev.rep.rate}%)` : ""}${impPrev.rep.skipped ? ` · ${impPrev.rep.skipped} rows skipped` : ""}</p>${impFixHTML()}
         <table class="tbl imptbl"><thead><tr><th>Name</th><th>Pos</th><th>OVR</th>${impPrev.P.rows[0] ? impPrev.P.rows[0].six.map(x => `<th>${x[0]}</th>`).join("") : ""}<th>Club</th></tr></thead><tbody>${impPrev.P.rows.slice(0, 6).map(r => `<tr><td>${esc(r.n)}</td><td>${esc(r.pos)}</td><td><b>${r.ovr}</b></td>${r.six.map(x => `<td>${x[1]}</td>`).join("")}<td>${esc(r.club)}</td></tr>`).join("")}</tbody></table>
         <div class="menu two"><button class="go" data-o="impsave">Use these ratings<small>Cards show these numbers for matching names</small></button><button data-o="impmod">Build a world from this file<small>Its clubs with 18+ players become the mod</small></button><button data-o="impcancel">Cancel</button></div></div>` : "";
-      return `<div class="impbox" id="impdrop"><b>Your own files</b><small>Drop a ratings file (EA FC dataset CSV, or the HTML or CSV an FM view prints) or a facepack (folder or zip of PNG/JPG named by player or id). Everything stays in this browser.</small>
+      return `<div class="impbox" id="impdrop"><b>Your own files</b><small>Drop a ratings file (EA FC dataset CSV, or the HTML or CSV an FM view prints) or a facepack (folder or zip; FM megapack files <code>face_&lt;UID&gt;.png</code> are matched by UID). Drop the FM view and the facepack folder together. Everything stays in this browser.</small>
         <div class="menu two"><label class="filebtn" for="oimp"><span>Ratings file</span><small>${I ? esc(I.kind) + " · " + I.n.toLocaleString() + " players" : "CSV or HTML"}</small><input type="file" id="oimp" accept=".csv,.txt,.html,.htm,text/csv,text/html"></label>
         <label class="filebtn" for="ofz"><span>Facepack</span><small>${nf ? nf.toLocaleString() + " faces on this device" : "Zip or images"}</small><input type="file" id="ofz" accept=".zip,image/png,image/jpeg,image/webp" multiple></label>
-        <label class="filebtn" for="ofd"><span>Facepack folder</span><input type="file" id="ofd" webkitdirectory multiple></label>${I ? `<button data-o="impoff">Remove ratings</button>` : ""}${nf ? `<button data-o="facesoff">Remove faces</button>` : ""}</div>${prev}</div>`; };
+        <label class="filebtn" for="ofd"><span>Facepack folder</span><input type="file" id="ofd" webkitdirectory multiple></label>${I ? `<button data-o="impoff">Remove ratings</button>` : ""}${nf ? `<button data-o="facesoff">Remove faces</button>` : ""}</div><div class="faceprog" id="faceprog" role="status" aria-live="polite" hidden></div>${prev}</div>`; };
     // fix-up list: the game names the file did not match, each with the closest names in the file, a "no match" choice and a free field (datalist)
     const impFixHTML = () => { const R = impPrev.rep, F = impPrev.P.fix || {}, fixed = Object.keys(F); if (!R.miss.length && !fixed.length) return "";
       return `<div class="impfix"><b>Fix-ups</b> <small>${R.miss.length ? R.miss.length + " name" + (R.miss.length > 1 ? "s" : "") + " to check" : "All names placed"}${fixed.length ? " · " + fixed.length + " fixed by you" : ""}</small>
@@ -10250,7 +10281,10 @@ window.XRay = XRay;
     const impNames = () => { const k = FMMod.pack(); if (!k) return []; const cn = {}; k.clubs.forEach(c => { cn[c.s] = c.n; }); return k.players.map(x => [x.n, cn[x.club] || ""]); };
     function impFix(n, r) { if (!impPrev || !n) return; impPrev.P.fix = Object.assign({}, impPrev.P.fix || {}, { [n]: r }); impPrev.rep = FMImp.report(impPrev.P, impNames()); }
     async function impFile(f) { if (!f) return; const P = FMImp.parse(await f.text(), f.name); if (P.err) { err = P.err; return home(); } P.fix = {}; impPrev = { P, rep: FMImp.report(P, impNames()) }; note(P.rows.length.toLocaleString() + " players read. Check the preview."); return home(); }
-    async function impFaces(files) { const n = await FMImp.addFaces(files); note(n ? n.toLocaleString() + " faces stored on this device." : "No PNG, JPG or WebP images found."); return home(); }
+    async function impFaces(files) { const F = Array.from(files || []); if (!F.length) return; let names = impNames(); if (!names.length) { try { const E = econ(now()); names = Object.values(E.players || {}).map(p => p.name).filter(Boolean); } catch (x) { names = []; } }
+      const bar = () => document.getElementById("faceprog"), show = st => { const b = bar(); if (!b) return; b.hidden = false; b.textContent = st.phase === "scan" ? `Scanning ${st.scanned.toLocaleString()} of ${st.total.toLocaleString()} files` : st.phase === "read" ? `Resizing ${st.done.toLocaleString()} of ${st.kept.toLocaleString()} faces for this league` : `${st.matched.toLocaleString()} faces matched to players`; b.style.setProperty("--p", st.phase === "scan" ? (st.total ? st.scanned / st.total * .3 : 0) : st.phase === "read" ? .3 + (st.kept ? st.done / st.kept * .7 : .7) : 1); };
+      const st = await FMImp.addFaces(F, { names, rows: impPrev ? impPrev.P.rows : null, progress: show, stats: true });
+      note(st.stored ? `${st.matched.toLocaleString()} faces matched to players · ${st.stored.toLocaleString()} stored on this device (${st.total.toLocaleString()} files checked).` : "No face in these files matches a player in this league."); return home(); }
     FMImp.ready().then(() => { try { if (screen === "home") home(); } catch (x) {} });
     const modHTML = () => { const m = FMMod.info(), k = FMMod.pack();
       const bundled = FMMod.BUNDLED.map(([id, nm, sub]) => FMMod.has(id) ? `<button data-o="packoff" data-id="${id}">Switch off ${esc(nm)}<small>Back to the game's own names</small></button>` : `<button data-o="packon" data-id="${id}">${esc(nm)}<small>${esc(sub)}</small></button>`).join("");
@@ -11519,8 +11553,13 @@ window.XRay = XRay;
       try { evs.forEach(e => take(e, true)); if (!S.owner || !Number.isFinite(S.seed) || !S.seed) throw 0; world(); ensureFixtures(); } catch (x) { RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; throw new Error("That saved world is damaged: no league could be rebuilt from it."); } }
     frontEl.addEventListener("dragover", e => { if (e.target.closest && e.target.closest("#impdrop")) { e.preventDefault(); e.target.closest("#impdrop").classList.add("over"); } });
     frontEl.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest("#impdrop"); if (d) d.classList.remove("over"); });
-    frontEl.addEventListener("drop", async e => { const d = e.target.closest && e.target.closest("#impdrop"); if (!d) return; e.preventDefault(); const F = Array.from(e.dataTransfer.files || []);
-      const rf = F.find(f => /\.(csv|txt|html?)$/i.test(f.name)); if (rf) return impFile(rf); if (F.length) return impFaces(F); });
+    frontEl.addEventListener("drop", async e => { const d = e.target.closest && e.target.closest("#impdrop"); if (!d) return; e.preventDefault(); const ents = Array.from(e.dataTransfer.items || []).map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+      let F = Array.from(e.dataTransfer.files || []); if (ents.some(x => x.isDirectory)) F = await walkEntries(ents);
+      const rf = F.find(f => !f.lazy && /\.(csv|txt|html?)$/i.test(f.name)), rest = F.filter(f => f !== rf); if (rf) await impFile(rf); if (rest.length) return impFaces(rest); });
+    // a dropped folder: read every directory entry (readEntries returns 100 at a time); files carry their relative path
+    async function walkEntries(ents) { const out = [], q = ents.slice(); while (q.length) { const en = q.shift(); if (en.isFile) { const rel = en.fullPath.replace(/^\//, ""), get = () => new Promise(ok => en.file(ok, () => ok(null)));
+          if (/\.(png|jpe?g|webp)$/i.test(en.name)) out.push({ name: en.name, relPath: rel, lazy: get }); else { const f = await get(); if (f) { try { f.relPath = rel; } catch (x) {} out.push(f); } } }
+        else if (en.isDirectory) { const r = en.createReader(); for (;;) { const B = await new Promise(ok => r.readEntries(ok, () => ok([]))); if (!B.length) break; for (const b of B) { if (b.isFile && !/\.(png|jpe?g|webp|xml|zip|csv|html?|txt)$/i.test(b.name)) continue; q.push(b); } } } } return out; }
     frontEl.addEventListener("change", async e => { if (e.target && e.target.id === "oimp") return impFile(e.target.files && e.target.files[0]); if (e.target && (e.target.id === "ofz" || e.target.id === "ofd")) return impFaces(e.target.files || []);
       
       if (e.target && e.target.classList && e.target.classList.contains("impfixin") && e.target.value.trim()) { impFix(e.target.dataset.n, e.target.value.trim()); return home(); }

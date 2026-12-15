@@ -70,7 +70,7 @@ async def main():
                 txt = await A.evaluate("()=>{const s=document.querySelector('.ph-card .mcard-svg'); return s?[...s.querySelectorAll('text')].map(t=>t.textContent).join(' '):''}")
                 want = [str(tgt["overall"]), str(tgt["pace"]), str(tgt["shooting"]), str(tgt["passing"]), str(tgt["dribbling"]), str(tgt["defending"]), str(tgt["physic"])] if not tgt["player_positions"].startswith("GK") else [str(tgt["overall"])]
                 ok("card rating and six stats equal the CSV", all(w in txt.split() for w in want), f"want {want} got {txt[:140]}")
-                ok("card shows the imported face as the cut-out", await A.evaluate("()=>!!document.querySelector('.ph-card .mcard-svg image[href^=\"data:image/png\"]')"))
+                ok("card shows the imported face as the cut-out", await A.evaluate("()=>!!document.querySelector('.ph-card .mcard-svg image[href^=\"data:image/\"]')"))
                 await A.screenshot(path="/tmp/import_profile.png")
             ok("imports never reach the league events", await A.evaluate("()=>!Object.keys(localStorage).some(k=>k.startsWith('fml-e-')&&/data:image|players_fake/.test(localStorage.getItem(k)))"))
             await A.goto(url); await A.click("[data-o=open] >> visible=true"); await A.click("[data-o=impoff]"); await A.wait_for_timeout(300); await A.click("[data-o=facesoff]"); await A.wait_for_timeout(300)
