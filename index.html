@@ -4303,7 +4303,7 @@ const Stadium = (() => {
       // subtle grain so the grass is not flat plastic
       const rg = rngOf(sp.seed ^ 77); for (let i = 0; i < 9000; i++) { g.fillStyle = rg() < 0.5 ? "rgba(0,0,0,.05)" : "rgba(255,255,255,.04)"; g.fillRect(rg() * w, rg() * h, 2, 2); }
       if (wear > 0.05 && !snow) { for (const e of [0, 1]) { const gx = ox + (e ? 105 - 6 : 6) * s, gy = oy + 34 * s; const gr = g.createRadialGradient(gx, gy, 4, gx, gy, 95); const c = wet ? "92,70,42" : "142,120,78"; gr.addColorStop(0, `rgba(${c},${0.85 * wear})`); gr.addColorStop(0.5, `rgba(${c},${0.45 * wear})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.save(); g.translate(gx, gy); g.scale(0.8, 1.15); g.translate(-gx, -gy); g.beginPath(); g.arc(gx, gy, 95, 0, 7); g.fill(); g.restore();
-          for (let i = 0; i < 80 * wear; i++) { g.fillStyle = `rgba(${c},${0.5 * wear})`; g.beginPath(); g.arc(gx + (rg() - 0.5) * 120, gy + (rg() - 0.5) * 180, 2 + rg() * 6, 0, 7); g.fill(); } }
+          for (let i = 0; i < 160 * wear; i++) { g.fillStyle = `rgba(${c},${0.18 * wear})`; g.beginPath(); g.arc(gx + (rg() - 0.5) * 110, gy + (rg() - 0.5) * 170, 1 + rg() * 3, 0, 7); g.fill(); } }
         const cx = ox + 52.5 * s, cy = oy + 34 * s, gr = g.createRadialGradient(cx, cy, 2, cx, cy, 60); gr.addColorStop(0, `rgba(142,120,78,${0.4 * wear})`); gr.addColorStop(1, "rgba(142,120,78,0)"); g.fillStyle = gr; g.fillRect(cx - 60, cy - 60, 120, 120); }
       g.strokeStyle = snow ? "rgba(60,90,140,.8)" : "rgba(255,255,255,.9)"; g.lineWidth = 1.3; const L = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(ox + x1 * s, oy + y1 * s); g.lineTo(ox + x2 * s, oy + y2 * s); g.stroke(); };
       g.strokeRect(ox, oy, 105 * s, 68 * s); L(52.5, 0, 52.5, 68); g.beginPath(); g.arc(ox + 52.5 * s, oy + 34 * s, 9.15 * s, 0, 7); g.stroke();
@@ -4369,7 +4369,7 @@ const Stadium = (() => {
         box(steel, place(sd, 0, ry - 1.4, front + 0.8), [sd.len + 2, 0.3, 0.3], rotY); box(steel, place(sd, 0, ry - 1.4, front + rd * 0.5), [sd.len + 2, 0.25, 0.25], rotY);
         // roof-edge lights: a row of lamps along the leading edge, lit at dusk and at night
         for (let x = -sd.len / 2 + 2; x < sd.len / 2; x += 3) box(lamp, place(sd, x, ry - 0.7, front + 0.6), [1.1, 0.35, 0.5], rotY);
-        if (lit) for (let i = -3; i <= 3; i++) glows.push([...place(sd, i * sd.len / 7, ry - 0.7, front), 10]);
+        if (lit) for (let i = -3; i <= 3; i++) glows.push([...place(sd, i * sd.len / 7, ry - 0.7, front), 6]);
         if (sp.floodlights === "roofline") { box(lamp, place(sd, 0, ry - 0.2, front - 0.3), [sd.len, 0.7, 0.5], rotY); if (lit) for (let i = -3; i <= 3; i++) glows.push([...place(sd, i * sd.len / 7, ry - 0.2, front - 0.4), 16]); } }
     }
     { const N = P.stands.find(x => x.k === "N"), Wd = P.stands.find(x => x.k === "W"), hgt = Math.min(N.top, Wd.top);
@@ -4557,10 +4557,11 @@ const Stadium = (() => {
     camS.x += (Math.max(35, Math.min(130, dist)) - camS.x) * ease; const D = camS.x, fovT = setp ? 30 : 35; camS.fov += (fovT - camS.fov) * ease;
     const hh = reduceM ? [0, 0, 0] : [0.35 * Math.sin(tS * 0.53) + 0.15 * Math.sin(tS * 1.37 + 2), 0.22 * Math.sin(tS * 0.71 + 1) + 0.08 * Math.sin(tS * 1.9), 0.18 * Math.sin(tS * 0.43 + 4)];
     let mode = "broadcast";
-    if (rp) { mode = "replay"; const s = rp.side; cam.fov = 30; cam.updateProjectionMatrix(); rp.cz += (bz * 0.5 - rp.cz) * Math.min(1, dt * 2); cam.position.set(s * 55.6 + hh[0] * 0.2, 1.9 + hh[1] * 0.3, rp.cz + (rp.cz >= 0 ? 11 : -11) + hh[2] * 0.5); cam.lookAt(bx, 1.0, bz); }
+    if (rp) { mode = "replay"; const s = rp.side; cam.fov = 30; cam.updateProjectionMatrix(); rp.cz += ((bz > 0 ? -9 : 9) - rp.cz) * Math.min(1, dt * 1.5); const cx = s * 55.6, near = Math.max(0, 16 - Math.hypot(bx - cx, bz - rp.cz)); cam.position.set(cx + hh[0] * 0.2, 1.9 + near * 0.55 + hh[1] * 0.3, rp.cz + hh[2] * 0.5); cam.lookAt(bx, 0.9, bz); }
     else if (st.bench > 0) { mode = "bench"; cam.fov = 38; cam.updateProjectionMatrix(); const e = 1 - st.bench / 7; cam.position.set(-17 + e * 4 + hh[0] * 0.3, 2.3 + hh[1] * 0.3, -25.5); cam.lookAt(-6 + e * 3, 1.0, -37); }
     else { cam.fov = camS.fov; cam.updateProjectionMatrix(); cam.position.set(camS.tx * 0.85 + hh[0], Math.sin(tilt) * D + hh[1], camS.tz + Math.cos(tilt) * D + hh[2]); cam.lookAt(camS.tx + hh[0] * 0.5, portrait ? 0 : 1.5, camS.tz - (portrait ? 0 : 7)); }
     if (st.intro < 0) { st.intro = pre && !reduceM ? 8 : 0; if (st.intro) skipBtn(true); }
+    if (st.intro > 0 && mode !== "broadcast") { st.intro = 0; skipBtn(false); }
     if (st.intro > 0 && mode === "broadcast") { st.intro = Math.max(0, st.intro - dt); const a = -2.2 + (1 - st.intro / 8) * 1.9, e = 1 - st.intro / 8;
       cam.fov = 35; cam.updateProjectionMatrix(); cam.position.set(Math.cos(a) * (170 - 50 * e), 70 - 30 * e, Math.sin(a) * (170 - 50 * e) * -1); cam.lookAt(0, 6, 0); if (!st.intro) skipBtn(false); }
     st.mode = mode; if (window.__st3d) window.__st3d.mode = mode;
@@ -4576,7 +4577,7 @@ const Stadium = (() => {
   }
   function startReplay(side) {
     if (!st || st.buf.length < 2) return false; const fr = st.buf.slice(), t1 = fr[fr.length - 1].t, t0 = Math.max(fr[0].t, t1 - 6000);
-    st.rp = { fr, t0, t1, p: 0, start: performance.now(), rate: Math.max(0.25, Math.min(0.8, (t1 - t0) / 5000)), side: side || (fr[fr.length - 1].b[0] > 52.5 ? 1 : -1), cz: 0 }; st.gait = []; replayTag(true); return true;
+    st.intro = 0; skipBtn(false); st.rp = { fr, t0, t1, p: 0, start: performance.now(), rate: Math.max(0.25, Math.min(0.8, (t1 - t0) / 5000)), side: side || (fr[fr.length - 1].b[0] > 52.5 ? 1 : -1), cz: (fr[fr.length - 1].b[1] > 34 ? -9 : 9) }; st.gait = []; replayTag(true); return true;
   }
   function endReplay() { if (st) { st.rp = null; st.gait = []; } replayTag(false); }
   function replayTag(on) { let b = document.getElementById("st3rp"); if (!on) { if (b) b.remove(); return; } if (b) return; b = document.createElement("div"); b.id = "st3rp"; b.setAttribute("role", "status"); b.innerHTML = "<i></i>Replay"; document.body.appendChild(b); }
