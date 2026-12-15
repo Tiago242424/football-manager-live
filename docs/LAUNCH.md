@@ -37,6 +37,6 @@ The table is the whole game (event-sourced), so losing it loses every league. Ro
 - One 2.2 MB file; first load on a slow phone connection takes several seconds. Gzip makes it about 0.7 MB.
 - Each world holds 100 clubs; five worlds. Events are replayed on every device, so very long seasons get slower to open (load_test is retired; measure before the second season).
 - The Supabase free tier pauses an idle project after a week and limits realtime connections; upgrade before inviting more than a few dozen players.
-- Early guard: more than a handful of events per world within 10 seconds is rejected by `guard.sql`.
+- Rate guard (`guard.sql`): 25 events per manager and 300 per world within 10 seconds are rejected ("slow down" or "league busy").
 - Libraries load from jsdelivr (supabase-js, three.js) and Google Fonts; if they are blocked, matches in 3D and online play are unavailable (the game now shows the retry note).
 - Tests tests/retired/: private league suites, sync (needs a production export), mod, account. account_test needs porting to the Play flow.
