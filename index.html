@@ -553,6 +553,7 @@
   .front.fm .spdel { fill: none; stroke: #ffd84a; stroke-width: .6; stroke-dasharray: .8 1.4; } .front.fm .spfrom { stroke: rgba(255,255,255,.35); stroke-width: .35; stroke-dasharray: 1 1; } .front.fm .spfrom.on { stroke: rgba(125,211,252,.8); }
   .front.fm .spside { display: grid; gap: 10px; align-content: start; } .front.fm .spside p { margin: 0; font-size: 14px; line-height: 1.45; opacity: .85; }
   .sdp .sdt { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; } .sdp .sdt li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; } .sdp small { display: block; opacity: .7; } .sdrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .sdrow input { width: 90px; }
+  body.st3d .walkban { display: none; }   /* the 3D stadium carries its own banner; this overlay is the 2D fallback */
   .walkban { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 40; padding: 8px 16px; border-radius: 10px; background: rgba(20,8,8,.78); color: #ffd7d2; font: 600 14px/1.3 "Barlow Condensed", system-ui; letter-spacing: .04em; text-transform: uppercase; border: 1px solid rgba(255,138,128,.4); pointer-events: none; }
   .staffd { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .staffd small { display: block; opacity: .7; } .promst { font-size: 12px; opacity: .75; padding: 0 8px; align-self: center; }
   body .dock.glass > #prot[data-step="2"] { color: #f5c24a; } body .dock.glass > #prot[data-step="3"] { color: #ff8a80; }
@@ -4521,8 +4522,8 @@ const Stadium = (() => {
   const OV = { tilt: 76, fov: 30, mgX: 9, mgZ: 9 };   // overhead tactical camera: 76 deg down from the horizontal, framing the pitch plus a strip of stands on every side
   function lib() { if (T) return Promise.resolve(T); if (!libP) libP = import(LIB).then(m => (T = m)).catch(e => { libP = null; throw e; }); return libP; }
   function timeOfDay() { if (tod) return tod; const h = new Date().getHours(); return h >= 7 && h < 16 ? "day" : h >= 16 && h < 18 ? "dusk" : "night"; }
-  function setLook(o) { look = o; if (st && st.key !== key(o)) unmount(); }
-  const key = o => o ? [o.short, o.level, stadLv(o), o.bld ? 1 : 0, o.home && o.home.a, o.away && o.away.a, o.wx, timeOfDay(), quality].join("|") : "";
+  function setLook(o) { if (o) o.walk = window.__walkout || ""; look = o; if (st && st.key !== key(o)) unmount(); }   // o.walk: the fan-protest text from the online room (empty = none)
+  const key = o => o ? [o.short, o.level, stadLv(o), o.bld ? 1 : 0, o.home && o.home.a, o.away && o.away.a, o.wx, o.walk ? 1 : 0, timeOfDay(), quality].join("|") : "";
   function want() { return enabled && !failed && document.body.classList.contains("inmatch"); }
   function tick(f, ctx) {                      // called by the 2D renderer every frame with the interpolated snapshot; any error turns the 3D view off and the 2D match carries on
     try { if (!want()) { if (st) unmount(); return; } if (!look) look = { short: "", level: 2, home: { a: ctx.col.home, b: ctx.col["home-ring"] }, away: { a: ctx.col.away, b: ctx.col["away-ring"] }, wx: ctx.wx }; if (!st) return mount(); if (!st.ready) return; const t0 = performance.now(); update(f, ctx); const t1 = performance.now(); ren.render(scene, cam); const d = performance.now() - t0; ms.push(d); ums.push(t1 - t0); if (ms.length > 120) ms.shift(); if (ums.length > 120) ums.shift(); }
@@ -4710,6 +4711,10 @@ const Stadium = (() => {
     // crowd: ONE instanced draw call of billboards cut from a 4-pose silhouette atlas (standing, scarf held up, arms folded, arms up)
     const crowdBuilt = crowdBuild(o, sp, P, seatList, Q, R, dugouts);
     scene.add(crowdBuilt.mesh);
+    if (o.walk && crowdBuilt.bn) {   // fan walkout: a protest banner hung over the home end stand's front rail, facing the pitch
+      const [bx, by, bz] = crowdBuilt.bn, tx = canvasTex(1024, 128, (c, w, h) => { c.fillStyle = "#1a0b0b"; c.fillRect(0, 0, w, h); c.fillStyle = "#c62828"; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10); c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; let fs = 54; c.font = "800 " + fs + "px system-ui"; const t = o.walk.toUpperCase(); while (c.measureText(t).width > w - 40 && fs > 18) c.font = "800 " + (--fs) + "px system-ui"; c.fillText(t, w / 2, h / 2 + 2); });
+      const ban = new T.Mesh(new T.PlaneGeometry(36, 4.5), new T.MeshBasicMaterial({ map: tx, side: T.DoubleSide, toneMapped: false, fog: false })), d = Math.hypot(bx, bz) || 1;
+      ban.position.set(bx - bx / d * 0.5, by + 2.4, bz - bz / d * 0.5); ban.lookAt(0, by + 2.4, 0); ban.rotateX(-0.95); ban.userData.walkBanner = true; scene.add(ban); }
     // weather: rain streaks or snow flakes, animated in the vertex shader (no per-frame CPU work)
     let wxU = null; if (wet || snow) { const n = Q.wx, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (R() - 0.5) * 140; p[i * 3 + 1] = R() * 40; p[i * 3 + 2] = (R() - 0.5) * 100; }
       const g2 = new T.BufferGeometry(); g2.setAttribute("position", new T.BufferAttribute(p, 3)); wxU = { t: { value: 0 }, sp: { value: snow ? 2.2 : 26 }, sz: { value: innerHeight * (snow ? 0.22 : 0.6) }, cx: { value: 0 } };
@@ -4724,7 +4729,7 @@ const Stadium = (() => {
       rz: () => { if (!ren) return; ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; st.fit = null; cam.updateProjectionMatrix(); } });
     st.ro = st.rz; addEventListener("resize", st.ro); document.body.classList.add("st3d");
     let calls = 0; scene.traverse(x => { if (x.isMesh || x.isPoints || x.isSprite) calls++; });
-    window.__st3d = { on: true, hash: P.hash, spec: sp, quality, tod: td, wx: o.wx || "clear", crowd: crowdBuilt.n, crowdDraws: scene.children.filter(x => x.userData.crowd).length, seats: si, tifo: false, objects: calls, wear, mow: sp.mow };
+    window.__st3d = { bn: crowdBuilt.bn, on: true, hash: P.hash, spec: sp, quality, tod: td, wx: o.wx || "clear", crowd: crowdBuilt.n, walk: !!(o.walk && crowdBuilt.bn), crowdDraws: scene.children.filter(x => x.userData.crowd).length, seats: si, tifo: false, objects: calls, wear, mow: sp.mow };
   }
   // ---- crowd ----
   function crowdAtlas() {   // 4 poses, 64x128 each; R = shirt, G = skin, B = scarf, black = hair / trousers
@@ -4751,6 +4756,8 @@ const Stadium = (() => {
     for (let i = 0; i < total; i++) { const j = i * S, side = seatList[j + 3], f = fillOf(side); if (f >= 1) { pick.push(i); continue; }
       const nz = smooth(seatList[j + 4] * 18 + side * 50, seatList[j + 5] / 5 + seatList[j + 7] * 20);   // clustered gaps: whole patches empty, never salt and pepper
       if (nz < f * 1.08 - 0.04) pick.push(i); }
+    if (o.walk) for (let k = pick.length - 1; k >= 0; k--) if (seatList[pick[k] * S + 3] !== 2 && noise(pick[k], 77) > 0.35) pick.splice(k, 1);   // fan walkout: the home stands are mostly empty
+    let bn = null; { let y0 = 1e9; for (let i = 0; i < total; i++) if (seatList[i * S + 3] === 1) y0 = Math.min(y0, seatList[i * S + 1]); if (y0 < 1e9) { let sx = 0, sz = 0, n1 = 0; for (let i = 0; i < total; i++) if (seatList[i * S + 3] === 1 && seatList[i * S + 1] < y0 + 1.5) { sx += seatList[i * S]; sz += seatList[i * S + 2]; n1++; } bn = [sx / n1, y0, sz / n1]; } }
     const cap = Q.crowd, stride = Math.max(1, Math.ceil(pick.length / cap)), list = stride > 1 ? pick.filter((_, i) => i % stride === 0) : pick, nB = dugouts.length * 5, n = list.length + nB;
     const off = new Float32Array(n * 4), col = new Float32Array(n * 3), scarf = new Float32Array(n * 3), tc = new Float32Array(n * 4), tifoIdx = [];
     const tmp = new T.Color();
@@ -4788,7 +4795,7 @@ const Stadium = (() => {
         const d = gg.getImageData(0, 0, TW, TH).data; for (const [i, uu, y] of tifoIdx) { const px = Math.min(TW - 1, Math.floor((1 - uu) * TW)), py = Math.min(TH - 1, Math.floor((1 - (y - y0) / Math.max(1, y1 - y0)) * TH)), kk = (py * TW + px) * 4; tc[i * 4] = (d[kk] / 255) ** 2.2; tc[i * 4 + 1] = (d[kk + 1] / 255) ** 2.2; tc[i * 4 + 2] = (d[kk + 2] / 255) ** 2.2; }
         at.needsUpdate = true; };
       paint(null); if (o.crest) { const img = new Image(); img.onload = () => { if (!st || st.crowd !== mesh) return; paint(img); st.tifo = true; if (window.__st3d) window.__st3d.tifo = true; }; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o.crest); } }
-    return { mesh, u, n };
+    return { mesh, u, n, bn };
   }
   function wearNow() { const mo = new Date().getMonth(); return [0.55, 0.65, 0.75, 0.85, 0.95, 0.2, 0.1, 0.05, 0.12, 0.22, 0.33, 0.44][mo]; }   // Aug fresh, May worn
   let glows = [], flares = []; const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -5506,6 +5513,7 @@ window.XRay = XRay;
       const cid = live ? (m.owner ? m.owner.id : m.held ? m.held.id : -1) : (nd < 1.6 && bz < 1 ? near : -1); holder = cid >= 0 && f.pl[cid] && !f.pl[cid][6] ? cid : -1;
       const order = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]).sort((a, b) => f.pl[a][1] - f.pl[b][1]);
       for (const i of order) cdisc(f.pl[i], i, r, nowT, 1);
+      if (typeof XRay !== "undefined") try { XRay.offLine(g, f, X, Y, m, !!replay); } catch (e) {}   // offside check lines, drawn flat so the 3D view shows them too
       cBall(bx, by, bz, r); clabels(f, holder, nowT, r, bx, by); }
     finally { L3.vs = { cl: VS.cl, ch: VS.ch, lp: VS.lp, lpT: VS.lpT }; [g, W, H, rot, sc, ox, oy, pr, hg, classic, camZ, VS.bt, VS.cl, VS.ch, VS.lp, VS.lpT, VS.lfs] = sv; }
     L3.info = { w, h, ppm: o.ppm, mg: o.mg, rot: !!o.rot, r, holder, pl: f.pl.map(q => [q[0], q[1], q[4], q[6] ? 1 : 0, q[7]]), b: f.b.slice(), same: f === (liveF || lastF) }; return L3.cv; }
@@ -11535,7 +11543,7 @@ window.XRay = XRay;
         <div class="tkrow"><label>Wage a day <input id="tkwage" type="number" step="100" min="100" max="${F.wHi}" value="${Math.round(ask * 0.95 / 100) * 100}"></label><button class="go" data-o="renew" data-pid="${pid}">Offer</button></div>
         <p class="sub">Signing-on bonus: 3 days of the new wage. Older players value long deals, young ones short. Happy players ask for less.</p>` : ""}</div>`; }
     function player(pid) { screen = "player"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), p = ec.players[pid]; if (!p) return squadScreen(); const c = ec.owner[pid] == null ? -1 : ec.owner[pid], mine = myClub(), own = c === mine;
-      const sc = Math.min(5, ((ec.skills[mine] || {}).scouting || 0) + FMLive.scoutAdd(ec, mine)), fog = own ? 0 : 10 - 2 * sc, show = v => { const r = CR.R(v); if (!fog) return r; const lo = Math.max(1, r - fog + (pid * 7 + Math.round(v * 3)) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); };
+      const sc = Math.min(5, ((ec.skills[mine] || {}).scouting || 0) + FMLive.scoutAdd(ec, mine)), fog = own ? 0 : Math.max(0, 10 - 2 * sc - ((ec.fac[mine] || {}).scouting || 0)), show = v => { const r = CR.R(v); if (!fog) return r; const lo = Math.max(1, r - fog + (pid * 7 + Math.round(v * 3)) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); };
       const all = seasonStats(null), cur2 = seasonStats(curSeason()), s1 = cur2[pid] || { apps: 0, g: 0, a: 0, avg: 0 }, sA = all[pid] || { apps: 0, g: 0, a: 0, avg: 0 };
       const groups = [["Attacking", ["sho", "dri", "pas"]], ["Defending", ["tac", "hea"]], ["Physical", ["pac", "sta"]]].concat(p.pos === "GK" ? [["Goalkeeping", ["kee"]]] : []);
       const days = ec.cend[pid] == null || ec.cend[pid] === Infinity ? null : Math.max(0, Math.ceil((ec.cend[pid] - t) / 864e5));
@@ -12324,7 +12332,7 @@ window.XRay = XRay;
         document.getElementById("ftr").innerHTML = `<div class="row3">${row("Possession", [S2.poss[0] / pt * 100, S2.poss[1] / pt * 100], v => Math.round(v) + "%")}${row("Shots", S2.shots)}${row("On target", S2.onTarget)}${row("Expected goals", S2.xg, v => v.toFixed(1))}${row("Corners", S2.corners)}${row("Fouls", S2.fouls)}</div>`;
         if (cur.side >= 0) document.getElementById("ftr").insertAdjacentHTML("beforeend", subsNote(m, cur.side)); FMMg.ftTabs(M, cur.side); document.getElementById("ft").classList.add("on"); }
       return true; }
-    function walkBanner(txt) { let el = document.getElementById("walkban"); if (!txt) { if (el) el.remove(); return; } if (!el) { el = document.createElement("div"); el.id = "walkban"; el.className = "walkban"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = txt + " · empty seats"; }
+    function walkBanner(txt) { window.__walkout = txt || ""; let el = document.getElementById("walkban"); if (!txt) { if (el) el.remove(); return; } if (!el) { el = document.createElement("div"); el.id = "walkban"; el.className = "walkban"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = txt + " · empty seats"; }
     function back() { walkBanner(""); if (!cur) return false; cur = null; setTimeout(() => { try { trackWorld(); } catch (x) {} }, 0); sh = null; zoom = 0; document.body.classList.remove("reel", "idle"); frontEl.classList.remove("fm", "wide"); document.getElementById("readyb").style.display = document.getElementById("tob").style.display = "none"; document.body.classList.remove("online"); ME = 0; document.getElementById("ft").classList.remove("on"); document.getElementById("comm").classList.remove("on"); showHub(true); S.started && myClub() >= 0 && !RO ? overview() : lobby(); return true; }
     // ---- clicks ----
     frontEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ochat") { const tx = chatDraft.trim(); if (tx) { emit("chat", { text: tx }); chatDraft = ""; lobby(); const i = document.getElementById("ochat"); i && i.focus(); } } });
