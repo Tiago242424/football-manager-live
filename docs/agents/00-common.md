@@ -1,5 +1,7 @@
 # Shared brief for every agent (read first)
 
+**Read docs/agents/EFFICIENCY.md first: it overrides anything below about agents, testing, screenshots and report length.**
+
 ## The product
 football-manager-live: an online football management game for a group of friends. It is one file, `index.html` (about 10k lines), in repo Tiago242424/football-manager-live, deployed to Railway (https://web-production-1de31b56.up.railway.app) from `main`. The data lives in Supabase project ytkfiuqubskhenrdmmeu, table `fml_events` (event-sourced).
 
