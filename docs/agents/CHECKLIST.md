@@ -1,0 +1,40 @@
+# Master prompt checklist
+
+Every item from prompts 1–5 and the lead's addenda. ✅ = merged into main, 🔄 = an agent is working on it in round 2, ⛔ = blocked.
+
+## 1. 3D stadium
+- ✅ three.js loads only on the match screen; quality Low/Med/High; disposed on exit; falls back to 2D
+- ✅ Deterministic stadium spec (capacity, tiers, roof, floodlights, colours)
+- ✅ Pitch, goals and nets; stands; crowd in home and away colours; tifo; day, dusk and night; rain and snow; LED boards flash on a goal; broadcast camera; set-piece zoom; 8-second intro
+- 🔄 Readable crowd (no noise), stand depth, trusses, pylons (stadium2)
+- 🔄 Running players with numbers, celebration, goal replay, half-time camera, net ripple (stadium2)
+- 🔄 Glass scoreboard visible in 3D (stadium2)
+- ⛔ Side-by-side check against WLF screenshots (Steam blocked; needs the Mac or Tiago)
+- ⛔ 60fps check on a real GPU (needs the Mac)
+
+## 2. 3D asset pipeline
+- ✅ Audit and decision table, Meshy costs in €, Mac install list
+- ✅ Proof asset (league trophy GLB) and the Model3D viewer in the trophy shelf
+- 🔄 About 25 more assets made in code; trophy cabinet from real wins; 3D training equipment (assets2)
+- ⛔ Z-Image texture atlases (8 workflows ready; needs the Mac)
+- ⏸ Meshy human figures (needs Tiago to approve about €18)
+
+## 3. Crest studio
+- ✅ Badge v2, 200 unique crests with contrast checked, transparent everywhere, studio with undo, randomise, compare and export
+- 🔄 Lion redraw, 36 emblems reviewed at 512px, 8 Portuguese emblems, save-button contrast, phone bubble overlap (polish)
+
+## 4. Immersion and motion
+- ✅ Dolly between rooms, parallax in close-ups, View Transitions on the rail, training impact scene from real econ diffs, sounds, glass notes, reduced motion
+- ✅ Placeholder spots for academy, medical and tunnel
+- 🔄 Menus rebuilt on WLF's layout (menus)
+- ⛔ Room photos for academy, medical and tunnel (needs the Mac)
+
+## 5. Mods, faces, cards
+- ✅ Liga Portugal open-data pack with legends; league-wide setting; generated faces
+- ✅ Realistic cards (all tiers); EA FC CSV and FM view importer; local facepack import
+- 🔄 Font, flags, corner shadow, holographic tilt (polish)
+- 🔄 Five more leagues, legends at peak, full squads, fuzzy matching to 95%+, positions, remove realnames.json (mods3)
+
+## World League Football audit (from the earlier list)
+- ✅ Contract talks
+- ⏳ Medicals on signings, Team Report, Pro mode, academies abroad, punditry, X-Ray panel, broadcast style per league, sponsors, custom home: round 3, after these merge
