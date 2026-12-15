@@ -68,7 +68,7 @@ async def main():
             await A.evaluate("()=>localStorage.setItem('fml-rooms-preview','1')"); await A.click(".fmtop [data-o=office]"); await A.wait_for_timeout(900)
             for k, spot in (("medical", "physio"), ("academy", "youth"), ("tunnel", "fixtures")):
                 await A.evaluate(f"()=>document.querySelector('.ofclist [data-o=room][data-k={k}]').click()"); await A.wait_for_timeout(900)
-                ok(f"{k} room shows its SVG placeholder and opens a close-up", await A.evaluate("()=>document.querySelector('#front .ofcroom').classList.contains('noart') && !!document.querySelector('.ofcph svg')") and await A.locator(f".ofcspot[data-k={spot}]").count() >= 1)
+                ok(f"{k} room shows its picture and opens a close-up", await A.evaluate("()=>{const i=document.querySelector('#front .ofcstage > img'); return !!i && /room-/.test(i.src)}") and await A.locator(f".ofcspot[data-k={spot}]").count() >= 1)
                 await A.click(f".ofcspot[data-k={spot}] >> nth=0", force=True); await A.wait_for_selector(".ofcclose.in"); await A.keyboard.press("Escape"); await A.wait_for_timeout(300)
             await A.screenshot(path="/tmp/imm_medical.png")
             errs = [e for e in errs if "track is not a function" not in e]; ok("no page errors (motion on)", not errs, str(errs[:2])); await ctx.close()

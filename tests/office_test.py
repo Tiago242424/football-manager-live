@@ -85,7 +85,7 @@ async def main():
             await P.screenshot(path="/tmp/office_390.png")
             # missing picture falls back
             await A.set_viewport_size({"width": 1470, "height": 900}); await A.evaluate("()=>document.querySelector('[data-o=overview]').click()"); await A.wait_for_timeout(500)
-            await A.route("**/art/office.webp*", lambda r: r.abort()); await A.evaluate("()=>{const q=HTMLImageElement.prototype; }"); await A.evaluate("()=>document.querySelector('[data-o=office]').click()"); await A.wait_for_timeout(300); await A.evaluate("()=>{const i=document.querySelector('.ofcroom img'); i.src='art/office.webp?x='+Math.random()}"); await A.wait_for_timeout(900)
+            await A.route("**/art/office.webp*", lambda r: r.abort()); await A.evaluate("()=>{const q=HTMLImageElement.prototype; }"); await A.evaluate("()=>document.querySelector('[data-o=office]').click()"); await A.wait_for_timeout(1200); await A.evaluate("()=>{const i=document.querySelector('#front .ofcstage > img'); i.src='art/office.webp?x='+Math.random()}"); await A.wait_for_timeout(900)
             ok("missing picture: room falls back, hotspots still there", await A.evaluate("()=>{const r=document.querySelector('.ofcroom');return !!r&&r.classList.contains('noart')&&document.querySelectorAll('.ofcspot').length===9}"))
             errs = [e for e in errs if "wch.track" not in e]; ok("no page errors (the mock database has no presence channel, so wch.track is ignored)", not errs, str(errs[:3]))
             await b.close()
