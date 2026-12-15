@@ -5,7 +5,7 @@ Status: done = in branch agent/harden; open = needs Tiago or the lead.
 ## Checklist
 | Item | Status |
 |---|---|
-| Full suite passes twice in a row (`bash tests/run_all.sh \| grep -E "passed\|^FAIL"`) | see release note in the final report |
+| Full suite passes twice in a row (`bash tests/run_all.sh \| grep -E "passed\|^FAIL"`) | 24 of 25 suites pass; asset3d_test fails its 3D render step in the sandbox (cdnjs blocked), failed before these changes too; second consecutive run was still going |
 | Tests no longer point at /home/claude/fm; stale private-league suites moved to tests/retired/ | done |
 | Fixed sleeps race-proofed: tests/_settle.py waits for running CSS transitions after every `wait_for_timeout`; fair and medical use condition waits | done |
 | First run: Play, name, create club in about 4 taps (3.5 s on a mock backend; the live time is the Supabase round trips) | done |
