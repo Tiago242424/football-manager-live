@@ -21,7 +21,18 @@ Nothing below is bundled with the game. Each manager imports his own copy; files
 - After a preview and match report you choose **Use these ratings** (cards show the file's numbers for matching names) or **Build a world from this file** (its clubs with 18+ players become a mod through installPack).
 
 ## Faces
-A folder or a .zip of PNG/JPG/WebP files named after the player (`Kylian Example.png`) or the dataset id (`123456.png`). Community facepacks are usually distributed on FM community sites; use only files you are allowed to use. They show on cards (as the cut-out, with a rim light) and in lists, on your device only.
+A folder or a .zip of PNG/JPG/WebP files. Each file is matched to a player by FM UID (`face_<UID>.png` since FM26, `<UID>.png` in older packs, or a `config.xml` record mapping `graphics/pictures/person/<UID>/portrait` to a file), else by player name (`Kylian Example.png`, for the bundled packs). Only files whose UID or name is in your league are read; each is resized to 256px WebP and stored in this browser (IndexedDB `fml-mods`). Nothing is uploaded. Use only files you are allowed to use.
+
+### FM26/FM27 cut-out megapack, step by step
+1. **Get the pack.** Download the "Cut-Out Player Faces Megapack" for your FM version from sortitoutsi: https://sortitoutsi.net/graphics/style/1/cut-out-player-faces (follow their install guide; it is several GB and about 550,000 images). Unzip it, or keep the .zip: both work.
+2. **Export an FM view with UID.** In FM, open a player search (or squad) view and add the columns **UID** (Unique ID), Name, Position, Club, Age, Nat and the attributes listed under *Football Manager view* above. Select all (Ctrl+A / Cmd+A), print to a **Web page** (Ctrl+P / Cmd+P), save the .html.
+3. **Drag both in.** Settings > Mods > *Your own files*: drop the .html and the facepack folder (or zip) on the box together, or use *Ratings file* then *Facepack folder*. Choose **Build a world from this file** or **Use these ratings**. A bar shows the scan, then "N faces matched to players".
+
+**Mac tips.**
+- FM's own graphics folder: `~/Documents/Sports Interactive/Football Manager 26/graphics/` (or `Football Manager 27`). The megapack usually sits in `graphics/faces` there; drag that folder in.
+- In Finder use Go > Go to Folder (Shift+Cmd+G) and paste the path. If `Documents` is in iCloud Drive, make sure the files are downloaded (right-click > Download Now) first.
+- Steam's game files (not the graphics) are in `~/Library/Application Support/Steam/steamapps/common/`; you do not need them. Press Shift+Cmd+. in Finder to show hidden folders such as `Library`.
+- Safari cannot pick folders this big reliably; use Chrome, Edge or Firefox.
 
 ## Real-names name file (`fml-realnames`), build it yourself
 The old `mods/realnames.json` (names from Transfermarkt-derived datasets) is **no longer in the repo**: its licence is unclear. If you want it, build it from your own copy of a dataset you may use: `python3 tools/build_realmod.py players.csv.gz /tmp/realnames.json`, then Settings > Mods > **Install mod file**. Format: `{format:"fml-realnames", version:1, name, clubs:[{n,s,a,b}], groups:[5 names], players:[{n, g GK|DEF|MID|ATT, v, nat, age}]}` (200+ players). It renames only and stays in your browser.
