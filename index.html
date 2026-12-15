@@ -1401,6 +1401,17 @@
   /* medicals on signings and the team report (Liquid Glass panels; only transform and opacity animate) */
   .medrep { display: grid; grid-template-columns: minmax(220px, 34%) 1fr; gap: 20px; align-items: start; background: var(--lq, rgba(255,255,255,.06)); backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); animation: medIn .38s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes medIn { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
+  /* Pro mode: the manager's own life (Liquid Glass; only transform and opacity animate) */
+  .prowrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; } .prowrap > section { animation: medIn .38s cubic-bezier(.2,.8,.2,1) both; }
+  .prohero { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: end; justify-content: space-between; } .prohero > div { display: grid; gap: 4px; } .prowal { font-size: 34px; letter-spacing: -.02em; }
+  .proinv label { display: grid; gap: 4px; font-size: 12px; opacity: .85; } .proinv input, .procard input { width: 150px; }
+  .proline, .prodeal, .prom { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); } .prodeal > span, .prom > span { display: grid; gap: 2px; flex: 1; } .prodeal small, .prom small { opacity: .72; }
+  .proown { padding: 6px 0 10px; } .proown .pips, .prolic { margin: 6px 0; }
+  .cgo3 { padding: 7px 12px; border-radius: 999px; border: 0; background: rgba(255,255,255,.1); color: inherit; font: inherit; cursor: pointer; transition: transform .12s ease-out; } .cgo3:active, .proowncard:active { transform: scale(.97); }
+  .procall { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.1); } .procall p { margin: 6px 0; font-style: italic; opacity: .85; }
+  .proowncard { position: absolute; left: 2%; bottom: 3%; z-index: 3; display: grid; gap: 2px; text-align: left; padding: 10px 14px; border-radius: 16px; color: #fff; cursor: pointer; background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)), rgba(16,20,28,.45); backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px rgba(0,0,0,.3); transition: transform .12s ease-out; }
+  .proowncard small { opacity: .7; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; } .proowncard b { font-size: 13px; font-weight: 600; } .proowncard span { font-size: 12px; opacity: .8; }
+  @media (prefers-reduced-motion: reduce) { .prowrap > section { animation: none; } .cgo3, .proowncard { transition: none; } }
   .medrep .medbed { margin: 0; } .medrep .medbed .m3d { aspect-ratio: 1; width: 100%; border-radius: 18px; background: radial-gradient(circle at 50% 60%, rgba(255,255,255,.1), transparent 70%); }
   .medhead { display: flex; gap: 14px; align-items: center; } .medhead > span { display: grid; gap: 4px; } .medhead > span > b { font-size: 20px; } .medhead small { opacity: .75; }
   .medgrade { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; font: 800 34px Barlow, system-ui; border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
@@ -7416,6 +7427,18 @@ window.XRay = XRay;
   // Everything that changes squads or money is decided inside the economy reducer (FMMk.econ, called from econ() in online.js)
   // from the league's event log in server order, so every browser agrees. New event types only: "deal", "academy", "dm".
   // Old leagues have none of them, and the academy intake only changes for seasons that start on or after GATE.
+  const PRO_T = Date.UTC(2026, 11, 15, 0, 0);   // Pro mode (the manager's own life): no "pro" event exists before this moment, so nothing older changes
+  const PRO = { lic: [["C", 20000, 1], ["B", 60000, 2], ["A", 150000, 4], ["Pro", 400000, 7]],   // coaching licences: name, cost, days to complete, taken in order
+    licTrain: 0.02, licAsk: 0.05, licRep: 0.05,   // each licence: +2% training gains at his club, +5% on the board's salary ceiling, +0.05 reputation
+    house: [["Town flat", 60000], ["Terraced house", 180000], ["Garden villa", 450000], ["Seafront villa", 1000000], ["Country estate", 2400000]],
+    car: [["City hatchback", 18000], ["Family saloon", 45000], ["Electric tourer", 95000], ["Grand tourer", 210000], ["Hypercar", 520000]],   // cosmetic only
+    wage: { base: 4000, perRep: 16000, len: { 14: 1, 28: 0.96, 42: 0.92 }, tries: 3, window: 2 },   // board's ceiling a day = (4,000 + 16,000 x club reputation) x length factor x (1 + 5% a licence); 3 offers a day; renegotiate in the first 2 days of a season
+    repClub: 0.6, investMin: 1000,
+    brands: [["Atlas Boots", 0, 2500, 5], ["Ribeira Coffee", 0.2, 4000, 5], ["Norte Telecom", 0.4, 6500, 6], ["Volta Watches", 0.55, 9000, 7], ["Cobalt Motors", 0.7, 14000, 7]],   // fictional brands: name, minimum reputation, euros a day, days
+    offerEvery: 3, offerFor: 3,   // an offer every 3rd day when none is open, picked from the brands his reputation reaches; it stays open 3 days
+    pundit: { fee: 5000, win: 25000, rep: 0.03, repCap: 0.3, before: 30 * 60000, after: 60000, perDay: 3 },   // a shift pays 5,000, plus 25,000 and +0.03 reputation when the call is right; pick from 30 min before kick-off to 1 min after; 3 a day
+    family: { pick: 0.01, later: 0 },   // taking the family's call lifts every player's morale by 0.01 (on a -1..1 scale); calling back later changes nothing
+    bigLoss: 3, streak: 3 };   // press and family: a defeat by 3 or more goals, and every 3rd win in a row (friendlies do not count)
   const MED_T = Date.UTC(2026, 11, 16, 0, 0);   // medicals on signings (from midnight UTC on 16 Dec): nothing signed earlier changes
   const MED = { base: 0.04, ageFrom: 24, perYear: 0.025, perInj: 0.05, perDay: 0.01, histCap: 0.3, cond: 0.3, roll: 0.25, grades: [[0.15, "A"], [0.3, "B"], [0.45, "C"], [Infinity, "D"]], fail: 0.3, cut: { C: 0.15, D: 0.3 } };   // every number a medical uses; the report shows each one
   const ECON2_T = Date.UTC(2026, 11, 12, 12, 0);   // economy 2: facilities, consumables, ledger, reactions, transfer wire (all from noon UTC on 12 Dec)
@@ -8588,7 +8611,7 @@ window.XRay = XRay;
     const EMPTY = { ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {} };
     function rr1(ids) { const a = ids.slice(); if (a.length % 2) a.push(null); const n = a.length, out = [];   // single round robin (circle method); null is a bye
       for (let r = 0; r < n - 1; r++) { const rd = []; for (let i = 0; i < n / 2; i++) { const x = a[i], y = a[n - 1 - i]; if (x != null && y != null) rd.push(r % 2 ? [y, x] : [x, y]); } out.push(rd); a.splice(1, 0, a.pop()); } return out; }
-    function reduce(S) { const so = S && S.soc; if (!so) return EMPTY; const key = so.ev.length + "|" + S.seasons.length + "|" + Object.values(S.members).map(m => m.since ? m.club + "@" + m.since : m.club).join() + "|" + (window.FMLive ? FMLive.ver(S) : 0); if (so.cache && so.cache.key === key) return so.cache;
+    function reduce(S) { const so = S && S.soc; if (!so) return EMPTY; const key = so.ev.length + "|" + S.seasons.length + "|" + Object.values(S.members).map(m => (m.since ? m.club + "@" + m.since : m.club) + (m.till ? "~" + m.till : "")).join() + "|" + (window.FMLive ? FMLive.ver(S) : 0); if (so.cache && so.cache.key === key) return so.cache;
       const club = (u, tt) => S.members[u] && !(S.members[u].since > tt) ? S.members[u].club : -1, member = u => typeof u === "string" && !!S.members[u];   // the club he ran at that moment (late join: none before his take-over)
       const out = { key, ads: [], chal: {}, comps: {}, verdict: {}, bio: {}, clips: {}, custom: {}, fb: [], fixtures: [], why: {}, lastAd: {}, mod: null }, lastAd = out.lastAd, booked = {}, slots = [];
       for (const SN of S.seasons) for (const k of SN.kickoffs || []) { slots.push(k); slots.push(k + CUP_GAP); }   // the scheduled league and cup slots: fixed when a season starts, so every device sees the same
@@ -9935,7 +9958,7 @@ window.XRay = XRay;
       else if (e.type === "loc" && S.members[e.uid]) S.members[e.uid].tz = e.hide ? "" : String(e.tz || "").slice(0, 40);
       else if (e.type === "pick" && !S.started && S.members[e.uid] && e.club >= 0 && e.club < (S.size || 8) && !Object.values(S.members).some(x => x.club === e.club)) S.members[e.uid].club = e.club;
       else if (e.type === "pick" && S.started) { const m = S.members[e.uid];   // late join: a member without a club takes over a computer-run club; the row's server time is kept, and nothing before it changes
-        if (m && m.club < 0 && e.at >= LATE_T && int(e.club, 0, (S.size || 8) - 1) && !humanOf(e.club)) { ensureFixtures(); if (!busyTill(e.club, e.at)) { m.club = e.club; m.since = e.at; if (e.uid === uid) W0 = null; } } }
+        if (m && (m.club < 0 || m.till != null) && e.at >= LATE_T && int(e.club, 0, (S.size || 8) - 1) && !humanOf(e.club)) { ensureFixtures(); if (!busyTill(e.club, e.at)) { if (m.till != null) { (m.past = m.past || []).push({ club: m.club, since: m.since || 0, till: m.till }); delete m.till; } m.club = e.club; m.since = e.at; if (e.uid === uid) W0 = null; } } }
       else if (e.type === "start" && (e.uid === S.owner || (S.pub && S.members[e.uid])) && !S.started && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) { S.started = true; S.kickoffs = e.kickoffs; S.seasons = [{ n: 0, at: e.at, kickoffs: e.kickoffs }]; ensureFixtures(); }
       else if (e.type === "match" && e.mid && e.mid[0] === "F" && !S.matches[e.mid] && int(e.h, 0, 7) && int(e.a, 0, 7) && e.h !== e.a && clubAt(e.uid, e.at) === e.h && Number.isFinite(e.kickoff) && e.kickoff >= e.at + 5000 && e.kickoff <= e.at + 10 * 60000 && Number.isFinite(e.seed)) S.matches[e.mid] = { mid: e.mid, h: e.h, a: e.a, kickoff: e.kickoff, seed: e.seed >>> 0, round: -1, inputs: [], sheets: {}, ready: {}, timeouts: [], result: null };
       else if (e.type === "sheet") { const M = S.matches[e.mid]; if (M && e.at <= M.kickoff - 2000 && clubAt(e.uid, e.at) === (e.side ? M.a : M.h)) M.sheets[e.side] = true; }
@@ -9946,7 +9969,11 @@ window.XRay = XRay;
       else if (e.type === "season" && (e.uid === S.owner || (S.pub && S.members[e.uid])) && S.started && e.n === S.seasons.length && seasonDone(e.n - 1) && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) {
         S.seasons.push({ n: e.n, at: e.at, kickoffs: e.kickoffs }); S.raw.push(e); ensureFixtures(); }   // a new season: new fixtures; the economy ages the squads at this moment
       else if (e.type === "chat") { if (!chatOk(S, e)) return; S.chat.push({ u: e.uid, name: (S.members[e.uid] || {}).name || "Guest", text: String(e.text || "").slice(0, 200), at: e.at, rid: e.rid || 0 }); S.chat.sort((x, y) => (x.rid || 0) - (y.rid || 0) || x.at - y.at); if (S.chat.length > 300) S.chat.shift(); }
-      else if (["list", "bid", "buynow", "lock", "renew", "learn", "train", "deal", "academy", "campus", "econ", "medical"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }   // deal, academy: manager-to-manager market and youth academy (market.part.js)
+      else if (["list", "bid", "buynow", "lock", "renew", "learn", "train", "deal", "academy", "campus", "econ", "medical"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }
+      else if (e.type === "pro") { const m = S.members[e.uid]; if (!m || e.at < PRO_T || typeof e.act !== "string") return;   // Pro mode (the manager's own life): opt-in and resign change membership here; everything with money is checked again in econ()
+        if (e.act === "join") { (S.pro = S.pro || {})[e.uid] = S.pro[e.uid] || e.at; }
+        else if (e.act === "resign") { if (!S.pro || !S.pro[e.uid] || !S.started || m.club < 0 || m.till != null || !(e.at >= (m.since || 0)) || busyTill(m.club, e.at)) return; m.till = e.at; if (e.uid === uid) W0 = null; }
+        S.raw.push(e); }   // deal, academy: manager-to-manager market and youth academy (market.part.js)
       else if (e.type === "say" || e.type === "soc") { if (e.type === "soc" || chatOk(S, e)) FMSoc.take(S, e); }
       else if (e.type === "react") FMSoc.take(S, e);
       else if (e.type === "live") FMLive.take(S, e);   // proxy bids, traits, associations, holiday, contacts, votes, discipline (live.part.js)   // the online world: rooms, adverts, challenges, competitions, profiles (fml.part.js)
@@ -9967,12 +9994,12 @@ window.XRay = XRay;
       if (!quiet && window.FMSoc) try { FMSoc.onEvent(e); } catch (x) {}
       if (!quiet && window.FMLive) try { FMLive.onEvent(e); } catch (x) {}
     }
-    const clubOf = u => S.members[u] ? S.members[u].club : -1, myClub = () => clubOf(uid), humanOf = c => Object.keys(S.members).find(u => S.members[u].club === c);
+    const clubOf = u => S.members[u] && S.members[u].till == null ? S.members[u].club : -1, myClub = () => clubOf(uid), humanOf = c => Object.keys(S.members).find(u => S.members[u].club === c && S.members[u].till == null);
     // Late join (from 7 Dec 2026 13:45 UTC): a member can take over a computer-run club after the league has started. His membership keeps the moment (since);
     // everything that replays history asks "who ran this club at time t?", so the club stays computer-run before that moment on every device.
     const LATE_T = Date.UTC(2026, 11, 7, 13, 45), TAKE_HOLD = 25 * 60000;   // a club in a live match can be taken over 25 minutes after kick-off
-    const sinceOf = u => (S.members[u] && S.members[u].since) || 0, clubAt = (u, t) => { const m = S.members[u]; return m && m.club >= 0 && !(m.since > t) ? m.club : -1; };
-    const humanAt = (c, t) => Object.keys(S.members).find(u => S.members[u].club === c && !(S.members[u].since > t)), clubSince = c => { const u = humanOf(c); return u ? sinceOf(u) : 0; };
+    const sinceOf = u => (S.members[u] && S.members[u].since) || 0, clubAt = (u, t) => { const m = S.members[u]; if (!m) return -1; if (m.club >= 0 && !(m.since > t) && !(m.till <= t)) return m.club; const q = m.past && m.past.find(x => t >= x.since && t < x.till); return q ? q.club : -1; };   // Pro mode: a manager who resigned (till) is between jobs from that moment; earlier spells (past) still count for history
+    const humanAt = (c, t) => Object.keys(S.members).find(u => clubAt(u, t) === c), clubSince = c => { const u = humanOf(c); return u ? sinceOf(u) : 0; };
     const busyTill = (c, t) => { let r = 0; for (const k in S.matches) { const M = S.matches[k]; if ((M.h === c || M.a === c) && t >= M.kickoff && t < M.kickoff + TAKE_HOLD) r = Math.max(r, M.kickoff + TAKE_HOLD); } return r; };
     let modWant = "";   // a league's mod that this browser still has to load (mods/<id>/), fetched once
     const leagueMod = () => { const r = S && S.soc ? FMSoc.modRef(S) : null; /* public worlds too: the world's commissioner picks one league pack per world */ if (FMMod.setLeague(r)) { W0 = null; ecache = null; }
@@ -10036,6 +10063,49 @@ window.XRay = XRay;
       scouting: ["Scouting", "Shows other players' ratings more exactly; exact at level 5"], management: ["Management", "+5% daily income per level"], infrastructure: ["Infrastructure", "Bigger stadium in matches at levels 2 and 4; +3% daily income per level from a better ground"], learning: ["Learning", "−5% learning time per level"] };
     const SKT = [10 * 60000, 2 * 3600e3, 12 * 3600e3, 3 * DAY, 14 * DAY];
     const feeOf = p => Math.max(10000, Math.round(CR.value(p) * 0.1 / 1000) * 1000);     // acquisition fee: the player's set value
+    // ---- Pro mode: the manager's own life (opt-in per manager). A pure function of "pro" events, match results and the daily tick, replayed in econ() like everything else.
+    // Contract with the board (salary paid by the club into a personal wallet), house and car (cosmetic), investing into the club (wallet -> club bank, irreversible),
+    // coaching licences C -> B -> A -> Pro (take days and money; +2% training gains each), brand deals by reputation, press stories and family calls from real
+    // results, and TV punditry for a manager between jobs, resolved from the recorded Sim result. Every number is in PRO, and the Pro screen shows them.
+    function proEcon(X) { const { book, touch, squads, repAt, P, log, Gw, t0 } = X, st = {}, D = 864e5;
+      const on = (u, tt) => !!(S.pro && S.pro[u] != null && S.pro[u] <= tt), users = tt => Object.keys(S.pro || {}).filter(u => on(u, tt)).sort();
+      const get = u => st[u] || (st[u] = { since: S.pro[u], wallet: 0, earned: 0, house: 0, car: 0, lics: [], ctr: null, ctrs: [], talk: null, prep: 0, deals: [], stories: [], calls: [], shifts: [], invested: 0, led: [], streak: 0 });
+      const W = (u, tt, amt, why) => { const s = get(u); s.wallet += amt; if (amt > 0) s.earned += amt; s.led.push({ t: tt, amt, why }); };
+      const licAt = (u, tt) => st[u] ? st[u].lics.filter(x => x.ready <= tt).length : 0, mgrOf = (c, tt) => { if (!(c >= 0)) return null; const u = humanAt(c, tt); return u && on(u, tt) ? u : null; };
+      const clubRep = (c, tt, R) => c >= 0 ? (R || repAt(tt))[c] || 0 : 0;
+      const repOf = (u, tt, R) => { const c = clubAt(u, tt); return Math.round(Math.max(0, Math.min(1, PRO.repClub * clubRep(c, tt, R) + PRO.licRep * licAt(u, tt) + (st[u] ? st[u].prep : 0))) * 1000) / 1000; };
+      const ask = (u, c, days, tt, R) => Math.round((PRO.wage.base + PRO.wage.perRep * clubRep(c, tt, R)) * PRO.wage.len[days] * (1 + PRO.licAsk * licAt(u, tt)) / 100) * 100;
+      const canTalk = (u, c, tt) => { const k = get(u).ctr; if (c < 0) return false; if (!k || k.club !== c || k.end <= tt) return true; const sn = S.seasons.filter(x => x.at <= tt).pop(); return !!sn && tt - sn.at <= PRO.wage.window * D && k.start < sn.at; };   // a new contract when there is none, or in the first days of a new season
+      const dayN = tt => Math.floor((tt - t0) / D), talkN = (u, tt) => { const T = get(u).talk; return T && T.day === dayN(tt) ? T.n : 0; };
+      const outOf = (g0, g1) => g0 > g1 ? 0 : g0 === g1 ? 1 : 2;
+      function day(tt, k, R) { for (const u of users(tt)) { const s = get(u), c = clubAt(u, tt), q = s.ctr;
+          if (q && c === q.club && tt > q.start && tt <= q.end) { book(c, tt, -q.wage, "Manager's salary", "pro"); W(u, tt, q.wage, "Salary · " + Gw.clubs[c].name); }
+          for (const d of s.deals) { if (d.state === "open" && tt >= d.exp) d.state = "lapsed"; if (d.state === "active" && tt > d.start && tt <= d.end) { W(u, tt, d.perDay, "Brand deal · " + d.brand); d.paid += d.perDay; } }
+          if (k % PRO.offerEvery === 0 && !s.deals.some(d => d.state === "open")) { const rp = repOf(u, tt, R), ok = PRO.brands.filter(b => b[1] <= rp && !s.deals.some(d => d.brand === b[0] && d.state === "active" && d.end > tt));
+            if (ok.length) { const b = ok[hashStr(S.seed + "|" + u + "|brand|" + k) % ok.length]; s.deals.push({ id: "D" + k, brand: b[0], perDay: b[2], days: b[3], at: tt, exp: tt + PRO.offerFor * D, state: "open", rep: rp, paid: 0 }); } } } }
+      function take(e, tt) { const u = e.uid; if (!on(u, tt)) return; const s = get(u), c = clubAt(u, tt), a = e.act, int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+        if (a === "resign") { const was = clubAt(u, tt - 1); if (s.ctr && s.ctr.end > tt) s.ctr.end = tt; s.stories.push({ t: tt, kind: "resign", club: was }); return; }
+        if (a === "contract") { const days = PRO.wage.len[e.days] ? e.days : 0, w = e.wage; if (!days || !int(w, 100, 1e6) || !canTalk(u, c, tt)) return;
+          const dn = dayN(tt), T = s.talk && s.talk.day === dn ? s.talk : (s.talk = { day: dn, n: 0, last: null }); if (T.n >= PRO.wage.tries) return; T.n++; const mx = ask(u, c, days, tt);
+          if (w <= mx) { s.ctr = { club: c, wage: w, days, start: tt, end: tt + days * D, max: mx }; s.ctrs.push(s.ctr); T.last = { ok: 1, w, days, at: tt }; } else T.last = { ok: 0, w, days, max: mx, at: tt }; return; }
+        if (a === "invest") { const amt = e.amount; if (c < 0 || !int(amt, PRO.investMin, 1e9) || amt > s.wallet) return; W(u, tt, -amt, "Invested in " + Gw.clubs[c].name); book(c, tt, amt, "Manager's investment", "pro"); s.invested += amt; return; }
+        if (a === "buy") { const L = PRO[e.kind], tier = e.tier; if ((e.kind !== "house" && e.kind !== "car") || !int(tier, 1, L.length) || tier <= s[e.kind] || L[tier - 1][1] > s.wallet) return; W(u, tt, -L[tier - 1][1], L[tier - 1][0]); s[e.kind] = tier; return; }
+        if (a === "lic") { const n = s.lics.length, L = PRO.lic[n]; if (!L || (n && s.lics[n - 1].ready > tt) || L[1] > s.wallet) return; W(u, tt, -L[1], "Coaching licence " + L[0]); s.lics.push({ lvl: n + 1, name: L[0], at: tt, ready: tt + L[2] * D }); return; }
+        if (a === "deal") { const d = s.deals.find(x => x.id === e.ref); if (!d || d.state !== "open" || tt >= d.exp) return; if (e.yes === true) { d.state = "active"; d.start = tt; d.end = tt + d.days * D; } else d.state = "declined"; return; }
+        if (a === "family") { const k = s.calls.find(x => x.id === e.ref); if (!k || k.ch != null || tt >= k.exp || c !== k.club || !int(e.ch, 0, 1)) return; k.ch = e.ch; k.at = tt; const dm = e.ch === 0 ? PRO.family.pick : PRO.family.later; if (dm) for (const pid of squads[c]) touch(pid, tt, 0, dm); return; }
+        if (a === "pundit") { const M = S.matches[e.mid]; if (c >= 0 || !M || !(M.h >= 0 && M.a >= 0) || !int(e.pick, 0, 2) || tt < M.kickoff - PRO.pundit.before || tt > M.kickoff + PRO.pundit.after || s.shifts.some(x => x.mid === e.mid) || s.shifts.filter(x => dayN(x.at) === dayN(tt)).length >= PRO.pundit.perDay) return;
+          s.shifts.push({ mid: e.mid, pick: e.pick, at: tt, h: M.h, a: M.a, kickoff: M.kickoff, res: null }); return; } }
+      function result(e, tt) { const M = S.matches[e.mid]; if (!M || !Array.isArray(e.score)) return; const [g0, g1] = e.score, out = outOf(g0, g1);
+        for (const u of users(tt)) for (const sh of get(u).shifts) if (sh.mid === e.mid && sh.res == null) { const s = get(u); sh.res = out; sh.score = [g0, g1]; sh.ok = sh.pick === out; sh.pay = PRO.pundit.fee + (sh.ok ? PRO.pundit.win : 0); W(u, tt, sh.pay, "Pundit shift · " + Gw.clubs[M.h].short + " v " + Gw.clubs[M.a].short + (sh.ok ? " · called it" : "")); if (sh.ok) s.prep = Math.min(PRO.pundit.repCap, Math.round((s.prep + PRO.pundit.rep) * 1000) / 1000); }
+        if (String(M.mid)[0] === "F") return;   // friendlies make no headlines
+        for (const [club, gf, ga] of [[M.h, g0, g1], [M.a, g1, g0]]) { const u = mgrOf(club, M.kickoff); if (!u) continue; const s = get(u), opp = club === M.h ? M.a : M.h;
+          if (gf > ga) { s.streak++; if (s.streak % PRO.streak === 0) { s.stories.push({ t: tt, kind: "streak", n: s.streak, mid: M.mid, club, opp, gf, ga }); s.calls.push({ id: "W" + M.mid, kind: "streak", n: s.streak, club, t: tt, exp: tt + D, ch: null }); } }
+          else { s.streak = 0; if (ga - gf >= PRO.bigLoss) { s.stories.push({ t: tt, kind: "loss", mid: M.mid, club, opp, gf, ga }); s.calls.push({ id: "L" + M.mid, kind: "loss", club, opp, gf, ga, t: tt, exp: tt + D, ch: null }); } } } }
+      const trainMul = (c, tt) => { const u = mgrOf(c, tt); return u ? 1 + PRO.licTrain * licAt(u, tt) : 1; };
+      function view(t) { const signings = u => { const s = st[u]; if (!s) return []; return log.filter(x => x.to >= 0 && x.t >= s.since && x.price && clubAt(u, x.t) === x.to && P[x.pid]).map(x => ({ t: x.t, kind: "signing", club: x.to, pid: x.pid, name: P[x.pid].name, price: x.price })); };
+        return { PRO, st, on: u => on(u, t), of: u => on(u, t) ? get(u) : null, licAt: u => licAt(u, t), repOf: u => repOf(u, t), ask: (u, c, days) => ask(u, c, days, t), canTalk: u => canTalk(u, clubAt(u, t), t), talkN: u => talkN(u, t), signings,
+          licQ: u => { const s = st[u]; return s && s.lics.length && s.lics[s.lics.length - 1].ready > t ? s.lics[s.lics.length - 1] : null; } }; }
+      return { day, take, result, trainMul, view }; }
     let ecache = null;
     function econ(t) {                                // the state of the world at time t: a pure function of the event log, so every browser agrees
       const key = Math.floor(t / 1000); if (ecache && ecache.n === events.length && ecache.t === key && ecache.code === code) return ecache.r;
@@ -10058,6 +10128,7 @@ window.XRay = XRay;
       const SOC = FMSoc.econ({ cash });
       const LIVE_T = FMLive.GATE, LV = FMLive.econ({ nC, lvl: (c, k) => skills[c][k] || 0, pay: (c, tt, amt, why) => pay(c, tt, amt, why), human: (c, tt) => human(c, tt) });   // trait tree (live.part.js): every effect is 1 or 0 for a club without traits, so nothing older changes   // entry fees and prize money of user-run competitions (fml.part.js)
       const CP = FMCampus.econ({ t0, P, squads, sessions, prog, prepLog, injU, medlog, touch, cAt, DRILLS, LV, seed: S.seed, pay: (c, tt, amt, why) => pay(c, tt, amt, why), lvl: (c, k) => skills[c][k] || 0, humanAt: (c, tt) => humanAt(c, tt), matches: () => S.matches });   // weekly training plans (campus.part.js): nothing happens for a club without a plan, and no plan exists before its gate
+      const PR = proEcon({ book, touch, squads, repAt: x => repAt(x), P, log, Gw, t0 });   // Pro mode
       const endA = a => a.over != null ? a.over : Math.max(a.base, a.first ? a.first + DAY : 0, a.last ? a.last + MIN5 : 0), openA = pid => Object.values(A).find(a => a.pid === pid && !a.done);
       const incOf = (a, x) => a.kind === "transfer" ? Math.ceil(x * 1.05 / 1000) * 1000 : Math.ceil(x * 1.05 / 100) * 100;
       const minBid = a => { const tb = a.bids[a.bids.length - 1]; return a.kind === "transfer" ? (tb ? Math.ceil(tb.amount * 1.05 / 1000) * 1000 : a.start) : (tb ? Math.ceil(tb.amount * 1.05 / 100) * 100 : CR.wage(P[a.pid])); };
@@ -10121,9 +10192,10 @@ window.XRay = XRay;
             for (const pid of squads[c].slice()) if (cend[pid] <= it.t) { if (locks[c].has(pid) || P[pid].age <= 19 || MK.loaned(pid) || away) cend[pid] += 28 * DAY;   // away: holiday mode renews instead of an auction
               else if (!openA(pid)) { const aid = "C" + pid + "-" + it.day; A[aid] = { aid, kind: "contract", pid, seller: c, base: it.t + DAY, first: it.t, at: it.t, bids: [{ club: c, amount: wage[pid], at: it.t }] }; if (it.t >= LIVE_T) FMLive.seedProxy(A[aid], c, wage[pid], it.t); cend[pid] = Infinity; } }
             if (cash[c] < 0 && squads[c].length > 11) { const pid = squads[c].filter(id => !openA(id) && !MK.loaned(id)).sort((x, y) => CR.value(P[y]) - CR.value(P[x]))[0]; if (pid != null) { cash[c] += feeOf(P[pid]); move(pid, c, -1); delete cend[pid]; log.push({ t: it.t, pid, from: c, to: -1, price: feeOf(P[pid]), kind: "administration" }); } } }
-          continue; }
+          PR.day(it.t, it.day, rep); continue; }
         if (it.e.type === "season") { newSeason(it.e, it.t); continue; }
-        if (it.e.type === "result") { SOC.result(it.e, it.t); const M = S.matches[it.e.mid]; if (!M || !Array.isArray(it.e.st)) continue; const [g0, g1] = it.e.score, played = new Set();
+        if (it.e.type === "pro") { if (it.t >= PRO_T) PR.take(it.e, it.t); continue; }   // Pro mode: a manager between jobs has no club, so this comes before the club check
+        if (it.e.type === "result") { SOC.result(it.e, it.t); PR.result(it.e, it.t); const M = S.matches[it.e.mid]; if (!M || !Array.isArray(it.e.st)) continue; const [g0, g1] = it.e.score, played = new Set();
           if (M.round >= 0) for (const club of [M.h, M.a]) for (const pid of squads[club]) if (ban[pid] > 0) ban[pid]--;   // a suspension is served when his club plays its next league match
           for (const [pid, , , , , fl] of it.e.st) { if (!fl || P[pid] == null) continue; const days = fl >> 3, cl = owner[pid];
             if (days) { injU[pid] = Math.max(injU[pid] || 0, it.t + days * DAY * (1 - 0.1 * (cl >= 0 ? lvl(cl, "physio") : 0)) * LV.injMul(cl)); medlog.push({ t: it.t, pid, kind: "inj", days }); }
@@ -10169,7 +10241,7 @@ window.XRay = XRay;
         else if (e.type === "lock") { if (owner[e.pid] === c) { if (e.on) { if (locks[c].size < LOCKS + LV.lockAdd(c)) locks[c].add(e.pid); } else locks[c].delete(e.pid); } }
         else if (e.type === "train") { const d = DRILLS[e.drill | 0], day = Math.floor((e.at - (S.t0 || 0)) / DAY), key = c + ":" + day; if (!d || (sessions[key] || 0) >= 3 + LV.sessions(c)) continue; sessions[key] = (sessions[key] || 0) + 1; if (sessions[key] === 3 && e.at >= OBJ_T) pay(c, e.at, 15000, "Full training day"); if (d.prep) (prepLog[c] = prepLog[c] || []).push([e.at, e.drill | 0]);
           for (const pid of squads[c]) { const p = P[pid]; if (d.gk === false && p.pos === "GK") continue; if (d.gk === true && p.pos !== "GK") continue; touch(pid, e.at, d.cost * (d.cost < 0 ? 1 - 0.1 * fac[c].training : 1), d.mor || 0);   // and sessions tire players 10% less a level
-            if (!d.attrs.length) continue; const age = p.age <= 21 ? 1.5 : p.age <= 25 ? 1.1 : p.age <= 29 ? 0.8 : 0.45, cap = (p.pot || CR.ovr(p) + 0.5), gain = 0.02 * age * (1 + 0.1 * lvl(c, "coaching")) * (CR.ovr(p) < cap ? 1 : 0.15) * LV.trainMul(c, p) * (1 + 0.12 * fac[c].training);   // training ground: +12% gains a level
+            if (!d.attrs.length) continue; const age = p.age <= 21 ? 1.5 : p.age <= 25 ? 1.1 : p.age <= 29 ? 0.8 : 0.45, cap = (p.pot || CR.ovr(p) + 0.5), gain = 0.02 * age * (1 + 0.1 * lvl(c, "coaching")) * (CR.ovr(p) < cap ? 1 : 0.15) * LV.trainMul(c, p) * (1 + 0.12 * fac[c].training) * PR.trainMul(c, e.at);   // training ground: +12% gains a level; Pro mode: +2% a coaching licence
             prog[pid] = (prog[pid] || 0) + gain; const q = Object.assign({}, p, { a: Object.assign({}, p.a) }); for (const k of d.attrs) q.a[k] = Math.min(20, Math.round((q.a[k] + gain) * 100) / 100); P[pid] = q; } }
         else if (e.type === "econ" && e.at >= ECON2_T && human(c, e.at)) { const act = e.act, F = fac[c];
           if (act === "drink") { const pid = e.pid; if (owner[pid] !== c || !P[pid] || shopDay(c, e.at, "drink") >= SHOP.drink.perDay || cash[c] < SHOP.drink.cost || cAt(pid, e.at)[0] >= 0.85 || busyNow(c, e.at)) continue;
@@ -10182,7 +10254,7 @@ window.XRay = XRay;
       }
       advance(t);
       for (const a of Object.values(A)) { a.ends = endA(a); a.min = minBid(a); }
-      const r = { meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      const r = { pro: PR.view(t), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     const planFor = (M, t) => (S.plans[t ? M.a : M.h] || []).filter(p => p.at <= M.kickoff - 2000).pop();
@@ -10347,7 +10419,7 @@ window.XRay = XRay;
         ${(() => { const r = FMSoc.modRef(S), on = r && r.id, nm = on ? ((FMMod.BUNDLED.find(x => x[0] === r.id) || [r.id, r.id])[1]) : "", sug = S.pub ? FMMod.BUNDLED.find(x => x[3] === code) : null;   // one league pack per world; public worlds: the world's commissioner (its creator) picks
           if (S.pub && !on && !isOwner) return "";
           return `<section class="glassD p lbmod"><h3>${S.pub ? "League of this world" : "World"}</h3><p class="sub">${on ? esc(nm) + (r.v ? " · version " + esc(r.v) : "") + `. Its clubs are ${esc(GROUPN[0])} of this world, with every real player, extra squad places and each club's legend at his peak. Every manager here sees the same names, faces and cards.` : "The game's own fictional clubs and players."}${isOwner ? "" : " The commissioner chooses this."}</p>${isOwner && !RO ? `<div class="menu two">${on ? `<button data-o="leaguemod" data-id="">Use the game's own names</button>` : FMMod.BUNDLED.slice().sort((x, y) => (y === sug) - (x === sug)).map(([id, n2]) => `<button data-o="leaguemod" data-id="${id}" data-v="${FMMod.VER}">Real names: ${esc(n2)}${sug && sug[0] === id ? "<small>Suggested for this world</small>" : ""}</button>`).join("")}</div>` : ""}</section>`; })()}
-        ${createHTML}${S.pub ? "" : takeHTML}${mine < 0 ? "" : inviteHTML}${!S.started && !S.pub ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
+        ${createHTML}${S.pub ? "" : takeHTML}${S.started && mine < 0 && S.members[uid] && !RO ? `<section class="glassD p lbtake"><h3>${proOn() ? "Between jobs" : "Pro mode"}</h3><p class="sub">${proOn() ? "Take a TV pundit shift, study for a licence, or look after your wallet." : "Your own career: wallet, licences, brand deals and TV punditry between jobs."}</p><button class="go" data-o="pro">${proOn() ? "Pro desk" : "Open Pro mode"}</button></section>` : ""}${mine < 0 ? "" : inviteHTML}${!S.started && !S.pub ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
         ${S.started || mine < 0 ? "" : `<div class="menu">${isOwner ? `<button class="go" data-o="start">Start the league<small>Round 1 at 19:00 Lisbon</small></button>` : ""}${others.map(([u, x]) => `<button data-o="friendly" data-u="${u}">Friendly v ${esc(x.name)}<small>5 minutes to set up, or sooner when both are ready</small></button>`).join("")}<button data-o="friendlyai">Friendly v an AI club<small>Kicks off in 30 seconds</small></button></div>`}
         ${!S.started && !S.pub ? "</section>" : ""}${mine < 0 ? inviteHTML : ""}${S.pub ? worldsHTML() : ""}<div class="lbcols"><div class="lbmain">
         ${(() => { if (!S.started) return "";  if (seasonDone(curSeason())) return preSeason(curSeason(), true);
@@ -10959,10 +11031,10 @@ window.XRay = XRay;
       for (const A of Object.values(ec.auctions)) if (!A.done && A.bids.some(b => b.club === club)) { const tb = A.bids[A.bids.length - 1]; if (tb.club !== club) out.push({ t: tb.at || t, cat: "Transfers", title: `You've been outbid for ${ec.players[A.pid].name}`, body: `${Gw.clubs[tb.club].name} offered ${CR.fmt(tb.amount)}. Ends in ${fmtT(A.ends - t)}.`, go: "market" }); }
       FMMg.inbox(club).forEach(i => out.push(i)); FMMk.inbox(club).forEach(i => out.push(i)); FMCt.inbox(club).forEach(i => out.push(i)); FMSoc.inbox(club).forEach(i => out.push(i)); try { FMLive.inbox(club).forEach(i => out.push(i)); } catch (x) {}
       S.chat.slice(-5).forEach(c => out.push({ t: c.at, cat: "League", title: `${c.name}: ${c.text}`, body: "", go: "lobby" }));
-      medItems(ec, club, t).forEach(i => out.push(i));
+      medItems(ec, club, t).forEach(i => out.push(i)); try { proItems(ec, club, t).forEach(i => out.push(i)); } catch (x) {}
       return out.sort((a, b) => b.t - a.t).slice(0, 60); }
     let inboxSel = 0, inboxCat = "All";
-    function inbox() { screen = "inbox"; clearInterval(timer); let seenI = 0; try { seenI = +localStorage.getItem("fml-inbox-" + code) || 0; } catch (x) {} const IFROM = { Match: "Match analyst", Transfers: "Recruitment", Contracts: "Contracts desk", Training: "Coaching staff", League: "League office" }, items = inboxItems(), cats = ["All", "Match", "Transfers", "Contracts", "Training", "League"], list = items.filter(i => inboxCat === "All" || i.cat === inboxCat), sel = list[Math.min(inboxSel, list.length - 1)];
+    function inbox() { screen = "inbox"; clearInterval(timer); let seenI = 0; try { seenI = +localStorage.getItem("fml-inbox-" + code) || 0; } catch (x) {} const IFROM = { Match: "Match analyst", Transfers: "Recruitment", Contracts: "Contracts desk", Training: "Coaching staff", League: "League office", Personal: "Personal assistant" }, items = inboxItems(), cats = ["All", "Match", "Transfers", "Contracts", "Training", "League"].concat(proOn() ? ["Personal"] : []), list = items.filter(i => inboxCat === "All" || i.cat === inboxCat), sel = list[Math.min(inboxSel, list.length - 1)];
       try { localStorage.setItem("fml-inbox-" + code, String(items.length ? items[0].t : 0)); } catch (x) {}
       ofront("inbox", `<div class="fmsub"><span class="fmclub">Inbox</span>${cats.map(c => `<button class="cl ${inboxCat === c ? "on" : ""}" data-o="icat" data-k="${c}">${c}</button>`).join("")}</div>
         <section class="mnpan mninbox"><table class="mnt"><thead><tr><th class="l">Subject</th><th class="l">From</th><th class="l">Type</th><th class="r">Received</th></tr></thead><tbody>${list.length ? list.map((i, k) => `<tr class="${sel === i ? "sel" : ""} ${i.t > seenI ? "un" : ""}" data-o="isel" data-k="${k}" tabindex="0"><td class="l"><b>${esc(i.title)}</b></td><td class="l">${esc(IFROM[i.cat] || i.cat)}</td><td class="l"><span class="mntag">${esc(i.cat)}</span></td><td class="r tn">${ago(i.t)}</td></tr>`).join("") : '<tr><td class="l" colspan="4">Nothing here yet. Results, transfers, contracts and training news arrive as they happen.</td></tr>'}</tbody></table></section>`, true); }
@@ -10974,17 +11046,17 @@ window.XRay = XRay;
     // spot = [x, y, w, h in % of the picture, label side t/b/l/r, button attributes, name, live line]
     let roomCur = "office";
     const ROOMS = {
-      office: { img: "art/room-office.webp", w: 1280, h: 720, name: "Office", title: "the manager's office", alt: "A wood-panelled office with a trophy shelf, a tactics board, a desk with a phone and a ledger, and a window onto the floodlit stadium",
+      office: { decor: c => proDecor(c), img: "art/room-office.webp", w: 1280, h: 720, name: "Office", title: "the manager's office", alt: "A wood-panelled office with a trophy shelf, a tactics board, a desk with a phone and a ledger, and a window onto the floodlit stadium",
         spots: c => [
           [62, 9, 37, 58, "l", c.nxAct, "Stadium window", c.nxLine, "window"],
           [44, 69, 15, 7, "t", `data-o="finances"`, "Ledger", "Bank · " + c.bank, "ledger"],
           [25, 76, 52, 14, "t", `data-o="inbox"`, "Desk", c.un ? c.un + " unread in the inbox" : "Inbox · nothing new", "desk"],
-          [29, 65, 7, 8, "t", `data-o="mkmsg"`, "Phone", c.mk ? c.mk + " new message" + (c.mk > 1 ? "s" : "") : "Messages from other clubs"],
+          c.pro ? [29, 65, 7, 8, "t", `data-o="mkmsg"`, "Phone", c.calls ? c.calls + " call" + (c.calls > 1 ? "s" : "") + " from home" : c.mk ? c.mk + " new message" + (c.mk > 1 ? "s" : "") : "Family and messages", "prophone"] : [29, 65, 7, 8, "t", `data-o="mkmsg"`, "Phone", c.mk ? c.mk + " new message" + (c.mk > 1 ? "s" : "") : "Messages from other clubs"],
           [22, 21, 17, 36, "b", `data-o="sheet"`, "Tactics board", "Team sheet and set pieces", "tactics"],
           [1.5, 40, 14, 34, "r", `data-o="kits"`, "Jacket", "Kits and the club crest"],
           [0, 3, 17, 31, "r", `data-o="lobby"`, "Trophy shelf", "League table and results", "shelf"],
           [42, 28, 9, 33, "b", `data-o="market"`, "Scouting files", "Recruitment and auctions"],
-          [56.5, 55, 11.5, 13, "t", c.go("training", "training"), "Chair", "Go down to the training ground"]] },
+          [56.5, 55, 11.5, 13, "t", c.go("training", "training"), "Chair", "Go down to the training ground"]].concat(c.pro ? [[59, 71, 8, 8, "t", `data-o="pro"`, "Keys", "Home, car and wallet", "proown"]] : []) },
       // the other rooms switch on (off removed) once their picture is in art/ and the spots are placed on it
       training: { img: "art/room-training.webp", w: 1280, h: 720, name: "Training", title: "the training ground", alt: "A training ground at golden hour with cones, mannequins, small goals, a gym and a physio tent",
         spots: c => [
@@ -11012,7 +11084,8 @@ window.XRay = XRay;
           [0, 5, 17.5, 53, "r", `data-o="lobby"`, "Trophy cabinet", "League table and results", "shelf"],
           [76.5, 3, 23.5, 52, "l", c.nxAct, "Stadium window", c.nxLine, "window"],
           [28.5, 68, 14, 6, "t", `data-o="squad"`, "Contracts", "Squad, wages and contracts"],
-          [42, 46, 10, 12, "b", `data-o="stats"`, "Chairman's seat", "Club and player statistics"]] },
+          [42, 46, 10, 12, "b", `data-o="stats"`, "Chairman's seat", "Club and player statistics"],
+          [53, 58, 11, 6, "t", `data-o="pro"`, "Your contract", c.pro ? (c.ctr ? CR.fmt(c.ctr.wage) + " a day · ends " + when(c.ctr.end) : "No contract · talk to the board") : "Pro mode · your own career", "procontract"]] },
       scouting: { img: "art/room-scouting.webp", w: 1280, h: 720, name: "Scouting", title: "the scouting room", alt: "A scouting room with a wall of monitors showing matches, a corkboard of player cards, laptops, stacked reports and a world map",
         spots: c => [
           [4.5, 1, 57, 68, "b", `data-o="market"`, "Monitor wall", "Players up for auction now", "scout"],
@@ -11047,7 +11120,8 @@ window.XRay = XRay;
       const sq = Object.values(ec.players).filter(p => ec.owner[p.id] === club), fit = sq.length ? Math.round(sq.reduce((a, p) => a + ec.form(p.id)[0], 0) / sq.length * 100) : 0;
       const nxT = nx ? (nx.h === club ? "v " : "@ ") + Gw.clubs[nx.h === club ? nx.a : nx.h].short + " · " + (nx.kickoff - t < 864e5 ? new Date(nx.kickoff).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : new Date(nx.kickoff).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })) : "";
       const cs = t >= ECON2_T ? ec.canShop(club, t) : null, F = ec.fac[club] || { medical: 0, training: 0 }, done = ec.trainedToday ? ec.trainedToday(club) : 0;
-      return { go: (k, alt) => roomReady(k) ? `data-o="room" data-k="${k}"` : `data-o="${alt}"`, Gw, t, club, ec, nx, sq, fit, n: sq.length, un: unread(), mk: FMMk.badge(), bank: CR.fmt(ec.cash[club]), F, cs, left: 3 - done,
+      const ps = ec.pro && ec.pro.of(uid), pctr = ps && ps.ctr && ps.ctr.club === club && ps.ctr.end > t ? ps.ctr : null;
+      return { pro: !!ps, ctr: pctr, calls: ps ? ps.calls.filter(k => k.ch == null && t < k.exp).length : 0, go: (k, alt) => roomReady(k) ? `data-o="room" data-k="${k}"` : `data-o="${alt}"`, Gw, t, club, ec, nx, sq, fit, n: sq.length, un: unread(), mk: FMMk.badge(), bank: CR.fmt(ec.cash[club]), F, cs, left: 3 - done,
         nxAct: nx ? `data-o="enter" data-mid="${nx.mid}"` : `data-o="calendar"`, nxLine: nx ? "Next match · " + esc(nxT) : "No fixture yet · open the calendar",
         drinks: cs ? cs.drink + " of " + SHOP.drink.perDay + " left today · " + CR.fmt(SHOP.drink.cost) : "Opens with the new economy",
         recov: cs ? (cs.recover >= 1 && !cs.busy && ec.cash[club] >= SHOP.recover.cost ? "Whole squad +8% · " + CR.fmt(SHOP.recover.cost) : "Used today, or a match is on") : "Opens with the new economy",
@@ -11195,6 +11269,65 @@ window.XRay = XRay;
       addEventListener("keydown", e => { if (e.key === "Escape" && frontEl.querySelector(".trimp")) { e.stopImmediatePropagation(); done(); } }, true);
       const sndBtn = () => `<button class="fmsnd" data-kf="uisnd" aria-pressed="${on()}" title="Interface sounds"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4zm12.5 3a3.5 3.5 0 0 0-2-3.2v6.4a3.5 3.5 0 0 0 2-3.2z"/></svg><span>${on() ? "Sounds on" : "Sounds off"}</span></button>`;
       return { go, morph, run, play, diff, snap, sfx, sndBtn, tr: null, last: null }; })();
+    // ---------- Pro mode screens: the Pro desk, the boardroom contract folder, the desk phone and the keys on the desk ----------
+    const proV = () => econ(now()).pro, proOn = () => !!(S.pro && S.pro[uid] != null), proS = () => proV().of(uid);
+    const PRO_LEN = { 14: "14 days", 28: "28 days", 42: "42 days" };
+    function proStory(x) { const Gw = world(), cn = c => c >= 0 ? Gw.clubs[c].name : "his club";
+      if (x.kind === "loss") return { title: `${cn(x.club)} beaten ${x.gf}–${x.ga} by ${cn(x.opp)}`, body: `A ${x.ga - x.gf}-goal defeat. The papers want to know what went wrong.` };
+      if (x.kind === "streak") return { title: `${x.n} wins in a row for ${cn(x.club)}`, body: `Latest: ${x.gf}–${x.ga} against ${cn(x.opp)}.` };
+      if (x.kind === "signing") return { title: `${x.name} joins ${cn(x.club)}`, body: `Fee ${CR.fmt(x.price)}.` };
+      if (x.kind === "resign") return { title: `Manager leaves ${cn(x.club)}`, body: "Between jobs. The TV studios have called." };
+      return { title: "", body: "" }; }
+    const FAMLINE = { loss: ["Your sister rings after the defeat.", "“We watched it. Come for dinner on Sunday, no football talk.”"], streak: ["Your father calls about the run.", "“Three in a row. Your mother has the scarf out again.”"] };
+    function proItems(ec, club, t) { const V = ec.pro, s = V.of(uid), out = []; if (!s) return out;
+      for (const d of s.deals) out.push({ t: d.at, cat: "Personal", title: `${d.brand} want you in their campaign`, body: `${CR.fmt(d.perDay)} a day for ${d.days} days. ${d.state === "open" ? "Answer within " + fmtT(d.exp - t) + "." : d.state === "active" ? "Accepted." : d.state === "declined" ? "Declined." : "The offer lapsed."}`, go: "pro" });
+      for (const x of s.stories.concat(V.signings(uid))) { const S2 = proStory(x); out.push({ t: x.t, cat: "Personal", title: "Press: " + S2.title, body: S2.body, go: "pro" }); }
+      for (const k of s.calls) out.push({ t: k.t + 1, cat: "Personal", title: "Phone: " + FAMLINE[k.kind][0], body: FAMLINE[k.kind][1] + (k.ch == null ? (t < k.exp ? " Answer from the phone on your desk." : " You never called back.") : k.ch === 0 ? " You took the call." : " You said you would call back."), go: "pro" });
+      return out; }
+    const proBar = (v, col) => `<i class="cbar"><b style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${col}"></b></i>`;
+    function proContractHTML(V, s, club) { const t = now(), sel = proLenSel, mx = V.ask(uid, club, sel), q = s.ctr, live = q && q.club === club && q.end > t, T = s.talk && s.talk.day === Math.floor((t - (S.t0 || 0)) / 864e5) ? s.talk : null;
+      return `<div class="procard"><div class="proline"><span>Current contract</span><b class="tn">${live ? CR.fmt(q.wage) + " a day · ends " + when(q.end) : "None"}</b></div>
+        ${V.canTalk(uid) ? `<div class="pat" role="group" aria-label="Length">${[14, 28, 42].map(d => `<button data-o="prolen" data-d="${d}" aria-pressed="${d === sel}">${PRO_LEN[d]}</button>`).join("")}</div>
+        <p class="cnote">The board pays at most <b class="tn">${CR.fmt(mx)}</b> a day for ${PRO_LEN[sel]}: (4,000 + 16,000 × club reputation) × length × (1 + 5% a licence). Paid from the club's bank into your wallet each day.</p>
+        <div class="tkrow"><label>Salary a day <input id="prowage" type="number" step="100" min="100" value="${mx}"></label><button class="cgo" data-o="proctr" ${V.talkN(uid) >= PRO.wage.tries ? "disabled" : ""}>Propose</button></div>
+        ${T && T.last ? `<p class="cnote ${T.last.ok ? "pos" : "neg"}">${T.last.ok ? "Signed: " + CR.fmt(T.last.w) + " a day for " + T.last.days + " days." : "Refused: " + CR.fmt(T.last.w) + " is above their " + CR.fmt(T.last.max) + "."} ${PRO.wage.tries - T.n} offer${PRO.wage.tries - T.n === 1 ? "" : "s"} left today.</p>` : ""}`
+        : `<p class="cnote">Talks reopen when this contract ends or in the first ${PRO.wage.window} days of the next season.</p>`}</div>`; }
+    let proLenSel = 28;
+    function proOwnHTML(s, buy) { return ["house", "car"].map(k => { const L = PRO[k], n = s[k], nx = L[n];
+      return `<div class="proown"><div class="proline"><span>${k === "house" ? "Home" : "Car"}</span><b>${n ? esc(L[n - 1][0]) : k === "house" ? "Club apartment" : "Club car"}</b></div><div class="pips">${L.map((_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}<span>Tier ${n} of 5</span></div>
+        ${buy && nx ? `<button class="cgo2" data-o="probuy" data-k="${k}" data-tier="${n + 1}" ${s.wallet >= nx[1] ? "" : "disabled"}>${esc(nx[0])} · ${CR.fmt(nx[1])}</button>` : ""}</div>`; }).join(""); }
+    function proLicHTML(V, s) { const t = now(), q = V.licQ(uid), n = V.licAt(uid), nx = PRO.lic[s.lics.length];
+      return `<div class="pips prolic">${PRO.lic.map((L, i) => `<i class="${i < n ? "on" : q && q.lvl === i + 1 ? "build" : ""}" title="${L[0]}"></i>`).join("")}<span>${n ? PRO.lic[n - 1][0] + " licence" : "No licence yet"}</span></div>
+        <p class="cnote">Each licence: +2% training gains at your club, +5% on the board's salary ceiling, +0.05 reputation.</p>
+        ${q ? `<p class="cnote">${q.name} licence: course ends ${when(q.ready)}.</p>${proBar(1 - (q.ready - t) / (PRO.lic[q.lvl - 1][2] * 864e5), "#ffd27a")}` : nx ? `<button class="cgo2" data-o="prolic" ${s.wallet >= nx[1] ? "" : "disabled"}>Start the ${nx[0]} licence · ${CR.fmt(nx[1])} · ${nx[2]} day${nx[2] > 1 ? "s" : ""}</button>` : `<p class="cnote">Pro licence held. Nothing left to take.</p>`}`; }
+    function pro() { screen = "pro"; clearInterval(timer); const Gw = world(), t = now(), V = proV(), s = V.of(uid), club = myClub();
+      if (!s) { ofront("pro", `<div class="fmsub"><span class="fmclub">Pro mode</span></div><section class="glassD p prohero"><h3>Your own career</h3><p class="sub">A salary from the board into a personal wallet, a house and a car, coaching licences, brand deals, press and family, and TV punditry between jobs. Optional, and only for you.</p><button class="go" data-o="projoin" ${RO ? "disabled" : ""}>Turn on Pro mode</button></section>`); return; }
+      const rep = V.repOf(uid), open = s.deals.filter(d => d.state === "open" && d.exp > t), act = s.deals.filter(d => d.state === "active" && d.end > t);
+      const live = Object.values(S.matches).filter(M => M.h >= 0 && M.a >= 0 && !M.result && t >= M.kickoff - PRO.pundit.before && t <= M.kickoff + PRO.pundit.after).sort((a, b) => a.kickoff - b.kickoff).slice(0, 8);
+      const shifts = s.shifts.slice().reverse().slice(0, 8), PK = ["Home win", "Draw", "Away win"];
+      const stories = s.stories.concat(V.signings(uid)).sort((a, b) => b.t - a.t).slice(0, 6);
+      ofront("pro", `<div class="fmsub"><span class="fmclub">Pro mode · ${club >= 0 ? esc(Gw.clubs[club].name) : "between jobs"}</span><span class="cl">Reputation ${Math.round(rep * 100)}/100</span></div>
+        <div class="prowrap">
+        <section class="glassD p prohero"><div><small>Personal wallet</small><b class="tn prowal">${CR.fmt(s.wallet)}</b><small>Earned ${CR.fmt(s.earned)} · invested in clubs ${CR.fmt(s.invested)}</small></div>
+          ${club >= 0 ? `<div class="proinv"><label>Invest in ${esc(Gw.clubs[club].short)} <input id="proinv" type="number" step="1000" min="${PRO.investMin}" max="${s.wallet}" value="${Math.min(s.wallet, 50000) >= PRO.investMin ? Math.floor(Math.min(s.wallet, 50000) / 1000) * 1000 : PRO.investMin}"></label><button class="cgo2" data-o="proinv" ${s.wallet >= PRO.investMin ? "" : "disabled"}>Move to the club bank</button><small>Goes into the club's bank for transfers. It cannot be taken back.</small></div>` : ""}</section>
+        ${club >= 0 ? `<section class="glassD p"><h3>Contract with the board</h3>${proContractHTML(V, s, club)}</section>` : ""}
+        <section class="glassD p"><h3>Coaching licences</h3>${proLicHTML(V, s)}</section>
+        <section class="glassD p"><h3>Ownership</h3>${proOwnHTML(s, true)}</section>
+        <section class="glassD p"><h3>Brand deals</h3>${open.map(d => `<div class="prodeal"><span><b>${esc(d.brand)}</b><small>${CR.fmt(d.perDay)} a day for ${d.days} days · answer within ${fmtT(d.exp - t)}</small></span><button class="cgo2" data-o="prodeal" data-id="${d.id}" data-yes="1">Accept</button><button class="cgo3" data-o="prodeal" data-id="${d.id}" data-yes="0">Decline</button></div>`).join("")}
+          ${act.map(d => `<div class="prodeal"><span><b>${esc(d.brand)}</b><small>${CR.fmt(d.perDay)} a day until ${when(d.end)} · paid ${CR.fmt(d.paid)}</small></span></div>`).join("")}${open.length + act.length ? "" : `<p class="cnote">Offers come every few days, from brands your reputation reaches.</p>`}</section>
+        ${club < 0 ? `<section class="glassD p propun"><h3>TV punditry</h3><p class="cnote">Pick a match about to start or just kicked off, call the result, and the studio pays ${CR.fmt(PRO.pundit.fee)} a shift, ${CR.fmt(PRO.pundit.win)} more and reputation when you are right. Settled from the match's real result.</p>
+          ${live.map(M => { const mine = s.shifts.find(x => x.mid === M.mid); return `<div class="prom"><span><b>${esc(Gw.clubs[M.h].short)} v ${esc(Gw.clubs[M.a].short)}</b><small>${phaseOf(M) === "live" ? "Live" : "Kick-off " + when(M.kickoff)}</small></span>${mine ? `<em>Your call: ${PK[mine.pick]}</em>` : PK.map((l, i) => `<button class="cgo3" data-o="propun" data-mid="${M.mid}" data-pick="${i}">${l}</button>`).join("")}</div>`; }).join("") || `<p class="cnote">No match in the studio window right now.</p>`}
+          ${shifts.map(x => `<div class="proline"><span>${esc(Gw.clubs[x.h].short)} v ${esc(Gw.clubs[x.a].short)} · ${PK[x.pick]}</span><b class="tn ${x.res == null ? "" : x.ok ? "pos" : "neg"}">${x.res == null ? "waiting" : x.score.join("–") + " · " + CR.fmt(x.pay)}</b></div>`).join("")}</section>` : ""}
+        <section class="glassD p"><h3>Press</h3>${stories.map(x => { const S2 = proStory(x); return `<div class="proline"><span>${esc(S2.title)}</span><small>${ago(x.t)}</small></div>`; }).join("") || `<p class="cnote">Nothing written about you yet.</p>`}</section>
+        ${club >= 0 && !RO ? `<section class="glassD p"><h3>Leave the club</h3><p class="cnote">Resign and the club goes to the computer. You keep your wallet, licences and ownership, and can take a TV shift or a free club later.</p><button class="cgo3" data-o="proresign" ${busyTill(club, t) ? "disabled" : ""}>Resign</button></section>` : ""}
+        </div>`); }
+    CLOSE.procontract = c => { const V = c.ec.pro, s = V.of(uid); return { cls: "glassC", title: "Your contract", html: s ? proContractHTML(V, s, c.club) + `<p class="cnote">Wallet ${CR.fmt(s.wallet)}.</p><button class="cgo2" data-o="pro">Pro desk</button>` : `<p>Pro mode gives you a contract with the board, a personal wallet and a life outside the club.</p><button class="cgo" data-o="projoin">Turn on Pro mode</button>` }; };
+    CLOSE.prophone = c => { const s = c.ec.pro.of(uid), t = c.t, open = s ? s.calls.filter(k => k.ch == null && t < k.exp) : [], last = s ? s.calls.filter(k => k.ch != null).slice(-3).reverse() : [];
+      return { cls: "glassC", title: "Desk phone", html: `${open.map(k => `<div class="procall"><b>${FAMLINE[k.kind][0]}</b><p>${FAMLINE[k.kind][1]}</p><div class="tkrow"><button class="cgo" data-o="profam" data-id="${k.id}" data-ch="0">Take the call</button><button class="cgo3" data-o="profam" data-id="${k.id}" data-ch="1">Call back later</button></div><small class="cnote">Taking it lifts every player's morale by 0.01. Calling back later changes nothing.</small></div>`).join("") || `<p class="cnote">No calls waiting. Family rings after a heavy defeat or a run of wins.</p>`}
+        ${last.map(k => `<div class="proline"><span>${FAMLINE[k.kind][0]}</span><small>${k.ch === 0 ? "Answered" : "Later"}</small></div>`).join("")}<button class="cgo2" data-o="mkmsg">Messages from other clubs</button>` }; };
+    CLOSE.proown = c => { const s = c.ec.pro.of(uid); return { cls: "glassC", title: "Keys · what you own", html: s ? proOwnHTML(s, true) + `<p class="cnote">Wallet ${CR.fmt(s.wallet)}. House and car are for show: they change nothing in matches.</p>` : "" }; };
+    function proDecor(c) { const s = c.ec.pro.of(uid); if (!s) return ""; const H = s.house ? PRO.house[s.house - 1][0] : "Club apartment", C = s.car ? PRO.car[s.car - 1][0] : "Club car";
+      return `<button class="proowncard" data-o="close" data-k="proown" aria-label="What you own: ${esc(H)}, ${esc(C)}"><small>Ownership</small><b>${esc(H)}</b><b>${esc(C)}</b><span class="tn">${CR.fmt(s.wallet)}</span></button>`; }
     function office() { return room("office"); }
     function room(k) { if (!roomReady(k)) k = "office"; roomCur = k; closeK = null; drillSel = -1; screen = "office"; clearInterval(timer); if (myClub() < 0) return lobby();
       const R = ROOMS[k], c = roomCtx(), spots = R.spots(c), others = Object.keys(ROOMS).filter(x => x !== k && roomReady(x)), ar = (R.w / R.h).toFixed(4);
@@ -11539,7 +11672,7 @@ window.XRay = XRay;
     frontEl.addEventListener("pointerup", dndEnd);
     frontEl.addEventListener("pointercancel", () => { if (dnd && dnd.ghost) { dnd.ghost.remove(); dnd.el.classList.remove("dndsrc"); } dnd = null; spDrag = null; });
     // ---- saved worlds: a downloaded league opens from its file, read-only. Nothing is fetched and nothing is written ----
-    const RO_BLOCK = new Set(["medact", "renew", "pick", "start", "nextseason", "friendly", "friendlyai", "bid", "buynow", "sell", "lock", "hideloc", "train", "learn", "chat", "savesheet", "cal", "share", "copy", "world"]);
+    const RO_BLOCK = new Set(["projoin", "proctr", "proinv", "probuy", "prolic", "prodeal", "profam", "propun", "proresign", "medact", "renew", "pick", "start", "nextseason", "friendly", "friendlyai", "bid", "buynow", "sell", "lock", "hideloc", "train", "learn", "chat", "savesheet", "cal", "share", "copy", "world"]);
     function openSaved(text) { const bad = "That file is not a saved world. Choose a world .json file downloaded from a league with Download world."; let o;
       try { o = JSON.parse(text); } catch (x) { throw new Error(bad); }
       if (!o || typeof o !== "object" || o.format !== "football-manager-world") throw new Error(bad);
@@ -11617,6 +11750,18 @@ window.XRay = XRay;
         if (o === "enter") return enter(b.dataset.mid);
         if (o === "market") { mtab = "search"; return market(); }
         if (o === "medrep") return medReport(+b.dataset.pid);
+        if (o === "pro") return pro();
+        if (o === "prolen") { proLenSel = +b.dataset.d || 28; return closeK ? closeRefresh() : pro(); }
+        if (o.startsWith("pro") && ["projoin", "proctr", "proinv", "probuy", "prolic", "prodeal", "profam", "propun", "proresign"].includes(o)) { b.disabled = true; const back = () => closeK && frontEl.querySelector(".ofcclose") ? closeRefresh() : pro(), w0 = proOn() ? proS().wallet : 0;
+          if (o === "projoin") { await emit("pro", { act: "join" }); note("Pro mode is on. The board will talk contracts in the boardroom."); return closeK ? closeRefresh() : pro(); }
+          if (o === "proctr") { const w = Math.round(+(document.getElementById("prowage") || {}).value); if (!(w > 0)) return back(); await emit("pro", { act: "contract", wage: w, days: proLenSel }); const T = proS().talk; note(T && T.last && T.last.ok ? "Contract signed." : "The board said no."); return back(); }
+          if (o === "proinv") { const a = Math.floor(+(document.getElementById("proinv") || {}).value); if (!(a >= PRO.investMin)) return back(); await emit("pro", { act: "invest", amount: a }); note(proS().wallet < w0 ? CR.fmt(a) + " moved into the club's bank." : "Not enough in the wallet."); return back(); }
+          if (o === "probuy") { await emit("pro", { act: "buy", kind: b.dataset.k, tier: +b.dataset.tier }); return back(); }
+          if (o === "prolic") { await emit("pro", { act: "lic" }); return back(); }
+          if (o === "prodeal") { await emit("pro", { act: "deal", ref: b.dataset.id, yes: b.dataset.yes === "1" }); return back(); }
+          if (o === "profam") { await emit("pro", { act: "family", ref: b.dataset.id, ch: +b.dataset.ch }); return back(); }
+          if (o === "propun") { await emit("pro", { act: "pundit", mid: b.dataset.mid, pick: +b.dataset.pick }); return pro(); }
+          if (o === "proresign") { if (!confirm("Resign from " + world().clubs[myClub()].name + "? The club goes to the computer.")) { b.disabled = false; return; } await emit("pro", { act: "resign" }); W0 = null; ecache = null; note("You have left the club."); return pro(); } }
         if (o === "medact") { b.disabled = true; await emit("medical", { pid: +b.dataset.pid, act: b.dataset.act }); return medReport(+b.dataset.pid); }
         if (o === "trsearch") { mnf = { pos: b.dataset.pos || "", age: b.dataset.age || "", min: b.dataset.min || "", fee: "", who: "all" }; mnSel = null; mtab = "search"; return market(); }
         if (o === "mnf") { if (b.dataset.k === "reset") mnf = { pos: "", age: "", min: "", fee: "", who: "free" }; else mnf[b.dataset.k] = b.dataset.k === "who" ? b.dataset.v : mnf[b.dataset.k] === b.dataset.v ? "" : b.dataset.v; return market(); }
