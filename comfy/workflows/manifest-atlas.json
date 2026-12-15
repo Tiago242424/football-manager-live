@@ -4,7 +4,8 @@
   "text_encoder": "qwen_3_4b_fp4_mixed.safetensors",
   "vae": "ae.safetensors"
  },
- "after": "python3 tools/asset3d/pack_atlas.py trophy && python3 tools/asset3d/build_trophy.py --atlas art/3d/tex/atlas-trophy.jpg",
+ "after": "python3 tools/asset3d/pack_atlas.py trophy && python3 tools/asset3d/build_all.py --atlas art/3d/tex/atlas-trophy.jpg",
+ "note": "Tiles 01-02 feed the trophy atlas today. Tiles 09-16 are queued for the round-2 props, which ship with flat-colour slots until a props atlas is packed (docs/research/3d-assets.md).",
  "tiles": [
   {
    "workflow": "comfy/workflows/atlas-01.json",
@@ -101,6 +102,102 @@
    "used_by": "empty seat rows (tinted to club colours)",
    "prompt": "Rows of plain moulded plastic stadium seats seen straight from the front, light grey, tidy regular grid, five rows, no numbers. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
    "save_as": "art/3d/tex/src/seats.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-09.json",
+   "tile": "silver-plate",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410109,
+   "used_by": "cup and super cup: engraved bands and plaques",
+   "prompt": "Polished silver metal plate with very fine circular brushing, cool grey, clean and unmarked. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/silver-plate.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-10.json",
+   "tile": "dark-stone",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410110,
+   "used_by": "continental cup base",
+   "prompt": "Polished black marble slab with thin sparse white veins, deep black, glossy. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/dark-stone.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-11.json",
+   "tile": "ball-leather",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410111,
+   "used_by": "football, ball bag balls (multiplied by the panel colour)",
+   "prompt": "Football panel synthetic leather seen very close, fine pebbled grain, plain off-white, completely uniform colour. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/ball-leather.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-12.json",
+   "tile": "nylon",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410112,
+   "used_by": "bibs, ball bag, corner flag (tinted to club colours)",
+   "prompt": "Lightweight nylon ripstop sports fabric seen very close, small square grid weave, plain light grey, completely uniform colour. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/nylon.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-13.json",
+   "tile": "vinyl",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410113,
+   "used_by": "treatment bed upholstery, dugout seats (tinted to club colours)",
+   "prompt": "Smooth padded vinyl upholstery seen very close, faint leather grain, plain light grey, completely uniform colour. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/vinyl.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-14.json",
+   "tile": "powder-coat",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410114,
+   "used_by": "goal frames, dugout frame, filing cabinet, floodlight housing",
+   "prompt": "Powder-coated steel surface seen very close, fine even orange-peel texture, plain mid grey, completely uniform colour. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/powder-coat.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-15.json",
+   "tile": "whiteboard-pitch",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 410115,
+   "used_by": "tactics board face (magnets and lines stay geometry)",
+   "prompt": "Green magnetic tactics board surface, flat even mid green with faint mowing stripes running top to bottom, completely empty, no lines, no markings. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/whiteboard-pitch.png"
+  },
+  {
+   "workflow": "comfy/workflows/atlas-16.json",
+   "tile": "cone-plastic",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 410116,
+   "used_by": "cones, marker discs, mannequin (tinted to club colours)",
+   "prompt": "Moulded matte polyethylene plastic seen very close, faint fine stipple, plain light grey, completely uniform colour. flat material texture photographed straight on from directly above, fills the whole frame edge to edge, even soft studio light, no shadows, no vignette, no perspective, no objects, no text, no logos, no people",
+   "save_as": "art/3d/tex/src/cone-plastic.png"
   }
  ]
 }

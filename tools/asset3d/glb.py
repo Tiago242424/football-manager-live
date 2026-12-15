@@ -24,7 +24,7 @@ def write_glb(path, parts, materials, image_bytes=None, image_mime="image/jpeg",
         idx = np.asarray(p["idx"]).reshape(-1); idx = idx.astype("<u2") if len(pos) < 65536 else idx.astype("<u4")
         at = {"POSITION": acc(pos, 5126, "VEC3", 34962, True), "NORMAL": acc(nrm, 5126, "VEC3", 34962)}
         if p.get("uv") is not None: at["TEXCOORD_0"] = acc(np.ascontiguousarray(p["uv"], dtype="<f4"), 5126, "VEC2", 34962)
-        prims.append({"attributes": at, "indices": acc(idx, 5123 if idx.dtype.itemsize == 2 else 5125, "SCALAR", 34963), "material": p["material"], "mode": 4})
+        prims.append({"attributes": at, "indices": acc(idx, 5123 if idx.dtype.itemsize == 2 else 5125, "SCALAR", 34963), "material": p["material"], "mode": p.get("mode", 4)})
     g = {"asset": {"version": "2.0", "generator": "football-manager-live tools/asset3d"}, "scene": 0, "scenes": [{"nodes": [0]}],
          "nodes": [{"mesh": 0, "name": node_name}], "meshes": [{"name": node_name, "primitives": prims}], "materials": materials,
          "accessors": accessors, "bufferViews": views}
@@ -38,7 +38,7 @@ def write_glb(path, parts, materials, image_bytes=None, image_mime="image/jpeg",
     with open(path, "wb") as f:
         f.write(struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(js) + 8 + len(bin_)))
         f.write(struct.pack("<I4s", len(js), b"JSON")); f.write(js); f.write(struct.pack("<I4s", len(bin_), b"BIN\0")); f.write(bytes(bin_))
-    return {"bytes": 28 + len(js) + len(bin_), "triangles": sum(len(np.asarray(p["idx"]).reshape(-1)) // 3 for p in parts), "vertices": sum(len(p["pos"]) for p in parts)}
+    return {"bytes": 28 + len(js) + len(bin_), "triangles": sum(len(np.asarray(p["idx"]).reshape(-1)) // 3 for p in parts if p.get("mode", 4) == 4), "vertices": sum(len(p["pos"]) for p in parts)}
 
 def read_glb(path):
     """Returns (json, bin) so tests and the build can check what was written."""
@@ -131,3 +131,115 @@ def merge(parts):
 
 def mirror_x(p):
     q = {"pos": p["pos"] * np.array([-1, 1, 1], "f4"), "nrm": p["nrm"] * np.array([-1, 1, 1], "f4"), "uv": p["uv"], "idx": p["idx"][:, [0, 2, 1]]}; return q
+
+# ---------- round 2: primitives for props (same conventions: y up, metres, smooth normals unless said) ----------
+def sharp(points):
+    """Doubles every inner point of an (r, y) profile so lathe() keeps a hard edge there (a cylinder's rim, a step)."""
+    P = [tuple(p) for p in points]; out = [P[0]]
+    for p in P[1:-1]: out += [p, p]
+    return out + [P[-1]]
+
+def rot(axis, angle):
+    a = np.asarray(axis, float); a /= np.linalg.norm(a); c, s = np.cos(angle), np.sin(angle); x, y, z = a
+    return np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s], [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s], [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
+
+def xf(p, move=None, R=None, scale=None):
+    """Copy of a part scaled (positive factors), then turned, then moved."""
+    pos = np.asarray(p["pos"], float); nrm = np.asarray(p["nrm"], float)
+    if scale is not None:
+        sc = np.broadcast_to(np.asarray(scale, float), (3,)); pos = pos * sc; nrm = nrm / sc; nrm = nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
+    if R is not None: pos = pos @ np.asarray(R).T; nrm = nrm @ np.asarray(R).T
+    if move is not None: pos = pos + np.asarray(move, float)
+    q = dict(p); q["pos"] = pos.astype("f4"); q["nrm"] = nrm.astype("f4"); return q
+
+def rbox(size, r=0.004, segs=2, at=(0, 0, 0)):
+    """Box with rounded edges, centred on `at`. size = (x, y, z). r is clamped to the thinnest side."""
+    h = np.asarray(size, float) / 2; r = min(r, h.min() * 0.98); th = np.linspace(0, np.pi / 4, segs + 1)
+    def coords(hh): e = (hh - r) + r * np.tan(th); return np.concatenate([-e[::-1], e])
+    pos, nrm, idx = [], [], []
+    for ax in range(3):
+        u, v = (ax + 1) % 3, (ax + 2) % 3; cu, cv = coords(h[u]), coords(h[v])
+        for sg in (1, -1):
+            b = len(pos)
+            for a in cu:
+                for c in cv:
+                    p = np.zeros(3); p[ax] = sg * h[ax]; p[u] = a; p[v] = c; inner = np.clip(p, -(h - r), h - r); d = p - inner; n = d / max(np.linalg.norm(d), 1e-12); pos.append(inner + n * r + np.asarray(at, float)); nrm.append(n)
+            nu, nv = len(cu), len(cv)
+            for i in range(nu - 1):
+                for j in range(nv - 1): a0 = b + i * nv + j; idx += [(a0, a0 + nv, a0 + 1), (a0 + 1, a0 + nv, a0 + nv + 1)]
+    return _fix(np.array(pos, "f4"), np.array(nrm, "f4"), np.zeros((len(pos), 2), "f4"), np.array(idx))
+
+def cyl(r, y0, y1, segs=24, r1=None, at=(0, 0, 0)):
+    """Closed cylinder (or cone frustum with r1 at the top) standing on the y axis, hard rims."""
+    r1 = r if r1 is None else r1; return xf(lathe(sharp([(0, y0), (r, y0), (r1, y1), (0, y1)]), segs), move=at)
+
+def rod(p0, p1, r, ring=10, r1=None):
+    """Closed cylinder from point p0 to point p1."""
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float); d = p1 - p0; L = np.linalg.norm(d); d = d / L; y = np.array([0, 1.0, 0]); ax = np.cross(y, d); s = np.linalg.norm(ax)
+    R = np.eye(3) if s < 1e-9 and d[1] > 0 else rot((1, 0, 0), np.pi) if s < 1e-9 else rot(ax / s, np.arctan2(s, d[1]))
+    return xf(cyl(r, 0, L, ring, r1), move=p0, R=R)
+
+def ball(r, at=(0, 0, 0), segs=16, rings=9, squash=(1, 1, 1)):
+    k = np.linspace(0, np.pi, rings); return xf(lathe(np.column_stack([r * np.sin(k), -r * np.cos(k)]), segs), move=at, scale=squash)
+
+def pipe(path, radius, ring=10, per=6):
+    """Round tube through the given 3D points, smoothed (Catmull-Rom) and closed with a small ball at each end."""
+    P = np.asarray(path, float); Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); out = []
+    for i in range(len(P) - 1):
+        p0, p1, p2, p3 = Q[i], Q[i + 1], Q[i + 2], Q[i + 3]
+        for t in np.linspace(0, 1, per, endpoint=False): out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(P[-1]); out = np.array(out); return merge([tube_any(out, radius, ring), ball(radius, out[0], ring, 5), ball(radius, out[-1], ring, 5)])
+
+def tube_any(path, radius, ring=10):
+    """Like tube(), but for paths that run in any direction (the frame is carried along the path, so it never flips)."""
+    C = np.asarray(path, float); n = len(C); T = np.gradient(C, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-12)
+    a = np.cross(T[0], (0, 0, 1.0)); a = np.cross(T[0], (0, 1.0, 0)) if np.linalg.norm(a) < 0.2 else a; a /= np.linalg.norm(a); pos, nrm, idx = [], [], []
+    for i in range(n):
+        a = a - T[i] * np.dot(a, T[i]); a /= np.linalg.norm(a); b = np.cross(T[i], a)
+        for k in range(ring + 1): th = 2 * np.pi * k / ring; d = a * np.cos(th) + b * np.sin(th); pos.append(C[i] + d * radius); nrm.append(d)
+    for i in range(n - 1):
+        for k in range(ring): p, q = i * (ring + 1) + k, (i + 1) * (ring + 1) + k; idx += [(p, q, p + 1), (p + 1, q, q + 1)]
+    return _fix(np.array(pos, "f4"), np.array(nrm, "f4"), np.zeros((len(pos), 2), "f4"), np.array(idx))
+
+def grid(fn, nu, nv):
+    """Surface from fn(u, v) -> (x, y, z) for u, v in 0..1; normals from the surface. Draw it with a double-sided material."""
+    U, V = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing="ij"); G = np.array([[fn(U[i, j], V[i, j]) for j in range(nv)] for i in range(nu)], float)
+    N = np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)); N /= np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-12); idx = []
+    for i in range(nu - 1):
+        for j in range(nv - 1): a = i * nv + j; idx += [(a, a + nv, a + 1), (a + 1, a + nv, a + nv + 1)]
+    return _fix(G.reshape(-1, 3).astype("f4"), N.reshape(-1, 3).astype("f4"), np.column_stack([U.ravel(), V.ravel()]).astype("f4"), np.array(idx))
+
+def lines(segments):
+    """Thin lines (glTF mode 1) for nets: segments is a list of (p0, p1). The part must carry "mode": 1."""
+    P = np.asarray(segments, "f4").reshape(-1, 3); return {"pos": P, "nrm": np.tile(np.array([0, 1, 0], "f4"), (len(P), 1)), "uv": np.zeros((len(P), 2), "f4"), "idx": np.arange(len(P)).reshape(-1, 2), "mode": 1}
+
+def mat(name, rgb, rough=0.5, metal=0.0, double=False, alpha=None, tex=False):
+    m = {"name": name, "pbrMetallicRoughness": {"baseColorFactor": [rgb[0], rgb[1], rgb[2], 1 if alpha is None else alpha], "metallicFactor": float(metal), "roughnessFactor": float(rough)}}
+    if tex: m["pbrMetallicRoughness"] = {"baseColorTexture": {"index": 0}, "metallicFactor": float(metal), "roughnessFactor": float(rough)}
+    if double: m["doubleSided"] = True
+    if alpha is not None: m["alphaMode"] = "BLEND"
+    return m
+
+def save(path, slots, title, node, image_bytes=None, budget=600_000):
+    """slots = [(material dict, [parts...]), ...]: one primitive per slot. Parts with no geometry are skipped. Fails over the size budget."""
+    parts, mats = [], []
+    for m, ps in slots:
+        ps = [p for p in ps if p is not None]
+        if not ps: continue
+        mode = ps[0].get("mode", 4); g = merge(ps) if mode == 4 else {"pos": np.vstack([p["pos"] for p in ps]), "nrm": np.vstack([p["nrm"] for p in ps]), "uv": np.vstack([p["uv"] for p in ps]), "idx": np.arange(sum(len(p["pos"]) for p in ps)).reshape(-1, 2)}
+        if not m.get("pbrMetallicRoughness", {}).get("baseColorTexture") and not m.get("extras", {}).get("uv"): g["uv"] = None   # extras.uv keeps the 0..1 mapping for a picture the game lays on at run time
+        g.update(name=m["name"], material=len(mats)); 
+        if mode != 4: g["mode"] = mode
+        parts.append(g); mats.append(m)
+    info = write_glb(path, parts, mats, image_bytes, extras={"title": title, "licence": "Original work for football-manager-live; no third-party geometry or textures", "slots": [m["name"] for m in mats], "units": "metres, y up, origin at the centre of the base"}, node_name=node)
+    assert info["bytes"] < budget, f"{path}: {info['bytes']} bytes is over the {budget} budget"
+    lo = np.min([p["pos"].min(axis=0) for p in parts], axis=0); hi = np.max([p["pos"].max(axis=0) for p in parts], axis=0); info["size"] = [round(float(x), 3) for x in (hi - lo)]; info["slots"] = [m["name"] for m in mats]; return info
+
+def net(p00, p10, p01, p11, nu, nv):
+    """Net between four corners as thin lines: nu cells one way, nv the other. Two corners may coincide (a triangular side net)."""
+    c = [np.asarray(p, float) for p in (p00, p10, p01, p11)]; P = lambda u, v: c[0] * (1 - u) * (1 - v) + c[1] * u * (1 - v) + c[2] * (1 - u) * v + c[3] * u * v; seg = []
+    for i in range(nu + 1):
+        for j in range(nv): seg.append((P(i / nu, j / nv), P(i / nu, (j + 1) / nv)))
+    for j in range(nv + 1):
+        for i in range(nu): seg.append((P(i / nu, j / nv), P((i + 1) / nu, j / nv)))
+    return lines([s for s in seg if np.linalg.norm(s[0] - s[1]) > 1e-6])

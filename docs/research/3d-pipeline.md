@@ -17,6 +17,8 @@ The proof asset is the league trophy: `art/3d/trophy-league.glb`, 492 KB, 17,554
 
 ![Trophy shelf close-up, phone](img/shelf-390.jpg)
 
+> **Round 2 (15 December 2026):** the main route was used for 23 more assets. The catalogue, the stadium plug-in notes and the game hooks are in [`3d-assets.md`](3d-assets.md).
+
 ## Decision table
 
 | | 1. Meshy | 2. Blender headless (`bpy`) | 3. ComfyUI image-to-3D | 4. Z-Image textures on code geometry | 5. Pure procedural three.js |
