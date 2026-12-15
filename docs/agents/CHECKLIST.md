@@ -26,14 +26,15 @@ Every item from prompts 1–5 and the lead's addenda. ✅ = merged into main, �
 ## 4. Immersion and motion
 - ✅ Dolly between rooms, parallax in close-ups, View Transitions on the rail, training impact scene from real econ diffs, sounds, glass notes, reduced motion
 - ✅ Placeholder spots for academy, medical and tunnel
-- 🔄 Menus rebuilt on WLF's layout (menus)
+- ✅ Menus rebuilt on WLF's layout: context bar, sub-tabs, main column, detail panel on 8 screens
 - ⛔ Room photos for academy, medical and tunnel (needs the Mac)
 
 ## 5. Mods, faces, cards
 - ✅ Liga Portugal open-data pack with legends; league-wide setting; generated faces
 - ✅ Realistic cards (all tiers); EA FC CSV and FM view importer; local facepack import
 - 🔄 Font, flags, corner shadow, holographic tilt (polish)
-- 🔄 Five more leagues, legends at peak, full squads, fuzzy matching to 95%+, positions, remove realnames.json (mods3)
+- ✅ Five more leagues (England, Spain, Germany, Italy, France), one per world; legends at 27; squads up to 21; 99.7% import match; realnames.json removed
+- ⛔ Outfield positions from Wikidata P413 (wikidata.org blocked; builder accepts the file)
 
 ## World League Football audit (from the earlier list)
 - ✅ Contract talks
