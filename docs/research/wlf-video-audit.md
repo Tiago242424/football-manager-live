@@ -45,4 +45,4 @@ Sources: Steam store page for app 5484940 (feature text, fetched 14 Dec copy). Y
 | 39 | Sponsors and brand deals | have | |
 | 40 | Contracts and renewals | have | |
 
-Built: rows 3, 10, 17 (agent/launch-audit); rows 36, 16, 9, 15 (agent/launch-audit2). Next: the Sporting Director (24), fan walkouts (8), offside lines (13).
+Built: rows 3, 10, 17 (launch-audit); 36, 16, 9, 15 (launch-audit2); 24, 8, 13 (launch-audit3).
