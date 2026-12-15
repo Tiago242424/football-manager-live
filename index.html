@@ -41,6 +41,15 @@
   #st3skip:active { transform: translateX(-50%) scale(.96); }
   body.st3d .score { background: linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 38%, rgba(255,255,255,.02) 62%, rgba(255,255,255,.08) 100%), rgba(12,16,22,.4) !important; -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 30px rgba(0,0,0,.35) !important; }
   body.st3d .score .num { background: rgba(255,255,255,.9); }
+  #st3rp { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 60; display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 12px; border-radius: 999px; color: #fff; font: 800 13px/1 Barlow, system-ui; letter-spacing: .14em; text-transform: uppercase; pointer-events: none;
+    background: linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 38%, rgba(255,255,255,.02) 62%, rgba(255,255,255,.08) 100%), rgba(14,18,24,.38); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 10px 30px rgba(0,0,0,.3); animation: st3in .35s cubic-bezier(.2,.8,.2,1); }
+  #st3rp i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; }
+  @keyframes st3in { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+  @media (max-width: 899px) { #st3rp { top: calc(96px + env(safe-area-inset-top, 0px)); right: 50%; transform: translateX(50%); animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #st3rp { animation: none; } }
+  /* the scoreboard over the 3D view is glass at every width (the desktop layout used to paint white team plates over it) */
+  body.st3d .score { z-index: 50; }
+  @media (min-width: 900px) { body.st3d .score .team { background: rgba(255,255,255,.06) !important; } body.st3d .score .name { color: #fff !important; } body.st3d .score .clock { background: rgba(255,255,255,.12) !important; color: #fff !important; } }
   .glass { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
     border: .5px solid var(--hair); box-shadow: inset 0 1px 0 var(--hi), var(--shadow); }
   @media (prefers-reduced-transparency: reduce) { .glass { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -4211,7 +4220,7 @@ if (typeof module !== "undefined") module.exports = Career; else root.Career = C
 // ---------- Stadium: a three.js stadium around the match (loaded only on the match screen; the 2D view stays underneath as the fallback) ----------
 const Stadium = (() => {
   const LIB = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";   // pinned
-  const QUAL = { low: { dpr: 1, crowd: 5000, seats: 0, wx: 700, aa: false }, med: { dpr: 1.5, crowd: 12000, seats: 24000, wx: 1600, aa: true }, high: { dpr: 2, crowd: 20000, seats: 60000, wx: 3000, aa: true } };
+  const QUAL = { low: { dpr: 1, crowd: 9000, seats: 0, wx: 700, aa: false }, med: { dpr: 1.5, crowd: 26000, seats: 24000, wx: 1600, aa: true }, high: { dpr: 2, crowd: 52000, seats: 60000, wx: 3000, aa: true } };
   const SPONSORS = ["MARÉ ALTA ENERGIA", "CORVO AZUL AIR", "PADARIA ESTRELA FRIA", "NORTELHA TELECOM", "GAZETA DESPORTIVA", "VELOCITÁ PNEUS", "BANCO SERRADO", "AGUAS DO PICO VERDE"];
   const rngOf = s => () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const hashS = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
@@ -4225,8 +4234,8 @@ const Stadium = (() => {
     const base = [0, 9000, 24000, 46000][level], capacity = o.capacity ? Math.round(o.capacity) : Math.round(base * (0.85 + 0.3 * r()) / 100) * 100;
     const tiers = Math.max(1, Math.min(3, capacity < 14000 ? 1 : capacity < 32000 ? 2 : 3));
     const rr = r(), roof = level === 1 ? (rr < 0.6 ? "none" : "partial") : level === 2 ? (rr < 0.15 ? "none" : rr < 0.75 ? "partial" : "full") : (rr < 0.35 ? "partial" : "full");
-    const floodlights = roof === "none" ? "corner" : r() < 0.5 ? "roofline" : "corner";
-    return { capacity, tiers, roof, colours: { a: o.a || "#1f5fbf", b: o.b || "#f4f7ff" }, floodlights, seed, idx, level };
+    const floodlights = roof === "none" ? "corner" : r() < 0.5 ? "roofline" : "corner", mow = ["stripes", "checks", "wide", "diag", "rings"][Math.floor(r() * 5)];   // each club mows its own pattern
+    return { capacity, tiers, roof, colours: { a: o.a || "#1f5fbf", b: o.b || "#f4f7ff" }, floodlights, mow, seed, idx, level };
   }
   // ---- build: the plan (pure data, the same for the same spec) ----
   function build(sp) {
@@ -4242,7 +4251,7 @@ const Stadium = (() => {
   }
 
   // ---- runtime ----
-  let T = null, libP = null, ren = null, scene = null, cam = null, cv = null, st = null, look = null, Ld = null, tmpM = null, last = 0, ms = [], disposeList = [];
+  let T = null, libP = null, ren = null, scene = null, cam = null, cv = null, st = null, look = null, Ld = null, tmpM = null, last = 0, ms = [], ums = [], disposeList = [];
   const camS = { x: 0, z: 0, fov: 30, tx: 0, tz: 0 };
   function lib() { if (T) return Promise.resolve(T); if (!libP) libP = import(LIB).then(m => (T = m)).catch(e => { libP = null; throw e; }); return libP; }
   function timeOfDay() { if (tod) return tod; const h = new Date().getHours(); return h >= 7 && h < 16 ? "day" : h >= 16 && h < 18 ? "dusk" : "night"; }
@@ -4250,7 +4259,7 @@ const Stadium = (() => {
   const key = o => o ? [o.short, o.level, o.home && o.home.a, o.away && o.away.a, o.wx, timeOfDay(), quality].join("|") : "";
   function want() { return enabled && !failed && document.body.classList.contains("inmatch"); }
   function tick(f, ctx) {                      // called by the 2D renderer every frame with the interpolated snapshot; any error turns the 3D view off and the 2D match carries on
-    try { if (!want()) { if (st) unmount(); return; } if (!look) look = { short: "", level: 2, home: { a: ctx.col.home, b: ctx.col["home-ring"] }, away: { a: ctx.col.away, b: ctx.col["away-ring"] }, wx: ctx.wx }; if (!st) return mount(); if (!st.ready) return; const t0 = performance.now(); update(f, ctx); ren.render(scene, cam); const d = performance.now() - t0; ms.push(d); if (ms.length > 120) ms.shift(); }
+    try { if (!want()) { if (st) unmount(); return; } if (!look) look = { short: "", level: 2, home: { a: ctx.col.home, b: ctx.col["home-ring"] }, away: { a: ctx.col.away, b: ctx.col["away-ring"] }, wx: ctx.wx }; if (!st) return mount(); if (!st.ready) return; const t0 = performance.now(); update(f, ctx); const t1 = performance.now(); ren.render(scene, cam); const d = performance.now() - t0; ms.push(d); ums.push(t1 - t0); if (ms.length > 120) ms.shift(); if (ums.length > 120) ums.shift(); }
     catch (e) { console.warn("stadium3d off", e); fail(); }
   }
   function fail() { failed = true; unmount(); syncBtn(); }
@@ -4262,101 +4271,133 @@ const Stadium = (() => {
     if (scene) scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value && u.value.isTexture) u.value.dispose(); m.dispose(); }); });
     disposeList.forEach(x => x.dispose && x.dispose()); disposeList = [];
     if (ren) { ren.dispose(); ren.forceContextLoss && ren.forceContextLoss(); } if (cv) cv.remove(); if (st && st.ro) removeEventListener("resize", st.ro);
-    skipBtn(false); ren = scene = cam = cv = null; st = null; document.body.classList.remove("st3d"); window.__st3d = { on: false };
+    skipBtn(false); replayTag(false); ren = scene = cam = cv = null; st = null; document.body.classList.remove("st3d"); window.__st3d = { on: false };
   }
   const C = c => new T.Color(c);
   const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
   function create() {
-    glows = []; flares = []; const Q = QUAL[quality], o = look, sp = spec({ idx: o.idx, short: o.short, level: o.level, a: o.home.a, b: o.home.b }), P = build(sp), R = rngOf(sp.seed ^ 0x51ED), td = timeOfDay(), night = td === "night", dusk = td === "dusk";
+    glows = []; flares = []; const Q = QUAL[quality], o = look, sp = spec({ idx: o.idx, short: o.short, level: o.level, a: o.home.a, b: o.home.b }), P = build(sp), R = rngOf(sp.seed ^ 0x51ED), td = timeOfDay(), night = td === "night", dusk = td === "dusk", lit = night || dusk;
     cv = document.createElement("canvas"); cv.id = "c3d"; cv.setAttribute("aria-hidden", "true"); document.getElementById("c").after(cv);
     ren = new T.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: "high-performance" }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr)); ren.setSize(innerWidth, innerHeight, false);
-    ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = night ? 1.05 : dusk ? 1.0 : 1.1;
+    ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = night ? 1.2 : dusk ? 1.0 : 1.1;
     scene = new T.Scene(); cam = new T.PerspectiveCamera(30, innerWidth / innerHeight, 1, 1600); tmpM = new T.Matrix4();
     const sky = night ? ["#02050c", "#0b1830", "#1b2a44"] : dusk ? ["#1c2550", "#c4664a", "#f2b27a"] : ["#3f7fd0", "#9cc6ef", "#dcecf9"];
     scene.background = canvasTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, sky[0]); gr.addColorStop(0.55, sky[1]); gr.addColorStop(1, sky[2]); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
     scene.fog = new T.Fog(sky[2], 260, 900);
-    // lights: one hemisphere + one directional (sun or the floodlight key); no shadow maps, contact shadows are blobs
     scene.add(new T.HemisphereLight(night ? 0x9fb6ff : 0xffffff, night ? 0x10180f : 0x5d7448, night ? 0.9 : dusk ? 1.0 : 1.4));
-    const key3 = new T.DirectionalLight(night ? 0xfff4dc : dusk ? 0xffc690 : 0xfff6e8, night ? 1.6 : dusk ? 1.3 : 2.2); key3.position.set(night ? 0 : -120, night ? 200 : dusk ? 40 : 160, night ? 40 : 80); scene.add(key3);
+    const key3 = new T.DirectionalLight(night ? 0xfff4dc : dusk ? 0xffc690 : 0xfff6e8, night ? 2.3 : dusk ? 1.3 : 2.2); key3.position.set(night ? 0 : -120, night ? 200 : dusk ? 40 : 160, night ? 40 : 80); scene.add(key3);
     const std = (c, x) => new T.MeshLambertMaterial(Object.assign({ color: c }, x || {}));
     const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); scene.add(m); return m; };
-    // ground + pitch: mowing stripes and lines on one canvas; wear and wet/snow tint follow the weather
-    const wet = o.wx === "rain", snow = o.wx === "snow";
-    add(new T.PlaneGeometry(1400, 1400), std(night ? 0x0b0f0c : 0x2c3a2a)).rotation.x = -Math.PI / 2;
-    const pt = canvasTex(1260, 816, (g, w, h) => { const s = 10, ox = 75, oy = 68; const A = snow ? "#dfe7ec" : wet ? "#2f6b33" : "#3f8a3c", B = snow ? "#cfd9e0" : wet ? "#2a602e" : "#367c35"; g.fillStyle = A; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? A : B; g.fillRect(i * w / 18, 0, w / 18 + 1, h); }
+    // every repeated box (aisles, vomitories, fascias, trusses, lamps, dugouts) goes into one InstancedMesh per material
+    const boxes = {}, eu = new T.Euler(), qu = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3();
+    const box = (mat, p, s, ry, rx) => { (boxes[mat.uuid] = boxes[mat.uuid] || { mat, l: [] }).l.push([p, s, ry || 0, rx || 0]); };
+    const wet = o.wx === "rain", snow = o.wx === "snow", wear = Math.max(0, Math.min(1, o.wear != null ? o.wear : wearNow()));
+    add(new T.PlaneGeometry(1400, 1400), std(night ? 0x16301a : 0x2c5a2b)).rotation.x = -Math.PI / 2;
+    // pitch: the club's mowing pattern, lines, and worn goal mouths late in the season
+    const pt = canvasTex(1260, 816, (g, w, h) => { const s = 10, ox = 75, oy = 68; const A = snow ? "#dfe7ec" : wet ? "#2f6b33" : "#3f8a3c", B = snow ? "#cfd9e0" : wet ? "#2a602e" : "#357a34"; g.fillStyle = A; g.fillRect(0, 0, w, h); g.fillStyle = B;
+      const mw = sp.mow, nS = mw === "wide" ? 12 : 18;
+      if (mw === "checks") { for (let i = 0; i < 18; i++) for (let j = 0; j < 12; j++) if ((i + j) % 2) g.fillRect(i * w / 18, j * h / 12, w / 18 + 1, h / 12 + 1); }
+      else if (mw === "diag") { g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); for (let x = -h; x < w + h; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 60, 0); g.lineTo(x + 60 - h * 0.6, h); g.lineTo(x - h * 0.6, h); g.fill(); } g.restore(); }
+      else if (mw === "rings") { for (let i = 0; i < nS; i++) if (i % 2) g.fillRect(i * w / nS, 0, w / nS + 1, h); g.globalCompositeOperation = "source-over"; for (let r = 14; r > 0; r--) { g.fillStyle = r % 2 ? A : B; g.beginPath(); g.arc(w / 2, h / 2, r * 16, 0, 7); g.fill(); } }
+      else for (let i = 0; i < nS; i++) if (i % 2) g.fillRect(i * w / nS, 0, w / nS + 1, h);
+      // subtle grain so the grass is not flat plastic
+      const rg = rngOf(sp.seed ^ 77); for (let i = 0; i < 9000; i++) { g.fillStyle = rg() < 0.5 ? "rgba(0,0,0,.05)" : "rgba(255,255,255,.04)"; g.fillRect(rg() * w, rg() * h, 2, 2); }
+      if (wear > 0.05 && !snow) { for (const e of [0, 1]) { const gx = ox + (e ? 105 - 6 : 6) * s, gy = oy + 34 * s; const gr = g.createRadialGradient(gx, gy, 4, gx, gy, 95); const c = wet ? "92,70,42" : "142,120,78"; gr.addColorStop(0, `rgba(${c},${0.85 * wear})`); gr.addColorStop(0.5, `rgba(${c},${0.45 * wear})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.save(); g.translate(gx, gy); g.scale(0.8, 1.15); g.translate(-gx, -gy); g.beginPath(); g.arc(gx, gy, 95, 0, 7); g.fill(); g.restore();
+          for (let i = 0; i < 80 * wear; i++) { g.fillStyle = `rgba(${c},${0.5 * wear})`; g.beginPath(); g.arc(gx + (rg() - 0.5) * 120, gy + (rg() - 0.5) * 180, 2 + rg() * 6, 0, 7); g.fill(); } }
+        const cx = ox + 52.5 * s, cy = oy + 34 * s, gr = g.createRadialGradient(cx, cy, 2, cx, cy, 60); gr.addColorStop(0, `rgba(142,120,78,${0.4 * wear})`); gr.addColorStop(1, "rgba(142,120,78,0)"); g.fillStyle = gr; g.fillRect(cx - 60, cy - 60, 120, 120); }
       g.strokeStyle = snow ? "rgba(60,90,140,.8)" : "rgba(255,255,255,.9)"; g.lineWidth = 1.3; const L = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(ox + x1 * s, oy + y1 * s); g.lineTo(ox + x2 * s, oy + y2 * s); g.stroke(); };
       g.strokeRect(ox, oy, 105 * s, 68 * s); L(52.5, 0, 52.5, 68); g.beginPath(); g.arc(ox + 52.5 * s, oy + 34 * s, 9.15 * s, 0, 7); g.stroke();
       for (const e of [0, 1]) { const x0 = e ? 105 - 16.5 : 0, x1 = e ? 105 - 5.5 : 0; g.strokeRect(ox + x0 * s, oy + (34 - 20.16) * s, 16.5 * s, 40.32 * s); g.strokeRect(ox + x1 * s, oy + (34 - 9.16) * s, 5.5 * s, 18.32 * s);
         g.beginPath(); g.arc(ox + (e ? 94 : 11) * s, oy + 34 * s, 9.15 * s, e ? Math.PI - 0.93 : -0.93, e ? Math.PI + 0.93 : 0.93); g.stroke(); g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(ox + (e ? 94 : 11) * s, oy + 34 * s, 2, 0, 7); g.fill(); }
       g.beginPath(); g.arc(ox + 52.5 * s, oy + 34 * s, 2.5, 0, 7); g.fill(); });
     pt.anisotropy = 8; const pitch = add(new T.PlaneGeometry(126, 81.6), new T.MeshLambertMaterial({ map: pt })); pitch.rotation.x = -Math.PI / 2; pitch.position.y = 0.01;
-    // goals with nets
-    const white = std(0xffffff), net = new T.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.32 });
+    // goals: posts and a mesh net (a grid shader) that ripples where the ball hits it
+    const white = std(0xffffff), nets = [];
     for (const s of [-1, 1]) { const gx = s * 52.5; for (const z of [-3.66, 3.66]) add(new T.CylinderGeometry(0.07, 0.07, 2.44, 8), white, gx, 1.22, z);
-      const bar = add(new T.CylinderGeometry(0.07, 0.07, 7.32, 8), white, gx, 2.44, 0); bar.rotation.x = Math.PI / 2; add(new T.BoxGeometry(2, 2.44, 7.32, 4, 6, 14), net, gx + s, 1.22, 0); }
+      const bar = add(new T.CylinderGeometry(0.07, 0.07, 7.32, 8), white, gx, 2.44, 0); bar.rotation.x = Math.PI / 2;
+      const nu = { amp: { value: 0 }, t: { value: 0 }, hit: { value: new T.Vector2(0, 1.2) }, s: { value: s }, light: { value: night ? 0.8 : 1 } };
+      const nm = new T.ShaderMaterial({ uniforms: nu, transparent: true, depthWrite: false, side: T.DoubleSide,
+        vertexShader: "uniform float amp, t, s; uniform vec2 hit; varying vec2 vU; void main(){ vU = uv; vec4 w = modelMatrix * vec4(position, 1.); float d = distance(w.zy, hit); float k = amp * exp(-d * d / 3.) * (0.6 + 0.4 * sin(d * 5. - t * 14.)); w.x += s * k * 0.9; gl_Position = projectionMatrix * viewMatrix * w; }",
+        fragmentShader: "uniform float light; varying vec2 vU; void main(){ vec2 g = abs(fract(vU) - 0.5); float l = step(0.42, max(g.x, g.y)); if (l < 0.5) discard; gl_FragColor = vec4(vec3(0.95) * light, 0.55); }" });
+      const back = add(new T.PlaneGeometry(7.32, 2.44, 24, 8), nm, gx + s * 2, 1.22, 0); back.rotation.y = Math.PI / 2; back.geometry.attributes.uv.array.forEach((v, i, a) => (a[i] = v * (i % 2 ? 2.44 : 7.32) / 0.14));
+      const top = add(new T.PlaneGeometry(2, 7.32, 6, 24), nm, gx + s, 2.44, 0); top.rotation.x = -Math.PI / 2; top.geometry.attributes.uv.array.forEach((v, i, a) => (a[i] = v * (i % 2 ? 7.32 : 2) / 0.14));
+      for (const z of [-3.66, 3.66]) { const sd = add(new T.PlaneGeometry(2, 2.44, 6, 8), nm, gx + s, 1.22, z); sd.geometry.attributes.uv.array.forEach((v, i, a) => (a[i] = v * (i % 2 ? 2.44 : 2) / 0.14)); }
+      nets.push(nu); }
     // LED boards: a canvas of fictional sponsors, scrolled through the texture offset
     const led = canvasTex(2048, 64, (g, w, h) => { let x = 0, i = 0; while (x < w) { const t = SPONSORS[i % SPONSORS.length], bgc = i % 2 ? o.home.a : "#0c1118"; g.font = "800 38px Barlow, system-ui, sans-serif"; const tw = g.measureText(t).width + 80; g.fillStyle = bgc; g.fillRect(x, 0, tw, h); g.fillStyle = i % 2 ? o.home.b : "#f5f7fa"; g.textBaseline = "middle"; g.fillText(t, x + 40, h / 2 + 2); x += tw; i++; } });
     const goalT = [0, 1].map(v => { const t2 = canvasTex(1024, 64, (g, w, h) => { g.fillStyle = v ? "#ffffff" : o.home.a; g.fillRect(0, 0, w, h); g.fillStyle = v ? o.home.a : o.home.b; g.font = "900 44px Barlow, system-ui, sans-serif"; g.textBaseline = "middle"; for (let x = 20; x < w; x += 200) g.fillText("GOLO", x, h / 2 + 2); }); t2.wrapS = T.RepeatWrapping; t2.repeat.set(2, 1); return t2; });
     led.wrapS = T.RepeatWrapping; led.repeat.set(2, 1); const ledM = new T.MeshBasicMaterial({ map: led, toneMapped: false }), ledDark = std(0x15181c);
     for (const [x, z, ry, len] of [[0, -37.5, 0, 110], [0, 37.5, Math.PI, 110], [-57, 0, Math.PI / 2, 72], [57, 0, -Math.PI / 2, 72]]) { const b = add(new T.BoxGeometry(len, 0.9, 0.2), [ledDark, ledDark, ledDark, ledDark, ledM, ledDark], x, 0.45, z); b.rotation.y = ry; }
-    // stands: a stepped concrete profile extruded along each side, seats as one InstancedMesh tinted in club colours
-    const conc = std(night ? 0x4b525a : 0x8d9399), seatA = C(o.home.a), seatB = C(o.home.b), seatGeo = new T.BoxGeometry(0.46, 0.38, 0.42), seatMax = Math.min(P.seats, Q.seats);
-    const vomM = std(0x0b0d10), seatsI = seatMax ? new T.InstancedMesh(seatGeo, new T.MeshLambertMaterial(), seatMax) : null; let si = 0; const seatList = [];
+    // ring of sponsor boards between tiers: a second, slower scrolling copy of the LED canvas
+    const ring = led.clone(); ring.needsUpdate = true; ring.repeat.set(3, 1); const ringM = new T.MeshBasicMaterial({ map: ring, toneMapped: false, color: lit ? 0xffffff : 0xdddddd });
+    // stands: stepped concrete, fascia with a club band, stair aisles every 12 seats, vomitories, seats as one InstancedMesh
+    const conc = std(night ? 0x4b525a : 0x8d9399), concL = std(night ? 0x5c636b : 0xaeb3b8), concD = std(night ? 0x30353b : 0x6c7278), band = std(C(o.home.a)), bandB = std(C(o.home.b)), steel = std(night ? 0x2a2f36 : 0x4a525c), steelL = std(night ? 0x5a626c : 0x9aa3aa);
+    const lamp = new T.MeshBasicMaterial({ color: lit ? 0xfffbea : 0xc9cfd5, toneMapped: false }), vomM = std(0x0b0d10);
+    const seatA = C(o.home.a), seatB = C(o.home.b), seatGeo = new T.BoxGeometry(0.46, 0.38, 0.42), seatMax = Math.min(P.seats, Q.seats);
+    const seatsI = seatMax ? new T.InstancedMesh(seatGeo, new T.MeshLambertMaterial(), seatMax) : null; let si = 0; const seatList = [];
     const place = (sd, x, y, d) => { const k = sd.k; return k === "S" ? [x, y, sd.front + d] : k === "N" ? [-x, y, -(sd.front + d)] : k === "W" ? [-(sd.front + d), y, x] : [sd.front + d, y, -x]; };
+    const AISLE = 13;   // 12 seats then a stair aisle
     for (const sd of P.stands) { if (sd.k === "S") continue;   // the camera sits in the main stand: it is never in shot, so it is not built
       const rotY = { S: 0, N: Math.PI, W: -Math.PI / 2, E: Math.PI / 2 }[sd.k];
-      for (const t of sd.tiers) {
+      sd.tiers.forEach((t, ti) => {
         const sh = new T.Shape(); sh.moveTo(t.d0, 0); sh.lineTo(t.d0, t.y0); for (let r = 0; r < t.rows; r++) { sh.lineTo(t.d0 + r * P.row, t.y0 + (r + 1) * t.rise); sh.lineTo(t.d0 + (r + 1) * P.row, t.y0 + (r + 1) * t.rise); }
         sh.lineTo(t.d0 + t.depth, t.y0 + t.rows * t.rise + 1.4); sh.lineTo(t.d0 + t.depth + 0.6, t.y0 + t.rows * t.rise + 1.4); sh.lineTo(t.d0 + t.depth + 0.6, 0); sh.closePath();
-        const geo = new T.ExtrudeGeometry(sh, { depth: sd.len, bevelEnabled: false, steps: 1 }); geo.translate(0, 0, -sd.len / 2); geo.rotateY(-Math.PI / 2);   // profile now runs +z (away from pitch), length along x
+        const geo = new T.ExtrudeGeometry(sh, { depth: sd.len, bevelEnabled: false, steps: 1 }); geo.translate(0, 0, -sd.len / 2); geo.rotateY(-Math.PI / 2);
         const mesh = new T.Mesh(geo, conc); mesh.rotation.y = rotY; mesh.position.copy(new T.Vector3(...place(sd, 0, 0, 0))); scene.add(mesh);
-        const v0 = Math.floor(t.rows * 0.4), vom = (r, c) => r >= v0 && r < v0 + 4 && c % 40 >= 19 && c % 40 < 22;   // vomitories: 3-seat gaps, 4 rows deep, every 40 seats
-        for (let c0 = 19; c0 + 3 < sd.seatsPerRow; c0 += 40) { const x = -sd.len / 2 + (c0 + 1.5) * P.seat, gp = place(sd, x, t.y0 + v0 * t.rise + 1.2, t.d0 + (v0 + 2) * P.row), vb = add(new T.BoxGeometry(3 * P.seat, 2.6, 4 * P.row), vomM, ...gp); vb.rotation.y = rotY; }
-        for (let r = 0; r < t.rows; r++) for (let c = 0; c < sd.seatsPerRow; c++) { if (vom(r, c)) continue; const x = -sd.len / 2 + (c + 0.5) * P.seat, y = t.y0 + (r + 1) * t.rise, d = t.d0 + r * P.row + 0.35;
-          const pos = place(sd, x, y, d); seatList.push(pos[0], pos[1], pos[2], sd.k === "W" ? 1 : sd.k === "E" ? 2 : 0, c / sd.seatsPerRow, r);
+        // fascia: a concrete lip with a club-colour band; between tiers it carries the sponsor ring instead
+        const fy = t.y0 + 0.2, fd = t.d0 - 0.25;
+        box(concD, place(sd, 0, fy - 0.55, fd), [sd.len, 1.5, 0.5], rotY);
+        if (ti === 0) { box(band, place(sd, 0, fy + 0.05, fd - 0.27), [sd.len, 0.32, 0.06], rotY); box(bandB, place(sd, 0, fy - 0.25, fd - 0.27), [sd.len, 0.08, 0.06], rotY); }
+        else { const rm = add(new T.PlaneGeometry(sd.len, 1.25), ringM, ...place(sd, 0, fy - 0.45, fd - 0.27)); rm.rotation.y = rotY + Math.PI; }
+        // stair aisles on the rake, light concrete
+        const rake = Math.atan2(t.rise, P.row), slope = t.depth / Math.cos(rake);
+        for (let c = AISLE - 1; c < sd.seatsPerRow; c += AISLE) { const x = -sd.len / 2 + (c + 0.5) * P.seat; box(concL, place(sd, x, t.y0 + t.rows * t.rise / 2 + 0.12, t.d0 + t.depth / 2), [P.seat * 0.95, 0.08, slope], rotY, -rake); }
+        const v0 = Math.floor(t.rows * 0.4), vom = (r, c) => r >= v0 && r < v0 + 4 && c % 40 >= 19 && c % 40 < 22;
+        for (let c0 = 19; c0 + 3 < sd.seatsPerRow; c0 += 40) { const x = -sd.len / 2 + (c0 + 1.5) * P.seat; box(vomM, place(sd, x, t.y0 + v0 * t.rise + 1.2, t.d0 + (v0 + 2) * P.row), [3 * P.seat, 1.0, 4 * P.row], rotY); }
+        for (let r = 0; r < t.rows; r++) for (let c = 0; c < sd.seatsPerRow; c++) { if (vom(r, c) || c % AISLE === AISLE - 1) continue; const x = -sd.len / 2 + (c + 0.5) * P.seat, y = t.y0 + (r + 1) * t.rise, d = t.d0 + r * P.row + 0.35;
+          const pos = place(sd, x, y, d); seatList.push(pos[0], pos[1], pos[2], sd.k === "W" ? 1 : sd.k === "E" ? 2 : 0, c / sd.seatsPerRow, r, Math.floor(c / AISLE) + ti * 100, ti);
           if (seatsI && si < seatMax) { tmpM.makeRotationY(rotY); tmpM.setPosition(pos[0], pos[1] + 0.19, pos[2]); seatsI.setMatrixAt(si, tmpM); seatsI.setColorAt(si, (Math.floor(c / 12) + r) % 7 === 0 ? seatB : seatA); si++; } }
-      }
-      // back wall in the club's colour with the roof over it
+      });
       const wall = add(new T.BoxGeometry(sd.len, sd.top, 0.8), std(C(o.home.a).multiplyScalar(0.55)), ...place(sd, 0, sd.top / 2, sd.depth + 1)); wall.rotation.y = rotY;
       const roofOn = sp.roof === "full" || (sp.roof === "partial" && (sd.k === "S" || sd.k === "N"));
-      if (roofOn) { const rd = sd.depth + 6, rTop = new T.MeshLambertMaterial({ color: night ? 0x2a3038 : 0xd9dee3 }), rUnder = std(0x12151a), roof = add(new T.BoxGeometry(sd.len + 4, 0.6, rd), [rTop, rTop, rTop, rUnder, rTop, rTop], ...place(sd, 0, sd.top + 4, sd.depth + 1 - rd / 2 + 0.4)); roof.rotation.y = rotY; const fas = add(new T.BoxGeometry(sd.len + 4, 2.6, 0.5), std(C(o.home.a).multiplyScalar(0.7)), ...place(sd, 0, sd.top + 4.6, sd.depth + 1 - rd + 0.4)); fas.rotation.y = rotY;
-        if (sp.floodlights === "roofline") { const strip = add(new T.BoxGeometry(sd.len, 0.7, 0.5), new T.MeshBasicMaterial({ color: night || dusk ? 0xfff8e6 : 0xdfe3e8, toneMapped: false }), ...place(sd, 0, sd.top + 3.4, sd.depth + 1 - rd + 0.4)); strip.rotation.y = rotY;
-          for (let i = -3; i <= 3; i++) glows.push(place(sd, i * sd.len / 7, sd.top + 3.4, sd.depth + 1 - rd)); } }
+      if (roofOn) { const rd = sd.depth + 6, ry = sd.top + 4, front = sd.depth + 1 - rd + 0.4, rTop = new T.MeshLambertMaterial({ color: night ? 0x2a3038 : 0xd9dee3 }), rUnder = std(night ? 0x1c2128 : 0x3b434d);
+        const roof = add(new T.BoxGeometry(sd.len + 4, 0.6, rd), [rTop, rTop, rTop, rUnder, rTop, rTop], ...place(sd, 0, ry, sd.depth + 1 - rd / 2 + 0.4)); roof.rotation.y = rotY;
+        box(band, place(sd, 0, ry + 0.6, front), [sd.len + 4, 2.6, 0.5], rotY); box(bandB, place(sd, 0, ry - 0.55, front - 0.27), [sd.len + 4, 0.18, 0.06], rotY);
+        // steel trusses under the roof: a rafter every 7 m, a front chord and diagonal braces
+        for (let x = -sd.len / 2; x <= sd.len / 2 + 0.1; x += 7) { box(steel, place(sd, x, ry - 0.9, sd.depth + 1 - rd / 2 + 0.4), [0.35, 1.2, rd - 0.4], rotY);
+          box(steelL, place(sd, x + 3.5, ry - 1.0, front + rd * 0.3), [0.15, 0.15, rd * 0.55], rotY + 0.5); }
+        box(steel, place(sd, 0, ry - 1.4, front + 0.8), [sd.len + 2, 0.3, 0.3], rotY); box(steel, place(sd, 0, ry - 1.4, front + rd * 0.5), [sd.len + 2, 0.25, 0.25], rotY);
+        // roof-edge lights: a row of lamps along the leading edge, lit at dusk and at night
+        for (let x = -sd.len / 2 + 2; x < sd.len / 2; x += 3) box(lamp, place(sd, x, ry - 0.7, front + 0.6), [1.1, 0.35, 0.5], rotY);
+        if (lit) for (let i = -3; i <= 3; i++) glows.push([...place(sd, i * sd.len / 7, ry - 0.7, front), 10]);
+        if (sp.floodlights === "roofline") { box(lamp, place(sd, 0, ry - 0.2, front - 0.3), [sd.len, 0.7, 0.5], rotY); if (lit) for (let i = -3; i <= 3; i++) glows.push([...place(sd, i * sd.len / 7, ry - 0.2, front - 0.4), 16]); } }
     }
     { const N = P.stands.find(x => x.k === "N"), Wd = P.stands.find(x => x.k === "W"), hgt = Math.min(N.top, Wd.top);
-      for (const sx of [-1, 1]) { const cb = add(new T.BoxGeometry(Wd.depth + 2, hgt, N.depth + 2), std(C(o.home.a).multiplyScalar(0.4)), sx * (Wd.front + Wd.depth / 2 + 1), hgt / 2, -(N.front + N.depth / 2 + 1)); } }
+      for (const sx of [-1, 1]) add(new T.BoxGeometry(Wd.depth + 2, hgt, N.depth + 2), std(C(o.home.a).multiplyScalar(0.4)), sx * (Wd.front + Wd.depth / 2 + 1), hgt / 2, -(N.front + N.depth / 2 + 1)); }
     if (seatsI) { seatsI.count = si; seatsI.instanceMatrix.needsUpdate = true; if (seatsI.instanceColor) seatsI.instanceColor.needsUpdate = true; scene.add(seatsI); }
-    // corner floodlight masts
-    for (const [x, z] of P.masts) { add(new T.CylinderGeometry(0.7, 1.1, P.mastH, 8), std(0x9aa3aa), x, P.mastH / 2, z); const head = add(new T.BoxGeometry(8, 5, 1), new T.MeshBasicMaterial({ color: night || dusk ? 0xfffbea : 0xcfd5da, toneMapped: false }), x, P.mastH, z); head.lookAt(0, 0, 0); glows.push([x * 0.98, P.mastH, z * 0.98]); }
+    // corner floodlight pylons: a tapered steel mast, a lamp frame with a grid of lamp heads facing the centre spot
+    for (const [x, z] of P.masts) { add(new T.CylinderGeometry(0.6, 1.4, P.mastH, 4), steelL, x, P.mastH / 2, z);
+      const yaw = Math.atan2(-x, -z), cx = Math.cos(yaw), sx = Math.sin(yaw), at = (u, v, w) => [x + u * cx + w * sx, P.mastH + v, z - u * sx + w * cx];
+      box(steel, at(0, 0.5, -0.4), [11, 7.2, 0.5], yaw, 0.35);
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) box(lamp, at(-4.5 + i * 1.8, -2.3 + j * 1.75 + 0.5, 0.1 - (j - 1.5) * 0.6), [1.35, 1.25, 0.3], yaw, 0.35);
+      glows.push([x * 0.985, P.mastH + 0.5, z * 0.985, 38]); }
+    // dugouts on the far touchline (the half-time bench camera looks at them)
+    const perspex = new T.MeshLambertMaterial({ color: 0xbfd7ea, transparent: true, opacity: 0.35, depthWrite: false });
+    const dugouts = [-8, 8].map((dx, i) => { const z = -36.3; box(concD, [dx, 0.1, z - 0.7], [6.4, 0.2, 1.8]); box(steel, [dx, 1.1, z - 1.45], [6.4, 2.2, 0.15]); box(i ? std(C(o.away.a)) : band, [dx, 0.45, z - 0.95], [6, 0.45, 0.6]); box(perspex, [dx, 2.25, z - 0.6], [6.4, 0.08, 1.9]); for (const e of [-1, 1]) box(perspex, [dx + e * 3.2, 1.15, z - 0.6], [0.08, 2.1, 1.8]); return [dx, z]; });
+    // flush the instanced boxes: one draw call per material
+    for (const { mat, l } of Object.values(boxes)) { const I = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, l.length);
+      l.forEach(([p, s, ry, rx], i) => { eu.set(rx, ry, 0, "YXZ"); qu.setFromEuler(eu); tmpM.compose(v3.set(...p), qu, s3.set(...s)); I.setMatrixAt(i, tmpM); }); I.instanceMatrix.needsUpdate = true; if (mat.transparent) I.renderOrder = 2; scene.add(I); }
     // floodlight glow: additive sprites (the cheap bloom)
-    if (night || dusk) { const gt = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,250,230,1)"); gr.addColorStop(0.18, "rgba(255,240,200,.65)"); gr.addColorStop(1, "rgba(255,230,180,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+    if (lit) { const gt = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,250,230,1)"); gr.addColorStop(0.18, "rgba(255,240,200,.65)"); gr.addColorStop(1, "rgba(255,230,180,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
       const gm = new T.SpriteMaterial({ map: gt, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: night ? 0.95 : 0.6, toneMapped: false, fog: false });
-      for (const p of glows) { const s = new T.Sprite(gm); s.position.set(...p); s.scale.setScalar(P.masts.length ? 34 : 16); scene.add(s); }
-      if (night) { const streak = canvasTex(256, 16, g => { const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgba(150,190,255,0)"); gr.addColorStop(0.5, "rgba(210,225,255,.9)"); gr.addColorStop(1, "rgba(150,190,255,0)"); g.fillStyle = gr; g.fillRect(0, 6, 256, 4); });   // lens flares: anamorphic streaks + ghosts
-        const sm = new T.SpriteMaterial({ map: streak, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.7, toneMapped: false, fog: false }); for (const p of glows) { const s = new T.Sprite(sm); s.position.set(...p); s.scale.set(P.masts.length ? 90 : 40, 3, 1); scene.add(s); }
-        const ring = canvasTex(128, 128, g => { const gr = g.createRadialGradient(64, 64, 30, 64, 64, 62); gr.addColorStop(0, "rgba(120,200,255,0)"); gr.addColorStop(0.75, "rgba(160,220,255,.35)"); gr.addColorStop(1, "rgba(160,220,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
-        flares = [0.35, 0.7, 1.1].map((k, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: i === 1 ? gt : ring, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.35, toneMapped: false, fog: false })); s.userData.k = k; s.visible = false; scene.add(s); return s; }); } }
-    // crowd: one Points cloud of billboards (at most 20k), filled to the gate, bouncing on goals; big matches get a crest tifo on the home end
-    const fill = Math.max(0.35, Math.min(1, o.fill || 0.85)), total = seatList.length / 6, nC = Math.min(20000, Q.crowd, Math.round(total * fill));
-    const cpos = new Float32Array(nC * 3), ccol = new Float32Array(nC * 3), cph = new Float32Array(nC), ctu = new Float32Array(nC).fill(-1), ctc = new Float32Array(nC * 3), tifoIdx = [];
-    const pal = [o.home.a, o.home.a, o.home.b, o.home.a, "#e9e4da", "#2b2f36", o.home.b, "#6b5a4a"].map(C), awayPal = [o.away.a, o.away.b || o.away.a].map(C), stepI = total / nC;
-    for (let i = 0; i < nC; i++) { const j = Math.min(total - 1, Math.floor(i * stepI + R() * stepI)) * 6; cpos[i * 3] = seatList[j]; cpos[i * 3 + 1] = seatList[j + 1] + 0.75; cpos[i * 3 + 2] = seatList[j + 2];
-      const awayEnd = seatList[j + 3] === 2, c = awayEnd ? awayPal[Math.floor(R() * awayPal.length)] : pal[Math.floor(R() * pal.length)]; ccol[i * 3] = c.r; ccol[i * 3 + 1] = c.g; ccol[i * 3 + 2] = c.b; cph[i] = R() * 6.283;
-      if (seatList[j + 3] === 1) { tifoIdx.push([i, seatList[j + 4], seatList[j + 1]]); ctu[i] = seatList[j + 4]; } }
-    const cg = new T.BufferGeometry(); cg.setAttribute("position", new T.BufferAttribute(cpos, 3)); cg.setAttribute("color", new T.BufferAttribute(ccol, 3)); cg.setAttribute("ph", new T.BufferAttribute(cph, 1)); cg.setAttribute("tu", new T.BufferAttribute(ctu, 1)); cg.setAttribute("tc", new T.BufferAttribute(ctc, 3));
-    const fan = canvasTex(32, 64, g => { g.fillStyle = "#fff"; g.beginPath(); g.arc(16, 14, 8, 0, 7); g.fill(); g.beginPath(); g.moveTo(4, 64); g.lineTo(6, 30); g.quadraticCurveTo(16, 22, 26, 30); g.lineTo(28, 64); g.fill(); });
-    const crowdU = { map: { value: fan }, t: { value: 0 }, jump: { value: 0 }, rev: { value: 0 }, ton: { value: 0 }, sz: { value: 1.6 * innerHeight }, light: { value: night ? 0.75 : dusk ? 0.8 : 1 } };
-    const crowd = new T.Points(cg, new T.ShaderMaterial({ uniforms: crowdU, transparent: false, vertexColors: true,
-      vertexShader: "attribute float ph, tu; attribute vec3 tc; uniform float t, jump, sz, rev, ton; varying vec3 vC; varying float vT; void main(){ float k = tu < 0. ? 0. : ton * smoothstep(tu - 0.08, tu, rev); vT = k; vC = mix(color, tc * (0.86 + 0.14 * sin(t * 3. - tu * 24. - position.y)), k); vec3 p=position; p.y += (0.04 + jump*0.55) * max(0., sin(t*(3.0+jump*5.0)+ph)) * (1. - k) + k * 0.35; vec4 mv=modelViewMatrix*vec4(p,1.); gl_PointSize = sz*0.9*(1. + k*0.6)/(-mv.z); gl_Position=projectionMatrix*mv; }",
-      fragmentShader: "uniform sampler2D map; uniform float light; varying vec3 vC; varying float vT; void main(){ if (vT > 0.5) { gl_FragColor = vec4(vC*light, 1.); return; } vec2 uv=vec2(gl_PointCoord.x*2.-0.5, 1.-gl_PointCoord.y); if(uv.x<0.||uv.x>1.) discard; vec4 c=texture2D(map,uv); if(c.a<0.5) discard; float head=step(0.72,uv.y); gl_FragColor=vec4(mix(vC, vec3(0.86,0.7,0.58), head)*light,1.); }" }));
-    crowd.frustumCulled = false; scene.add(crowd);
-    if (tifoIdx.length) { const ys = tifoIdx.map(q => q[2]), y0 = Math.min(...ys), y1 = Math.max(...ys), TW = 128, TH = 48;
-      const paint = img => { const c = document.createElement("canvas"); c.width = TW; c.height = TH; const g = c.getContext("2d"); g.fillStyle = o.home.a; g.fillRect(0, 0, TW, TH); g.fillStyle = o.home.b; for (let x = -TH; x < TW; x += 16) { g.beginPath(); g.moveTo(x, TH); g.lineTo(x + 6, TH); g.lineTo(x + 6 + TH, 0); g.lineTo(x + TH, 0); g.fill(); }
-        if (img) { g.fillStyle = o.home.a; g.fillRect(TW / 2 - 26, 0, 52, TH); g.drawImage(img, TW / 2 - 21, 2, 42, TH - 4); } else { g.fillStyle = o.home.a; g.fillRect(8, 12, TW - 16, 24); g.fillStyle = o.home.b; g.font = "900 22px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText((o.short || "").toUpperCase(), TW / 2, 25); }
-        const d = g.getImageData(0, 0, TW, TH).data; for (const [i, u, y] of tifoIdx) { const px = Math.min(TW - 1, Math.floor((1 - u) * TW)), py = Math.min(TH - 1, Math.floor((1 - (y - y0) / Math.max(1, y1 - y0)) * TH)), k = (py * TW + px) * 4; ctc[i * 3] = (d[k] / 255) ** 2.2; ctc[i * 3 + 1] = (d[k + 1] / 255) ** 2.2; ctc[i * 3 + 2] = (d[k + 2] / 255) ** 2.2; }
-        cg.attributes.tc.needsUpdate = true; };
-      paint(null); if (o.crest) { const img = new Image(); img.onload = () => { if (!st || st.crowd !== crowd) return; paint(img); st.tifo = true; if (window.__st3d) window.__st3d.tifo = true; }; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o.crest); } }
+      for (const p of glows) { const s = new T.Sprite(gm); s.position.set(p[0], p[1], p[2]); s.scale.setScalar(p[3]); scene.add(s); }
+      if (night) { const streak = canvasTex(256, 16, g => { const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgba(150,190,255,0)"); gr.addColorStop(0.5, "rgba(210,225,255,.9)"); gr.addColorStop(1, "rgba(150,190,255,0)"); g.fillStyle = gr; g.fillRect(0, 6, 256, 4); });
+        const sm = new T.SpriteMaterial({ map: streak, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.7, toneMapped: false, fog: false }); for (const p of glows) if (p[3] > 30) { const s = new T.Sprite(sm); s.position.set(p[0], p[1], p[2]); s.scale.set(90, 3, 1); scene.add(s); }
+        const rg2 = canvasTex(128, 128, g => { const gr = g.createRadialGradient(64, 64, 30, 64, 64, 62); gr.addColorStop(0, "rgba(120,200,255,0)"); gr.addColorStop(0.75, "rgba(160,220,255,.35)"); gr.addColorStop(1, "rgba(160,220,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+        flares = [0.35, 0.7, 1.1].map((k, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: i === 1 ? gt : rg2, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.3, toneMapped: false, fog: false })); s.userData.k = k; s.visible = false; scene.add(s); return s; }); } }
+    // crowd: ONE instanced draw call of billboards cut from a 4-pose silhouette atlas (standing, scarf held up, arms folded, arms up)
+    const crowdBuilt = crowdBuild(o, sp, P, seatList, Q, R, dugouts);
+    scene.add(crowdBuilt.mesh);
     // weather: rain streaks or snow flakes, animated in the vertex shader (no per-frame CPU work)
     let wxU = null; if (wet || snow) { const n = Q.wx, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (R() - 0.5) * 140; p[i * 3 + 1] = R() * 40; p[i * 3 + 2] = (R() - 0.5) * 100; }
       const g2 = new T.BufferGeometry(); g2.setAttribute("position", new T.BufferAttribute(p, 3)); wxU = { t: { value: 0 }, sp: { value: snow ? 2.2 : 26 }, sz: { value: innerHeight * (snow ? 0.22 : 0.6) }, cx: { value: 0 } };
@@ -4364,56 +4405,190 @@ const Stadium = (() => {
         vertexShader: "uniform float t, sp, sz, cx; void main(){ vec3 p=position; p.y=mod(p.y - t*sp, 40.); p.x += cx + " + (snow ? "sin(t*0.7+position.z)*1.5" : "0.") + "; vec4 mv=modelViewMatrix*vec4(p,1.); gl_PointSize=sz/(-mv.z); gl_Position=projectionMatrix*mv; }",
         fragmentShader: snow ? "void main(){ float d=length(gl_PointCoord-0.5); if(d>0.5) discard; gl_FragColor=vec4(1.,1.,1.,0.9*(1.-d*2.)); }" : "void main(){ vec2 q=gl_PointCoord-0.5; if(abs(q.x)>0.05) discard; gl_FragColor=vec4(0.85,0.9,1.,1.3*(0.5-abs(q.y))); }" }));
       wxP.frustumCulled = false; scene.add(wxP); }
-    // players: low-poly figures (shirt capsule, shorts/socks cylinder, head) as instanced meshes, one ball with a blob shadow
-    const NP = 23, shirtI = new T.InstancedMesh(new T.CapsuleGeometry(0.26, 0.55, 3, 8), new T.MeshLambertMaterial(), NP), legI = new T.InstancedMesh(new T.CylinderGeometry(0.2, 0.15, 0.85, 7), new T.MeshLambertMaterial(), NP), headI = new T.InstancedMesh(new T.SphereGeometry(0.15, 10, 8), new T.MeshLambertMaterial(), NP);
-    const shadowT = canvasTex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
-    const shI = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false }), NP + 1);
-    for (const x of [shirtI, legI, headI, shI]) { x.frustumCulled = false; x.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(x); }
-    const ball = add(new T.SphereGeometry(0.24, 14, 10), std(0xffffff, { emissive: 0x222222 }));
+    // players: low-poly runners, one InstancedMesh per body part (two-bone legs and arms posed on the CPU), numbers on the back from a canvas atlas
+    rotX90 = new T.Matrix4().makeRotationX(-Math.PI / 2); shS = new T.Vector3(); st.kitC = {};
+    const NP = 23, part = (geo, n) => { const I = new T.InstancedMesh(geo, new T.MeshLambertMaterial(), n); I.frustumCulled = false; I.instanceMatrix.setUsage(T.DynamicDrawUsage); I.count = 0; scene.add(I); return I; };
+    const limb = (r0, r1, len, seg) => { const g = new T.CylinderGeometry(r0, r1, len, seg || 6); g.translate(0, -len / 2, 0); return g; };
+    const torsoG = new T.CylinderGeometry(0.21, 0.15, 0.56, 7); torsoG.scale(1, 1, 0.68);
+    const rig = { torso: part(torsoG, NP), shorts: part(new T.CylinderGeometry(0.16, 0.19, 0.24, 7).scale(1, 1, 0.75), NP), head: part(new T.SphereGeometry(0.115, 10, 8), NP), hair: part(new T.SphereGeometry(0.12, 8, 6, 0, 6.3, 0, 1.4), NP),
+      thigh: part(limb(0.085, 0.065, 0.44), NP * 2), shin: part(limb(0.062, 0.045, 0.44), NP * 2), boot: part(new T.BoxGeometry(0.1, 0.07, 0.24).translate(0, -0.035, 0.05), NP * 2), uarm: part(limb(0.055, 0.048, 0.27), NP * 2), farm: part(limb(0.045, 0.038, 0.26), NP * 2) };
+    const numT = canvasTex(640, 640, g => { g.font = "800 46px 'Barlow Condensed', Barlow, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; for (let i = 0; i < 100; i++) g.fillText(String(i), (i % 10) * 64 + 32, Math.floor(i / 10) * 64 + 34); });
+    const numA = new T.InstancedBufferAttribute(new Float32Array(NP * 4), 4); numA.setUsage(T.DynamicDrawUsage);
+    const numG = new T.PlaneGeometry(0.3, 0.3); numG.setAttribute("aNum", numA);
+    rig.num = new T.InstancedMesh(numG, new T.ShaderMaterial({ uniforms: { map: { value: numT }, light: { value: night ? 0.85 : 1 } }, transparent: true, depthWrite: false,
+      vertexShader: "attribute vec4 aNum; varying vec2 vU; varying vec3 vC; void main(){ float n = aNum.x; vU = (vec2(mod(n, 10.), 9. - floor(n / 10.)) + uv) / 10.; vC = aNum.yzw; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }",
+      fragmentShader: "uniform sampler2D map; uniform float light; varying vec2 vU; varying vec3 vC; void main(){ float a = texture2D(map, vU).a; if (a < 0.35) discard; gl_FragColor = vec4(vC * light, a); }" }), NP);
+    rig.num.frustumCulled = false; rig.num.instanceMatrix.setUsage(T.DynamicDrawUsage); rig.num.count = 0; rig.num.renderOrder = 3; scene.add(rig.num);
+    const shadowT = canvasTex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,.6)"); gr.addColorStop(0.6, "rgba(0,0,0,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+    const shI = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false, opacity: night ? 0.7 : 1 }), NP + 1); shI.frustumCulled = false; shI.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(shI);
+    const ball = add(new T.SphereGeometry(0.22, 14, 10), std(0xffffff, { emissive: 0x222222 }));
     Object.assign(camS, { x: 90, z: 0, fov: 30, tx: 0, tz: 0 });
-    st = Object.assign(st, { ready: true, P, sp, ledT: led, ledM, goalT, glows: glows.slice(), intro: -1, tifoT: 0, crowd, crowdU, wxU, shirtI, legI, headI, shI, ball, jump: 0, lastScore: null, rz: () => { if (!ren) return; ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); crowdU.sz.value = 1.6 * innerHeight; } });
+    st = Object.assign(st, { ready: true, P, sp, ledT: led, ringT: ring, ledM, goalT, glows: glows.slice(), intro: -1, tifoT: 0, crowd: crowdBuilt.mesh, crowdU: crowdBuilt.u, wxU, rig, numA, shI, ball, nets, jump: 0, lastScore: null, halves: null, gait: [], buf: [], rp: null, bench: 0, cele: { team: -1, t: 0 }, sun: night ? [0.2, 0.25] : [0.55, -0.35],
+      rz: () => { if (!ren) return; ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } });
     st.ro = st.rz; addEventListener("resize", st.ro); document.body.classList.add("st3d");
-    window.__st3d = { on: true, hash: P.hash, spec: sp, quality, tod: td, wx: o.wx || "clear", crowd: nC, seats: si, tifo: false };
+    let calls = 0; scene.traverse(x => { if (x.isMesh || x.isPoints || x.isSprite) calls++; });
+    window.__st3d = { on: true, hash: P.hash, spec: sp, quality, tod: td, wx: o.wx || "clear", crowd: crowdBuilt.n, crowdDraws: scene.children.filter(x => x.userData.crowd).length, seats: si, tifo: false, objects: calls, wear, mow: sp.mow };
   }
+  // ---- crowd ----
+  function crowdAtlas() {   // 4 poses, 64x128 each; R = shirt, G = skin, B = scarf, black = hair / trousers
+    return canvasTex(256, 128, g => {
+      const fig = (i, pose) => { const X = i * 64 + 32; g.save();
+        g.fillStyle = "#000"; g.fillRect(X - 13, 82, 26, 46);                      // trousers
+        g.fillStyle = "#f00"; g.beginPath(); g.moveTo(X - 17, 90); g.lineTo(X - 16, 50); g.quadraticCurveTo(X, 40, X + 16, 50); g.lineTo(X + 17, 90); g.fill();   // shirt
+        g.fillStyle = "#0f0"; g.beginPath(); g.ellipse(X, 32, 10, 12, 0, 0, 7); g.fill(); g.fillStyle = "#000"; g.beginPath(); g.ellipse(X, 25, 10.5, 7, 0, Math.PI, 0); g.fill();   // head + hair
+        g.lineCap = "round"; g.lineWidth = 9; g.strokeStyle = "#f00";
+        const arm = (sx, ex, ey, hx, hy) => { g.strokeStyle = "#f00"; g.beginPath(); g.moveTo(X + sx * 14, 54); g.lineTo(ex, ey); g.stroke(); g.strokeStyle = "#0f0"; g.lineWidth = 7; g.beginPath(); g.moveTo(ex, ey); g.lineTo(hx, hy); g.stroke(); g.lineWidth = 9; };
+        if (pose === 0) { arm(-1, X - 20, 72, X - 20, 88); arm(1, X + 20, 72, X + 20, 88); }
+        if (pose === 1) { arm(-1, X - 22, 36, X - 24, 14); arm(1, X + 22, 36, X + 24, 14); g.fillStyle = "#00f"; g.fillRect(X - 30, 4, 60, 11); g.fillStyle = "#000"; for (let k = -24; k < 30; k += 12) g.fillRect(X + k, 4, 5, 11); }   // scarf held up, two-tone
+        if (pose === 2) { g.fillStyle = "#00f"; g.fillRect(X - 9, 46, 18, 30); arm(-1, X - 12, 66, X + 10, 64); arm(1, X + 12, 70, X - 10, 70); }   // scarf round the neck, arms folded
+        if (pose === 3) { arm(-1, X - 18, 34, X - 14, 10); arm(1, X + 18, 34, X + 14, 10); }
+        g.restore(); };
+      for (let i = 0; i < 4; i++) fig(i, i); });
+  }
+  function crowdBuild(o, sp, P, seatList, Q, R, dugouts) {
+    const S = 8, total = seatList.length / S, level = sp.level, home = C(o.home.a), hb = C(o.home.b), away = C(o.away.a), ab = C(o.away.b || o.away.a), neut = ["#2b2f36", "#e9e4da", "#3a4a63", "#6b5a4a", "#1d2228"].map(C);
+    const rs = rngOf(sp.seed ^ 0xC0DE), secCache = {}, noise = (a, b) => { const h = hashS(a + ":" + b + ":" + sp.seed); return (h % 1000) / 1000; };
+    const smooth = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, a = noise(xi, yi), b = noise(xi + 1, yi), c = noise(xi, yi + 1), d = noise(xi + 1, yi + 1), u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+    const fillOf = side => side === 1 ? 1 : side === 2 ? (level === 1 ? 0.7 : 0.88) : level === 1 ? 0.82 : level === 2 ? 0.95 : 1;
+    const pick = [];
+    for (let i = 0; i < total; i++) { const j = i * S, side = seatList[j + 3], f = fillOf(side); if (f >= 1) { pick.push(i); continue; }
+      const nz = smooth(seatList[j + 4] * 18 + side * 50, seatList[j + 5] / 5 + seatList[j + 7] * 20);   // clustered gaps: whole patches empty, never salt and pepper
+      if (nz < f * 1.08 - 0.04) pick.push(i); }
+    const cap = Q.crowd, stride = Math.max(1, Math.ceil(pick.length / cap)), list = stride > 1 ? pick.filter((_, i) => i % stride === 0) : pick, nB = dugouts.length * 5, n = list.length + nB;
+    const off = new Float32Array(n * 4), col = new Float32Array(n * 3), scarf = new Float32Array(n * 3), tc = new Float32Array(n * 4), tifoIdx = [];
+    const tmp = new T.Color();
+    list.forEach((si, i) => { const j = si * S, side = seatList[j + 3], sec = side + ":" + seatList[j + 6];
+      let sc = secCache[sec]; if (!sc) { const r = rs(); sc = secCache[sec] = side === 2 ? [away, ab, 0.25] : side === 1 ? [r < 0.75 ? home : hb, r < 0.75 ? hb : home, 0.3] : r < 0.55 ? [home, hb, 0.16] : r < 0.8 ? [hb, home, 0.14] : [home, neut[0], 0.1]; }
+      const r = R(), c = r < 0.68 ? sc[0] : r < 0.86 ? sc[1] : neut[Math.floor(R() * neut.length)]; tmp.copy(c).multiplyScalar(0.85 + R() * 0.25);
+      off[i * 4] = seatList[j]; off[i * 4 + 1] = seatList[j + 1] - 0.15; off[i * 4 + 2] = seatList[j + 2];
+      const pr = R(), pose = pr < sc[2] ? 1 : pr < sc[2] + 0.2 ? 2 : 0; off[i * 4 + 3] = pose;
+      col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b; const sf = R() < 0.5 ? sc[1] : sc[0]; scarf[i * 3] = sf.r; scarf[i * 3 + 1] = sf.g; scarf[i * 3 + 2] = sf.b;
+      tc[i * 4 + 3] = -1; if (side === 1) { tifoIdx.push([i, seatList[j + 4], seatList[j + 1]]); tc[i * 4 + 3] = seatList[j + 4]; } });
+    // the two benches: five people in tracksuits each
+    dugouts.forEach(([dx, z], d) => { for (let k = 0; k < 5; k++) { const i = list.length + d * 5 + k, c = d ? away : home; off[i * 4] = dx - 2.4 + k * 1.2; off[i * 4 + 1] = 0.05; off[i * 4 + 2] = z - 0.9; off[i * 4 + 3] = 2; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; scarf[i * 3] = c.r; scarf[i * 3 + 1] = c.g; scarf[i * 3 + 2] = c.b; tc[i * 4 + 3] = -1; } });
+    const g = new T.InstancedBufferGeometry(); const base = new T.PlaneGeometry(0.74, 1.42); base.translate(0, 0.71, 0); g.index = base.index; g.setAttribute("position", base.attributes.position); g.setAttribute("uv", base.attributes.uv);
+    g.setAttribute("aOff", new T.InstancedBufferAttribute(off, 4)); g.setAttribute("aCol", new T.InstancedBufferAttribute(col, 3)); g.setAttribute("aScarf", new T.InstancedBufferAttribute(scarf, 3)); g.setAttribute("aTc", new T.InstancedBufferAttribute(tc, 4)); g.instanceCount = n;
+    const u = { map: { value: crowdAtlas() }, t: { value: 0 }, jump: { value: 0 }, rev: { value: 0 }, ton: { value: 0 }, light: { value: timeOfDay() === "night" ? 0.92 : timeOfDay() === "dusk" ? 0.9 : 1.05 }, wid: { value: stride > 1 ? Math.min(2, stride) : 1 } };
+    const mesh = new T.Mesh(g, new T.ShaderMaterial({ uniforms: u,
+      vertexShader: `attribute vec4 aOff, aTc; attribute vec3 aCol, aScarf; uniform float t, jump, rev, ton, wid; varying vec2 vU; varying vec3 vC, vS, vK; varying float vT;
+        void main(){ float ph = fract(sin(dot(aOff.xz, vec2(12.9898, 78.233))) * 43758.5453) * 6.283; float pose = floor(aOff.w);
+          float k = aTc.w < 0. ? 0. : ton * smoothstep(aTc.w - 0.08, aTc.w, rev); vT = k;
+          float up = step(0.35, jump) * step(0.3, fract(ph * 3.1)); if (up > 0.5 && pose != 1.) pose = 3.;
+          vU = vec2((pose + uv.x) / 4., uv.y); vC = aCol; vS = aScarf; vK = mix(vec3(0.93, 0.76, 0.62), vec3(0.45, 0.3, 0.2), fract(ph * 7.3));
+          if (k > 0.5) { vC = aTc.rgb * (0.86 + 0.14 * sin(t * 3. - aTc.w * 24. - aOff.y)); }
+          vec3 toC = cameraPosition - aOff.xyz; vec3 r = normalize(vec3(toC.z, 0., -toC.x));
+          float sway = sin(t * 1.3 + ph) * 0.05, bob = (0.03 + jump * 0.5) * max(0., sin(t * (2.6 + jump * 6.) + ph));
+          vec3 p = aOff.xyz + r * (position.x * (k > 0.5 ? 1.0 : wid) + sway * position.y) + vec3(0., position.y * (k > 0.5 ? 0.7 : 1.) + bob * (1. - k) + k * 0.5, 0.);
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+      fragmentShader: `uniform sampler2D map; uniform float light; varying vec2 vU; varying vec3 vC, vS, vK; varying float vT;
+        void main(){ if (vT > 0.5) { gl_FragColor = vec4(vC * light, 1.); return; } vec4 c = texture2D(map, vU); if (c.a < 0.5) discard;
+          vec3 o = vC * c.r + vK * c.g + vS * c.b + vec3(0.07, 0.07, 0.08) * (1. - max(c.r, max(c.g, c.b)));
+          float shade = 0.86 + 0.14 * vU.y; gl_FragColor = vec4(o * light * shade, 1.); }` }));
+    mesh.frustumCulled = false; mesh.userData.crowd = true;
+    if (tifoIdx.length) { const ys = tifoIdx.map(q => q[2]), y0 = Math.min(...ys), y1 = Math.max(...ys), TW = 128, TH = 48, at = g.attributes.aTc;
+      const paint = img => { const c = document.createElement("canvas"); c.width = TW; c.height = TH; const gg = c.getContext("2d"); gg.fillStyle = o.home.a; gg.fillRect(0, 0, TW, TH); gg.fillStyle = o.home.b; for (let x = -TH; x < TW; x += 16) { gg.beginPath(); gg.moveTo(x, TH); gg.lineTo(x + 6, TH); gg.lineTo(x + 6 + TH, 0); gg.lineTo(x + TH, 0); gg.fill(); }
+        if (img) { gg.fillStyle = o.home.a; gg.fillRect(TW / 2 - 26, 0, 52, TH); gg.drawImage(img, TW / 2 - 21, 2, 42, TH - 4); } else { gg.fillStyle = o.home.a; gg.fillRect(8, 12, TW - 16, 24); gg.fillStyle = o.home.b; gg.font = "900 22px system-ui"; gg.textAlign = "center"; gg.textBaseline = "middle"; gg.fillText((o.short || "").toUpperCase(), TW / 2, 25); }
+        const d = gg.getImageData(0, 0, TW, TH).data; for (const [i, uu, y] of tifoIdx) { const px = Math.min(TW - 1, Math.floor((1 - uu) * TW)), py = Math.min(TH - 1, Math.floor((1 - (y - y0) / Math.max(1, y1 - y0)) * TH)), kk = (py * TW + px) * 4; tc[i * 4] = (d[kk] / 255) ** 2.2; tc[i * 4 + 1] = (d[kk + 1] / 255) ** 2.2; tc[i * 4 + 2] = (d[kk + 2] / 255) ** 2.2; }
+        at.needsUpdate = true; };
+      paint(null); if (o.crest) { const img = new Image(); img.onload = () => { if (!st || st.crowd !== mesh) return; paint(img); st.tifo = true; if (window.__st3d) window.__st3d.tifo = true; }; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o.crest); } }
+    return { mesh, u, n };
+  }
+  function wearNow() { const mo = new Date().getMonth(); return [0.55, 0.65, 0.75, 0.85, 0.95, 0.2, 0.1, 0.05, 0.12, 0.22, 0.33, 0.44][mo]; }   // Aug fresh, May worn
   let glows = [], flares = []; const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const skin = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"], hs = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const skin = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"].map(x => x), hair = ["#1b1410", "#3a2a1c", "#6b4a2b", "#0e0e0e", "#b08a52"], hs = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  // ---- players: procedural two-bone runner ----
+  const M = {}; function rigMats() { if (M.a) return M; for (const k of ["a", "b", "c", "d", "e", "t"]) M[k] = new T.Matrix4(); M.v = new T.Vector3(); M.q = new T.Quaternion(); M.e = new T.Euler(); M.one = new T.Vector3(1, 1, 1); return M; }
+  function poseFigure(k, x, z, head, gait, kit, celebrate, now) {
+    const R = st.rig, Mx = rigMats(), A = Math.min(1, gait.sp / 7), ph = gait.ph, bob = Math.abs(Math.sin(ph)) * 0.06 * A;
+    const root = Mx.a.makeRotationY(head); root.setPosition(x, bob, z);
+    const set = (I, idx, m, c) => { I.setMatrixAt(idx, m); if (c) I.setColorAt(idx, c); };
+    const local = (out, parent, px, py, pz, rx, rz) => { Mx.e.set(rx || 0, 0, rz || 0); Mx.q.setFromEuler(Mx.e); out.compose(Mx.v.set(px, py, pz), Mx.q, Mx.one); return out.premultiply(parent); };
+    const lean = 0.18 * A;
+    const torso = local(Mx.t, root, 0, 1.22, 0, lean); set(R.torso, k, torso, kit.shirt);
+    set(R.shorts, k, local(Mx.c, root, 0, 0.92, 0, 0), kit.shorts);
+    const hd = local(Mx.c, torso, 0, 0.42, 0.02, -lean * 0.6); set(R.head, k, hd, kit.skin); set(R.hair, k, hd, kit.hair);
+    const nm = local(Mx.c, torso, 0, 0.04, -0.152, 0); nm.multiply(Mx.d.makeRotationY(Math.PI)); set(R.num, k, nm);
+    for (const sd of [0, 1]) { const sg = sd ? -1 : 1, i = k * 2 + sd, sw = Math.sin(ph) * sg;
+      const hip = -(0.12 + 0.62 * A) * sw, knee = 0.12 + (0.25 + 1.35 * A) * Math.max(0, Math.sin(ph * 1 + (sd ? Math.PI : 0) - 1.3)) ;
+      const th = local(Mx.b, root, sg * 0.095, 0.92, 0, hip); set(R.thigh, i, th, kit.shorts2);
+      const sh = local(Mx.c, th, 0, -0.44, 0, knee); set(R.shin, i, sh, kit.socks); set(R.boot, i, local(Mx.d, sh, 0, -0.44, 0, -knee * 0.5 - hip * 0.3), kit.boot);
+      const shoulder = celebrate ? -2.75 + Math.sin(now / 160 + sd) * 0.15 : (0.1 + 0.75 * A) * sw, elbow = celebrate ? -0.15 : -(0.35 + 0.9 * A), splay = celebrate ? sg * 0.35 : sg * 0.12;
+      const ua = local(Mx.b, torso, sg * 0.25, 0.22, 0, shoulder, splay); set(R.uarm, i, ua, kit.shirt); set(R.farm, i, local(Mx.c, ua, 0, -0.27, 0, elbow), kit.skin); }
+  }
   function update(f, ctx) {
-    const now = performance.now(), dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; const col = ctx.col, m = ctx.m;
-    st.ledT.offset.x = (st.ledT.offset.x + dt * 0.035) % 1; st.crowdU.t.value = now / 1000;
-    if (m && m.score) { const sc = m.score[0] + m.score[1]; if (st.lastScore != null && sc > st.lastScore) st.jump = 1; st.lastScore = sc; } st.jump = Math.max(0, st.jump - dt * 0.12); st.crowdU.jump.value = st.jump;
-    if (st.wxU) st.wxU.t.value = now / 1000;
+    const now = performance.now(), dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; const col = ctx.col, m = ctx.m, tS = now / 1000;
+    st.ledT.offset.x = (st.ledT.offset.x + dt * 0.035) % 1; st.ringT.offset.x = (st.ringT.offset.x - dt * 0.012) % 1; st.crowdU.t.value = tS;
+    // goals: crowd jumps, net ripples, the scorers celebrate, and a replay follows
+    if (m && m.score) { const sc = m.score[0] + m.score[1]; if (st.lastScore != null && sc > st.lastScore) goal(m.score[1] > (st.lastSc1 || 0) ? 1 : 0, f.b[0] > 52.5 ? 1 : -1, f.b[1] - 34, f.b[2] || 1, now); st.lastScore = sc; st.lastSc1 = m.score[1];
+      const halves = (m.events || []).filter(e => e.type === "half").length; if (st.halves != null && halves > st.halves && !reduceM) st.bench = 7; st.halves = halves; }
+    st.jump = Math.max(0, st.jump - dt * 0.12); st.crowdU.jump.value = st.jump; st.bench = Math.max(0, st.bench - dt);
+    for (const nu of st.nets) { nu.t.value = tS; nu.amp.value = Math.max(0, nu.amp.value - dt * 0.45); }
+    if (st.cele.t > 0) st.cele.t = Math.max(0, st.cele.t - dt);
+    if (st.wxU) st.wxU.t.value = tS;
     const pre = !!(m && m.time === 0 && m.half === 1); st.tifoT = pre ? st.tifoT + dt : Math.max(0, Math.min(st.tifoT, 4) - dt * 2); st.crowdU.rev.value = Math.min(1.2, st.tifoT / 3); st.crowdU.ton.value = pre ? 1 : Math.min(1, st.tifoT / 4);
     const flash = st.jump > 0.55; st.ledM.map = flash ? st.goalT[Math.floor(now / 160) % 2] : st.ledT; if (flash) st.goalT.forEach(t2 => (t2.offset.x = st.ledT.offset.x));
-    // players and ball from the renderer's interpolated snapshot (read only)
-    const pl = f.pl, n = Math.min(pl.length, 22); let k = 0;
-    const kit = t => [C(t ? col.away : col.home), C((t ? col["away-num"] : col["home-num"]) || (t ? col["away-ring"] : col["home-ring"]) || "#222")], gk = t => C((t ? col["away-gk"] : col["home-gk"]) || (t ? "#2bd4c4" : "#f2d22e"));
-    const put = (I, x, y, z, sy, c) => { tmpM.makeScale(1, sy, 1); tmpM.setPosition(x, y, z); I.setMatrixAt(k, tmpM); if (c) I.setColorAt(k, c); };
-    for (let i = 0; i < n; i++) { const q = pl[i]; if (q[6]) continue; const x = q[0] - 52.5, z = q[1] - 34, sp = Math.hypot(q[2], q[3]), bob = Math.abs(Math.sin(now / 90 + i)) * Math.min(1, sp / 5) * 0.06, [a, b] = kit(q[4]), sh = q[7] === "GK" ? gk(q[4]) : a;
-      put(st.legI, x, 0.43 + bob, z, 1, b); put(st.shirtI, x, 1.18 + bob, z, 1, sh); put(st.headI, x, 1.72 + bob, z, 1, C(skin[hs(q[9] || (q[5] + "" + q[4])) % 6])); tmpM.makeRotationX(-Math.PI / 2); tmpM.setPosition(x + 0.25, 0.03, z + 0.15); tmpM.scale(new T.Vector3(1.3, 1.3, 1)); st.shI.setMatrixAt(k, tmpM); k++; }
-    if (f.ref) { const x = f.ref[0] - 52.5, z = f.ref[1] - 34, blk = C("#151515"); put(st.legI, x, 0.43, z, 1, blk); put(st.shirtI, x, 1.18, z, 1, C("#222831")); put(st.headI, x, 1.72, z, 1, C(skin[1])); tmpM.makeRotationX(-Math.PI / 2); tmpM.setPosition(x + 0.25, 0.03, z + 0.15); st.shI.setMatrixAt(k, tmpM); k++; }
-    const bx = f.b[0] - 52.5, bz = f.b[1] - 34, by = Math.max(0, f.b[2] || 0); st.ball.position.set(bx, 0.24 + by, bz); tmpM.makeRotationX(-Math.PI / 2); tmpM.setPosition(bx, 0.03, bz); tmpM.scale(new T.Vector3(0.8, 0.8, 1)); st.shI.setMatrixAt(k, tmpM);
-    for (const I of [st.shirtI, st.legI, st.headI]) { I.count = k; I.instanceMatrix.needsUpdate = true; if (I.instanceColor) I.instanceColor.needsUpdate = true; } st.shI.count = k + 1; st.shI.instanceMatrix.needsUpdate = true;
-    // broadcast camera: on the main-stand gantry, follows the ball with a smooth lerp; tilt 24° wide, 29° on set pieces with a zoom-in
+    // replay buffer: the last 7 seconds of positions (read only from the renderer's snapshot)
+    if (!st.rp) { st.buf.push({ t: now, pl: f.pl.map(q => [q[0], q[1], q[4], q[5], q[6], q[7], q[9]]), b: f.b.slice(), ref: f.ref ? f.ref.slice() : null }); while (st.buf.length > 2 && now - st.buf[0].t > 7000) st.buf.shift(); }
+    if (st.rpWait && now >= st.rpWait.at) { startReplay(st.rpWait.side); st.rpWait = null; }
+    let src = f, rp = st.rp;
+    if (rp) { rp.p = (now - rp.start) * rp.rate; const tt = rp.t0 + rp.p; if (tt > rp.t1) { endReplay(); rp = null; } else { const fr = rp.fr; let i = 1; while (i < fr.length - 1 && fr[i].t < tt) i++; const a = fr[i - 1], b = fr[i], u = Math.max(0, Math.min(1, (tt - a.t) / Math.max(1, b.t - a.t))), L = (p, q) => p + (q - p) * u;
+      src = { pl: a.pl.map((q, j) => { const w = b.pl[j] || q; return [L(q[0], w[0]), L(q[1], w[1]), 0, 0, q[2], q[3], q[4], q[5], 0, q[6]]; }), b: [L(a.b[0], b.b[0]), L(a.b[1], b.b[1]), L(a.b[2] || 0, b.b[2] || 0)], ref: a.ref && b.ref ? [L(a.ref[0], b.ref[0]), L(a.ref[1], b.ref[1])] : null }; } }
+    // players and ball
+    const pl = src.pl, n = Math.min(pl.length, 22); let k = 0;
+    const kitOf = (t, gk, q) => { const ck = t + "|" + gk + "|" + (q[9] || q[5]); if (st.kitC[ck]) return st.kitC[ck]; const id = hs(q[9] || (q[5] + "" + q[4])), shirt = gk ? C((t ? col["away-gk"] : col["home-gk"]) || (t ? "#2bd4c4" : "#f2d22e")) : C(t ? col.away : col.home), ring = C((t ? col["away-ring"] : col["home-ring"]) || "#222");
+      const sk = C(skin[id % 6]), kit_ = { shirt, shorts: gk ? C("#15181d") : ring, shorts2: sk, socks: gk ? C("#15181d") : shirt, boot: C(id % 3 ? "#111111" : "#f4f4f4"), skin: sk, hair: C(hair[id % 5]), num: C((t ? col["away-num"] : col["home-num"]) || (gk ? "#111111" : "#ffffff")) }; return (st.kitC[ck] = kit_); };
+    const sunX = st.sun[0], sunZ = st.sun[1];
+    const fig = (id, x, z, kit, celebrate, num) => { let g = st.gait[id]; if (!g) g = st.gait[id] = { x, z, sp: 0, ph: (id * 1.7) % 6.28, h: 0 };
+      const dx = x - g.x, dz = z - g.z, v = Math.hypot(dx, dz) / Math.max(1e-3, dt); g.sp += (Math.min(9, v) - g.sp) * Math.min(1, dt * 6); if (Math.hypot(dx, dz) > 0.004) g.h = lerpA(g.h, Math.atan2(dx, dz), Math.min(1, dt * 8)); g.x = x; g.z = z;
+      g.ph = (g.ph + dt * (2.2 + 1.25 * g.sp)) % 62.83; poseFigure(k, x, z, g.h, g, kit, celebrate, now);
+      const R2 = st.rig, nc = kit.num; st.numA.setXYZW(k, Math.max(0, Math.min(99, num | 0)), nc.r, nc.g, nc.b);
+      // running shadow: a long soft ellipse cast away from the sun, stretched by the stride
+      tmpM.makeRotationY(Math.atan2(sunX, sunZ)); tmpM.multiply(rotX90); tmpM.scale(shS.set(0.75 + 0.15 * Math.abs(Math.sin(g.ph)), 2.1, 1)); tmpM.setPosition(x + sunX * 0.95, 0.03, z + sunZ * 0.95); st.shI.setMatrixAt(k, tmpM); k++; };
+    for (let i = 0; i < n; i++) { const q = pl[i]; if (q[6]) continue; const x = q[0] - 52.5, z = q[1] - 34, gk = q[7] === "GK"; fig(i, x, z, kitOf(q[4], gk, q), st.cele.t > 0 && q[4] === st.cele.team && !gk, q[5] || 0); }
+    if (src.ref) { const blk = C("#16181c"); fig(40, src.ref[0] - 52.5, src.ref[1] - 34, { shirt: blk, shorts: blk, shorts2: C(skin[1]), socks: blk, boot: blk, skin: C(skin[1]), hair: C(hair[0]), num: C("#16181c") }, false, 0); }
+    const bx = src.b[0] - 52.5, bz = src.b[1] - 34, by = Math.max(0, src.b[2] || 0); st.ball.position.set(bx, 0.22 + by, bz); tmpM.makeRotationX(-Math.PI / 2); tmpM.scale(shS.set(0.7, 0.7, 1)); tmpM.setPosition(bx + sunX * by * 0.5, 0.03, bz + sunZ * by * 0.5); st.shI.setMatrixAt(k, tmpM);
+    for (const [nm, I] of Object.entries(st.rig)) { const two = nm === "thigh" || nm === "shin" || nm === "boot" || nm === "uarm" || nm === "farm"; I.count = two ? k * 2 : k; I.instanceMatrix.needsUpdate = true; if (I.instanceColor) I.instanceColor.needsUpdate = true; }
+    st.numA.needsUpdate = true; st.shI.count = k + 1; st.shI.instanceMatrix.needsUpdate = true;
+    // broadcast camera: gantry follow with a slight handheld drift; low end-line camera in replays; bench camera at half-time
     const rs = m && m.phase === "dead" && m.restart ? m.restart.type : "", setp = rs === "corner" || rs === "freekick" || rs === "penalty", portrait = innerHeight > innerWidth;
     const wantW = (setp ? 36 : portrait ? 46 : 72), tilt = (setp ? 29 : 25) * Math.PI / 180, ease = 1 - Math.exp(-dt * (setp ? 2.2 : 1.6));
     camS.tx += (Math.max(-40, Math.min(40, bx)) - camS.tx) * ease; camS.tz += (Math.max(-20, Math.min(20, bz)) * 0.55 - camS.tz) * ease;
     const hv = 2 * Math.atan(Math.tan((camS.fov * Math.PI / 180) / 2) * cam.aspect), dist = (wantW / 2) / Math.tan(hv / 2);
     camS.x += (Math.max(35, Math.min(130, dist)) - camS.x) * ease; const D = camS.x, fovT = setp ? 30 : 35; camS.fov += (fovT - camS.fov) * ease;
-    cam.fov = camS.fov; cam.updateProjectionMatrix(); cam.position.set(camS.tx * 0.85, Math.sin(tilt) * D, camS.tz + Math.cos(tilt) * D); cam.lookAt(camS.tx, 0, camS.tz);
+    const hh = reduceM ? [0, 0, 0] : [0.35 * Math.sin(tS * 0.53) + 0.15 * Math.sin(tS * 1.37 + 2), 0.22 * Math.sin(tS * 0.71 + 1) + 0.08 * Math.sin(tS * 1.9), 0.18 * Math.sin(tS * 0.43 + 4)];
+    let mode = "broadcast";
+    if (rp) { mode = "replay"; const s = rp.side; cam.fov = 30; cam.updateProjectionMatrix(); rp.cz += (bz * 0.5 - rp.cz) * Math.min(1, dt * 2); cam.position.set(s * 55.6 + hh[0] * 0.2, 1.9 + hh[1] * 0.3, rp.cz + (rp.cz >= 0 ? 11 : -11) + hh[2] * 0.5); cam.lookAt(bx, 1.0, bz); }
+    else if (st.bench > 0) { mode = "bench"; cam.fov = 38; cam.updateProjectionMatrix(); const e = 1 - st.bench / 7; cam.position.set(-17 + e * 4 + hh[0] * 0.3, 2.3 + hh[1] * 0.3, -25.5); cam.lookAt(-6 + e * 3, 1.0, -37); }
+    else { cam.fov = camS.fov; cam.updateProjectionMatrix(); cam.position.set(camS.tx * 0.85 + hh[0], Math.sin(tilt) * D + hh[1], camS.tz + Math.cos(tilt) * D + hh[2]); cam.lookAt(camS.tx + hh[0] * 0.5, portrait ? 0 : 1.5, camS.tz - (portrait ? 0 : 7)); }
     if (st.intro < 0) { st.intro = pre && !reduceM ? 8 : 0; if (st.intro) skipBtn(true); }
-    if (st.intro > 0) { st.intro = Math.max(0, st.intro - dt); const a = -2.2 + (1 - st.intro / 8) * 1.9, e = 1 - st.intro / 8;   // 8-second orbit intro before kick-off
+    if (st.intro > 0 && mode === "broadcast") { st.intro = Math.max(0, st.intro - dt); const a = -2.2 + (1 - st.intro / 8) * 1.9, e = 1 - st.intro / 8;
       cam.fov = 35; cam.updateProjectionMatrix(); cam.position.set(Math.cos(a) * (170 - 50 * e), 70 - 30 * e, Math.sin(a) * (170 - 50 * e) * -1); cam.lookAt(0, 6, 0); if (!st.intro) skipBtn(false); }
+    st.mode = mode; if (window.__st3d) window.__st3d.mode = mode;
     if (st.wxU) st.wxU.cx.value = camS.tx;
-    if (flares.length) { cam.updateMatrixWorld(); let hit = null; for (const p of st.glows) { const v = new T.Vector3(...p).project(cam); if (v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95) { hit = v; break; } }
+    if (flares.length) { cam.updateMatrixWorld(); let hit = null; for (const p of st.glows) { if (p[3] < 30) continue; const v = new T.Vector3(p[0], p[1], p[2]).project(cam); if (v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95) { hit = v; break; } }
       for (const f2 of flares) { f2.visible = !!hit; if (hit) { const w = new T.Vector3(-hit.x * f2.userData.k, -hit.y * f2.userData.k, 0.2).unproject(cam), dd = w.distanceTo(cam.position); f2.position.copy(w); f2.scale.setScalar(dd * (0.06 + 0.05 * f2.userData.k)); } } }
   }
+  const lerpA = (a, b, u) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * u; };
+  let rotX90 = null, shS = null;
+  function goal(team, side, z, y, now) {
+    if (!st) return; st.jump = 1; st.cele = { team, t: 5 }; const nu = st.nets[side > 0 ? 1 : 0]; if (nu) { nu.amp.value = 1; nu.hit.value.set(Math.max(-3.4, Math.min(3.4, z || 0)), Math.max(0.3, Math.min(2.2, y || 1))); }
+    if (!reduceM) st.rpWait = { at: (now || performance.now()) + 2600, side };
+  }
+  function startReplay(side) {
+    if (!st || st.buf.length < 2) return false; const fr = st.buf.slice(), t1 = fr[fr.length - 1].t, t0 = Math.max(fr[0].t, t1 - 6000);
+    st.rp = { fr, t0, t1, p: 0, start: performance.now(), rate: Math.max(0.25, Math.min(0.8, (t1 - t0) / 5000)), side: side || (fr[fr.length - 1].b[0] > 52.5 ? 1 : -1), cz: 0 }; st.gait = []; replayTag(true); return true;
+  }
+  function endReplay() { if (st) { st.rp = null; st.gait = []; } replayTag(false); }
+  function replayTag(on) { let b = document.getElementById("st3rp"); if (!on) { if (b) b.remove(); return; } if (b) return; b = document.createElement("div"); b.id = "st3rp"; b.setAttribute("role", "status"); b.innerHTML = "<i></i>Replay"; document.body.appendChild(b); }
   function skipBtn(on) { let b = document.getElementById("st3skip"); if (!on) { if (b) b.remove(); return; } if (b) return; b = document.createElement("button"); b.id = "st3skip"; b.textContent = "Skip intro"; b.onclick = () => { if (st) st.intro = 0; skipBtn(false); }; document.body.appendChild(b); }
   // ---- dock buttons: 3D stadium on/off (Classic 2D) and the quality setting ----
   function syncBtn() { const b = document.getElementById("st3b"), q = document.getElementById("st3q"); if (b) { b.textContent = enabled && !failed ? "Stadium 3D" : "Classic 2D"; b.setAttribute("aria-pressed", String(enabled && !failed)); b.disabled = failed; if (failed) b.title = "3D is not available on this device"; }
     if (q) { q.textContent = quality[0].toUpperCase() + quality.slice(1); q.hidden = !(enabled && !failed); } }
   function toggle(v) { enabled = v == null ? !enabled : !!v; try { localStorage.setItem("fm-st3d", enabled ? "1" : "0"); } catch (e) {} if (!enabled) unmount(); syncBtn(); }
   function setQuality(q) { if (!QUAL[q]) q = { low: "med", med: "high", high: "low" }[quality]; quality = q; try { localStorage.setItem("fm-st3q", q); } catch (e) {} unmount(); syncBtn(); }
-  return { spec, build, tick, setLook, toggle, setQuality, syncBtn, unmount, setTime: v => { tod = v; unmount(); }, setWeather: w => { if (look) look = Object.assign({}, look, { wx: w }); unmount(); }, get look() { return look; }, get on() { return !!(st && st.ready); }, get enabled() { return enabled; }, get quality() { return quality; }, get failed() { return failed; }, get frameMs() { return ms.slice(); } };
+  return { spec, build, tick, setLook, toggle, setQuality, syncBtn, unmount, setTime: v => { tod = v; unmount(); }, setWeather: w => { if (look) look = Object.assign({}, look, { wx: w }); unmount(); }, get look() { return look; }, get on() { return !!(st && st.ready); }, get enabled() { return enabled; }, get quality() { return quality; }, get failed() { return failed; }, get frameMs() { return ms.slice(); }, get updateMs() { return ums.slice(); },
+    replay: () => !!(st && st.ready && startReplay()), goal: (team, side) => { if (st && st.ready) goal(team | 0, side || 1, 0.5, 1.4); }, bench: s => { if (st) st.bench = s == null ? 7 : s; }, setWear: w => { if (look) look = Object.assign({}, look, { wear: w }); unmount(); }, setQualityTo: q => setQuality(q),
+    get mode() { return st ? st.mode : null; }, get debug() { return st ? { buf: st.buf && st.buf.length, wait: st.rpWait, rp: !!st.rp, reduceM, cele: st.cele } : null; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; } };
 })();
 if (typeof window !== "undefined") window.Stadium = Stadium;
 
