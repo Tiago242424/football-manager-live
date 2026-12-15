@@ -31,3 +31,17 @@ Sources: the Steam store text for World League Football (app 5484940), read thro
 | Crowd | at most 20k points (Low 5k, Med 12k, High 20k); away end is the east stand, about 30% |
 | Intro orbit | 8 s, skippable, skipped when reduced motion is on |
 | Mast height | 38 m + 9 m per tier |
+
+## Round 2 (broadcast polish)
+| Setting | Value |
+|---|---|
+| Crowd | one InstancedBufferGeometry draw call; billboards 0.74 × 1.42 m cut from a 256×128 canvas atlas with 4 poses (standing, scarf held up, arms folded, arms up); channels R = shirt, G = skin, B = scarf |
+| Crowd caps | Low 9k, Med 26k, High 52k; above the cap every n-th seat in a row is kept and widened, so it never speckles |
+| Fill | home end 100%; other stands 82% / 95% / 100% by ground level 1/2/3; away end 70% / 88%; gaps come from smooth value noise, so empty seats are whole patches |
+| Sections | colour block per 12-seat section: 68% dominant colour, 18% second colour, the rest neutral jackets; scarves 16–30% of fans |
+| Stand detail | stair aisle every 13th seat column; concrete fascia 1.5 m with a club band; sponsor ring between tiers; roof rafters every 7 m plus two chords; roof-edge lamps every 3 m |
+| Pylons | tapered 4-sided mast; head frame 11 × 7.2 m with 6 × 4 lamps, tilted 20° to the centre spot |
+| Players | 10 instanced parts (torso, shorts, head, hair, thigh, shin, boot, upper arm, forearm, number); gait phase rate 2.2 + 1.25 × speed rad/s; hip swing up to 0.74 rad, knee up to 1.6 rad; arms up for 5 s after a goal |
+| Pitch | mowing pattern per club: stripes, wide stripes, checks, diagonal, rings; goal-mouth wear from 0.05 (August) to 0.95 (May) |
+| Net | grid shader, 14 cm mesh; ripple amplitude 0.9 m, decays in about 2 s |
+| Camera | handheld drift ±0.35 m (off with reduced motion); replay 2.6 s after a goal, the last 6 s at 0.8× from the end line (x = ±55.6 m, 1.9 m high, 11 m off the post); bench camera for 7 s at half time |
