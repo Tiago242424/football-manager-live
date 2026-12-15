@@ -39,4 +39,8 @@ Every item from prompts 1–5 and the lead's addenda. ✅ = merged into main, �
 
 ## World League Football audit (from the earlier list)
 - ✅ Contract talks
-- ⏳ Medicals on signings, Team Report, Pro mode, academies abroad, punditry, X-Ray panel, broadcast style per league, sponsors, custom home: round 3, after these merge
+- ✅ Medicals on signings (grade, withdraw / renegotiate / sign, replayed)
+- ✅ Team Report (units vs league, depth, ages, contracts, recruitment needs)
+- ✅ X-Ray panel (pass network, build-ups, sprints, xG race, momentum, pitch control, team shape)
+- ✅ Broadcast packages per league (8 fictional channels) and VAR check moments
+- ⏳ Pro mode, academies abroad, TV punditry, sponsors, custom home: round 4

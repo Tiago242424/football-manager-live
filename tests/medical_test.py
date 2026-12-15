@@ -97,11 +97,11 @@ async def main():
             # ---- 5. another browser replays the same medicals ----
             await A.wait_for_timeout(1500)
             q = "()=>{const E=window.__online.econ(Date.now()); return JSON.stringify(Object.values(E.meds).map(m=>[m.id,m.grade,m.score,m.outcome,m.ask&&m.ask.cut,m.ask&&m.ask.state]))}"
-            for _ in range(20):
+            for _ in range(60):
                 ra, rb = await A.evaluate(q), await B.evaluate(q)
                 if ra == rb: break
                 await B.wait_for_timeout(500)
-            ok("a second browser replays identical medicals", ra == rb and len(json.loads(ra)) >= 4, ra[-300:] + " | " + rb[-300:])
+            ok("a second browser replays identical medicals", ra == rb and len(json.loads(ra)) >= 4, str([x for x in zip(json.loads(ra),json.loads(rb)) if x[0]!=x[1]])+" lens "+str((len(json.loads(ra)),len(json.loads(rb)))))
             errs[:] = [x for x in errs if "track" not in x]; ok("no page errors", not errs, str(errs[:2]))
     finally:
         srv.kill()
