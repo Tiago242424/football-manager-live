@@ -1540,7 +1540,7 @@
   <button data-sp="64" aria-pressed="false">64×</button>
   <span class="sep"></span>
   <button id="cam" aria-pressed="true" aria-label="Switch between stadium and top-down view">3D</button>
-  <button id="st3b" aria-pressed="true" aria-label="3D stadium or classic 2D view">Stadium 3D</button><button id="st3q" aria-label="3D stadium quality: tap to change">Med</button>
+  <button id="st3b" aria-pressed="true" aria-label="Stadium or classic 2D view">Stadium</button><button id="st3q" aria-label="3D stadium quality: tap to change">Med</button>
   <button id="disc" hidden aria-hidden="true" tabindex="-1" style="display:none">Discs</button>
   <button id="st" aria-expanded="false" aria-controls="sheet">Team</button>
   <button id="anb" aria-label="Open match analysis">Analysis</button>
@@ -4445,7 +4445,7 @@ const Stadium = (() => {
   const rngOf = s => () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const hashS = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
   let quality = "med", enabled = true, failed = false, tod = null;
-  try { const q = localStorage.getItem("fm-st3q"); if (QUAL[q]) quality = q; else if (Math.min(screen.width, screen.height) < 600) quality = "low"; enabled = localStorage.getItem("fm-st3d") !== "0"; } catch (e) {}
+  try { const q = localStorage.getItem("fm-st3q"); if (QUAL[q]) quality = q; else if (Math.min(screen.width, screen.height) < 600) quality = "low"; enabled = localStorage.getItem("fm-st3d") !== "0"; if (localStorage.getItem("fm-st3d-v") !== "td") { enabled = true; localStorage.setItem("fm-st3d", "1"); localStorage.setItem("fm-st3d-v", "td"); } } catch (e) {}   // the overhead Stadium view is the default for everyone once; Classic 2D stays one tap away
 
   // ---- spec: one deterministic stadium per club (club index + ground level from the Infrastructure skill) ----
   function spec(o) {
@@ -4472,7 +4472,7 @@ const Stadium = (() => {
 
   // ---- runtime ----
   let T = null, libP = null, ren = null, scene = null, cam = null, cv = null, st = null, look = null, Ld = null, tmpM = null, last = 0, ms = [], ums = [], disposeList = [];
-  const camS = { x: 0, z: 0, fov: 30, tx: 0, tz: 0 };
+  const OV = { tilt: 76, fov: 30, mgX: 9, mgZ: 9 };   // overhead tactical camera: 76 deg down from the horizontal, framing the pitch plus a strip of stands on every side
   function lib() { if (T) return Promise.resolve(T); if (!libP) libP = import(LIB).then(m => (T = m)).catch(e => { libP = null; throw e; }); return libP; }
   function timeOfDay() { if (tod) return tod; const h = new Date().getHours(); return h >= 7 && h < 16 ? "day" : h >= 16 && h < 18 ? "dusk" : "night"; }
   function setLook(o) { look = o; if (st && st.key !== key(o)) unmount(); }
@@ -4491,7 +4491,7 @@ const Stadium = (() => {
     if (scene) scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value && u.value.isTexture) u.value.dispose(); m.dispose(); }); });
     disposeList.forEach(x => x.dispose && x.dispose()); disposeList = [];
     if (ren) { ren.dispose(); ren.forceContextLoss && ren.forceContextLoss(); } if (cv) cv.remove(); if (st && st.ro) removeEventListener("resize", st.ro);
-    skipBtn(false); replayTag(false); ren = scene = cam = cv = null; st = null; document.body.classList.remove("st3d"); window.__st3d = { on: false };
+    skipBtn(false); ren = scene = cam = cv = null; st = null; document.body.classList.remove("st3d"); window.__st3d = { on: false };
   }
   const C = c => new T.Color(c);
   const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
@@ -4500,7 +4500,7 @@ const Stadium = (() => {
     cv = document.createElement("canvas"); cv.id = "c3d"; cv.setAttribute("aria-hidden", "true"); document.getElementById("c").after(cv);
     ren = new T.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: "high-performance" }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr)); ren.setSize(innerWidth, innerHeight, false);
     ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = night ? 1.2 : dusk ? 1.0 : 1.1;
-    scene = new T.Scene(); cam = new T.PerspectiveCamera(30, innerWidth / innerHeight, 1, 1600); tmpM = new T.Matrix4();
+    scene = new T.Scene(); cam = new T.PerspectiveCamera(30, innerWidth / innerHeight, 12, 1600); tmpM = new T.Matrix4();   // near plane well out: the camera is 100 m+ up, and the grass layers must not z-fight
     const sky = night ? ["#02050c", "#0b1830", "#1b2a44"] : dusk ? ["#1c2550", "#c4664a", "#f2b27a"] : ["#3f7fd0", "#9cc6ef", "#dcecf9"];
     scene.background = canvasTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, sky[0]); gr.addColorStop(0.55, sky[1]); gr.addColorStop(1, sky[2]); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
     scene.fog = new T.Fog(sky[2], 260, 900);
@@ -4512,7 +4512,7 @@ const Stadium = (() => {
     const boxes = {}, eu = new T.Euler(), qu = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3();
     const box = (mat, p, s, ry, rx) => { (boxes[mat.uuid] = boxes[mat.uuid] || { mat, l: [] }).l.push([p, s, ry || 0, rx || 0]); };
     const wet = o.wx === "rain", snow = o.wx === "snow", wear = Math.max(0, Math.min(1, o.wear != null ? o.wear : wearNow()));
-    add(new T.PlaneGeometry(1400, 1400), std(night ? 0x16301a : 0x2c5a2b)).rotation.x = -Math.PI / 2;
+    add(new T.PlaneGeometry(1400, 1400), std(night ? 0x16301a : 0x2c5a2b), 0, -0.15, 0).rotation.x = -Math.PI / 2;
     // pitch: the club's mowing pattern, lines, and worn goal mouths late in the season
     const pt = canvasTex(1260, 816, (g, w, h) => { const s = 10, ox = 75, oy = 68; const A = snow ? "#dfe7ec" : wet ? "#2f6b33" : "#3f8a3c", B = snow ? "#cfd9e0" : wet ? "#2a602e" : "#357a34"; g.fillStyle = A; g.fillRect(0, 0, w, h); g.fillStyle = B;
       const mw = sp.mow, nS = mw === "wide" ? 12 : 18;
@@ -4547,7 +4547,7 @@ const Stadium = (() => {
     const BP = typeof Broadcast !== "undefined" ? Broadcast.cur : null, SPL = BP && Broadcast.sponsors.length ? Broadcast.sponsors.concat(SPONSORS) : SPONSORS; const led = canvasTex(2048, 64, (g, w, h) => { let x = 0, i = 0; while (x < w) { const t = SPL[i % SPL.length], bgc = BP ? (i % 2 ? BP.led[1] : BP.led[0]) : i % 2 ? o.home.a : "#0c1118"; g.font = "800 38px Barlow, system-ui, sans-serif"; const tw = g.measureText(t).width + 80; g.fillStyle = bgc; g.fillRect(x, 0, tw, h); g.fillStyle = BP ? (i % 2 ? BP.led[0] : BP.led[2]) : i % 2 ? o.home.b : "#f5f7fa"; g.textBaseline = "middle"; g.fillText(t, x + 40, h / 2 + 2); x += tw; i++; } });
     const goalT = [0, 1].map(v => { const t2 = canvasTex(1024, 64, (g, w, h) => { g.fillStyle = v ? "#ffffff" : o.home.a; g.fillRect(0, 0, w, h); g.fillStyle = v ? o.home.a : o.home.b; g.font = "900 44px Barlow, system-ui, sans-serif"; g.textBaseline = "middle"; for (let x = 20; x < w; x += 200) g.fillText(BP ? BP.word : "GOLO", x, h / 2 + 2); }); t2.wrapS = T.RepeatWrapping; t2.repeat.set(2, 1); return t2; });
     led.wrapS = T.RepeatWrapping; led.repeat.set(2, 1); const ledM = new T.MeshBasicMaterial({ map: led, toneMapped: false }), ledDark = std(0x15181c);
-    for (const [x, z, ry, len] of [[0, -37.5, 0, 110], [0, 37.5, Math.PI, 110], [-57, 0, Math.PI / 2, 72], [57, 0, -Math.PI / 2, 72]]) { const b = add(new T.BoxGeometry(len, 0.9, 0.2), [ledDark, ledDark, ledDark, ledDark, ledM, ledDark], x, 0.45, z); b.rotation.y = ry; }
+    for (const [x, z, ry, len] of [[0, -37.5, 0, 110], [0, 37.5, 0, 110], [-57, 0, Math.PI / 2, 72], [57, 0, -Math.PI / 2, 72]]) { const b = add(new T.BoxGeometry(len, 1.3, 0.2), [ledDark, ledDark, ledDark, ledDark, ledM, ledDark], x, 0.5, z); b.rotation.order = "YXZ"; b.rotation.y = ry; b.rotation.x = -0.95; }   // tilted back like a pitch-side carpet board, so the face (and the GOLO flash) reads from the overhead camera   // the near board faces the camera too, so its words are never upside down
     // ring of sponsor boards between tiers: a second, slower scrolling copy of the LED canvas
     const ring = led.clone(); ring.needsUpdate = true; ring.repeat.set(3, 1); const ringM = new T.MeshBasicMaterial({ map: ring, toneMapped: false, color: lit ? 0xffffff : 0xdddddd });
     // stands: stepped concrete, fascia with a club band, stair aisles every 12 seats, vomitories, seats as one InstancedMesh
@@ -4557,7 +4557,7 @@ const Stadium = (() => {
     const seatsI = seatMax ? new T.InstancedMesh(seatGeo, new T.MeshLambertMaterial(), seatMax) : null; let si = 0; const seatList = [];
     const place = (sd, x, y, d) => { const k = sd.k; return k === "S" ? [x, y, sd.front + d] : k === "N" ? [-x, y, -(sd.front + d)] : k === "W" ? [-(sd.front + d), y, x] : [sd.front + d, y, -x]; };
     const AISLE = 13;   // 12 seats then a stair aisle
-    for (const sd of P.stands) { if (sd.k === "S") continue;   // the camera sits in the main stand: it is never in shot, so it is not built
+    for (const sd of P.stands) {   // all four stands: the overhead camera sees every side of the ground
       const rotY = { S: 0, N: Math.PI, W: -Math.PI / 2, E: Math.PI / 2 }[sd.k];
       sd.tiers.forEach((t, ti) => {
         const sh = new T.Shape(); sh.moveTo(t.d0, 0); sh.lineTo(t.d0, t.y0); for (let r = 0; r < t.rows; r++) { sh.lineTo(t.d0 + r * P.row, t.y0 + (r + 1) * t.rise); sh.lineTo(t.d0 + (r + 1) * P.row, t.y0 + (r + 1) * t.rise); }
@@ -4580,7 +4580,7 @@ const Stadium = (() => {
       });
       const wall = add(new T.BoxGeometry(sd.len, sd.top, 0.8), std(C(o.home.a).multiplyScalar(0.55)), ...place(sd, 0, sd.top / 2, sd.depth + 1)); wall.rotation.y = rotY;
       const roofOn = sp.roof === "full" || (sp.roof === "partial" && (sd.k === "S" || sd.k === "N"));
-      if (roofOn) { const rd = sd.depth + 6, ry = sd.top + 4, front = sd.depth + 1 - rd + 0.4, rTop = new T.MeshLambertMaterial({ color: night ? 0x2a3038 : 0xd9dee3 }), rUnder = std(night ? 0x1c2128 : 0x3b434d);
+      if (roofOn) { const rd = sd.depth * 0.42 + 3, ry = sd.top + 4, front = sd.depth + 1 - rd + 0.4, rTop = new T.MeshLambertMaterial({ color: night ? 0x2a3038 : 0xd9dee3 }), rUnder = std(night ? 0x1c2128 : 0x3b434d);
         const roof = add(new T.BoxGeometry(sd.len + 4, 0.6, rd), [rTop, rTop, rTop, rUnder, rTop, rTop], ...place(sd, 0, ry, sd.depth + 1 - rd / 2 + 0.4)); roof.rotation.y = rotY;
         box(band, place(sd, 0, ry + 0.6, front), [sd.len + 4, 2.6, 0.5], rotY); box(bandB, place(sd, 0, ry - 0.55, front - 0.27), [sd.len + 4, 0.18, 0.06], rotY);
         // steel trusses under the roof: a rafter every 7 m, a front chord and diagonal braces
@@ -4593,7 +4593,7 @@ const Stadium = (() => {
         if (sp.floodlights === "roofline") { box(lamp, place(sd, 0, ry - 0.2, front - 0.3), [sd.len, 0.7, 0.5], rotY); if (lit) for (let i = -3; i <= 3; i++) glows.push([...place(sd, i * sd.len / 7, ry - 0.2, front - 0.4), 16]); } }
     }
     { const N = P.stands.find(x => x.k === "N"), Wd = P.stands.find(x => x.k === "W"), hgt = Math.min(N.top, Wd.top);
-      for (const sx of [-1, 1]) add(new T.BoxGeometry(Wd.depth + 2, hgt, N.depth + 2), std(C(o.home.a).multiplyScalar(0.4)), sx * (Wd.front + Wd.depth / 2 + 1), hgt / 2, -(N.front + N.depth / 2 + 1)); }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new T.BoxGeometry(Wd.depth + 2, hgt, N.depth + 2), std(C(o.home.a).multiplyScalar(0.4)), sx * (Wd.front + Wd.depth / 2 + 1), hgt / 2, sz * (N.front + N.depth / 2 + 1)); }
     if (seatsI) { seatsI.count = si; seatsI.instanceMatrix.needsUpdate = true; if (seatsI.instanceColor) seatsI.instanceColor.needsUpdate = true; scene.add(seatsI); }
     // corner floodlight pylons: a tapered steel mast, a lamp frame with a grid of lamp heads facing the centre spot
     for (const [x, z] of P.masts) { add(new T.CylinderGeometry(0.6, 1.4, P.mastH, 4), steelL, x, P.mastH / 2, z);
@@ -4601,7 +4601,7 @@ const Stadium = (() => {
       box(steel, at(0, 0.5, -0.4), [11, 7.2, 0.5], yaw, 0.35);
       for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) box(lamp, at(-4.5 + i * 1.8, -2.3 + j * 1.75 + 0.5, 0.1 - (j - 1.5) * 0.6), [1.35, 1.25, 0.3], yaw, 0.35);
       glows.push([x * 0.985, P.mastH + 0.5, z * 0.985, 38]); }
-    // dugouts on the far touchline (the half-time bench camera looks at them)
+    // dugouts on the far touchline
     const perspex = new T.MeshLambertMaterial({ color: 0xbfd7ea, transparent: true, opacity: 0.35, depthWrite: false });
     const dugouts = [-8, 8].map((dx, i) => { const z = -36.3; box(concD, [dx, 0.1, z - 0.7], [6.4, 0.2, 1.8]); box(steel, [dx, 1.1, z - 1.45], [6.4, 2.2, 0.15]); box(i ? std(C(o.away.a)) : band, [dx, 0.45, z - 0.95], [6, 0.45, 0.6]); box(perspex, [dx, 2.25, z - 0.6], [6.4, 0.08, 1.9]); for (const e of [-1, 1]) box(perspex, [dx + e * 3.2, 1.15, z - 0.6], [0.08, 2.1, 1.8]); return [dx, z]; });
     // flush the instanced boxes: one draw call per material
@@ -4625,26 +4625,11 @@ const Stadium = (() => {
         vertexShader: "uniform float t, sp, sz, cx; void main(){ vec3 p=position; p.y=mod(p.y - t*sp, 40.); p.x += cx + " + (snow ? "sin(t*0.7+position.z)*1.5" : "0.") + "; vec4 mv=modelViewMatrix*vec4(p,1.); gl_PointSize=sz/(-mv.z); gl_Position=projectionMatrix*mv; }",
         fragmentShader: snow ? "void main(){ float d=length(gl_PointCoord-0.5); if(d>0.5) discard; gl_FragColor=vec4(1.,1.,1.,0.9*(1.-d*2.)); }" : "void main(){ vec2 q=gl_PointCoord-0.5; if(abs(q.x)>0.05) discard; gl_FragColor=vec4(0.85,0.9,1.,1.3*(0.5-abs(q.y))); }" }));
       wxP.frustumCulled = false; scene.add(wxP); }
-    // players: low-poly runners, one InstancedMesh per body part (two-bone legs and arms posed on the CPU), numbers on the back from a canvas atlas
-    rotX90 = new T.Matrix4().makeRotationX(-Math.PI / 2); shS = new T.Vector3(); st.kitC = {};
-    const NP = 23, part = (geo, n) => { const I = new T.InstancedMesh(geo, new T.MeshLambertMaterial(), n); I.frustumCulled = false; I.instanceMatrix.setUsage(T.DynamicDrawUsage); I.count = 0; scene.add(I); return I; };
-    const limb = (r0, r1, len, seg) => { const g = new T.CylinderGeometry(r0, r1, len, seg || 6); g.translate(0, -len / 2, 0); return g; };
-    const torsoG = new T.CylinderGeometry(0.21, 0.15, 0.56, 7); torsoG.scale(1, 1, 0.68);
-    const rig = { torso: part(torsoG, NP), shorts: part(new T.CylinderGeometry(0.16, 0.19, 0.24, 7).scale(1, 1, 0.75), NP), head: part(new T.SphereGeometry(0.115, 10, 8), NP), hair: part(new T.SphereGeometry(0.12, 8, 6, 0, 6.3, 0, 1.4), NP),
-      thigh: part(limb(0.085, 0.065, 0.44), NP * 2), shin: part(limb(0.062, 0.045, 0.44), NP * 2), boot: part(new T.BoxGeometry(0.1, 0.07, 0.24).translate(0, -0.035, 0.05), NP * 2), uarm: part(limb(0.055, 0.048, 0.27), NP * 2), farm: part(limb(0.045, 0.038, 0.26), NP * 2) };
-    const numT = canvasTex(640, 640, g => { g.font = "800 46px 'Barlow Condensed', Barlow, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; for (let i = 0; i < 100; i++) g.fillText(String(i), (i % 10) * 64 + 32, Math.floor(i / 10) * 64 + 34); });
-    const numA = new T.InstancedBufferAttribute(new Float32Array(NP * 4), 4); numA.setUsage(T.DynamicDrawUsage);
-    const numG = new T.PlaneGeometry(0.3, 0.3); numG.setAttribute("aNum", numA);
-    rig.num = new T.InstancedMesh(numG, new T.ShaderMaterial({ uniforms: { map: { value: numT }, light: { value: night ? 0.85 : 1 } }, transparent: true, depthWrite: false,
-      vertexShader: "attribute vec4 aNum; varying vec2 vU; varying vec3 vC; void main(){ float n = aNum.x; vU = (vec2(mod(n, 10.), 9. - floor(n / 10.)) + uv) / 10.; vC = aNum.yzw; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }",
-      fragmentShader: "uniform sampler2D map; uniform float light; varying vec2 vU; varying vec3 vC; void main(){ float a = texture2D(map, vU).a; if (a < 0.35) discard; gl_FragColor = vec4(vC * light, a); }" }), NP);
-    rig.num.frustumCulled = false; rig.num.instanceMatrix.setUsage(T.DynamicDrawUsage); rig.num.count = 0; rig.num.renderOrder = 3; scene.add(rig.num);
-    const shadowT = canvasTex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(0,0,0,.6)"); gr.addColorStop(0.6, "rgba(0,0,0,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
-    const shI = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false, opacity: night ? 0.7 : 1 }), NP + 1); shI.frustumCulled = false; shI.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(shI);
-    const ball = add(new T.SphereGeometry(0.22, 14, 10), std(0xffffff, { emissive: 0x222222 }));
-    Object.assign(camS, { x: 90, z: 0, fov: 30, tx: 0, tz: 0 });
-    st = Object.assign(st, { ready: true, P, sp, ledT: led, ringT: ring, ledM, goalT, glows: glows.slice(), intro: -1, tifoT: 0, crowd: crowdBuilt.mesh, crowdU: crowdBuilt.u, wxU, rig, numA, shI, ball, nets, jump: 0, lastScore: null, halves: null, gait: [], buf: [], rp: null, bench: 0, cele: { team: -1, t: 0 }, sun: night ? [0.2, 0.25] : [0.55, -0.35],
-      rz: () => { if (!ren) return; ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } });
+    // the match itself: the Classic 2D discs, ball, officials and names, drawn by the 2D renderer into a transparent canvas laid flat on the grass (so 2D and 3D always match)
+    const dots = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false, color: night ? 0xf2f2f2 : 0xffffff }));
+    dots.matrixAutoUpdate = false; dots.renderOrder = 4; dots.frustumCulled = false; dots.visible = false; scene.add(dots);
+    st = Object.assign(st, { ready: true, P, sp, ledT: led, ringT: ring, ledM, goalT, glows: glows.slice(), intro: -1, tifoT: 0, crowd: crowdBuilt.mesh, crowdU: crowdBuilt.u, wxU, nets, dots, dotsK: "", jump: 0, lastScore: null, fit: null, mode: "intro",
+      rz: () => { if (!ren) return; ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; st.fit = null; cam.updateProjectionMatrix(); } });
     st.ro = st.rz; addEventListener("resize", st.ro); document.body.classList.add("st3d");
     let calls = 0; scene.traverse(x => { if (x.isMesh || x.isPoints || x.isSprite) calls++; });
     window.__st3d = { on: true, hash: P.hash, spec: sp, quality, tod: td, wx: o.wx || "clear", crowd: crowdBuilt.n, crowdDraws: scene.children.filter(x => x.userData.crowd).length, seats: si, tifo: false, objects: calls, wear, mow: sp.mow };
@@ -4696,9 +4681,9 @@ const Stadium = (() => {
           float up = step(0.35, jump) * step(0.3, fract(ph * 3.1)); if (up > 0.5 && pose != 1.) pose = 3.;
           vU = vec2((pose + uv.x) / 4., uv.y); vC = aCol; vS = aScarf; vK = mix(vec3(0.93, 0.76, 0.62), vec3(0.45, 0.3, 0.2), fract(ph * 7.3));
           if (k > 0.5) { vC = aTc.rgb * (0.86 + 0.14 * sin(t * 3. - aTc.w * 24. - aOff.y)); }
-          vec3 toC = cameraPosition - aOff.xyz; vec3 r = normalize(vec3(toC.z, 0., -toC.x));
+          vec3 toC = cameraPosition - aOff.xyz; vec3 r = normalize(vec3(toC.z, 0., -toC.x)); vec3 upV = normalize(mix(vec3(0., 1., 0.), normalize(cross(normalize(toC), r)), 0.75));
           float sway = sin(t * 1.3 + ph) * 0.05, bob = (0.03 + jump * 0.5) * max(0., sin(t * (2.6 + jump * 6.) + ph));
-          vec3 p = aOff.xyz + r * (position.x * (k > 0.5 ? 1.0 : wid) + sway * position.y) + vec3(0., position.y * (k > 0.5 ? 0.7 : 1.) + bob * (1. - k) + k * 0.5, 0.);
+          vec3 p = aOff.xyz + r * (position.x * (k > 0.5 ? 1.0 : wid) + sway * position.y) + upV * (position.y * (k > 0.5 ? 0.7 : 1.) + bob * (1. - k) + k * 0.5);
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
       fragmentShader: `uniform sampler2D map; uniform float light; varying vec2 vU; varying vec3 vC, vS, vK; varying float vT;
         void main(){ if (vT > 0.5) { gl_FragColor = vec4(vC * light, 1.); return; } vec4 c = texture2D(map, vU); if (c.a < 0.5) discard;
@@ -4715,101 +4700,72 @@ const Stadium = (() => {
   }
   function wearNow() { const mo = new Date().getMonth(); return [0.55, 0.65, 0.75, 0.85, 0.95, 0.2, 0.1, 0.05, 0.12, 0.22, 0.33, 0.44][mo]; }   // Aug fresh, May worn
   let glows = [], flares = []; const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const skin = ["#f1c7a3", "#d9a77f", "#a8724e", "#7a4b2e", "#e8bd98", "#c48c65"].map(x => x), hair = ["#1b1410", "#3a2a1c", "#6b4a2b", "#0e0e0e", "#b08a52"], hs = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
-  // ---- players: procedural two-bone runner ----
-  const M = {}; function rigMats() { if (M.a) return M; for (const k of ["a", "b", "c", "d", "e", "t"]) M[k] = new T.Matrix4(); M.v = new T.Vector3(); M.q = new T.Quaternion(); M.e = new T.Euler(); M.one = new T.Vector3(1, 1, 1); return M; }
-  function poseFigure(k, x, z, head, gait, kit, celebrate, now) {
-    const R = st.rig, Mx = rigMats(), A = Math.min(1, gait.sp / 7), ph = gait.ph, bob = Math.abs(Math.sin(ph)) * 0.06 * A;
-    const root = Mx.a.makeRotationY(head); root.setPosition(x, bob, z);
-    const set = (I, idx, m, c) => { I.setMatrixAt(idx, m); if (c) I.setColorAt(idx, c); };
-    const local = (out, parent, px, py, pz, rx, rz) => { Mx.e.set(rx || 0, 0, rz || 0); Mx.q.setFromEuler(Mx.e); out.compose(Mx.v.set(px, py, pz), Mx.q, Mx.one); return out.premultiply(parent); };
-    const lean = 0.18 * A;
-    const torso = local(Mx.t, root, 0, 1.22, 0, lean); set(R.torso, k, torso, kit.shirt);
-    set(R.shorts, k, local(Mx.c, root, 0, 0.92, 0, 0), kit.shorts);
-    const hd = local(Mx.c, torso, 0, 0.42, 0.02, -lean * 0.6); set(R.head, k, hd, kit.skin); set(R.hair, k, hd, kit.hair);
-    const nm = local(Mx.c, torso, 0, 0.04, -0.152, 0); nm.multiply(Mx.d.makeRotationY(Math.PI)); set(R.num, k, nm);
-    for (const sd of [0, 1]) { const sg = sd ? -1 : 1, i = k * 2 + sd, sw = Math.sin(ph) * sg;
-      const hip = -(0.12 + 0.62 * A) * sw, knee = 0.12 + (0.25 + 1.35 * A) * Math.max(0, Math.sin(ph * 1 + (sd ? Math.PI : 0) - 1.3)) ;
-      const th = local(Mx.b, root, sg * 0.095, 0.92, 0, hip); set(R.thigh, i, th, kit.shorts2);
-      const sh = local(Mx.c, th, 0, -0.44, 0, knee); set(R.shin, i, sh, kit.socks); set(R.boot, i, local(Mx.d, sh, 0, -0.44, 0, -knee * 0.5 - hip * 0.3), kit.boot);
-      const shoulder = celebrate ? -2.75 + Math.sin(now / 160 + sd) * 0.15 : (0.1 + 0.75 * A) * sw, elbow = celebrate ? -0.15 : -(0.35 + 0.9 * A), splay = celebrate ? sg * 0.35 : sg * 0.12;
-      const ua = local(Mx.b, torso, sg * 0.25, 0.22, 0, shoulder, splay); set(R.uarm, i, ua, kit.shirt); set(R.farm, i, local(Mx.c, ua, 0, -0.27, 0, elbow), kit.skin); }
+  // ---- overhead camera: fit the pitch (plus a small margin) into the screen between the score bar and the dock, so the stands show round all four edges ----
+  function fitOverhead() {
+    const Wd = innerWidth, Hd = innerHeight, portrait = Hd > Wd, t = OV.tilt * Math.PI / 180, top = portrait ? 104 : 66, bot = portrait ? 118 : 96;
+    cam.fov = OV.fov; cam.aspect = Wd / Hd; cam.clearViewOffset(); cam.updateProjectionMatrix();
+    const pose = D => { if (portrait) cam.position.set(Math.cos(t) * D, Math.sin(t) * D, 0); else cam.position.set(0, Math.sin(t) * D, Math.cos(t) * D); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); };
+    const hx = 52.5 + OV.mgX, hz = 34 + OV.mgZ, v = new T.Vector3(), box = () => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [x, z] of [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]]) { v.set(x, 0, z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return [x0, x1, y0, y1]; };
+    const bandH = 2 * (Hd - top - bot) / Hd, bandW = 2 * (Wd - 16) / Wd; let lo = 30, hi = 900;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; pose(mid); const b = box(); if (b[1] - b[0] <= bandW && b[3] - b[2] <= bandH) hi = mid; else lo = mid; }
+    pose(hi); const b = box(), cy = (b[2] + b[3]) / 2, want = 1 - 2 * (top + (Hd - top - bot) / 2) / Hd, dy = (cy - want) * Hd / 2;
+    const ppm = (b[1] - b[0]) * Wd / 2 / (2 * (portrait ? hz : hx));   // screen pixels per metre across the pitch
+    st.fit = { pos: cam.position.clone(), dy, ppm, portrait, D: hi, w: Wd, h: Hd };
   }
+  function applyOverhead(k) {                 // k: 0..1, how far the view offset has come in (the intro eases it in as it lands)
+    const F = st.fit; cam.position.copy(F.pos); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.fov = OV.fov; cam.aspect = F.w / F.h;
+    if (Math.abs(F.dy * k) > 0.5) cam.setViewOffset(F.w, F.h, 0, -F.dy * k, F.w, F.h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
+  // ---- the pitch layer: the 2D renderer paints the discs into a canvas; it is laid on the grass, turned with the pitch on an upright phone ----
+  function dotsLayer(ctx) {
+    const F = st.fit, rot = F.portrait, mg = 4, dpr = Math.min(devicePixelRatio || 1, QUAL[quality].dpr), ppm = Math.max(6, Math.min(20, Math.round(F.ppm * dpr * 1.1)));
+    const c = ctx.layer && ctx.layer({ ppm, mg, rot, small: Math.min(F.w, F.h) < 600, fs: Math.max(10, 11.5 * ppm / F.ppm) }); if (!c) { st.dots.visible = false; return; }
+    const D = st.dots, k = c.width + "x" + c.height + rot;
+    if (D.material.map && D.material.map.image !== c) { D.material.map.dispose(); D.material.map = null; }
+    if (!D.material.map || st.dotsK !== k) { if (D.material.map) D.material.map.dispose(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = T.LinearFilter; D.material.map = t; D.material.needsUpdate = true; st.dotsK = k;
+      const w = c.width / ppm, h = c.height / ppm, ex = rot ? new T.Vector3(0, 0, -1) : new T.Vector3(1, 0, 0), ey = rot ? new T.Vector3(-1, 0, 0) : new T.Vector3(0, 0, -1);
+      D.matrix.makeBasis(ex.multiplyScalar(w), ey.multiplyScalar(h), new T.Vector3(0, 1, 0)); D.matrix.setPosition(0, 0.12, 0); D.matrixWorldNeedsUpdate = true; }
+    else D.material.map.needsUpdate = true;
+    D.visible = true; }
   function update(f, ctx) {
-    const now = performance.now(), dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; const col = ctx.col, m = ctx.m, tS = now / 1000;
+    const now = performance.now(), dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; const m = ctx.m, tS = now / 1000;
     st.ledT.offset.x = (st.ledT.offset.x + dt * 0.035) % 1; st.ringT.offset.x = (st.ringT.offset.x - dt * 0.012) % 1; st.crowdU.t.value = tS;
-    // goals: crowd jumps, net ripples, the scorers celebrate, and a replay follows
-    if (m && m.score) { const sc = m.score[0] + m.score[1]; if (st.lastScore != null && sc > st.lastScore) goal(m.score[1] > (st.lastSc1 || 0) ? 1 : 0, f.b[0] > 52.5 ? 1 : -1, f.b[1] - 34, f.b[2] || 1, now); st.lastScore = sc; st.lastSc1 = m.score[1];
-      const halves = (m.events || []).filter(e => e.type === "half").length; if (st.halves != null && halves > st.halves && !reduceM) st.bench = 7; st.halves = halves; }
-    st.jump = Math.max(0, st.jump - dt * 0.12); st.crowdU.jump.value = st.jump; st.bench = Math.max(0, st.bench - dt);
+    // goals: the crowd jumps, the boards flash GOLO and the net ripples, all seen from above
+    if (m && m.score) { const sc = m.score[0] + m.score[1]; if (st.lastScore != null && sc > st.lastScore) goal(m.score[1] > (st.lastSc1 || 0) ? 1 : 0, f.b[0] > 52.5 ? 1 : -1, f.b[1] - 34, f.b[2] || 1); st.lastScore = sc; st.lastSc1 = m.score[1]; }
+    st.jump = Math.max(0, st.jump - dt * 0.12); st.crowdU.jump.value = st.jump;
     for (const nu of st.nets) { nu.t.value = tS; nu.amp.value = Math.max(0, nu.amp.value - dt * 0.45); }
-    if (st.cele.t > 0) st.cele.t = Math.max(0, st.cele.t - dt);
     if (st.wxU) st.wxU.t.value = tS;
     const pre = !!(m && m.time === 0 && m.half === 1); st.tifoT = pre ? st.tifoT + dt : Math.max(0, Math.min(st.tifoT, 4) - dt * 2); st.crowdU.rev.value = Math.min(1.2, st.tifoT / 3); st.crowdU.ton.value = pre ? 1 : Math.min(1, st.tifoT / 4);
     const flash = st.jump > 0.55; st.ledM.map = flash ? st.goalT[Math.floor(now / 160) % 2] : st.ledT; if (flash) st.goalT.forEach(t2 => (t2.offset.x = st.ledT.offset.x));
-    // replay buffer: the last 7 seconds of positions (read only from the renderer's snapshot)
-    if (!st.rp) { st.buf.push({ t: now, pl: f.pl.map(q => [q[0], q[1], q[4], q[5], q[6], q[7], q[9]]), b: f.b.slice(), ref: f.ref ? f.ref.slice() : null }); while (st.buf.length > 2 && now - st.buf[0].t > 7000) st.buf.shift(); }
-    if (st.rpWait && now >= st.rpWait.at) { startReplay(st.rpWait.side); st.rpWait = null; }
-    let src = f, rp = st.rp;
-    if (rp) { rp.p = (now - rp.start) * rp.rate; const tt = rp.t0 + rp.p; if (tt > rp.t1) { endReplay(); rp = null; } else { const fr = rp.fr; let i = 1; while (i < fr.length - 1 && fr[i].t < tt) i++; const a = fr[i - 1], b = fr[i], u = Math.max(0, Math.min(1, (tt - a.t) / Math.max(1, b.t - a.t))), L = (p, q) => p + (q - p) * u;
-      src = { pl: a.pl.map((q, j) => { const w = b.pl[j] || q; return [L(q[0], w[0]), L(q[1], w[1]), 0, 0, q[2], q[3], q[4], q[5], 0, q[6]]; }), b: [L(a.b[0], b.b[0]), L(a.b[1], b.b[1]), L(a.b[2] || 0, b.b[2] || 0)], ref: a.ref && b.ref ? [L(a.ref[0], b.ref[0]), L(a.ref[1], b.ref[1])] : null }; } }
-    // players and ball
-    const pl = src.pl, n = Math.min(pl.length, 22); let k = 0;
-    const kitOf = (t, gk, q) => { const ck = t + "|" + gk + "|" + (q[9] || q[5]); if (st.kitC[ck]) return st.kitC[ck]; const id = hs(q[9] || (q[5] + "" + q[4])), shirt = gk ? C((t ? col["away-gk"] : col["home-gk"]) || (t ? "#2bd4c4" : "#f2d22e")) : C(t ? col.away : col.home), ring = C((t ? col["away-ring"] : col["home-ring"]) || "#222");
-      const sk = C(skin[id % 6]), kit_ = { shirt, shorts: gk ? C("#15181d") : ring, shorts2: sk, socks: gk ? C("#15181d") : shirt, boot: C(id % 3 ? "#111111" : "#f4f4f4"), skin: sk, hair: C(hair[id % 5]), num: C((t ? col["away-num"] : col["home-num"]) || (gk ? "#111111" : "#ffffff")) }; return (st.kitC[ck] = kit_); };
-    const sunX = st.sun[0], sunZ = st.sun[1];
-    const fig = (id, x, z, kit, celebrate, num) => { let g = st.gait[id]; if (!g) g = st.gait[id] = { x, z, sp: 0, ph: (id * 1.7) % 6.28, h: 0 };
-      const dx = x - g.x, dz = z - g.z, v = Math.hypot(dx, dz) / Math.max(1e-3, dt); g.sp += (Math.min(9, v) - g.sp) * Math.min(1, dt * 6); if (Math.hypot(dx, dz) > 0.004) g.h = lerpA(g.h, Math.atan2(dx, dz), Math.min(1, dt * 8)); g.x = x; g.z = z;
-      g.ph = (g.ph + dt * (2.2 + 1.25 * g.sp)) % 62.83; poseFigure(k, x, z, g.h, g, kit, celebrate, now);
-      const R2 = st.rig, nc = kit.num; st.numA.setXYZW(k, Math.max(0, Math.min(99, num | 0)), nc.r, nc.g, nc.b);
-      // running shadow: a long soft ellipse cast away from the sun, stretched by the stride
-      tmpM.makeRotationY(Math.atan2(sunX, sunZ)); tmpM.multiply(rotX90); tmpM.scale(shS.set(0.75 + 0.15 * Math.abs(Math.sin(g.ph)), 2.1, 1)); tmpM.setPosition(x + sunX * 0.95, 0.03, z + sunZ * 0.95); st.shI.setMatrixAt(k, tmpM); k++; };
-    for (let i = 0; i < n; i++) { const q = pl[i]; if (q[6]) continue; const x = q[0] - 52.5, z = q[1] - 34, gk = q[7] === "GK"; fig(i, x, z, kitOf(q[4], gk, q), st.cele.t > 0 && q[4] === st.cele.team && !gk, q[5] || 0); }
-    if (src.ref) { const blk = C("#16181c"); fig(40, src.ref[0] - 52.5, src.ref[1] - 34, { shirt: blk, shorts: blk, shorts2: C(skin[1]), socks: blk, boot: blk, skin: C(skin[1]), hair: C(hair[0]), num: C("#16181c") }, false, 0); }
-    const bx = src.b[0] - 52.5, bz = src.b[1] - 34, by = Math.max(0, src.b[2] || 0); st.ball.position.set(bx, 0.22 + by, bz); tmpM.makeRotationX(-Math.PI / 2); tmpM.scale(shS.set(0.7, 0.7, 1)); tmpM.setPosition(bx + sunX * by * 0.5, 0.03, bz + sunZ * by * 0.5); st.shI.setMatrixAt(k, tmpM);
-    for (const [nm, I] of Object.entries(st.rig)) { const two = nm === "thigh" || nm === "shin" || nm === "boot" || nm === "uarm" || nm === "farm"; I.count = two ? k * 2 : k; I.instanceMatrix.needsUpdate = true; if (I.instanceColor) I.instanceColor.needsUpdate = true; }
-    st.numA.needsUpdate = true; st.shI.count = k + 1; st.shI.instanceMatrix.needsUpdate = true;
-    // broadcast camera: gantry follow with a slight handheld drift; low end-line camera in replays; bench camera at half-time
-    const rs = m && m.phase === "dead" && m.restart ? m.restart.type : "", setp = rs === "corner" || rs === "freekick" || rs === "penalty", portrait = innerHeight > innerWidth;
-    const wantW = (setp ? 36 : portrait ? 46 : 72), tilt = (setp ? 29 : 25) * Math.PI / 180, ease = 1 - Math.exp(-dt * (setp ? 2.2 : 1.6));
-    camS.tx += (Math.max(-40, Math.min(40, bx)) - camS.tx) * ease; camS.tz += (Math.max(-20, Math.min(20, bz)) * 0.55 - camS.tz) * ease;
-    const hv = 2 * Math.atan(Math.tan((camS.fov * Math.PI / 180) / 2) * cam.aspect), dist = (wantW / 2) / Math.tan(hv / 2);
-    camS.x += (Math.max(35, Math.min(130, dist)) - camS.x) * ease; const D = camS.x, fovT = setp ? 30 : 35; camS.fov += (fovT - camS.fov) * ease;
-    const hh = reduceM ? [0, 0, 0] : [0.35 * Math.sin(tS * 0.53) + 0.15 * Math.sin(tS * 1.37 + 2), 0.22 * Math.sin(tS * 0.71 + 1) + 0.08 * Math.sin(tS * 1.9), 0.18 * Math.sin(tS * 0.43 + 4)];
-    let mode = "broadcast";
-    if (rp) { mode = "replay"; const s = rp.side; cam.fov = 30; cam.updateProjectionMatrix(); rp.cz += ((bz > 0 ? -9 : 9) - rp.cz) * Math.min(1, dt * 1.5); const cx = s * 55.6, near = Math.max(0, 16 - Math.hypot(bx - cx, bz - rp.cz)); cam.position.set(cx + hh[0] * 0.2, 1.9 + near * 0.55 + hh[1] * 0.3, rp.cz + hh[2] * 0.5); cam.lookAt(bx, 0.9, bz); }
-    else if (st.bench > 0) { mode = "bench"; cam.fov = 38; cam.updateProjectionMatrix(); const e = 1 - st.bench / 7; cam.position.set(-17 + e * 4 + hh[0] * 0.3, 2.3 + hh[1] * 0.3, -25.5); cam.lookAt(-6 + e * 3, 1.0, -37); }
-    else { cam.fov = camS.fov; cam.updateProjectionMatrix(); cam.position.set(camS.tx * 0.85 + hh[0], Math.sin(tilt) * D + hh[1], camS.tz + Math.cos(tilt) * D + hh[2]); cam.lookAt(camS.tx + hh[0] * 0.5, portrait ? 0 : 1.5, camS.tz - (portrait ? 0 : 7)); }
+    if (!st.fit || st.fit.w !== innerWidth || st.fit.h !== innerHeight) fitOverhead();
+    dotsLayer(ctx);
+    // camera: the 8-second orbit before kick-off lands on the overhead view; then it holds still, like a tactical camera in the roof
     if (st.intro < 0) { st.intro = pre && !reduceM ? 8 : 0; if (st.intro) skipBtn(true); }
-    if (st.intro > 0 && mode !== "broadcast") { st.intro = 0; skipBtn(false); }
-    if (st.intro > 0 && mode === "broadcast") { st.intro = Math.max(0, st.intro - dt); const a = -2.2 + (1 - st.intro / 8) * 1.9, e = 1 - st.intro / 8;
-      cam.fov = 35; cam.updateProjectionMatrix(); cam.position.set(Math.cos(a) * (170 - 50 * e), 70 - 30 * e, Math.sin(a) * (170 - 50 * e) * -1); cam.lookAt(0, 6, 0); if (!st.intro) skipBtn(false); }
-    st.mode = mode; if (window.__st3d) window.__st3d.mode = mode;
-    if (st.wxU) st.wxU.cx.value = camS.tx;
+    if (st.intro > 0) { st.intro = Math.max(0, st.intro - dt); const e = 1 - st.intro / 8, F = st.fit, a = (F.portrait ? 0 : Math.PI / 2) - (1 - e) * 2.4, end = F.pos, R0 = Math.hypot(end.x, end.z), H0 = end.y;
+      const s = e < 0.55 ? 0 : (e - 0.55) / 0.45, s2 = s * s * (3 - 2 * s), rad = 175 - 40 * e, hgt = 55 + 20 * e;
+      const px = Math.cos(a) * rad, pz = Math.sin(a) * rad, ty = 6 * (1 - s2); applyOverhead(s2);
+      cam.position.set(px + (end.x - px) * s2, hgt + (H0 - hgt) * s2, pz + (end.z - pz) * s2); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); st.mode = "intro"; if (!st.intro) skipBtn(false); void R0; }
+    else { applyOverhead(1); st.mode = "overhead"; }
+    if (window.__st3d) window.__st3d.mode = st.mode;
     if (flares.length) { cam.updateMatrixWorld(); let hit = null; for (const p of st.glows) { if (p[3] < 30) continue; const v = new T.Vector3(p[0], p[1], p[2]).project(cam); if (v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95) { hit = v; break; } }
       for (const f2 of flares) { f2.visible = !!hit; if (hit) { const w = new T.Vector3(-hit.x * f2.userData.k, -hit.y * f2.userData.k, 0.2).unproject(cam), dd = w.distanceTo(cam.position); f2.position.copy(w); f2.scale.setScalar(dd * (0.06 + 0.05 * f2.userData.k)); } } }
   }
-  const lerpA = (a, b, u) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * u; };
-  let rotX90 = null, shS = null;
-  function goal(team, side, z, y, now) {
-    if (!st) return; st.jump = 1; st.cele = { team, t: 5 }; const nu = st.nets[side > 0 ? 1 : 0]; if (nu) { nu.amp.value = 1; nu.hit.value.set(Math.max(-3.4, Math.min(3.4, z || 0)), Math.max(0.3, Math.min(2.2, y || 1))); }
-    if (!reduceM) st.rpWait = { at: (now || performance.now()) + 2600, side };
+  function goal(team, side, z, y) {
+    if (!st) return; st.jump = 1; const nu = st.nets[side > 0 ? 1 : 0]; if (nu) { nu.amp.value = 1; nu.hit.value.set(Math.max(-3.4, Math.min(3.4, z || 0)), Math.max(0.3, Math.min(2.2, y || 1))); }
+    if (typeof Broadcast !== "undefined" && !document.getElementById("bcgl")?.classList.contains("on")) { const m = window.__fm && window.__fm.m; try { Broadcast.goal(team, "", m ? m.score.join("–") : ""); } catch (e) {} }   // a glass GOAL banner (the usual one, if the match has not shown it already)
   }
-  function startReplay(side) {
-    if (!st || st.buf.length < 2) return false; const fr = st.buf.slice(), t1 = fr[fr.length - 1].t, t0 = Math.max(fr[0].t, t1 - 6000);
-    st.intro = 0; skipBtn(false); st.rp = { fr, t0, t1, p: 0, start: performance.now(), rate: Math.max(0.25, Math.min(0.8, (t1 - t0) / 5000)), side: side || (fr[fr.length - 1].b[0] > 52.5 ? 1 : -1), cz: (fr[fr.length - 1].b[1] > 34 ? -9 : 9) }; st.gait = []; replayTag(true); return true;
-  }
-  function endReplay() { if (st) { st.rp = null; st.gait = []; } replayTag(false); }
-  function replayTag(on) { let b = document.getElementById("st3rp"); if (!on) { if (b) b.remove(); return; } if (b) return; b = document.createElement("div"); b.id = "st3rp"; b.setAttribute("role", "status"); b.innerHTML = "<i></i>Replay"; document.body.appendChild(b); }
   function skipBtn(on) { let b = document.getElementById("st3skip"); if (!on) { if (b) b.remove(); return; } if (b) return; b = document.createElement("button"); b.id = "st3skip"; b.textContent = "Skip intro"; b.onclick = () => { if (st) st.intro = 0; skipBtn(false); }; document.body.appendChild(b); }
   // ---- dock buttons: 3D stadium on/off (Classic 2D) and the quality setting ----
-  function syncBtn() { const b = document.getElementById("st3b"), q = document.getElementById("st3q"); if (b) { b.textContent = enabled && !failed ? "Stadium 3D" : "Classic 2D"; b.setAttribute("aria-pressed", String(enabled && !failed)); b.disabled = failed; if (failed) b.title = "3D is not available on this device"; }
+  function syncBtn() { const b = document.getElementById("st3b"), q = document.getElementById("st3q"); if (b) { b.textContent = enabled && !failed ? "Stadium" : "Classic 2D"; b.setAttribute("aria-pressed", String(enabled && !failed)); b.disabled = failed; if (failed) b.title = "3D is not available on this device"; }
     if (q) { q.textContent = quality[0].toUpperCase() + quality.slice(1); q.hidden = !(enabled && !failed); } }
   function toggle(v) { enabled = v == null ? !enabled : !!v; try { localStorage.setItem("fm-st3d", enabled ? "1" : "0"); } catch (e) {} if (!enabled) unmount(); syncBtn(); }
   function setQuality(q) { if (!QUAL[q]) q = { low: "med", med: "high", high: "low" }[quality]; quality = q; try { localStorage.setItem("fm-st3q", q); } catch (e) {} unmount(); syncBtn(); }
   return { spec, build, tick, setLook, toggle, setQuality, syncBtn, unmount, setTime: v => { tod = v; unmount(); }, setWeather: w => { if (look) look = Object.assign({}, look, { wx: w }); unmount(); }, get look() { return look; }, get on() { return !!(st && st.ready); }, get enabled() { return enabled; }, get quality() { return quality; }, get failed() { return failed; }, get frameMs() { return ms.slice(); }, get updateMs() { return ums.slice(); },
-    replay: () => !!(st && st.ready && startReplay()), goal: (team, side) => { if (st && st.ready) goal(team | 0, side || 1, 0.5, 1.4); }, bench: s => { if (st) st.bench = s == null ? 7 : s; }, setWear: w => { if (look) look = Object.assign({}, look, { wear: w }); unmount(); }, setQualityTo: q => setQuality(q),
-    get mode() { return st ? st.mode : null; }, get debug() { return st ? { buf: st.buf && st.buf.length, wait: st.rpWait, rp: !!st.rp, reduceM, cele: st.cele } : null; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; } };
+    goal: (team, side) => { if (st && st.ready) goal(team | 0, side || 1, 0.5, 1.4); }, setWear: w => { if (look) look = Object.assign({}, look, { wear: w }); unmount(); }, setQualityTo: q => setQuality(q), skipIntro: () => { if (st) st.intro = 0; skipBtn(false); },
+    get mode() { return st ? st.mode : null; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; },
+    get camera() { if (!cam || !st || !st.fit) return null; const d = new T.Vector3(); cam.getWorldDirection(d); return { tilt: Math.asin(-d.y) * 180 / Math.PI, fov: cam.fov, pos: cam.position.toArray(), ppm: st.fit.ppm, portrait: st.fit.portrait, offset: cam.view && cam.view.enabled ? cam.view.offsetY : 0 }; },
+    project: (x, y) => { if (!cam) return null; cam.updateMatrixWorld(); const v = new T.Vector3(x - 52.5, 0.06, y - 34).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
+    get runners() { let n = 0; if (scene) scene.traverse(o => { if (o.isInstancedMesh && o.geometry && o.geometry.type !== "BoxGeometry" && !o.userData.crowd) n++; }); return n; },
+    get dots() { return st && st.dots ? { visible: st.dots.visible, k: st.dotsK } : null; } };
 })();
 if (typeof window !== "undefined") window.Stadium = Stadium;
 /* Broadcast: one fictional TV package per league or world (intro card, scoreboard variant, goal graphic, LED scheme). Presentation only. */
@@ -4980,7 +4936,7 @@ window.XRay = XRay;
   const NAMES = ["Vale Azul", "Serra Coral"];
 
   let W = 0, H = 0, rot = false, sc = 1, ox = 0, oy = 0;
-  let lastF = null, cam3d = true, classic = false, cNames = false, cRO = 3.4, kitCols = null, crowdCols = ["#1f5fbf", "#f4f7ff"], awayCrowd = ["#e8735a", "#3a1410"], wx = "clear", bg = null, flakes = [];
+  let lastF = null, liveF = null, cam3d = true, classic = false, cNames = false, cRO = 3.4, kitCols = null, crowdCols = ["#1f5fbf", "#f4f7ff"], awayCrowd = ["#e8735a", "#3a1410"], wx = "clear", bg = null, flakes = [];
   let pr = null;                                   // projection parameters
   // ---------- Blender-rendered stadium backdrops: the pitch is drawn into the photo through its ground-plane homography ----------
   let stadium = { short: "", side: null, goal: null }, hg = null;
@@ -5385,7 +5341,7 @@ window.XRay = XRay;
   function clabels(f, holder, nowT, r, bx, by) {    // Classic camera: surnames by the discs. The carrier, then the men nearest the ball, choose first; a name that would cover another name, a disc or the ball
     // drops under its player, then shortens (four letters), then goes (the number in the disc stays). Changes wait a moment and fade, so nothing flickers. A phone shows the carrier and the six nearest only.
     if (holder >= 0 && holder !== VS.ch) { VS.lp = VS.ch == null ? -1 : VS.ch; VS.lpT = nowT; VS.ch = holder; } const lp = VS.lp >= 0 && nowT - VS.lpT < 6000 ? VS.lp : -1;   // names are off unless asked for: only the man on the ball (or who last had it) and the one who passed to him
-    const small = W < 600, fs = Math.max(10, Math.min(12, sc * 1.4)), hh = fs + 4, R = r * 1.06, L = VS.cl || (VS.cl = []), placed = [], bX = X(bx, by), bY = Y(bx, by);
+    const small = W < 600, fs = VS.lfs || Math.max(10, Math.min(12, sc * 1.4)), hh = fs + 4, R = r * 1.06, L = VS.cl || (VS.cl = []), placed = [], bX = X(bx, by), bY = Y(bx, by);
     g.font = "600 " + fs.toFixed(1) + "px Barlow, system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
     const ids = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]), pri = {}; for (const i of ids) pri[i] = i === holder ? -1e6 : Math.hypot(f.pl[i][0] - bx, f.pl[i][1] - by) - (L[i] && L[i].lv < 2 ? 4 : 0);   // a name already on screen keeps a small edge, so two men level with the ball do not trade places every frame
     ids.sort((a, b) => pri[a] - pri[b] || a - b);
@@ -5409,7 +5365,7 @@ window.XRay = XRay;
       if (s.txt !== want) { s.a += (0 - s.a) * (rm ? 1 : 1 - Math.exp(-dtl / 45)); if (s.a < 0.04) { s.a = 0; s.txt = want; s.tw = lv ? s.ws : s.wf; } } else if (want) s.a += (1 - s.a) * e;
       s.c += ((car ? 1 : 0) - s.c) * e; if (s.a > 0.03 && s.txt) out.push([s, px + s.x, py + s.y]); });
     for (let k = out.length - 1; k >= 0; k--) { const [s, x, y] = out[k], w = s.tw; g.globalAlpha = s.a;
-      g.strokeStyle = "rgba(6,18,10,.88)"; g.lineWidth = 2.6; g.strokeText(s.txt, x, y + 0.5); g.fillStyle = s.c > 0.5 ? "#fff" : "rgba(255,255,255,.84)"; g.fillText(s.txt, x, y + 0.5); }
+      g.strokeStyle = "rgba(6,18,10,.88)"; g.lineWidth = 2.6 * (VS.lfs ? VS.lfs / 12 : 1); g.strokeText(s.txt, x, y + 0.5); g.fillStyle = s.c > 0.5 ? "#fff" : "rgba(255,255,255,.84)"; g.fillText(s.txt, x, y + 0.5); }
     g.globalAlpha = 1; g.textAlign = "start"; g.textBaseline = "alphabetic"; }
   function tag(text, x, y, strong) {               // name label above a player
     g.font = (strong ? "700 " : "600 ") + Math.max(10, Math.min(13, sc * 1.5)) / camZ + "px Barlow, system-ui"; const tw = g.measureText(text).width, pad = 5 / camZ, hh = 15 / camZ, lx = x - tw / 2, ly = y - 6 / camZ;
@@ -5435,6 +5391,26 @@ window.XRay = XRay;
     if (!VS.occR || nowT - VS.occR.t > 700) { const els = OCC.map(id => document.getElementById(id)).concat([document.querySelector(".dock")]).filter(Boolean); VS.occR = { t: nowT, els: els.map(el => ({ el, r: el.getBoundingClientRect() })) }; }
     const pad = 34; for (const { el, r } of VS.occR.els) { const hit = r.width > 0 && bsx > r.left - pad && bsx < r.right + pad && bsy > r.top - pad && bsy < r.bottom + pad && document.body.classList.contains("inmatch");
       if (el.classList.contains("ballunder") !== hit) el.classList.toggle("ballunder", hit); } }
+  // ---------- the 3D stadium's pitch layer: the Classic 2D discs, ball, officials and names drawn flat into a transparent canvas, which the stadium lays on its grass (so 2D and 3D always match) ----------
+  const L3 = { cv: null, g: null, vs: { cl: [], ch: null, lp: -1, lpT: 0 }, info: null };
+  function layer3d(o) {                             // o: { ppm: pixels per metre, mg: margin round the pitch (m), rot: upright phone, small: phone-sized discs, fs: label font px }
+    const f = liveF || lastF; if (!f || !m) return null;
+    const pw = (o.rot ? PITCH.h : PITCH.w) + o.mg * 2, ph = (o.rot ? PITCH.w : PITCH.h) + o.mg * 2, w = Math.round(pw * o.ppm), h = Math.round(ph * o.ppm);
+    if (!L3.cv) { L3.cv = document.createElement("canvas"); L3.g = L3.cv.getContext("2d"); }
+    if (L3.cv.width !== w || L3.cv.height !== h) { L3.cv.width = w; L3.cv.height = h; }
+    const sv = [g, W, H, rot, sc, ox, oy, pr, hg, classic, camZ, VS.bt, VS.cl, VS.ch, VS.lp, VS.lpT, VS.lfs];   // borrow the classic drawing code with a flat, unzoomed pitch mapping
+    g = L3.g; W = w; H = h; rot = !!o.rot; sc = o.ppm; ox = oy = o.mg * o.ppm; pr = null; hg = null; classic = true; camZ = 1; VS.bt = []; VS.cl = L3.vs.cl; VS.ch = L3.vs.ch; VS.lp = L3.vs.lp; VS.lpT = L3.vs.lpT; VS.lfs = o.fs;
+    let r = 0, holder = -1;
+    try { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); const nowT = performance.now(), live = !replay; r = sc * (o.small ? 1.45 : 1.16);
+      cOfficials(f, f.ref[0], f.ref[1], r, nowT);
+      const [bx, by, bz] = cIdle(f, live, nowT); let near = -1, nd = 1e9; f.pl.forEach((q, i) => { if (q[6]) return; const d = Math.hypot(q[0] - bx, q[1] - by); if (d < nd) { nd = d; near = i; } });
+      const cid = live ? (m.owner ? m.owner.id : m.held ? m.held.id : -1) : (nd < 1.6 && bz < 1 ? near : -1); holder = cid >= 0 && f.pl[cid] && !f.pl[cid][6] ? cid : -1;
+      const order = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]).sort((a, b) => f.pl[a][1] - f.pl[b][1]);
+      for (const i of order) cdisc(f.pl[i], i, r, nowT, 1);
+      cBall(bx, by, bz, r); clabels(f, holder, nowT, r, bx, by); }
+    finally { L3.vs = { cl: VS.cl, ch: VS.ch, lp: VS.lp, lpT: VS.lpT }; [g, W, H, rot, sc, ox, oy, pr, hg, classic, camZ, VS.bt, VS.cl, VS.ch, VS.lp, VS.lpT, VS.lfs] = sv; }
+    L3.info = { w, h, ppm: o.ppm, mg: o.mg, rot: !!o.rot, r, holder, pl: f.pl.map(q => [q[0], q[1], q[4], q[6] ? 1 : 0, q[7]]), b: f.b.slice(), same: f === (liveF || lastF) }; return L3.cv; }
+  window.__dots = L3;
   function frameSnap(alpha) { const lerp = (a, b) => a + (b - a) * alpha;
     return { t: performance.now(), pl: m.players.map((p, i) => [lerp(prev.p[i][0], p.x), lerp(prev.p[i][1], p.y), p.vx || 0, p.vy || 0, p.team, p.num, p.off, p.role, p.yellow, p.name || ""]),
       b: [lerp(prev.b.x, m.ball.x), lerp(prev.b.y, m.ball.y), lerp(prev.b.z, m.ball.z)], ref: [lerp(prev.r.x, m.ref.x), lerp(prev.r.y, m.ref.y)] }; }
@@ -5493,7 +5469,7 @@ window.XRay = XRay;
     const nowT = performance.now(), dt = Math.min(0.1, (nowT - (lastDrawT || nowT)) / 1000); lastDrawT = nowT;
     const raw = frameSnap(paused ? 1 : alpha), live = smoothFrame(raw, dt); fxScan(nowT); bcFrame(nowT, dt);
     if (!replay && (!REC.length || nowT - REC[REC.length - 1].t > 33)) { REC.push(BC.dive ? bcKeeper(live, nowT) : live); while (REC.length && nowT - REC[0].t > 7000) REC.shift(); }
-    let f = duelPose(bcKeeper(converge(live, nowT), nowT), nowT), rp = null;
+    let f = duelPose(bcKeeper(converge(live, nowT), nowT), nowT), rp = null; liveF = f;   // the stadium's pitch layer always shows live play (it has no replays)
     if (replay && classic) replay = null;   // Classic camera: no slow-motion replays, the action always runs at normal speed
     if (replay) { const F = replay.frames, t0r = F[0].t, span = F[F.length - 1].t - t0r, tt = t0r + (nowT - replay.t0) * replay.rate; let k = replay.k || 0; while (k + 1 < F.length && F[k + 1].t <= tt) k++; replay.k = k;   // played by recorded time, so a slow device replays at the same pace
       if (tt > t0r + span || !span) replay = null; else { f = F[k]; rp = (tt - t0r) / span; } }
@@ -5691,7 +5667,7 @@ window.XRay = XRay;
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
     if (typeof Online !== "undefined" && Online.pump()) { acc = Online.alpha * DT; } else if (!paused && m.phase !== "full" && !bcHold()) { acc += dt * speed; let n = 0; while (acc >= DT && n < 400) { prev = snap(); m.step(); track(); acc -= DT; n++; } if (n === 400) acc = 0; }
-    draw(paused ? 1 : acc / DT); if (lastF) Stadium.tick(lastF, { col, m, wx }); if (typeof XRay !== "undefined") try { XRay.frame(m); } catch (e) {} weather(); hud(); checkFT(); coach(); requestAnimationFrame(frame);
+    draw(paused ? 1 : acc / DT); if (lastF) Stadium.tick(liveF || lastF, { col, m, wx, layer: layer3d }); if (typeof XRay !== "undefined") try { XRay.frame(m); } catch (e) {} weather(); hud(); checkFT(); coach(); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
@@ -12568,7 +12544,7 @@ window.XRay = XRay;
     const r = advAnswer(advView), ql = QS.find(x => x[0] === advView)[1]; advEl._act = r.act || null; advEl.innerHTML = `<header><b>GET ADVICE</b><button data-a="x" aria-label="Close">✕</button></header><small>${ql}</small><p>${esc(r.text)}</p><div class="aa">${r.label ? `<button class="go" data-a="do">${r.label}</button>` : ""}<button data-a="back">Other questions</button></div>`; }
   advB.onclick = () => { const on = !advEl.classList.contains("on"); advView = null; if (on) { advRender(); coachEl.classList.remove("on"); } advEl.classList.toggle("on", on); };
   advEl.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a; if (a === "x") return advEl.classList.remove("on"); if (a === "back") { advView = null; return advRender(); } if (a === "do") { if (advEl._act) advEl._act(); return advEl.classList.remove("on"); } advView = a; advRender(); });
-  window.__fm = { setLook, get cam3d() { return cam3d; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get VS() { return VS; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click() };
+  window.__fm = { setLook, get cam3d() { return cam3d; }, get frame2d() { return lastF; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get VS() { return VS; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click() };
 })();
 </script>
 <script>(() => { const d = document.querySelector(".dock"); if (!d) return; const f = () => d.classList.toggle("end", d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); d.addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); setTimeout(f, 500); })();   /* phone: fade the bar's edge only while more buttons are off to the right */</script>
