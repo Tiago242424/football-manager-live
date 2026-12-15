@@ -180,6 +180,39 @@
   /* chalk tactics board */
   .ofcclose.chalk { background: #23342b; color: #eef3ec; border: 8px solid #5b4128; } .chpitch { width: 100%; } .chpitch text { fill: #eef3ec; font: 600 10px "Chalkboard SE", "Marker Felt", system-ui; } .chp { opacity: 0; animation: chp .5s ease-out forwards; } @keyframes chp { to { opacity: 1; } }
   .stadpan .stad3d { grid-template-columns: 1fr; } .stadpan .stad3d .m3d { height: 210px; background: radial-gradient(ellipse at 50% 60%, #2c3746, #10151c 80%); } .stadpan .cnote { display: block; margin: 6px 0; } .front.fm .stadpan .cgo { display: block; width: 100%; min-height: 48px; margin: 8px 0 4px; border: 0; border-radius: 12px; background: #ffd27a; color: #1a1209; font: 800 18px/1 "Barlow Condensed", system-ui; text-transform: uppercase; cursor: pointer; transition: transform .12s ease-out; } .front.fm .stadpan .cgo:active { transform: scale(.98); } .front.fm .stadpan .cgo:disabled { background: rgba(255,255,255,.14); color: rgba(255,255,255,.55); cursor: default; }
+
+  /* Club > Facilities: the club's grounds (Grounds3D), the facility list and the side panel */
+  .grnd { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto; gap: 14px; align-items: start; }
+  .grmap { position: relative; padding: 0; overflow: hidden; grid-column: 1 / -1; grid-row: 1; }
+  .gr3d { position: relative; height: min(62vh, 600px); min-height: 340px; touch-action: none; cursor: grab; border-radius: inherit; overflow: hidden; background: #5f8f48; }
+  .gr3d.night { background: #0b1626; } .gr3d.drag { cursor: grabbing; } .gr3d .gr3dc, .gr3d .gr3dc canvas, .gr3d .gr3dc svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .grlabs { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s ease-out; } .grlabs.off { opacity: 0; } .grlabs.off .grlab { pointer-events: none; }
+  .grlab { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: baseline; gap: 6px; padding: 6px 11px 6px 12px; border: 0; border-radius: 12px; white-space: nowrap; cursor: pointer;
+    background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.12) 45%, rgba(255,255,255,.2)), rgba(20,28,38,.38); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.14), 0 6px 18px rgba(0,0,0,.25); color: #fff; font: 600 13px/1.1 system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0,0,0,.45); transition: transform .12s ease-out; }
+  .grlab em { font: 800 16px/1 "Barlow Condensed", system-ui; font-style: normal; color: #ffd27a; } .grlab small { font-size: 10px; opacity: .85; text-transform: uppercase; letter-spacing: .06em; }
+  .grlab.on { background: linear-gradient(135deg, rgba(255,226,160,.5), rgba(255,210,122,.22)), rgba(30,24,10,.4); } .grlab.pv { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 2px #ffd27a, 0 6px 18px rgba(0,0,0,.3); }
+  .grlab::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: rgba(255,255,255,.28); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
+  .grctl { position: absolute; top: 12px; right: 12px; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--lq), rgba(20,22,26,.42); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.14); }
+  .grctl button { border: 0; background: transparent; color: #fff; font: 600 13px/1 system-ui; padding: 9px 12px; border-radius: 10px; cursor: pointer; transition: transform .12s ease-out, background .2s ease-out; } .grctl button:active { transform: scale(.96); }
+  .grctl button[aria-pressed=true], .grctl button.on { background: rgba(255,255,255,.18); } .grctl i { width: 1px; margin: 6px 4px; background: rgba(255,255,255,.2); }
+  .grside { grid-column: 2; grid-row: 2; padding: 16px 16px 18px; } .grside h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font: 800 24px/1 "Barlow Condensed", system-ui; text-transform: uppercase; } .grside h3 em { font-style: normal; color: #ffd27a; }
+  .grside h4 { margin: 14px 0 6px; font: 700 12px/1 system-ui; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.55); }
+  .grkv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; } .grkv span { color: rgba(255,255,255,.72); } .grkv b { text-align: right; font-variant-numeric: tabular-nums; }
+  .gradds { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.86); }
+  .grpips { display: inline-flex; gap: 4px; } .grpips i { width: 22px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.16); } .grpips i.on { background: #ffd27a; box-shadow: 0 0 10px rgba(255,210,122,.5); } .grpips i.build { background: repeating-linear-gradient(45deg, #ffd27a 0 5px, rgba(255,210,122,.3) 5px 10px); }
+  .grbuild { position: relative; display: flex; justify-content: space-between; margin: 10px 0 2px; font-size: 14px; padding-bottom: 10px; } .grbuild i { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #ffd27a var(--v), rgba(255,255,255,.14) var(--v)); }
+  .front.fm .grside .grprev, .front.fm .grside .grloan { display: block; width: 100%; min-height: 44px; margin: 10px 0 0; border: 0; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font: 700 14px/1 system-ui; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.16); transition: transform .12s ease-out; }
+  .front.fm .grside .grprev.on { background: rgba(255,210,122,.22); color: #ffe2a6; } .front.fm .grside .grloan:disabled, .front.fm .grside .grprev:disabled { opacity: .45; cursor: default; } .front.fm .grside button:active { transform: scale(.98); }
+  .front.fm .grside .cgo { display: block; width: 100%; min-height: 48px; margin: 14px 0 0; border: 0; border-radius: 12px; background: #ffd27a; color: #1a1209; font: 800 18px/1 "Barlow Condensed", system-ui; text-transform: uppercase; cursor: pointer; } .front.fm .grside .cgo:disabled { background: rgba(255,255,255,.14); color: rgba(255,255,255,.55); cursor: default; }
+  .grfund .cnote { display: block; margin: 8px 0 0; font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.4; }
+  .grloans div { display: grid; grid-template-columns: 1fr auto; font-size: 14px; padding: 4px 0; } .grloans small { grid-column: 1 / -1; color: rgba(255,255,255,.6); }
+  .grlist { grid-column: 1; grid-row: 2; padding: 6px; display: grid; grid-template-columns: 1fr; gap: 2px; }
+  .grrow { display: grid; grid-template-columns: minmax(130px, 1fr) auto 40px minmax(0, 1.4fr); align-items: center; gap: 14px; padding: 12px 14px; border: 0; border-radius: 14px; background: transparent; color: #fff; text-align: left; cursor: pointer; transition: background .2s ease-out, transform .12s ease-out; }
+  .grrow:active { transform: scale(.98); } .grrow.on { background: rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); } .grrow b { font-size: 14px; } .grrow .grn { font: 800 18px/1 "Barlow Condensed", system-ui; color: #ffd27a; } .grrow small { font-size: 12px; color: rgba(255,255,255,.62); line-height: 1.3; }
+  .grfoot { grid-column: 1 / -1; margin: 2px 8px 6px; font-size: 12px; color: rgba(255,255,255,.55); }
+  @media (max-width: 900px) { .grnd { grid-template-columns: 1fr; } .grside { grid-column: 1; grid-row: auto; } .grlist { grid-row: auto; } .grrow { grid-template-columns: 1fr auto 34px; } .grrow small { grid-column: 1 / -1; } .gr3d { height: 52vh; } .grlab { font-size: 12px; padding: 5px 9px; } }
+  @media (prefers-reduced-motion: reduce) { .grlab, .grrow, .grctl button, .grlabs { transition: none; } }
   .m3dfig { margin: 0 0 12px; text-align: center; } .m3d { position: relative; height: 236px; border-radius: 14px; touch-action: pan-y; cursor: grab; background: radial-gradient(ellipse 46% 16% at 50% 92%, rgba(0,0,0,.5), transparent 70%), radial-gradient(ellipse at 50% 60%, rgba(255,210,122,.13), transparent 65%); } .m3d.drag { cursor: grabbing; }
   .m3d canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .4s ease-out; } .m3d[data-state=ready] canvas { opacity: 1; } .m3d svg { display: block; height: 100%; margin: 0 auto; }
   .m3dfig figcaption b { display: block; font: 800 15px/1.2 "Barlow Condensed", system-ui; text-transform: uppercase; letter-spacing: .06em; color: #ffd27a; } .m3dfig figcaption small { display: block; font-size: 12.5px; opacity: .75; margin-top: 2px; }
@@ -6349,9 +6382,93 @@ window.XRay = XRay;
       root.querySelectorAll("[data-m3d]").forEach(el => { if (el.__m3d) return;
         const k = old.findIndex(o => o && o.__m3d && o.dataset.m3d === el.dataset.m3d && o.dataset.a === el.dataset.a && o.dataset.b === el.dataset.b); if (k >= 0) { el.replaceWith(old[k]); old[k] = null; return; }
         show(el, el.dataset.m3d, { tint: { club_primary: el.dataset.a, club_secondary: el.dataset.b, seats: el.dataset.a }, elev: +el.dataset.elev || 0, base: el.dataset.base === "1", tilt: +el.dataset.tilt || 0 }); }); old.forEach(o => o && hide(o)); }
-    return { show, hide, scan, get live() { return live.size; } };
+    return { show, hide, scan, lib, get live() { return live.size; } };
   })();
   window.Model3D = Model3D;
+
+  // ---------- The club's grounds in 3D (Club > Facilities): a tilted overhead camera over the Blender campus in art/3d/campus ----------
+  // Grounds3D.mount(el, o) draws base.glb plus one GLB per facility at its level (training-3.glb …); Grounds3D.set(el, o) swaps levels, preview, day/night and labels
+  // without reloading what is already there. o = { lv: { training, coaching, medical, scouting, youth }, names, a, b (club colours), crest (SVG), night, labels, sel, preview: { k, lvl }, pick(k) }.
+  // Labels are HTML glass pills placed over the 3D anchors that build_campus.py writes into campus.json. If WebGL or the files fail, a flat plan takes its place.
+  const Grounds3D = (() => {
+    const DIR = "art/3d/campus/", KEYS = ["training", "coaching", "medical", "scouting", "youth"], still = matchMedia("(prefers-reduced-motion: reduce)");
+    let meta = null; const metaP = () => meta ? Promise.resolve(meta) : fetch(DIR + "campus.json").then(r => r.json()).then(j => meta = j);
+    const lvOf = (k, n) => k === "youth" ? Math.max(1, Math.min(5, n | 0)) : Math.max(0, Math.min(5, n | 0));
+    function flat(h) { const o = h.o, el = h.el; el.dataset.state = "fallback";   // a plan drawing: pitches, buildings and the same labels
+      el.querySelector(".gr3dc").innerHTML = `<svg viewBox="-150 -95 300 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-150" y="-95" width="300" height="190" fill="#8cc66a"/><rect x="-150" y="58" width="300" height="8" fill="#6a727c"/><circle cx="-20" cy="62" r="13" fill="#6a727c"/><circle cx="-20" cy="62" r="6.4" fill="#9dd27a"/><rect x="-60" y="26" width="68" height="22" fill="#6a727c"/>${[[-72, -50], [0, -50], [72, -50]].slice(0, Math.max(1, Math.min(3, o.lv.training))).map(([x, z]) => `<rect x="${x - 32}" y="${z - 21}" width="64" height="42" fill="#5dbb4c" stroke="#fff" stroke-width=".4"/>`).join("")}${[[-44, 8], [10, 6], [-100, 32], [70, 8], [122, 30]].map(([x, z]) => `<rect x="${x - 10}" y="${z - 6}" width="20" height="12" rx="1" fill="#f4f3ef"/>`).join("")}</svg>`; }
+    function mount(el, o) { if (!el) return; if (el.__g3d) return set(el, o); const h = { el, o: Object.assign({}, o), dead: false, groups: {}, files: {}, want: {} }; el.__g3d = h; el.dataset.state = "loading";
+      el.innerHTML = `<div class="gr3dc"></div><div class="grlabs" aria-label="Facilities on the map"></div>`;
+      Promise.all([Model3D.lib(), metaP()]).then(([T]) => { if (!h.dead) build(T, h); }).catch(err => { console.warn("grounds3d: " + (err && err.message)); flat(h); labels(h); });
+      return h; }
+    function build(T, h) {
+      const el = h.el, box = el.querySelector(".gr3dc"), w = Math.max(80, box.clientWidth || el.clientWidth), ht = Math.max(80, box.clientHeight || el.clientHeight);
+      let ren; try { ren = new T.WebGLRenderer({ antialias: true, alpha: false }); } catch (e) { flat(h); labels(h); return; }
+      ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); ren.setSize(w, ht, false); ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.1; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
+      const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, w / ht, 1, 2000); box.appendChild(ren.domElement);
+      const hemi = new T.HemisphereLight(0xeaf6ff, 0x4a6a38, 0.55), sun = new T.DirectionalLight(0xfff1d6, 1.0); sun.position.set(-90, 160, 70); sun.castShadow = true;
+      Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 120, bottom: -120, near: 10, far: 450 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.radius = 3; scene.add(hemi, sun, sun.target);
+      const lamps = [], windows = [], night = [], loader = new T.GLTFLoader(), col = c => new T.Color(c).convertSRGBToLinear();
+      const S = Object.assign(h, { T, ren, scene, cam, hemi, sun, lamps, windows, night, view: { x: 0, z: -4, d: 300, yaw: 0, el: 0.98 }, goal: null, dirty: true });
+      const prep = (g, k) => g.traverse(m => { if (!m.isMesh) return; m.castShadow = !/ground|grass|line|road|path|lawn|kerb|water|track/.test(m.material.name); m.receiveShadow = true; const mt = m.material;
+        if (/^(club|seat)$/.test(mt.name) && /^#[0-9a-f]{6}$/i.test(h.o.a || "")) mt.color.copy(col(mt.name === "seat" && h.o.b && h.o.b !== "#ffffff" ? h.o.a : h.o.a));
+        if (mt.name === "lamp") lamps.push(mt); if (mt.name === "window" || mt.name === "glass") windows.push(mt); if (mt.name === "glass") { mt.transparent = true; mt.opacity = 0.62; } });
+      const load = f => S.files[f] || (S.files[f] = new Promise((ok, no) => loader.load(DIR + f, g => { prep(g.scene); ok(g.scene); }, undefined, no)));
+      // night: one warm light per floodlit pitch, switched on with the lamps
+      (meta.facs.training["5"].lit || []).forEach(([x, z]) => { const p = new T.PointLight(0xfff1cf, 0, 95, 1.2); p.position.set(x, 26, z); p.userData.at = [x, z]; scene.add(p); night.push(p); });
+      // the crest painted on the lawn
+      const cr = meta.crest; if (h.o.crest) { const img = new Image(), cv = document.createElement("canvas"); cv.width = cv.height = 512; img.onload = () => { const g = cv.getContext("2d"); g.drawImage(img, 56, 56, 400, 400); const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
+          const m = new T.Mesh(new T.CircleGeometry(cr[2] * 0.95, 48), new T.MeshLambertMaterial({ map: tx, transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set(cr[0], 0.09, cr[1]); m.receiveShadow = true; m.name = "crest"; scene.add(m); S.dirty = true; el.dataset.crest = "1"; };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(/xmlns=/.test(h.o.crest) ? h.o.crest : h.o.crest.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"')); }
+      load("base.glb").then(g => { scene.add(g); S.dirty = true; }).catch(e => console.warn("grounds3d base", e));
+      // input: drag orbits a little; the camera never leaves the overhead view
+      const cv = ren.domElement; let drag = null;
+      cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: S.view.yaw, el: S.view.el, moved: 0 }; S.goal = null; try { cv.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add("drag"); });
+      cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); S.view.yaw = Math.max(-0.5, Math.min(0.5, drag.yaw - dx * 0.004)); S.view.el = Math.max(0.72, Math.min(1.25, drag.el + dy * 0.003)); S.dirty = true; });
+      const up = () => { drag = null; el.classList.remove("drag"); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      const ro = new ResizeObserver(() => { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); S.dirty = true; }); ro.observe(box);
+      h.free = () => { cancelAnimationFrame(h.raf); ro.disconnect(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { m.map && m.map.dispose(); m.dispose(); }); }); ren.dispose(); ren.forceContextLoss && ren.forceContextLoss(); };
+      zoom(el, "all", true); apply(h); let last = 0;
+      const frame = t => { if (h.dead) return; if (!el.isConnected) return unmount(el); h.raf = requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+        if (S.goal) { const g = S.goal, k = still.matches ? 1 : 1 - Math.exp(-dt * 7); for (const q of ["x", "z", "d", "yaw", "el"]) S.view[q] += (g[q] - S.view[q]) * k; if (Math.abs(g.d - S.view.d) < 0.3 && Math.abs(g.x - S.view.x) < 0.2 && Math.abs(g.z - S.view.z) < 0.2) { Object.assign(S.view, g); S.goal = null; } S.dirty = true; }
+        if (!S.dirty) return; S.dirty = false; const v = S.view, hz = v.d * Math.cos(v.el), y = v.d * Math.sin(v.el);
+        cam.position.set(v.x + hz * Math.sin(v.yaw), y, v.z + hz * Math.cos(v.yaw)); cam.lookAt(v.x, 0, v.z); ren.render(scene, cam); h.frames = (h.frames || 0) + 1; place(h);
+        if (el.dataset.state !== "ready" && scene.children.length > 4) { el.dataset.state = "ready"; } };
+      h.raf = requestAnimationFrame(frame); }
+    // which GLB each facility shows: its level, or the next one while previewing
+    function apply(h) { const S = h, o = h.o; if (!S.T) { labels(h); return; } const shown = [];
+      for (const k of KEYS) { const n = lvOf(k, o.preview && o.preview.k === k ? o.preview.lvl : o.lv[k]), f = k + "-" + n + ".glb"; shown.push(k + "-" + n); if (S.want[k] === f) continue; S.want[k] = f;
+        (S.files[f] || (S.files[f] = new Promise((ok, no) => new S.T.GLTFLoader().load(DIR + f, g => { g.scene.traverse(m => { if (!m.isMesh) return; m.castShadow = !/grass|line|road|path|lawn|kerb|water/.test(m.material.name); m.receiveShadow = true; const mt = m.material;
+          if (/^(club|seat)$/.test(mt.name) && /^#[0-9a-f]{6}$/i.test(o.a || "")) mt.color.copy(new S.T.Color(o.a).convertSRGBToLinear()); if (mt.name === "lamp") S.lamps.push(mt); if (mt.name === "window") S.windows.push(mt); if (mt.name === "glass") { mt.transparent = true; mt.opacity = 0.62; } }); ok(g.scene); }, undefined, no))))
+          .then(g => { if (h.dead || S.want[k] !== f) return; if (S.groups[k]) S.scene.remove(S.groups[k]); S.groups[k] = g; S.scene.add(g); light(h); S.dirty = true; h.el.dataset.shown = KEYS.map(q => (S.want[q] || "").replace(".glb", "")).join(","); })
+          .catch(e => console.warn("grounds3d " + f, e)); }
+      h.el.dataset.want = shown.join(","); light(h); labels(h); S.dirty = true; }
+    function light(h) { const S = h, n = !!h.o.night, T = S.T; if (!T) return; h.el.classList.toggle("night", n); h.el.dataset.night = n ? "1" : "0";
+      S.scene.background = new T.Color(n ? 0x0b1626 : 0x5f8f48); S.scene.fog = new T.Fog(n ? 0x0b1626 : 0x5f8f48, 520, 1000);
+      S.hemi.intensity = n ? 0.22 : 0.55; S.hemi.color.set(n ? 0x6d86b5 : 0xeaf6ff); S.sun.intensity = n ? 0.12 : 1.0; S.sun.color.set(n ? 0x9fb4e0 : 0xfff1d6);
+      const lit = (h.o.lv.training | 0) >= 2 ? (meta.facs.training[String(lvOf("training", h.o.preview && h.o.preview.k === "training" ? h.o.preview.lvl : h.o.lv.training))].lit || []).map(p => p[0] + "," + p[1]) : [];
+      for (const p of S.night) p.intensity = n && lit.includes(p.userData.at[0] + "," + p.userData.at[1]) ? 1.25 : 0;
+      for (const m of S.lamps) { m.emissive = m.emissive || new T.Color(); m.emissive.set(0xfff1cf); m.emissiveIntensity = n ? 2.2 : 0.35; }
+      for (const m of S.windows) { if (m.name !== "window") continue; m.emissive.set(n ? 0xffc977 : 0x000000); m.emissiveIntensity = n ? 0.9 : 0; }
+      S.dirty = true; }
+    // the glass labels: one per facility, over the top of its building
+    function labels(h) { const o = h.o, L = h.el.querySelector(".grlabs"); if (!L) return; L.classList.toggle("off", !o.labels);
+      L.innerHTML = KEYS.map(k => { const pv = o.preview && o.preview.k === k, n = pv ? o.preview.lvl : o.lv[k]; return `<button class="grlab${o.sel === k ? " on" : ""}${pv ? " pv" : ""}" data-o="grsel" data-k="${k}" data-lvl="${n}"><b>${o.names[k]}</b> <em>${n}</em>${pv ? "<small>preview</small>" : ""}</button>`; }).join("");
+      place(h); }
+    function place(h) { const L = h.el.querySelector(".grlabs"); if (!L || !meta) return; const S = h, box = h.el.querySelector(".gr3dc"), W = box.clientWidth, H = box.clientHeight;
+      L.querySelectorAll(".grlab").forEach(b => { const k = b.dataset.k, a = ((meta.facs[k] || {})[String(lvOf(k, +b.dataset.lvl))] || {}).label; if (!a) return; let x, y;
+        if (S.cam) { const v = new S.T.Vector3(a[0], a[1], a[2]).project(S.cam); x = (v.x + 1) / 2 * W; y = (1 - v.y) / 2 * H; b.style.visibility = v.z < 1 && x > -40 && x < W + 40 ? "" : "hidden"; }
+        else { x = (a[0] + 150) / 300 * W; y = (a[2] + 95) / 190 * H; }
+        b.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`; }); }
+    function zoom(el, m, now) { const h = el && el.__g3d; if (!h) return; const v = h.view; if (!v) { h.zoomAsk = m; return; } const g = Object.assign({}, h.goal || v), a = meta && h.o.sel && meta.facs[h.o.sel] ? meta.facs[h.o.sel][String(lvOf(h.o.sel, h.o.lv[h.o.sel]))].label : null;
+      if (m === "all") Object.assign(g, { x: 4, z: -4, d: Math.max(225, 150 / (Math.tan(16 * Math.PI / 180) * Math.max(0.5, h.cam.aspect))), yaw: 0, el: 0.98 });
+      else if (m === "closer") { Object.assign(g, { d: Math.max(70, g.d * 0.62) }); if (a) Object.assign(g, { x: a[0], z: a[2] - 6 }); }
+      else if (m === "further") Object.assign(g, { d: Math.min(520, g.d * 1.45) }), g.d > 260 && Object.assign(g, { x: g.x * 0.5, z: g.z * 0.5 });
+      h.zoomMode = m; el.dataset.zoom = m; if (now) { Object.assign(v, g); h.goal = null; } else h.goal = g; h.dirty = true; }
+    function set(el, o) { const h = el && el.__g3d; if (!h) return mount(el, o); Object.assign(h.o, o); apply(h); }
+    function unmount(el) { const h = el && el.__g3d; if (!h) return; h.dead = true; el.__g3d = null; try { h.free && h.free(); } catch (e) {} }
+    return { mount, set, zoom, unmount, KEYS, meta: () => metaP() };
+  })();
+  window.Grounds3D = Grounds3D;
 
   // ---------- Career ----------
   function vCareer() {
@@ -7955,7 +8072,7 @@ window.XRay = XRay;
         const wv = {}; for (const id in wk) wv[id] = Object.assign({}, wk[id], { club: owner[id] });
         return { deals: dv, loans: Object.assign({}, loans), sellOn: Object.assign({}, sellOn), youth: youth.map(y => y.slice()), focus: Object.assign({}, focus), yloan: Object.assign({}, yloan),
           acad: acad.map(A => ({ lvl: A.lvl, up: A.up && Object.assign({}, A.up) })), wk: wv, feed: feed.slice(), ylog: ylog.slice(), notes: Object.assign({}, notes), apps, aiAsk, aiWhy }; }
-      return { youthN: c => youth[c].length, take, advance, day, season, yOn, extra, qual, addYouth, ageOut, wonder, reborn, onPlay, sellOnCut, setSellOn: (pid, c, pct) => { if (c >= 0) sellOn[pid] = { club: c, pct }; }, view, loaned: pid => !!loans[pid], isYouth: pid => yset.has(pid) };
+      return { youthN: c => youth[c].length, acadLvl: c => acad[c].lvl, acadUp: c => !!acad[c].up, take, advance, day, season, yOn, extra, qual, addYouth, ageOut, wonder, reborn, onPlay, sellOnCut, setSellOn: (pid, c, pct) => { if (c >= 0) sellOn[pid] = { club: c, pct }; }, view, loaned: pid => !!loans[pid], isYouth: pid => yset.has(pid) };
     }
 
     // =============== UI ===============
@@ -8249,7 +8366,7 @@ window.XRay = XRay;
       X.frontEl().addEventListener("keydown", e => { if (e.target && e.target.id === "mkdmin" && e.key === "Enter") { e.preventDefault(); const b = X.frontEl().querySelector("[data-o=mkdmsend]"); b && b.click(); } }); }
     const debug = { target: () => { const c = club(), n = X.curSeason(), SN = S().seasons[n], T = X.standings(n), rep0 = SN ? X.econ(SN.at).rep : ec().rep, order = rep0.map((r, i) => [r, i]).filter(x => !X.BIG() || T.some(y => y.i === x[1])).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[1]); return boardTarget(rep0, order, c, T.length); }, state: t => X.econ(t).mk, deals: t => X.econ(t).mk.deals, sig: t => { const m = X.econ(t).mk; return JSON.stringify({ d: Object.values(m.deals).map(D => [D.oid, D.status, D.why, D.terms]).sort(), l: m.loans, y: m.youth, a: m.acad, w: m.wk, f: m.focus, yl: m.yloan, s: m.sellOn }); },
       feed: () => ec().mk.feed, club: () => club(), threads: () => mine(), willing: pid => willing(pid, club(), null), ceiling: n => { const L = LEGENDS.find(x => x[0] === n); return L ? ceilingOf(n, L[1]) : null; }, legends: () => LEGENDS.map(x => x.slice()), achievements: c => achievements(c).filter(a => a.t <= X.now()) };
-    return { init, econ, GATE, click, onEvent, typing, badge, inbox, portal, profileActs, quickActs, ownActs, youthActs, isYouth, chip, ybadge, msgBtn, paintBadges, debug };
+    return { UPC, UPD, init, econ, GATE, click, onEvent, typing, badge, inbox, portal, profileActs, quickActs, ownActs, youthActs, isYouth, chip, ybadge, msgBtn, paintBadges, debug };
   })();
   window.FMMk = FMMk;
   // ================= Taça Atlântica: a continental cup against fictional clubs from fictional foreign leagues =================
@@ -10119,7 +10236,13 @@ window.XRay = XRay;
     // stadium upgrades (from STAD_T): five levels built from the Blender kit; one level at a time, paid up front, built over days with a third of the seats shut
     const STAD_T = Date.UTC(2026, 11, 16, 0, 0), STAD = { name: ["Small ground", "Four low stands", "Two-tier sides", "Bowl, partial roof", "Three-tier bowl"], cap: [4000, 12000, 25000, 45000, 70000], cost: [0, 400000, 1200000, 3000000, 6000000], days: [0, 2, 4, 6, 9], ticket: 8, shut: 0.3 };
     const FAC_UPKEEP = 5000, SHOP = { drink: { cost: 15000, perDay: 3 }, recover: { cost: 60000 } },
-      FAC = { medical: { name: "Medical centre", cost: [150000, 300000, 600000], days: [2, 3, 4], txt: l => "Players recover " + (5 + 1.5 * l).toFixed(1) + "% an hour" }, training: { name: "Training ground", cost: [200000, 400000, 800000], days: [2, 3, 4], txt: l => "Sessions build " + (12 * l) + "% more and tire players " + (10 * l) + "% less" } };
+      FAC = { medical: { name: "Medical centre", cost: [150000, 300000, 600000, 1200000, 2400000], days: [2, 3, 4, 6, 8], txt: l => "Players recover " + (5 + 1.5 * l).toFixed(1) + "% an hour" }, training: { name: "Training centre", cost: [200000, 400000, 800000, 1600000, 3000000], days: [2, 3, 4, 6, 8], txt: l => "Sessions build " + (12 * l) + "% more and tire players " + (10 * l) + "% less" },
+        coaching: { g: 1, name: "Coaching staff", cost: [180000, 360000, 720000, 1400000, 2800000], days: [2, 3, 4, 6, 8], txt: l => l ? "Players outside the team grow " + GRD.grow(l) + " a day without minutes" : "No coaches for players outside the team" },
+        scouting: { g: 1, name: "Scouting network", cost: [120000, 250000, 500000, 1000000, 2000000], days: [1, 2, 3, 5, 7], txt: l => "Other clubs' ratings narrowed by " + l + " point" + (l === 1 ? "" : "s") } };
+    // Club grounds (from GROUNDS_T): coaching staff and scouting network join the medical and training centres, levels 4 and 5 open, the youth academy (FMMk) is the fifth
+    // facility, and any upgrade may be paid by a board loan: the bank gets the cost now and repays a fixed amount each day. Replayed in econ(): nothing earlier changes.
+    const GROUNDS_T = Date.UTC(2026, 11, 16, 0, 0), FAC_KEYS = ["training", "coaching", "medical", "scouting"],
+      GRD = { grow: l => "+" + (0.006 * l).toFixed(3), injCut: 0.06, youthQ: 0.25, loan: { days: 20, rate: 0.12, max: 2 }, daily: cost => Math.ceil(cost * 1.12 / 20 / 1000) * 1000 };
     // public game worlds (FM Live style): five persistent 100-club worlds with fixed codes. No invites: a manager is placed automatically.
     // Any member may start a public world or its next season (the first valid event wins); the seed comes from the code, so it cannot be gamed.
     const WORLDS = [["MUNDO1", "Atlântico"], ["MUNDO2", "Tejo"], ["MUNDO3", "Douro"], ["MUNDO4", "Minho"], ["MUNDO5", "Algarve"]], PUB = c => WORLDS.some(w => w[0] === c), wname = c => (WORLDS.find(w => w[0] === c) || [, c])[1];
@@ -10300,12 +10423,14 @@ window.XRay = XRay;
       const cond = {}, mor = {}, ct = {}, sessions = {}, prog = {}, prepLog = {}, bonus = [], injU = {}, ban = {}, yc = {}, medlog = [], OBJ_T = Date.UTC(2026, 11, 4, 0, 0);
       // Economy 2 (from ECON2_T): facilities bought with money and built over days, consumables with daily caps, upkeep, and a ledger of every euro.
       // Every rule here is replayed from the log in every browser, so a hacked client cannot buy what it cannot afford or beat a cap.
-      const fac = Gw.clubs.map(() => ({ medical: 0, training: 0, q: {} })), shop = {}, ledger = [];
+      const fac = Gw.clubs.map(() => ({ medical: 0, training: 0, coaching: 0, scouting: 0, q: {} })), shop = {}, ledger = [], loans = Gw.clubs.map(() => []), lastPlay = {}, grew = Gw.clubs.map(() => ({})), hasOwn = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
       const stad = Gw.clubs.map(() => ({ lvl: 0, q: null })), stBase = c => { const v = (skills[c] || {}).infrastructure || 0; return v >= 4 ? 3 : v >= 2 ? 2 : 1; };   // a club starts on the ground its Infrastructure skill gave it
       const stPromote = (c, tt) => { const q = stad[c].q; if (q && q.ready <= tt) { stad[c].lvl = q.lvl; stad[c].q = null; ledger.push({ t: q.ready, club: c, amt: 0, why: "Stadium level " + q.lvl + " opens · " + STAD.cap[q.lvl - 1].toLocaleString("en") + " seats", kind: "build" }); } };
       const stLv = (c, tt) => { stPromote(c, tt); return Math.max(stBase(c), stad[c].lvl); }, stCap = (c, tt) => { const l = stLv(c, tt); return Math.round(STAD.cap[l - 1] * (stad[c].q ? 1 - STAD.shut : 1)); };
       const stGate = (c, tt, rp) => { const cap = stCap(c, tt), fill = Math.min(1, 0.55 + 0.4 * (rp == null ? 0.5 : rp)), att = Math.floor(cap * fill); return { cap, fill, att, gate: Math.round(att * STAD.ticket * (S.pub ? 0.5 : 1) / 1000) * 1000 }; }; const aiBought = {};   // stGate: match-day gate = capacity x fill x ticket
       const book = (c, tt, amt, why, kind) => { cash[c] += amt; ledger.push({ t: tt, club: c, amt, why, kind }); };
+      const loanOk = c => cash[c] >= 0 && loans[c].filter(L => L.left > 0).length < GRD.loan.max;   // a board loan: never while overdrawn, at most two running
+      const takeLoan = (c, tt, cost, name, lv) => { const daily = GRD.daily(cost); loans[c].push({ name, lvl: lv, at: tt, amt: cost, total: daily * GRD.loan.days, daily, left: daily * GRD.loan.days }); book(c, tt, cost, "Board loan · " + name + " level " + lv, "loan"); };
       const busyNow = (c, tt) => Object.values(S.matches).some(M => (M.h === c || M.a === c) && tt >= M.kickoff - 120000 && tt <= M.kickoff + 25 * 60000);   // no drinks or builds during a match
       const shopDay = (c, tt, k) => shop[c + ":" + k + ":" + Math.floor((tt - (S.t0 || 0)) / DAY)] || 0, shopInc = (c, tt, k) => { const key = c + ":" + k + ":" + Math.floor((tt - (S.t0 || 0)) / DAY); shop[key] = (shop[key] || 0) + 1; };   // objectives pay out from 4 Dec; nothing earlier changes
       const prepAt = (c, tt) => (prepLog[c] || []).some(([at]) => at > tt - DAY && at <= tt), pay = (c, tt, amt, why) => { cash[c] += amt; bonus.push({ t: tt, club: c, amt, why }); };   // Top Eleven-style condition, morale and training, all replayed from the log
@@ -10357,12 +10482,13 @@ window.XRay = XRay;
         const ROLES = ["GK", "CB", "CB", "LB", "RB", "DM", "CM", "CM", "AM", "LW", "RW", "ST"];
         MK.ageOut(tt); MK.wonder(e, n, tt); LV.season(e, tt);   // seasons from 10 Dec 2026: academy players who turn 20 move up; each club's wonderkid arrives once
         for (let c = 0; c < nC; c++) { let k = 0; const Y = MK.yOn(e, c), intake = 3 + Math.floor(rr() * 3) + (Y ? MK.extra(c) : 0);              // 3 to 5 academy graduates a season, more if the squad is short
-          while (k < intake || squads[c].length < (Y ? 14 : 18)) { const yy = Y && k < intake, id = mk(c, ROLES[Math.floor(rr() * ROLES.length)], Gw.clubs[c].lvl - 2 + rr() * 1.5 + (yy ? MK.qual(c) + LV.youthAdd(c) : 0), 16 + Math.floor(rr() * 3), k++); if (yy) MK.addYouth(c, id, n, tt); else { squads[c].push(id); cend[id] = tt + 28 * DAY; } if (k > 12) break; }   // human clubs (seasons from the gate): graduates go to the youth squad
+          while (k < intake || squads[c].length < (Y ? 14 : 18)) { const yy = Y && k < intake, id = mk(c, ROLES[Math.floor(rr() * ROLES.length)], Gw.clubs[c].lvl - 2 + rr() * 1.5 + (yy ? MK.qual(c) + LV.youthAdd(c) + (e.at >= GROUNDS_T ? GRD.youthQ * (MK.acadLvl(c) - 1) : 0) : 0), 16 + Math.floor(rr() * 3), k++); if (yy) MK.addYouth(c, id, n, tt); else { squads[c].push(id); cend[id] = tt + 28 * DAY; } if (k > 12) break; }   // human clubs (seasons from the gate): graduates go to the youth squad
           while (squads[c].length > 25) { const id = squads[c].slice().sort((x, y) => CR.ovr(P[x]) - CR.ovr(P[y]))[0]; squads[c] = squads[c].filter(x => x !== id); owner[id] = -1; delete cend[id]; } }
         for (let k = 0; k < 12; k++) mk(-1, ROLES[k], 8 + rr() * 3, 18 + Math.floor(rr() * 8), 40 + k);   // new free agents arrive every season
         seasonsSeen = n; };
       let seasonsSeen = 0;
-      const advance = tt => { MK.advance(tt); LV.advance(tt); CP.advance(tt); for (;;) { let best = null; for (const a of Object.values(A)) if (!a.done && endA(a) <= tt && (!best || endA(a) < endA(best))) best = a; if (!best) break; settle(best); }
+      const facOpen = tt => { for (let c = 0; c < nC; c++) { const F = fac[c]; for (const k of FAC_KEYS) { const q = F.q[k]; if (q && q.at >= GROUNDS_T && q.ready <= tt) { F[k] = q.lvl; delete F.q[k]; ledger.push({ t: q.ready, club: c, amt: 0, why: FAC[k].name + " level " + q.lvl + " opens", kind: "build" }); } } } };   // builds from GROUNDS_T open on the minute they are ready
+      const advance = tt => { facOpen(tt); MK.advance(tt); LV.advance(tt); CP.advance(tt); for (;;) { let best = null; for (const a of Object.values(A)) if (!a.done && endA(a) <= tt && (!best || endA(a) < endA(best))) best = a; if (!best) break; settle(best); }
         for (let c = 0; c < nC; c++) if (learning[c] && learning[c].ends <= tt) { skills[c][learning[c].k] = lvl(c, learning[c].k) + 1; learning[c] = null; } };
       const repAt = tt => { const sn = S.seasons.filter(x => x.at <= tt), rep = [];
         for (let k = sn.length - 1; k >= 0; k--) { const T = ladder(sn[k].n, tt); if (T.some(x => x.p)) { T.forEach((x, r) => rep[x.i] = 1 - (LEVEL() ? Math.floor(r / 5) * 5 : r) / (nC - 1)); return rep; } }
@@ -10378,7 +10504,12 @@ window.XRay = XRay;
             const w = bill(c); income[c] = Math.round((S.pub ? 85000 + 40000 * rep[c] : 100000 + 200000 * rep[c]) *   // public worlds: income sits just above a typical wage bill, so fees and wages matter all season
                (1 + 0.05 * lvl(c, "management") + 0.03 * lvl(c, "infrastructure") + LV.incAdd(c))); cash[c] += income[c] - w - Math.max(0, w - WAGE_SOFT);
             if (it.t >= ECON2_T) { ledger.push({ t: it.t, club: c, amt: income[c], why: "Match day income, sponsors and TV", kind: "income" }); ledger.push({ t: it.t, club: c, amt: -w, why: "Wages", kind: "wages" }); if (w > WAGE_SOFT) ledger.push({ t: it.t, club: c, amt: -(w - WAGE_SOFT), why: "Wage tax", kind: "wages" });
-              const F = fac[c]; for (const k of ["medical", "training"]) { const q = F.q[k]; if (q && q.ready <= it.t) { F[k] = q.lvl; delete F.q[k]; ledger.push({ t: q.ready, club: c, amt: 0, why: FAC[k].name + " level " + q.lvl + " opens", kind: "build" }); } if (F[k] > 0) book(c, it.t, -FAC_UPKEEP * F[k], FAC[k].name + " upkeep", "upkeep"); } } const away = it.t >= LIVE_T && FMLive.onHoliday(S, humanAt(c, it.t), it.t); lastTick[c] = it.t;
+              const F = fac[c]; for (const k of FAC_KEYS) { const q = F.q[k]; if (q && q.ready <= it.t) { F[k] = q.lvl; delete F.q[k]; ledger.push({ t: q.ready, club: c, amt: 0, why: FAC[k].name + " level " + q.lvl + " opens", kind: "build" }); } if (F[k] > 0) book(c, it.t, -FAC_UPKEEP * F[k], FAC[k].name + " upkeep", "upkeep"); }
+              for (const L of loans[c]) if (L.left > 0) { const amt = Math.min(L.daily, L.left); L.left -= amt; book(c, it.t, -amt, "Board loan repayment · " + L.name + " level " + L.lvl, "loan"); }
+              if (F.coaching > 0 && it.t >= GROUNDS_T) { const g0 = 0.006 * F.coaching, G = grew[c];   // coaching staff: players who did not play in the last day still grow, towards their potential
+                for (const pid of squads[c]) { const p = P[pid]; if (!p || (lastPlay[pid] || 0) > it.t - DAY || p.ceil) continue; const cap = p.pot || CR.ovr(p) + 0.5; if (CR.ovr(p) >= cap) continue;
+                  const g = g0 * (p.age <= 21 ? 1.5 : p.age <= 25 ? 1.1 : p.age <= 29 ? 0.8 : 0.45), q = Object.assign({}, p, { a: Object.assign({}, p.a) }); let d = 0;
+                  for (const k of Sim.ATTRS) { if (k === "kee" && p.pos !== "GK") continue; const b1 = Math.min(20, Math.round((q.a[k] + g) * 1000) / 1000); d += b1 - q.a[k]; q.a[k] = b1; } P[pid] = q; G[pid] = Math.round(((G[pid] || 0) + d) * 1000) / 1000; } } } const away = it.t >= LIVE_T && FMLive.onHoliday(S, humanAt(c, it.t), it.t); lastTick[c] = it.t;
             MK.day(c, it.t); BZ.day(c, it.t);   // academy growth; academies abroad and sponsor deals
             for (const pid of squads[c].slice()) if (cend[pid] <= it.t) { if (locks[c].has(pid) || P[pid].age <= 19 || MK.loaned(pid) || away) cend[pid] += 28 * DAY;   // away: holiday mode renews instead of an auction
               else if (!openA(pid)) { const aid = "C" + pid + "-" + it.day; A[aid] = { aid, kind: "contract", pid, seller: c, base: it.t + DAY, first: it.t, at: it.t, bids: [{ club: c, amount: wage[pid], at: it.t }] }; if (it.t >= LIVE_T) FMLive.seedProxy(A[aid], c, wage[pid], it.t); cend[pid] = Infinity; } }
@@ -10389,9 +10520,9 @@ window.XRay = XRay;
         if (it.e.type === "result") { SOC.result(it.e, it.t); PR.result(it.e, it.t); const M = S.matches[it.e.mid]; if (!M || !Array.isArray(it.e.st)) continue; const [g0, g1] = it.e.score, played = new Set();
           if (M.round >= 0) for (const club of [M.h, M.a]) for (const pid of squads[club]) if (ban[pid] > 0) ban[pid]--;   // a suspension is served when his club plays its next league match
           for (const [pid, , , , , fl] of it.e.st) { if (!fl || P[pid] == null) continue; const days = fl >> 3, cl = owner[pid];
-            if (days) { injU[pid] = Math.max(injU[pid] || 0, it.t + days * DAY * (1 - 0.1 * (cl >= 0 ? lvl(cl, "physio") : 0)) * LV.injMul(cl)); medlog.push({ t: it.t, pid, kind: "inj", days }); }
+            if (days) { injU[pid] = Math.max(injU[pid] || 0, it.t + days * DAY * (1 - 0.1 * (cl >= 0 ? lvl(cl, "physio") : 0)) * LV.injMul(cl) * (cl >= 0 && it.t >= GROUNDS_T ? 1 - GRD.injCut * fac[cl].medical : 1)); medlog.push({ t: it.t, pid, kind: "inj", days }); }
             if (M.round >= 0) { if (fl & 4) { ban[pid] = (ban[pid] || 0) + 1; medlog.push({ t: it.t, pid, kind: "red" }); } else if (fl & 3) { yc[pid] = (yc[pid] || 0) + (fl & 3); if (yc[pid] >= 3) { yc[pid] -= 3; ban[pid] = (ban[pid] || 0) + 1; medlog.push({ t: it.t, pid, kind: "yel" }); } } } }
-          for (const [pid, team, , , r10] of it.e.st) { if (P[pid] == null) continue; played.add(pid); MK.onPlay(pid, it.t); const d = team ? g1 - g0 : g0 - g1; touch(pid, it.t, -0.26, (d > 0 ? 0.22 : d < 0 ? LV.defeat(team ? M.a : M.h) : 0.03) + (r10 >= 75 ? 0.1 : r10 < 60 ? -0.08 : 0)); }
+          for (const [pid, team, , , r10] of it.e.st) { if (P[pid] == null) continue; played.add(pid); lastPlay[pid] = it.t; MK.onPlay(pid, it.t); const d = team ? g1 - g0 : g0 - g1; touch(pid, it.t, -0.26, (d > 0 ? 0.22 : d < 0 ? LV.defeat(team ? M.a : M.h) : 0.03) + (r10 >= 75 ? 0.1 : r10 < 60 ? -0.08 : 0)); }
           for (const club of [M.h, M.a]) for (const pid of squads[club] || []) if (!played.has(pid)) touch(pid, it.t, 0, LV.benchMor(club));   // left out: a little unhappy
           LV.result(M, g0, g1, it.t); BZ.result(M, g0, g1, it.t);
           if (M.round >= 0 && M.kickoff >= OBJ_T) for (const [club, gf, ga] of [[M.h, g0, g1], [M.a, g1, g0]]) { if (!human(club, M.kickoff)) continue;   // match objectives: win bonus, clean sheet, and a prepared team
@@ -10400,6 +10531,11 @@ window.XRay = XRay;
           continue; }
         const e = it.e, c = clubAt(e.uid, it.t); if (c < 0) continue;
         if (e.type === "soc") { SOC.take(e, c, it.t); continue; }
+        if (e.type === "academy" && e.act === "upgrade" && e.fund === "loan") { if (e.at < GROUNDS_T || !human(c, e.at) || !loanOk(c)) continue;   // the youth academy on a board loan: lend the cost, and take it back if the build did not start
+          const L0 = MK.acadLvl(c), cost = FMMk.UPC[L0]; if (!(cost > 0) || MK.acadUp(c)) continue; cash[c] += cost; MK.take(e, c, it.t); if (!MK.acadUp(c)) { cash[c] -= cost; continue; }
+          ledger.push({ t: e.at, club: c, amt: cost, why: "Board loan · Youth academy level " + (L0 + 1), kind: "loan" }); ledger.push({ t: e.at, club: c, amt: -cost, why: "Youth academy level " + (L0 + 1) + " · building", kind: "build" });
+          loans[c].push({ name: "Youth academy", lvl: L0 + 1, at: e.at, amt: cost, total: GRD.daily(cost) * GRD.loan.days, daily: GRD.daily(cost), left: GRD.daily(cost) * GRD.loan.days }); continue; }
+        if (e.type === "academy" && e.act === "upgrade" && e.at >= GROUNDS_T && human(c, e.at)) { const L0 = MK.acadLvl(c), was = MK.acadUp(c); MK.take(e, c, it.t); if (!was && MK.acadUp(c)) ledger.push({ t: e.at, club: c, amt: -FMMk.UPC[L0], why: "Youth academy level " + (L0 + 1) + " · building", kind: "build" }); continue; }
         if (e.type === "deal" || e.type === "academy") { MK.take(e, c, it.t); continue; }
         if (e.type === "live") { LV.take(e, c, it.t); continue; }
         if (e.type === "campus") { CP.take(e, c, it.t); continue; }
@@ -10441,8 +10577,10 @@ window.XRay = XRay;
             shopInc(c, e.at, "drink"); book(c, e.at, -SHOP.drink.cost, "Energy drink · " + P[pid].name, "shop"); touch(pid, e.at, 0.2, 0); }
           else if (act === "recover") { if (shopDay(c, e.at, "recover") >= 1 || cash[c] < SHOP.recover.cost || busyNow(c, e.at)) continue;
             shopInc(c, e.at, "recover"); book(c, e.at, -SHOP.recover.cost, "Team recovery session", "shop"); for (const pid of squads[c]) touch(pid, e.at, 0.08, 0.02); }
-          else if (act === "build") { const k = e.fac; if (!FAC[k] || F.q[k]) continue; const nl = F[k] + 1; if (nl > FAC[k].cost.length || cash[c] < FAC[k].cost[nl - 1]) continue;
-            book(c, e.at, -FAC[k].cost[nl - 1], FAC[k].name + " level " + nl + " · building", "build"); F.q[k] = { lvl: nl, ready: e.at + FAC[k].days[nl - 1] * DAY }; } }
+          else if (act === "build") { const k = e.fac; if (!hasOwn(FAC, k) || F.q[k]) continue; const nl = F[k] + 1, late = e.at >= GROUNDS_T, cost = FAC[k].cost[nl - 1];
+            if (nl > FAC[k].cost.length || (!late && (FAC[k].g || nl > 3))) continue;   // the coaching staff, the scouting network and levels 4-5 exist only from GROUNDS_T
+            if (late && e.fund === "loan") { if (!loanOk(c)) continue; takeLoan(c, e.at, cost, FAC[k].name, nl); } else if (cash[c] < cost) continue;
+            book(c, e.at, -cost, FAC[k].name + " level " + nl + " · building", "build"); F.q[k] = { lvl: nl, at: e.at, ready: e.at + FAC[k].days[nl - 1] * DAY, fund: late && e.fund === "loan" ? "loan" : "bank" }; } }
         else if (e.type === "stadium" && e.at >= STAD_T && human(c, e.at)) { const cur = stLv(c, e.at), nl = cur + 1;   // one level at a time: the event must name the next level, and nothing may be building
           if (stad[c].q || (e.lvl | 0) !== nl || nl > 5 || cash[c] < STAD.cost[nl - 1] || busyNow(c, e.at)) continue;
           book(c, e.at, -STAD.cost[nl - 1], "Stadium level " + nl + " · building", "build"); stad[c].lvl = cur; stad[c].q = { lvl: nl, at: e.at, ready: e.at + STAD.days[nl - 1] * DAY }; }
@@ -10450,8 +10588,18 @@ window.XRay = XRay;
       }
       advance(t);
       for (const a of Object.values(A)) { a.ends = endA(a); a.min = minBid(a); }
-      for (let c = 0; c < nC; c++) stPromote(c, t);
-      const r = { pro: PR.view(t), biz: BZ.view(t), STAD, STAD_T, stad: c => ({ lvl: stLv(c, t), base: stBase(c), q: stad[c].q, cap: stCap(c, t) }), gateOf: (c, rp) => stGate(c, t, rp), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      for (let c = 0; c < nC; c++) stPromote(c, t); facOpen(t);
+      const groundsView = (c, tt) => { const F = fac[c], sn = S.seasons.filter(x => x.at <= tt), s0 = sn.length ? sn[sn.length - 1].at : t0, d0 = Math.floor((s0 - t0) / DAY), d1 = Math.floor((tt - t0) / DAY), sq = squads[c], inSq = new Set(sq), mv = MK.view(tt);
+        let ses = 0; for (let d = Math.max(0, d0); d <= d1; d++) ses += sessions[c + ":" + d] || 0;
+        const inj = medlog.filter(x => x.kind === "inj" && x.t >= s0 && inSq.has(x.pid)), gain = sq.reduce((a, pid) => a + (prog[pid] || 0), 0), grow = sq.reduce((a, pid) => a + (grew[c][pid] || 0), 0);
+        const signed = log.filter(x => x.to === c && x.t >= s0 && x.price > 0 && x.from !== c).length, intake = (mv.ylog || []).filter(x => x.club === c && x.kind === "intake" && x.t >= s0).length, A = mv.acad[c] || { lvl: 1 };
+        const sc = Math.min(5, (skills[c].scouting || 0)), fog = Math.max(0, Math.round(10 - 2 * sc) - (F.scouting || 0));
+        return { lv: { training: F.training, coaching: F.coaching, medical: F.medical, scouting: F.scouting, youth: A.lvl },
+          q: { training: F.q.training || null, coaching: F.q.coaching || null, medical: F.q.medical || null, scouting: F.q.scouting || null, youth: A.up ? { lvl: A.lvl + 1, at: A.up.at, ready: A.up.ends } : null },
+          fx: { gain: 12 * F.training, tire: 10 * F.training, grow: 0.006 * F.coaching, recov: Math.round((5 + 1.5 * F.medical) * 10) / 10, injCut: Math.round(GRD.injCut * F.medical * 100), fog, acadQ: Math.round((0.35 + GRD.youthQ) * (A.lvl - 1) * 100) / 100, acadN: [3 + Math.floor((A.lvl - 1) / 2), 5 + Math.floor((A.lvl - 1) / 2)] },
+          season: { sessions: ses, gain: Math.round(gain * 100) / 100, grow: Math.round(grow * 100) / 100, injuries: inj.length, daysOut: inj.reduce((a, x) => a + x.days, 0), signed, intake, youth: (mv.youth[c] || []).length },
+          loans: loans[c].map(L => Object.assign({}, L)), canLoan: loanOk(c), upkeep: FAC_UPKEEP * FAC_KEYS.reduce((a, k) => a + F[k], 0), repay: loans[c].reduce((a, L) => a + (L.left > 0 ? Math.min(L.daily, L.left) : 0), 0) }; };
+      const r = { pro: PR.view(t), biz: BZ.view(t), STAD, STAD_T, stad: c => ({ lvl: stLv(c, t), base: stBase(c), q: stad[c].q, cap: stCap(c, t) }), gateOf: (c, rp) => stGate(c, t, rp), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, loans, GROUNDS_T, grounds: c => groundsView(c, t), shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     const planFor = (M, t) => (S.plans[t ? M.a : M.h] || []).filter(p => p.at <= M.kickoff - 2000).pop();
@@ -10774,7 +10922,7 @@ window.XRay = XRay;
         <div class="nav" style="margin-top:12px"><button data-o="lobby">Back</button><button class="go" data-o="savesheet">Save team sheet</button></div><p class="mini" style="margin:10px 2px 80px">This line-up, these roles and these instructions are used for every match from now on, also when you can't be there. Roles and the new instructions apply to matches from 4 December. Changes count for matches that kick off more than a few seconds from now.</p>`, true); }
     // ---- transfer market ----
     let mtab = "auctions", chatDraft = "", lastPid = null;
-    function market() { screen = "market"; clearInterval(timer); const Gw = world(), club = myClub(), t = now(), ec = econ(t), money = CR.fmt, P = id => ec.players[id], sc = Math.min(5, (ec.skills[club].scouting || 0) + FMLive.scoutAdd(ec, club)), fog = 10 - 2 * sc;
+    function market() { screen = "market"; clearInterval(timer); const Gw = world(), club = myClub(), t = now(), ec = econ(t), money = CR.fmt, P = id => ec.players[id], sc = Math.min(5, (ec.skills[club].scouting || 0) + FMLive.scoutAdd(ec, club)), fog = Math.max(0, 10 - 2 * sc - ((ec.fac[club] || {}).scouting || 0));   // the scouting network narrows the band a level
       const rate = p => { const o2 = CR.R(CR.ovr(p)); if (ec.owner[p.id] === club || !fog) return o2; const lo = Math.max(1, o2 - fog + (p.id * 7) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); };
       const open = Object.values(ec.auctions).filter(A => !A.done).sort((a, b) => a.ends - b.ends), done = Object.values(ec.auctions).filter(A => A.done).sort((a, b) => b.end - a.end).slice(0, 6);
       const prow = (p, right, btn) => `<div class="orow"><span><button class="plink" data-o="player" data-pid="${p.id}">${esc(p.name)}</button> <b style="opacity:.8">${rate(p)}</b><small>${p.pos} · ${p.age} yrs · wants ${money(ec.wage[p.id])}/day${ec.owner[p.id] !== club ? FMMg.fitChip(p, true) : ""}</small></span><b>${right}</b>${btn || "<i></i>"}</div>`;
@@ -10909,9 +11057,9 @@ window.XRay = XRay;
       if (active === "inbox") { const items = inboxItems(), list = items.filter(i => inboxCat === "All" || i.cat === inboxCat), sel = list[Math.min(inboxSel, list.length - 1)]; if (!sel) return `<section class="mnpan"><p class="mnnote">Nothing selected.</p></section>`;
         return `<section class="mnpan iread"><small class="mnmeta">${esc(sel.cat)} · ${new Date(sel.t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</small><h2>${esc(sel.title)}</h2><p>${sel.body}</p><div class="mnacts"><button class="go" data-o="${sel.go}" ${sel.pid != null ? `data-pid="${sel.pid}"` : ""}>Open ›</button></div></section>`; }
       return ""; }
-    const mnRate = (ec, c) => { const sc = Math.min(5, (ec.skills[c].scouting || 0) + FMLive.scoutAdd(ec, c)), fog = 10 - 2 * sc; return p => { const o2 = CR.R(CR.ovr(p)); if (ec.owner[p.id] === c || !fog) return o2; const lo = Math.max(1, o2 - fog + (p.id * 7) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); }; };
+    const mnRate = (ec, c) => { const sc = Math.min(5, (ec.skills[c].scouting || 0) + FMLive.scoutAdd(ec, c)), fog = Math.max(0, 10 - 2 * sc - ((ec.fac[c] || {}).scouting || 0)); return p => { const o2 = CR.R(CR.ovr(p)); if (ec.owner[p.id] === c || !fog) return o2; const lo = Math.max(1, o2 - fog + (p.id * 7) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); }; };
     // ---- the template: rearranges the rendered screen into context bar · tabs · main · detail ----
-    function mnLayout(active) { const fw = frontEl.querySelector(":scope > .fw"); if (!fw || myClub() < 0 || !S.seed || fw.querySelector(".kroom, .ktabs, .fdash")) return;   // the kit room is an immersive scene of its own
+    function mnLayout(active) { const fw = frontEl.querySelector(":scope > .fw"); if (!fw || myClub() < 0 || !S.seed || fw.querySelector(".kroom, .ktabs, .fdash, .grnd")) return;   // the kit room is an immersive scene of its own
       const kids = [...fw.children], skip = el => el.matches(".fmtop,.tabbar,.moresheet,.robanner,.fldock,.fmticker,.ticker"), body = kids.filter(el => !skip(el)); if (!body.length) return;
       const page = document.createElement("div"); page.className = "mnpage"; page.dataset.mn = active; page.innerHTML = mnCtx() + `<div class="mntabs"></div><div class="mnbody"><div class="mnmain"></div><aside class="mnside" aria-label="Details"></aside></div>`;
       const tabs = page.querySelector(".mntabs"), main = page.querySelector(".mnmain"), side = page.querySelector(".mnside"); let head = true;
@@ -11474,6 +11622,7 @@ window.XRay = XRay;
           [76.5, 3, 23.5, 52, "l", c.nxAct, "Stadium window", c.nxLine, "window"],
           [28.5, 68, 14, 6, "t", `data-o="squad"`, "Contracts", "Squad, wages and contracts"],
           [42, 46, 10, 12, "b", `data-o="stats"`, "Chairman's seat", "Club and player statistics"],
+          [64, 66, 12, 9, "t", `data-o="grounds"`, "Site plans", "Facilities · the club's grounds"],
           [53, 58, 11, 6, "t", `data-o="pro"`, "Your contract", c.pro ? (c.ctr ? CR.fmt(c.ctr.wage) + " a day · ends " + when(c.ctr.end) : "No contract · talk to the board") : "Pro mode · your own career", "procontract"]] },
       scouting: { img: "art/room-scouting.webp", w: 1280, h: 720, name: "Scouting", title: "the scouting room", alt: "A scouting room with a wall of monitors showing matches, a corkboard of player cards, laptops, stacked reports and a world map",
         spots: c => [
@@ -11556,11 +11705,11 @@ window.XRay = XRay;
           <button class="cgo" data-o="ctrain" data-i="${sel}" ${c.left > 0 && !c.cs?.busy ? "" : "disabled"}>${c.left > 0 ? "Run this session" : "No sessions left today"}</button></div>${KIT[D.k] ? kit2d(c, KIT[D.k][0], KIT[D.k][1], "Kit for this drill · drag to turn") : ""}</div>
           <p class="wbsub">${done} of 3 sessions done today · pick a drill</p><div class="wbgrid">${DRILLS.map((d, i) => `<button class="${i === sel ? "on" : ""}" data-o="cdrill" data-i="${i}">${drillSvg(d.k)}<span>${d.name}</span></button>`).join("")}</div>` }; },
       gym: c => { const k = "training", l = c.F[k], q = (c.F.q || {})[k], cost = FAC[k].cost[l];
-        return { cls: "glassC", title: "Gym · training ground", html: `<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 3</span></div><p>${FAC[k].txt(l)}.</p>
-          ${q ? `<p class="cnote">Level ${q.lvl} is being built: ready ${when(q.ready)}.</p>${bar(1 - (q.ready - c.t) / (FAC[k].days[q.lvl - 1] * 864e5), "#ffd27a")}` : l < 3 ? `<p class="cnote">Next: ${FAC[k].txt(l + 1)} · ${CR.fmt(cost)} · ${FAC[k].days[l]} days to build · upkeep ${CR.fmt(FAC_UPKEEP)} a day per level.</p><button class="cgo" data-o="cbuild" data-fac="${k}" ${c.ec.cash[c.club] >= cost ? "" : "disabled"}>Build level ${l + 1} · ${CR.fmt(cost)}</button>` : `<p class="cnote">Fully built.</p>`}` }; },
+        return { cls: "glassC", title: "Gym · training ground", html: `<div class="pips">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 5</span></div><p>${FAC[k].txt(l)}.</p>
+          ${q ? `<p class="cnote">Level ${q.lvl} is being built: ready ${when(q.ready)}.</p>${bar(1 - (q.ready - c.t) / (FAC[k].days[q.lvl - 1] * 864e5), "#ffd27a")}` : l < FAC[k].cost.length ? `<p class="cnote">Next: ${FAC[k].txt(l + 1)} · ${CR.fmt(cost)} · ${FAC[k].days[l]} days to build · upkeep ${CR.fmt(FAC_UPKEEP)} a day per level.</p><button class="cgo" data-o="cbuild" data-fac="${k}" ${c.ec.cash[c.club] >= cost ? "" : "disabled"}>Build level ${l + 1} · ${CR.fmt(cost)}</button>` : `<p class="cnote">Fully built.</p>`}` }; },
       medgym: c => { const k = "medical", l = c.F[k], q = (c.F.q || {})[k], cost = FAC[k].cost[l];
-        return { cls: "glassC", title: "Medical centre", html: `${kit2d(c, "ice-bath", "Ice bath", "Recovery kit · drag to turn")}<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 3</span></div><p>${FAC[k].txt(l)}.</p>
-          ${q ? `<p class="cnote">Level ${q.lvl} is being built: ready ${when(q.ready)}.</p>` : l < 3 ? `<p class="cnote">Next: ${FAC[k].txt(l + 1)} · ${CR.fmt(cost)} · ${FAC[k].days[l]} days.</p><button class="cgo" data-o="cbuild" data-fac="${k}" ${c.ec.cash[c.club] >= cost ? "" : "disabled"}>Build level ${l + 1} · ${CR.fmt(cost)}</button>` : `<p class="cnote">Fully built.</p>`}` }; },
+        return { cls: "glassC", title: "Medical centre", html: `${kit2d(c, "ice-bath", "Ice bath", "Recovery kit · drag to turn")}<div class="pips">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 5</span></div><p>${FAC[k].txt(l)}.</p>
+          ${q ? `<p class="cnote">Level ${q.lvl} is being built: ready ${when(q.ready)}.</p>` : l < FAC[k].cost.length ? `<p class="cnote">Next: ${FAC[k].txt(l + 1)} · ${CR.fmt(cost)} · ${FAC[k].days[l]} days.</p><button class="cgo" data-o="cbuild" data-fac="${k}" ${c.ec.cash[c.club] >= cost ? "" : "disabled"}>Build level ${l + 1} · ${CR.fmt(cost)}</button>` : `<p class="cnote">Fully built.</p>`}` }; },
       physio: c => { const L = c.sq.map(p => [p, c.ec.form(p.id)[0]]).sort((a, b) => a[1] - b[1]), avg = L.reduce((s, x) => s + x[1], 0) / (L.length || 1), ok = c.recovAct.includes("recover");
         return { cls: "glassC", title: "Physio · squad condition", html: `${kit2d(c, "treatment-bed", "Treatment bed", "Recovery kit · drag to turn")}<div class="cbig"><b style="color:${condCol(avg)}">${Math.round(avg * 100)}%</b><small>average condition</small></div>
           <button class="cgo" data-o="crecover" ${ok ? "" : "disabled"}>${ok ? "Book a recovery session · " + CR.fmt(SHOP.recover.cost) : "Recovery session used today, or a match is on"}</button><small class="cnote">Everyone +8% condition and a little happier · once a day</small>
@@ -11789,7 +11938,7 @@ window.XRay = XRay;
           + row("Ribbon", pl.S.ring && pl.isRing ? `<span class="ksub">Not on a ring badge</span>` : pick("ribbon", [[0, "Off"], [1, "On"]], d.ribbon ? 1 : 0))
           + row("Stars", pick("stars", [0, 1, 2, 3, 4, 5].map(n => [n, String(n)]), d.stars | 0));
         const nd0 = Object.keys(kdirty).length, big = crestDraft({}, 300), before = crest(club, 300).replace(' class="crest"', ""), ic = p => `<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-        return ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><button class="cl" data-o="finances">Finances</button><b class="cl on">Kits & crest</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span>
+        return ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><button class="cl" data-o="finances">Finances</button><button class="cl" data-o="grounds">Facilities</button><b class="cl on">Kits & crest</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span>
           <button class="cl" data-o="kreset" ${nd0 ? "" : "disabled"}>Discard changes</button><button class="cl kgo" data-o="ksave" ${nd0 ? "" : "disabled"}>Save changes${nd0 ? " (" + nd0 + ")" : ""}</button></div>
         <div class="kroom cst"><nav class="glassD klist" aria-label="Kits">${Kit.KINDS.concat(["crest"]).map(k => `<button class="${kitSel === k ? "on" : ""}" data-o="ksel" data-k="${k}">${k === "crest" ? crestDraft({}, 30) : Kit.svg(kdraft.kits[k], 34, "l" + k)}<b>${KNAME[k]}</b><small>${kdirty[k] ? "Not saved" : "Saved"}</small></button>`).join("")}</nav>
           <section class="glassD kctl"><div class="ktabs" role="tablist">${tabs.map(x => `<button class="${kitTab === x ? "on" : ""}" data-o="ktab" data-k="${x}" role="tab" aria-selected="${kitTab === x}">${cap(x)}</button>`).join("")}</div><div class="kbody">${ctl}</div></section>
@@ -11802,7 +11951,7 @@ window.XRay = XRay;
             <div class="cstexp"><span>Export, transparent</span><button data-o="cexp" data-f="png" data-n="256">PNG 256</button><button data-o="cexp" data-f="png" data-n="1024">PNG 1024</button><button data-o="cexp" data-f="webp" data-n="1024">WebP 1024</button><button data-o="cexp" data-f="svg" data-n="1024">SVG</button></div>
           </section></div>`); }
       const nd = Object.keys(kdirty).length;
-      ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><button class="cl" data-o="finances">Finances</button><b class="cl on">Kits & crest</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span>
+      ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><button class="cl" data-o="finances">Finances</button><button class="cl" data-o="grounds">Facilities</button><b class="cl on">Kits & crest</b><button class="cl" data-o="skills">Manager skills</button><span class="fill"></span>
           <button class="cl" data-o="kreset" ${nd ? "" : "disabled"}>Discard changes</button><button class="cl kgo" data-o="ksave" ${nd ? "" : "disabled"}>Save changes${nd ? " (" + nd + ")" : ""}</button></div>
         <div class="kroom"><nav class="glassD klist" aria-label="Kits">${Kit.KINDS.concat(["crest"]).map(k => `<button class="${kitSel === k ? "on" : ""}" data-o="ksel" data-k="${k}">${k === "crest" ? crestDraft({}, 30) : Kit.svg(kdraft.kits[k], 34, "l" + k)}<b>${KNAME[k]}</b><small>${kdirty[k] ? "Not saved" : "Saved"}</small></button>`).join("")}</nav>
           <section class="glassD kprev"><small class="up">${KNAME[kitSel]}</small><div class="kbig">${isC ? crestDraft({}, 230) : Kit.svg(K, 340, "big", kitSel !== "gk" ? FMBiz.kitName(myClub()) : "")}</div>${isC ? `<div class="kcrestrow">${[22, 34, 56].map(z => crestDraft({}, z)).join("")}<span>How it looks around the game</span></div>` : `<div class="kcrestrow">${Kit.disc(K, 60)}<span>How it looks on the pitch</span></div>`}</section>
@@ -11821,7 +11970,7 @@ window.XRay = XRay;
       const run = net < 0 ? Math.floor(ec.cash[club] / -net) : Infinity;   // days of money left at this rate
       const facHTML = k => { const q = F.q[k], l = F[k], nl = l + 1, can = nl <= FAC[k].cost.length; return `<div class="facx"><div><b>${FAC[k].name}</b> <em>level ${l} of ${FAC[k].cost.length}</em><small>${FAC[k].txt(l)}${l ? " · upkeep " + CR.fmt(FAC_UPKEEP * l) + " a day" : ""}</small></div>
           ${q ? `<span class="build"><i style="--v:${Math.round(100 * Math.min(1, 1 - (q.ready - t) / (FAC[k].days[q.lvl - 1] * DAY)))}%"></i><b>Level ${q.lvl} ready in ${fmtT(Math.max(0, q.ready - t))}</b></span>` : can ? `<button data-o="fbuild" data-fac="${k}" ${ec.cash[club] < FAC[k].cost[nl - 1] ? "disabled" : ""}>Build level ${nl}<small>${CR.fmt(FAC[k].cost[nl - 1])} · ${FAC[k].days[nl - 1]} days · then ${FAC[k].txt(nl).toLowerCase()}</small></button>` : `<span class="cl">Fully built</span>`}</div>`; };
-      ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><b class="cl on">Finances</b><button class="cl" data-o="kits">Kits & crest</button><button class="cl" data-o="skills">Manager skills</button><button class="cl" data-o="training">Training</button><button class="cl" data-o="overview">Overview</button></div>
+      ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><b class="cl on">Finances</b><button class="cl" data-o="grounds">Facilities</button><button class="cl" data-o="kits">Kits & crest</button><button class="cl" data-o="skills">Manager skills</button><button class="cl" data-o="training">Training</button><button class="cl" data-o="overview">Overview</button></div>
         <div class="fgrid"><section class="glassD p"><h3>Balance <span>›</span></h3><b class="bign ${ec.cash[club] < 0 ? "neg" : ""}">${CR.fmt(ec.cash[club])}</b><small class="sub">Day ${dayN + 1} · last ${days} days${run < 400 ? ` · <b class="neg">at this rate the money runs out in ${run} days</b>` : ""}</small>
           <svg viewBox="0 0 ${W} ${H}" class="plot fin" role="img" aria-label="Bank balance over the last two weeks"><line x1="40" x2="${W - 10}" y1="${Y(0)}" y2="${Y(0)}" class="mid"/>${pts.length > 1 ? `<path d="M${pts.map((x, i) => X(i) + " " + Y(x[1])).join(" L")}" fill="none" stroke="#7fb3ff" stroke-width="2.5"/><path d="M${X(0)} ${Y(lo)} L${pts.map((x, i) => X(i) + " " + Y(x[1])).join(" L")} L${X(pts.length - 1)} ${Y(lo)}Z" fill="rgba(91,143,216,.18)"/>` : ""}
             ${pts.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[1])}" r="3" fill="#cfe1ff"><title>${new Date(x[0]).toLocaleDateString("en-GB")} · ${CR.fmt(x[1])}</title></circle>`).join("")}<text x="36" y="${Y(hi) + 4}" text-anchor="end">${CR.fmt(hi)}</text><text x="36" y="${Y(lo) + 4}" text-anchor="end">${CR.fmt(lo)}</text></svg></section>
@@ -11834,6 +11983,50 @@ window.XRay = XRay;
           <section class="glassD p ledger"><h3>Ledger <span>›</span><em>every euro, newest first</em></h3>${lines.length ? `<div class="lines">${lines.map(x => `<div class="tr"><small>${dstr(x.t)}</small><span>${esc(x.why)}</span><b class="${x.amt > 0 ? "pos" : x.amt < 0 ? "neg" : ""}">${x.amt > 0 ? "+" : x.amt < 0 ? "−" : ""}${x.amt ? CR.fmt(Math.abs(x.amt)) : ""}</b></div>`).join("")}</div>` : `<p class="sub">Income, wages, upkeep, drinks and builds will appear here from the next daily tick.</p>`}</section>
           <section class="glassD p"><h3>Bonuses <span>›</span><em>objectives paid</em></h3>${ec.bonus.filter(b => b.club === club).slice(-8).reverse().map(b => `<div class="tr"><span class="in">▲</span>${esc(b.why)} <small>${dstr(b.t)}</small><b>${CR.fmt(b.amt)}</b></div>`).join("") || `<p class="sub">Objectives pay from round 1: ${CR.fmt(40000)} for a league win, ${CR.fmt(15000)} for a draw, ${CR.fmt(10000)} for a clean sheet, ${CR.fmt(10000)} for a prepared team and ${CR.fmt(15000)} for a full training day.</p>`}</section>
           <section class="glassD p"><h3>Manager skills <span>›</span></h3>${["management", "infrastructure", "coaching", "physio", "scouting", "tactics", "learning"].map(k => `<div class="fac"><span>${SK[k] ? SK[k][0] : k}</span><i style="--v:${(sk[k] || 0) * 20}%"></i><em>Level ${sk[k] || 0} of 5</em></div>`).join("")}<div class="acts"><button data-o="skills">Learn skills ›</button></div></section></div>`, true); Model3D.scan(frontEl); }
+    // ---------- club: facilities · the club's grounds (a 3D campus, the facility list, and the selected facility's side panel) ----------
+    // Levels, builds, effects and this season's numbers all come from econ(t).grounds(club); upgrades emit econ { act: "build", fac, fund } or academy { act: "upgrade", fund }.
+    const GR_NAMES = { training: "Training centre", coaching: "Coaching staff", medical: "Medical centre", scouting: "Scouting network", youth: "Youth academy" };
+    const GR_ADDS = {   // what each level adds to the campus: the same pieces build_campus.py models
+      training: [null, ["A training centre with changing rooms"], ["A second pitch", "Four floodlight masts on pitch 1", "A wider training centre"], ["A third pitch", "Floodlights on pitch 2", "A two-storey centre", "Benches along the walk"], ["A goalkeepers' pitch", "Floodlights on pitch 3", "A gym wing"], ["Floodlights on the goalkeepers' pitch", "A covered stand on pitch 1", "A glass atrium and a third floor"]],
+      coaching: [null, ["A two-storey coaches' office"], ["A wider office", "Benches for video sessions"], ["A third floor", "An analysis annex"], ["A longer block", "More benches"], ["A fourth floor", "A glass roof lounge"]],
+      medical: [null, ["A clinic with the red cross on the roof"], ["A second floor"], ["A rehabilitation wing"], ["A hydrotherapy pool"], ["A third floor", "A helipad on the rehab wing"]],
+      scouting: [null, ["A scouting office"], ["A radio mast"], ["A second floor", "A satellite dish"], ["A video room", "A glass analysis wing"], ["A second satellite dish"]],
+      youth: [null, ["An academy building and a small pitch"], ["A second youth pitch"], ["A two-storey academy", "Benches by the pitches"], ["A dormitory", "An avenue of trees"], ["A covered stand", "Floodlights on the youth pitch"]] };
+    let grSel = "training", grNight = false, grLabels = true, grPrev = null;
+    const grLeft = ms => { const h = Math.max(0, Math.ceil(ms / 3600e3)), d = Math.floor(h / 24); return d ? d + "d " + (h % 24) + "h" : h + "h"; };
+    const grCost = (k, n) => k === "youth" ? FMMk.UPC[n - 1] : FAC[k].cost[n - 1], grDays = (k, n) => k === "youth" ? FMMk.UPD[n - 1] : FAC[k].days[n - 1];
+    function grounds(keep) { screen = "club"; clearInterval(timer); const Gw = world(), t = now(), ec = econ(t), club = myClub(); if (club < 0) return lobby();
+      const G = ec.grounds(club), lv = G.lv, fx = G.fx, se = G.season, open = t >= GROUNDS_T, k = grSel, l = lv[k], q = G.q[k], nl = l + 1, max = 5, can = nl <= max, cost = can ? grCost(k, nl) : 0, days = can ? grDays(k, nl) : 0, daily = can ? GRD.daily(cost) : 0, kit = Gw.clubs[club].kit;
+      const sc = Math.min(5, (ec.skills[club].scouting || 0) + FMLive.scoutAdd(ec, club)), fog = Math.max(0, 10 - 2 * sc - (lv.scouting || 0)), fogN = Math.max(0, 10 - 2 * sc - nl);
+      const pips = (n, qq) => `<span class="grpips" aria-label="Level ${n} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" : qq && qq.lvl === i ? "build" : ""}"></i>`).join("")}</span>`;
+      const fxOf = (kk, n) => ({ training: [["Session gains", "+" + 12 * n + "%"], ["Session fatigue", n ? "−" + 10 * n + "%" : "0%"]],
+        coaching: [["Growth without minutes", n ? "+" + (0.006 * n).toFixed(3) + " a day" : "none"], ["Who grows", "players who did not play that day"]],
+        medical: [["Recovery", (5 + 1.5 * n).toFixed(1) + "% an hour"], ["Injury lay-offs", n ? "−" + Math.round(GRD.injCut * n * 100) + "%" : "0%"]],
+        scouting: [["Scouting range", (kk === "scouting" && n === l ? fog : fogN) ? "ratings within " + (n === l ? fog : fogN) + " points" : "exact ratings"], ["Network", n ? n + " region" + (n > 1 ? "s" : "") + " covered" : "local only"]],
+        youth: [["Youth intake quality", "+" + (Math.round((0.35 + GRD.youthQ) * (n - 1) * 100) / 100).toFixed(2)], ["Graduates a season", (3 + Math.floor((n - 1) / 2)) + "–" + (5 + Math.floor((n - 1) / 2))]] })[kk];
+      const stats = { training: [["Sessions run", se.sessions], ["Attribute points gained", se.gain.toFixed(2)]], coaching: [["Growth without minutes", "+" + se.grow.toFixed(2) + " points"], ["Squad players", ec.squads[club].length]],
+        medical: [["Injuries", se.injuries], ["Days lost", se.daysOut]], scouting: [["Players signed", se.signed], ["Rating band now", fog ? fog + " points" : "exact"]], youth: [["Graduates", se.intake], ["In the academy now", se.youth]] }[k];
+      const why = !open ? "Ground upgrades open on 16 December." : q ? "" : !can ? "" : null, bankOk = open && !q && can && ec.cash[club] >= cost, loanOk = open && !q && can && G.canLoan;
+      const kv = L => `<div class="grkv">${L.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join("")}</div>`;
+      const side = `<aside class="glassD grside" aria-label="${GR_NAMES[k]}"><h3>${GR_NAMES[k]} <em>${l}</em></h3>${pips(l, q)}
+          ${q ? `<div class="grbuild"><span>Building level ${q.lvl}</span><b>${grLeft(q.ready - t)} left</b><i style="--v:${Math.round(100 * Math.min(1, Math.max(0, (t - (q.at || q.ready - grDays(k, q.lvl) * DAY)) / (q.ready - (q.at || q.ready - grDays(k, q.lvl) * DAY)))))}%"></i></div>` : ""}
+          <h4>Now</h4>${kv(fxOf(k, l))}<h4>This season</h4>${kv(stats)}
+          ${can && !q ? `<h4>Level ${nl}</h4>${kv([["Cost", CR.fmt(cost)], ["Build time", days + " day" + (days > 1 ? "s" : "")]].concat(fxOf(k, nl).slice(0, 1).map(([a, b]) => [a, b])).concat(k !== "youth" ? [["Upkeep", CR.fmt(FAC_UPKEEP * nl) + " a day"]] : []))}
+            <h4>What's added on upgrade</h4><ul class="gradds">${GR_ADDS[k][nl].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+            <button class="grprev${grPrev ? " on" : ""}" data-o="grprev" aria-pressed="${!!grPrev}">${grPrev ? "Back to level " + l : "Preview level " + nl}</button>
+            <div class="grfund">${why ? `<p class="cnote">${why}</p>` : ""}<button class="cgo" data-o="grbuy" data-k="${k}" data-fund="bank" ${bankOk ? "" : "disabled"}>Pay from the bank · ${CR.fmt(cost)}</button>
+              <button class="grloan" data-o="grbuy" data-k="${k}" data-fund="loan" ${loanOk ? "" : "disabled"}>Board loan · ${CR.fmt(daily)} a day for ${GRD.loan.days} days</button>
+              <small class="cnote">Bank ${CR.fmt(ec.cash[club])}. The board lends the full cost and takes ${CR.fmt(daily)} a day (${CR.fmt(daily * GRD.loan.days)} in all). At most ${GRD.loan.max} loans at once, and none while the bank is overdrawn.</small></div>` : q ? `<p class="cnote">Level ${q.lvl} opens in ${grLeft(q.ready - t)}${q.fund === "loan" ? ", on a board loan" : ""}.</p>` : `<p class="cnote">Fully built.</p>`}
+          ${G.loans.some(L => L.left > 0) ? `<h4>Board loans</h4><div class="grloans">${G.loans.filter(L => L.left > 0).map(L => `<div><span>${esc(L.name)} ${L.lvl}</span><b>${CR.fmt(L.daily)} a day</b><small>${CR.fmt(L.left)} left · ${Math.ceil(L.left / L.daily)} days</small></div>`).join("")}</div>` : ""}</aside>`;
+      const list = `<section class="glassD grlist" aria-label="Facilities">${Grounds3D.KEYS.map(kk => { const qq = G.q[kk]; return `<button class="grrow${kk === k ? " on" : ""}" data-o="grsel" data-k="${kk}"><b>${GR_NAMES[kk]}</b>${pips(lv[kk], qq)}<span class="grn">${lv[kk]}/5</span><small>${qq ? `Building level ${qq.lvl} · ${grLeft(qq.ready - t)} left` : lv[kk] >= 5 ? "Fully built" : fxOf(kk, lv[kk])[0].join(" ")}</small></button>`; }).join("")}
+          ${G.repay || G.upkeep ? `<p class="grfoot">Each day: upkeep ${CR.fmt(G.upkeep)}${G.repay ? " · loan repayments " + CR.fmt(G.repay) : ""}</p>` : ""}</section>`;
+      const old = frontEl.querySelector(".gr3d");
+      ofront("club", `<div class="fmsub"><span class="fmclub">${esc(Gw.clubs[club].name)}</span><button class="cl" data-o="finances">Finances</button><b class="cl on">Facilities</b><button class="cl" data-o="kits">Kits & crest</button><button class="cl" data-o="skills">Manager skills</button><button class="cl" data-o="training">Training</button></div>
+        <div class="grnd"><section class="glassD grmap"><div class="gr3d" role="img" aria-label="The club's training grounds in 3D: drag to turn"></div>
+          <div class="grctl" role="toolbar" aria-label="Map controls"><button data-o="grzoom" data-m="closer">Closer</button><button data-o="grzoom" data-m="further">Further</button><button data-o="grzoom" data-m="all">All</button><i></i><button data-o="grnight" aria-pressed="${grNight}">${grNight ? "Night" : "Day"}</button><button data-o="grlabels" aria-pressed="${grLabels}" class="${grLabels ? "on" : ""}">Labels</button></div></section>
+          ${side}${list}</div>`, true);
+      const o = { lv, names: GR_NAMES, a: kit.a, b: kit.b, crest: crest(club, 256), night: grNight, labels: grLabels, sel: k, preview: grPrev };
+      const slot = frontEl.querySelector(".gr3d"); if (old && old.__g3d) { slot.replaceWith(old); Grounds3D.set(old, o); } else Grounds3D.mount(slot, o); }
     // ================= Top Eleven-style training ground: drills, condition and morale =================
     const moodOf = m => m > 0.45 ? ["Superb", "😄", "#2ecc71"] : m > 0.15 ? ["Good", "🙂", "#a3d977"] : m > -0.15 ? ["Okay", "😐", "#e8d36a"] : m > -0.45 ? ["Low", "🙁", "#e8a04c"] : ["Unhappy", "😠", "#e5584d"];
     const condCol = c => c >= 0.85 ? "#2ecc71" : c >= 0.7 ? "#a3d977" : c >= 0.55 ? "#e8d36a" : "#e5584d";
@@ -12228,6 +12421,17 @@ window.XRay = XRay;
         if (o === "stadup") { const c0 = myClub(), nl = +b.dataset.lvl; b.disabled = true; await emit("stadium", { lvl: nl }); ecache = null; const q = ec().stad(c0).q;
           note(q && q.lvl === nl ? "Stadium level " + nl + " is being built: ready in " + ec().STAD.days[nl - 1] + " days." : "The build did not start: check the bank balance and that nothing is being built.");
           if (frontEl.querySelector(".ofcclose")) return closeRefresh(); return finances(); }
+        if (o === "grounds") { grPrev = null; return grounds(); }
+        if (o === "grsel") { const k = b.dataset.k; if (!Grounds3D.KEYS.includes(k)) return; if (grSel !== k) grPrev = null; grSel = k; return grounds(); }
+        if (o === "grzoom") { const g = frontEl.querySelector(".gr3d"); Grounds3D.zoom(g, b.dataset.m); return; }
+        if (o === "grnight") { grNight = !grNight; return grounds(); }
+        if (o === "grlabels") { grLabels = !grLabels; return grounds(); }
+        if (o === "grprev") { const E0 = econ(now()), G = E0.grounds(myClub()), l = G.lv[grSel]; grPrev = grPrev ? null : l < 5 ? { k: grSel, lvl: l + 1 } : null; return grounds(); }
+        if (o === "grbuy") { const k = b.dataset.k, fund = b.dataset.fund === "loan" ? "loan" : "bank", c0 = myClub(), G0 = econ(now()).grounds(c0), nl = G0.lv[k] + 1; b.disabled = true;
+          if (k === "youth") await emit("academy", fund === "loan" ? { act: "upgrade", fund } : { act: "upgrade" }); else if (FAC[k]) await emit("econ", fund === "loan" ? { act: "build", fac: k, fund } : { act: "build", fac: k }); else return;
+          ecache = null; const q = econ(now()).grounds(c0).q[k]; grPrev = null;
+          note(q && q.lvl === nl ? GR_NAMES[k] + " level " + nl + " is being built: ready in " + grDays(k, nl) + " day" + (grDays(k, nl) > 1 ? "s" : "") + (fund === "loan" ? ". The board loan is repaid daily." : ".") : "The build did not start: check the bank, the loan limit, and that nothing is already being built.");
+          return grounds(); }
         if (o === "fbuild") { const k = b.dataset.fac, E0 = ec(), c0 = myClub(), nl = E0.fac[c0][k] + 1; b.disabled = true; await emit("econ", { act: "build", fac: k }); ecache = null; const E1 = ec();
           note(E1.fac[c0].q[k] ? FAC[k].name + " level " + nl + " is being built: ready in " + FAC[k].days[nl - 1] + " days." : "The build did not start: check the bank balance and that no build is already running."); return finances(); }
         if (o === "drink") { const pid = +b.dataset.pid, E0 = ec(), c0 = myClub(), c1 = E0.form(pid)[0]; b.disabled = true; await emit("econ", { act: "drink", pid }); ecache = null; const E1 = ec();
