@@ -11172,7 +11172,7 @@ window.XRay = XRay;
     const CLOSE = {
       board: c => { const done = c.ec.trainedToday(c.club), sel = drillSel >= 0 ? drillSel : 0, D = DRILLS[sel];
         return { cls: "wb", title: "Whiteboard · today's sessions", html: `<div class="wbbig">${drillSvg(D.k, 1)}<div><b>${D.name}</b><small>${D.txt}</small><small class="${D.cost < 0 ? "neg" : "pos"}">${D.cost < 0 ? Math.round(D.cost * 100) + "% condition" : "+" + Math.round(D.cost * 100) + "% condition"}${D.prep ? " · boosts the next match" : ""}</small>
-          <button class="cgo" data-o="ctrain" data-i="${sel}" ${c.left > 0 && !c.cs?.busy ? "" : "disabled"}>${c.left > 0 ? "Run this session" : "No sessions left today"}</button></div>${KIT[D.k] ? kit3d(c, KIT[D.k][0], KIT[D.k][1], "Kit for this drill · drag to turn") : ""}</div>
+          <button class="cgo" data-o="ctrain" data-i="${sel}" ${c.left > 0 && !c.cs?.busy ? "" : "disabled"}>${c.left > 0 ? "Run this session" : "No sessions left today"}</button></div>${KIT[D.k] ? kit2d(c, KIT[D.k][0], KIT[D.k][1], "Kit for this drill · drag to turn") : ""}</div>
           <p class="wbsub">${done} of 3 sessions done today · pick a drill</p><div class="wbgrid">${DRILLS.map((d, i) => `<button class="${i === sel ? "on" : ""}" data-o="cdrill" data-i="${i}">${drillSvg(d.k)}<span>${d.name}</span></button>`).join("")}</div>` }; },
       gym: c => { const k = "training", l = c.F[k], q = (c.F.q || {})[k], cost = FAC[k].cost[l];
         return { cls: "glassC", title: "Gym · training ground", html: `<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 3</span></div><p>${FAC[k].txt(l)}.</p>
