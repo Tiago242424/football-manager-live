@@ -45,4 +45,4 @@ Sources: Steam store page for app 5484940 (feature text, fetched 14 Dec copy). Y
 | 39 | Sponsors and brand deals | have | |
 | 40 | Contracts and renewals | have | |
 
-Built in this round (branch agent/launch-audit): rows 3, 10 and 17. Next by impact per effort: 36 (training delegation), 16 (promises), 9 (weather change), 15 (touchline discipline). The Sporting Director (24) is a larger job.
+Built: rows 3, 10, 17 (agent/launch-audit); rows 36, 16, 9, 15 (agent/launch-audit2). Next: the Sporting Director (24), fan walkouts (8), offside lines (13).
