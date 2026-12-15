@@ -23,6 +23,15 @@ TILES = [
     ("06", "adboard", 1280, 720, 410106, "pitch-side boards (sponsor words are drawn on top by the game)", "Blank pitch-side advertising board panel, matte dark navy printed vinyl with a subtle diagonal weave and faint lighter band across the middle, completely empty"),
     ("07", "concrete", 1024, 1024, 410107, "stand structure, tunnel, steps", "Cast concrete stadium wall, smooth grey, faint formwork lines and light weathering"),
     ("08", "seats", 1024, 1024, 410108, "empty seat rows (tinted to club colours)", "Rows of plain moulded plastic stadium seats seen straight from the front, light grey, tidy regular grid, five rows, no numbers"),
+    # round 2 (props): every tile is neutral where the game tints it
+    ("09", "silver-plate", 1024, 1024, 410109, "cup and super cup: engraved bands and plaques", "Polished silver metal plate with very fine circular brushing, cool grey, clean and unmarked"),
+    ("10", "dark-stone", 1024, 1024, 410110, "continental cup base", "Polished black marble slab with thin sparse white veins, deep black, glossy"),
+    ("11", "ball-leather", 1024, 1024, 410111, "football, ball bag balls (multiplied by the panel colour)", "Football panel synthetic leather seen very close, fine pebbled grain, plain off-white, completely uniform colour"),
+    ("12", "nylon", 1024, 1024, 410112, "bibs, ball bag, corner flag (tinted to club colours)", "Lightweight nylon ripstop sports fabric seen very close, small square grid weave, plain light grey, completely uniform colour"),
+    ("13", "vinyl", 1024, 1024, 410113, "treatment bed upholstery, dugout seats (tinted to club colours)", "Smooth padded vinyl upholstery seen very close, faint leather grain, plain light grey, completely uniform colour"),
+    ("14", "powder-coat", 1024, 1024, 410114, "goal frames, dugout frame, filing cabinet, floodlight housing", "Powder-coated steel surface seen very close, fine even orange-peel texture, plain mid grey, completely uniform colour"),
+    ("15", "whiteboard-pitch", 1280, 720, 410115, "tactics board face (magnets and lines stay geometry)", "Green magnetic tactics board surface, flat even mid green with faint mowing stripes running top to bottom, completely empty, no lines, no markings"),
+    ("16", "cone-plastic", 1024, 1024, 410116, "cones, marker discs, mannequin (tinted to club colours)", "Moulded matte polyethylene plastic seen very close, faint fine stipple, plain light grey, completely uniform colour"),
 ]
 def workflow(prompt, w, h, seed, name):
     return {
@@ -41,5 +50,5 @@ if __name__ == "__main__":
     for i, name, w, h, seed, use, prompt in TILES:
         f = f"atlas-{i}.json"; json.dump(workflow(prompt, w, h, seed, name), open(os.path.join(out, f), "w"), indent=1)
         man.append({"workflow": "comfy/workflows/" + f, "tile": name, "size": [w, h], "seed": seed, "used_by": use, "prompt": prompt + ". " + STYLE, "save_as": f"art/3d/tex/src/{name}.png"})
-    json.dump({"models": {"unet": UNET, "text_encoder": CLIP, "vae": VAE}, "after": "python3 tools/asset3d/pack_atlas.py trophy && python3 tools/asset3d/build_trophy.py --atlas art/3d/tex/atlas-trophy.jpg", "tiles": man}, open(os.path.join(out, "manifest-atlas.json"), "w"), indent=1)
+    json.dump({"models": {"unet": UNET, "text_encoder": CLIP, "vae": VAE}, "after": "python3 tools/asset3d/pack_atlas.py trophy && python3 tools/asset3d/build_all.py --atlas art/3d/tex/atlas-trophy.jpg", "note": "Tiles 01-02 feed the trophy atlas today. Tiles 09-16 are queued for the round-2 props, which ship with flat-colour slots until a props atlas is packed (docs/research/3d-assets.md).", "tiles": man}, open(os.path.join(out, "manifest-atlas.json"), "w"), indent=1)
     print(len(TILES), "workflows written to comfy/workflows/")

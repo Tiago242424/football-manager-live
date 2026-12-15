@@ -1,0 +1,445 @@
+[
+ {
+  "file": "trophy-league.glb",
+  "family": "trophies",
+  "title": "League trophy (fictional, original design)",
+  "bytes": 504236,
+  "triangles": 17554,
+  "size_m": [
+   0.419,
+   0.444,
+   0.218
+  ],
+  "slots": [
+   "metal_gold",
+   "club_primary",
+   "club_secondary",
+   "plinth_wood",
+   "plaque_metal"
+  ]
+ },
+ {
+  "file": "trophy-cup.glb",
+  "family": "trophies",
+  "title": "Domestic cup trophy (fictional, original design)",
+  "bytes": 442260,
+  "triangles": 19364,
+  "size_m": [
+   0.361,
+   0.498,
+   0.196
+  ],
+  "slots": [
+   "metal_silver",
+   "club_primary",
+   "club_secondary",
+   "plinth_wood",
+   "plaque_metal"
+  ]
+ },
+ {
+  "file": "trophy-super.glb",
+  "family": "trophies",
+  "title": "Super cup plate (fictional, original design)",
+  "bytes": 233144,
+  "triangles": 8740,
+  "size_m": [
+   0.3,
+   0.334,
+   0.111
+  ],
+  "slots": [
+   "metal_silver",
+   "metal_gold",
+   "club_primary",
+   "club_secondary",
+   "plinth_wood",
+   "plaque_metal"
+  ]
+ },
+ {
+  "file": "trophy-continental.glb",
+  "family": "trophies",
+  "title": "Continental cup trophy (fictional, original design)",
+  "bytes": 342868,
+  "triangles": 15676,
+  "size_m": [
+   0.229,
+   0.398,
+   0.228
+  ],
+  "slots": [
+   "metal_gold",
+   "club_primary",
+   "club_secondary",
+   "plinth_stone"
+  ]
+ },
+ {
+  "file": "football.glb",
+  "family": "office",
+  "title": "Match football, 32 panels (original design)",
+  "bytes": 119744,
+  "triangles": 4500,
+  "size_m": [
+   0.22,
+   0.22,
+   0.22
+  ],
+  "slots": [
+   "ball_white",
+   "club_primary"
+  ]
+ },
+ {
+  "file": "desk-lamp.glb",
+  "family": "office",
+  "title": "Desk lamp with a jointed arm (original design)",
+  "bytes": 106572,
+  "triangles": 4436,
+  "size_m": [
+   0.368,
+   0.51,
+   0.176
+  ],
+  "slots": [
+   "lamp_metal",
+   "lamp_arm",
+   "club_primary",
+   "lamp_inner",
+   "lamp_bulb"
+  ]
+ },
+ {
+  "file": "tactics-board.glb",
+  "family": "office",
+  "title": "Tactics board on an easel, 22 magnets (original design)",
+  "bytes": 154132,
+  "triangles": 4378,
+  "size_m": [
+   0.9,
+   1.366,
+   0.59
+  ],
+  "slots": [
+   "board_pitch",
+   "board_lines",
+   "board_frame",
+   "club_primary",
+   "club_secondary",
+   "rubber"
+  ]
+ },
+ {
+  "file": "laptop.glb",
+  "family": "office",
+  "title": "Laptop, open, with a club-colour sticker on the lid (original design)",
+  "bytes": 222680,
+  "triangles": 7878,
+  "size_m": [
+   0.325,
+   0.228,
+   0.291
+  ],
+  "slots": [
+   "laptop_shell",
+   "laptop_keys",
+   "laptop_pad",
+   "screen",
+   "screen_blocks",
+   "club_primary"
+  ]
+ },
+ {
+  "file": "phone.glb",
+  "family": "office",
+  "title": "Phone in a club-colour case, on a desk stand (original design)",
+  "bytes": 46688,
+  "triangles": 1722,
+  "size_m": [
+   0.09,
+   0.152,
+   0.107
+  ],
+  "slots": [
+   "club_primary",
+   "phone_glass",
+   "screen",
+   "screen_blocks",
+   "stand"
+  ]
+ },
+ {
+  "file": "coffee-mug.glb",
+  "family": "office",
+  "title": "Coffee mug in club colours, on a saucer (original design)",
+  "bytes": 120748,
+  "triangles": 5952,
+  "size_m": [
+   0.155,
+   0.101,
+   0.152
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "coffee"
+  ]
+ },
+ {
+  "file": "filing-cabinet.glb",
+  "family": "office",
+  "title": "Three-drawer filing cabinet, middle drawer open (original design)",
+  "bytes": 127600,
+  "triangles": 4682,
+  "size_m": [
+   0.46,
+   1.05,
+   0.808
+  ],
+  "slots": [
+   "cabinet_body",
+   "cabinet_front",
+   "cabinet_handle",
+   "club_secondary",
+   "club_primary",
+   "paper_tabs",
+   "rubber"
+  ]
+ },
+ {
+  "file": "cones.glb",
+  "family": "training",
+  "title": "Training cones: one tall cone and three marker discs (original design)",
+  "bytes": 142632,
+  "triangles": 7292,
+  "size_m": [
+   0.598,
+   0.379,
+   0.625
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary"
+  ]
+ },
+ {
+  "file": "mannequin.glb",
+  "family": "training",
+  "title": "Free-kick mannequin on a weighted base (original design)",
+  "bytes": 177484,
+  "triangles": 9124,
+  "size_m": [
+   0.639,
+   1.841,
+   0.639
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "rubber",
+   "steel"
+  ]
+ },
+ {
+  "file": "poles.glb",
+  "family": "training",
+  "title": "Three slalom poles on sprung rubber bases (original design)",
+  "bytes": 165336,
+  "triangles": 5952,
+  "size_m": [
+   1.076,
+   1.714,
+   0.416
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "rubber",
+   "spring_steel"
+  ]
+ },
+ {
+  "file": "mini-goal.glb",
+  "family": "training",
+  "title": "Mini goal, 1.5 m by 1 m, with net (original design)",
+  "bytes": 60664,
+  "triangles": 1060,
+  "size_m": [
+   1.622,
+   1.046,
+   0.746
+  ],
+  "slots": [
+   "club_primary",
+   "net",
+   "rubber"
+  ]
+ },
+ {
+  "file": "ball-bag.glb",
+  "family": "training",
+  "title": "Ball bag with a drawstring and two footballs (original design)",
+  "bytes": 329060,
+  "triangles": 14832,
+  "size_m": [
+   0.909,
+   0.715,
+   0.647
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "bag_lining",
+   "ball_white",
+   "ball_dark"
+  ]
+ },
+ {
+  "file": "bibs.glb",
+  "family": "training",
+  "title": "Training bib on a hanger (original design)",
+  "bytes": 108012,
+  "triangles": 5056,
+  "size_m": [
+   0.481,
+   0.842,
+   0.23
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "hanger"
+  ]
+ },
+ {
+  "file": "treatment-bed.glb",
+  "family": "medical",
+  "title": "Treatment bed with a raised head section and a paper roll (original design)",
+  "bytes": 92656,
+  "triangles": 3124,
+  "size_m": [
+   1.855,
+   0.969,
+   0.66
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "steel",
+   "shelf",
+   "towel",
+   "rubber"
+  ]
+ },
+ {
+  "file": "ice-bath.glb",
+  "family": "medical",
+  "title": "Ice bath with a two-step stool (original design)",
+  "bytes": 226876,
+  "triangles": 9568,
+  "size_m": [
+   1.72,
+   0.827,
+   1.254
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "bath_liner",
+   "ice",
+   "steel",
+   "step",
+   "water"
+  ]
+ },
+ {
+  "file": "goal.glb",
+  "family": "stadium",
+  "title": "Full-size goal frame with net, 7.32 m by 2.44 m (original model)",
+  "bytes": 100288,
+  "triangles": 896,
+  "size_m": [
+   7.56,
+   2.56,
+   2.086
+  ],
+  "slots": [
+   "goal_frame",
+   "goal_stays",
+   "net"
+  ]
+ },
+ {
+  "file": "corner-flag.glb",
+  "family": "stadium",
+  "title": "Corner flag, 1.5 m, flag halved in club colours (original model)",
+  "bytes": 36496,
+  "triangles": 1500,
+  "size_m": [
+   0.517,
+   1.513,
+   0.169
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "pole",
+   "rubber"
+  ]
+ },
+ {
+  "file": "dugout.glb",
+  "family": "stadium",
+  "title": "Dugout: eight seats under a curved clear roof, 5 m wide (original model)",
+  "bytes": 200904,
+  "triangles": 8056,
+  "size_m": [
+   5.3,
+   2.146,
+   1.9
+  ],
+  "slots": [
+   "club_primary",
+   "club_secondary",
+   "dugout_frame",
+   "concrete",
+   "perspex"
+  ]
+ },
+ {
+  "file": "adboard-frame.glb",
+  "family": "stadium",
+  "title": "Pitch-side advertising board frame, 6 m by 0.9 m (original model)",
+  "bytes": 65612,
+  "triangles": 1970,
+  "size_m": [
+   6.0,
+   0.98,
+   0.8
+  ],
+  "slots": [
+   "board_face",
+   "club_primary",
+   "board_frame",
+   "rubber"
+  ]
+ },
+ {
+  "file": "floodlight-head.glb",
+  "family": "stadium",
+  "title": "Floodlight head: twelve lamps on a mast stub (original model)",
+  "bytes": 284460,
+  "triangles": 12720,
+  "size_m": [
+   2.62,
+   2.124,
+   1.151
+  ],
+  "slots": [
+   "flood_frame",
+   "flood_can",
+   "flood_lens"
+  ]
+ }
+]
