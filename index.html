@@ -184,6 +184,9 @@
   .m3dfig figcaption b { display: block; font: 800 15px/1.2 "Barlow Condensed", system-ui; text-transform: uppercase; letter-spacing: .06em; color: #ffd27a; } .m3dfig figcaption small { display: block; font-size: 12.5px; opacity: .75; margin-top: 2px; }
   .m3dcab { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; } .m3dcab .m3dfig { margin: 0; } .m3dcab .m3d { height: 190px; } .m3dcab figcaption b { font-size: 13px; } .m3dcab figcaption small { font-size: 11.5px; }
   .kit3d { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; margin: 12px 0 0; } .wbbig .kit3d { grid-column: 1 / -1; margin: 0; } .kit3d .m3d { height: 132px; background: radial-gradient(ellipse at 50% 58%, #2c3746, #141a22 78%); } .kit3d figcaption strong { display: block; font-size: 17px; } .kit3d figcaption small { display: block; font-size: 13px; opacity: .75; margin-top: 2px; }
+  .set3d { margin: 0 0 12px; } .set3d .m3d { height: 220px; background: radial-gradient(ellipse at 50% 58%, #2c3746, #141a22 78%); } .set3d figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin-top: 6px; } .set3d figcaption strong { font-size: 17px; } .set3d figcaption small { font-size: 13px; opacity: .78; }
+  .chalk .kit3d { margin: 10px 0 0; } .ctable.files div { grid-template-columns: 30px minmax(0, 1fr) minmax(0, auto) 30px; } .ctable.files span small { opacity: .7; } .ctable.files span i { font-style: normal; } .ctable.files div > small { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; opacity: .75; }
+  @media (max-width: 900px) { .set3d .m3d { height: 150px; } .ctable.files div > small { max-width: 130px; } .ctable.files span i { display: none; } }
   .ofcclose.wb .kit3d figcaption strong { color: #1f4f96; } .glassC .kit3d { margin: 0 0 12px; } .glassC .kit3d .m3d { background: radial-gradient(ellipse 46% 16% at 50% 92%, rgba(0,0,0,.5), transparent 70%), radial-gradient(ellipse at 50% 60%, rgba(160,200,255,.10), transparent 65%); }
   @media (max-width: 900px) { .m3d { height: 150px; } .m3dcab .m3d { height: 128px; } .kit3d { grid-template-columns: 112px 1fr; } .kit3d .m3d { height: 104px; }
     .wbbig:has(.kit3d) { grid-template-columns: 1.45fr 1fr; gap: 10px; } .wbbig:has(.kit3d) > div { grid-column: 1 / -1; } .wbbig .kit3d { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; gap: 4px; align-self: stretch; } .wbbig .kit3d .m3d { height: 100%; min-height: 96px; } .wbbig .kit3d figcaption strong { font-size: 13px; line-height: 1.15; } .wbbig .kit3d figcaption small { display: none; } }   /* phone: the kit sits beside the drill drawing, above the fold */ @media (prefers-reduced-motion: reduce) { .m3d canvas { transition: none; } }
@@ -1226,6 +1229,9 @@
       background: var(--lqbg) !important; border: var(--lqline) !important; box-shadow: var(--lqsh) !important;
       backdrop-filter: blur(28px) saturate(1.8) !important; -webkit-backdrop-filter: blur(28px) saturate(1.8) !important; border-radius: 22px;
     }
+    /* the whiteboard and paper close-ups keep their light sheet: the one-material rule above painted them dark, under their dark ink */
+    #front.front.fm .ofcclose.wb { background: var(--lq), rgba(246,249,252,.88) !important; border: 1px solid rgba(255,255,255,.7) !important; }
+    #front.front.fm .ofcclose.paper { background: var(--lq), rgba(247,236,214,.86) !important; border: 1px solid rgba(255,248,230,.7) !important; }
     #front.front.fm :is(.glass, .glassD, .fdash, .box, .panel, .card, .ocard, .tile, .fdc) :is(.glass, .glassD, .box, .card, .tile, .fdit, .fdr, .fdday) {
       background: rgba(255,255,255,.05) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 14px;
     }
@@ -1275,7 +1281,7 @@
   .ofcclose.wb { background: var(--lq), rgba(246,249,252,.78); border: 1px solid rgba(255,255,255,.7); color: #1c2733; } .ofcclose.paper { background: var(--lq), rgba(247,236,214,.74); color: #2a1d10; border-color: rgba(255,248,230,.7); } .ofcclose.chalk { background: var(--lq), rgba(26,52,40,.58); }
   .ofcclose footer { border-top: 0; justify-content: flex-end; padding-top: 4px; }
   @media (min-width: 901px) { .ofcclose { top: 24px; bottom: auto; right: 24px; max-height: calc(100% - 96px); } .ofcclose.left { left: 104px; } }
-  .front.fm .ofcclose footer .cfull { background: rgba(255,255,255,.14); color: inherit; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; backdrop-filter: blur(10px); } .front.fm .ofcclose.wb footer .cfull, .front.fm .ofcclose.paper footer .cfull { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.15); }
+  .front.fm .ofcclose footer .cfull { background: rgba(255,255,255,.14); color: inherit; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; backdrop-filter: blur(10px); } .front.fm .ofcclose.wb footer .cfull, .front.fm .ofcclose.paper footer .cfull { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.15); } .front.fm .ofcclose.wb footer .cfull { color: #1c2733; } .front.fm .ofcclose.paper footer .cfull { color: #2a1d10; }
   .front.fm .ofcclose .cgo { border-radius: 999px; background: linear-gradient(180deg, #ffe2a6, #ffcb63); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 22px rgba(255,190,80,.35); }
   .front.fm .ofcclose .cx { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); }
   @media (max-width: 900px) { .ofctitle { display: none; } .ofcdock { display: none; } }
@@ -6250,6 +6256,7 @@ window.XRay = XRay;
   // Model3D.show(el, url, { tint: { club_primary: "#hex", club_secondary: "#hex" }, spin: true }) draws one GLB from art/3d/ into el.
   // GLBs come from tools/asset3d (see docs/research/3d-pipeline.md); material names are slots, and the club slots are re-coloured here.
   // If the library, WebGL or the file fails, a flat drawing takes its place: a model must never break a screen.
+  // A set of props shares one viewer (one WebGL context): url = "a.glb@x,z,turn|b.glb@x,z,turn" in metres and radians; { base: true } lays a walnut desk top under them, { tilt } raises the camera.
   const Model3D = (() => {
     const CORE = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", LOADER = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
     let libP = null; const live = new Set(), still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -6273,7 +6280,7 @@ window.XRay = XRay;
       model.traverse(o => { if (!o.isMesh) return; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; const m = o.material; slots.push(m.name);
         if (tint[m.name] && /^#[0-9a-f]{6}$/i.test(tint[m.name])) m.color.set(tint[m.name]).convertSRGBToLinear(); if (m.map) m.map.anisotropy = 4; if (m.metalness < 0.5) m.envMapIntensity = 0.34; });   // the studio is bright enough for gold; painted and plastic parts take a third of it, or they wash out
       const bb = new T.Box3().setFromObject(model), size = bb.getSize(new T.Vector3()), mid = bb.getCenter(new T.Vector3()), pivot = new T.Group(); model.position.set(-mid.x, -mid.y, -mid.z); pivot.add(model); scene.add(pivot);
-      const cam = new T.PerspectiveCamera(28, w / ht, 0.01, 50), fit = () => { const r = Math.max(size.y * 0.5, Math.hypot(size.x, size.z) * 0.5 / cam.aspect) * 1.17, d = r / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, d * 0.16, d); cam.lookAt(0, 0, 0); };
+      const tilt = opts.tilt > 0 ? opts.tilt : 0.16, cam = new T.PerspectiveCamera(28, w / ht, 0.01, 50), fit = () => { const hyp = Math.hypot(size.x, size.z) * 0.5, up = opts.tilt > 0 ? hyp * tilt / Math.hypot(1, tilt) : 0, r = Math.max(size.y * 0.5 + up, hyp / cam.aspect) * (up ? 1.05 : 1.17), d = r / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, d * tilt, d); cam.lookAt(0, 0, 0); };   // a raised camera also sees the floor plan, so it stands further back
       fit(); el.innerHTML = ""; el.appendChild(ren.domElement);
       let yaw = opts.yaw == null ? -0.5 : opts.yaw, vel = 0, drag = null, last = 0, idle = 0, dirty = true;
       const cv = ren.domElement, down = e => { drag = { x: e.clientX, yaw }; vel = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add("drag"); },
@@ -6289,14 +6296,21 @@ window.XRay = XRay;
     }
     function hide(el) { const h = el && el.__m3d; if (!h) return; h.dead = true; live.delete(h); el.__m3d = null; try { h.free && h.free(); } catch (e) { console.error("m3d", e); } }
     function show(el, url, opts) { if (!el) return null; hide(el); opts = opts || {}; const h = { el, url, dead: false, frames: 0 }; el.__m3d = h; live.add(h); el.dataset.state = "loading";
-      lib().then(T => new Promise((ok, no) => new T.GLTFLoader().load(url, ok, undefined, no)).then(g => { if (!h.dead && el.isConnected) build(T, h, g, opts); else hide(el); }))
+      const parts = String(url).split("|").map(s => { const [f, at] = s.split("@"), a = (at || "").split(",").map(Number); return { f, x: a[0] || 0, z: a[1] || 0, ry: a[2] || 0 }; });
+      const one = (T, f) => new Promise((ok, no) => new T.GLTFLoader().load(f, ok, undefined, no));
+      const load = T => parts.length === 1 && !opts.base ? one(T, parts[0].f) : Promise.all(parts.map(p => one(T, p.f))).then(L => { const g = new T.Group(); L.forEach((x, i) => { x.scene.position.set(parts[i].x, 0, parts[i].z); x.scene.rotation.y = parts[i].ry; g.add(x.scene); });
+        if (opts.base) { const b = new T.Box3().setFromObject(g), m = 0.07, x0 = b.min.x - m, x1 = b.max.x + m, z0 = b.min.z - m, z1 = b.max.z + m, r = 0.03, sh = new T.Shape();   // the desk top: a rounded walnut slab just under the props
+          sh.moveTo(x0 + r, z0); sh.lineTo(x1 - r, z0); sh.quadraticCurveTo(x1, z0, x1, z0 + r); sh.lineTo(x1, z1 - r); sh.quadraticCurveTo(x1, z1, x1 - r, z1); sh.lineTo(x0 + r, z1); sh.quadraticCurveTo(x0, z1, x0, z1 - r); sh.lineTo(x0, z0 + r); sh.quadraticCurveTo(x0, z0, x0 + r, z0);
+          const top = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.022, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2, curveSegments: 6 }), new T.MeshStandardMaterial({ name: "desk_top", color: new T.Color(0x5a3a22).convertSRGBToLinear(), roughness: 0.48, metalness: 0 })); top.rotation.x = Math.PI / 2; top.position.y = -0.005; g.add(top); }
+        return { scene: g }; });
+      lib().then(T => load(T).then(g => { if (!h.dead && el.isConnected) build(T, h, g, opts); else hide(el); }))
         .catch(err => { console.warn("m3d: " + (err && err.message || "could not load " + url)); try { h.free && h.free(); } catch (_) {} h.free = null; fallback(h); });
       return h; }
     // mounts every <div data-m3d="file.glb" data-a="#hex" data-b="#hex"> under root; `keep` is a viewer from the same panel before it was redrawn, reused when it shows the same thing
     function scan(root, keep) { if (!root) return; const old = !keep ? [] : keep.nodeType ? [keep] : Array.from(keep);   // keep: one element or a list
       root.querySelectorAll("[data-m3d]").forEach(el => { if (el.__m3d) return;
         const k = old.findIndex(o => o && o.__m3d && o.dataset.m3d === el.dataset.m3d && o.dataset.a === el.dataset.a && o.dataset.b === el.dataset.b); if (k >= 0) { el.replaceWith(old[k]); old[k] = null; return; }
-        show(el, el.dataset.m3d, { tint: { club_primary: el.dataset.a, club_secondary: el.dataset.b } }); }); old.forEach(o => o && hide(o)); }
+        show(el, el.dataset.m3d, { tint: { club_primary: el.dataset.a, club_secondary: el.dataset.b }, base: el.dataset.base === "1", tilt: +el.dataset.tilt || 0 }); }); old.forEach(o => o && hide(o)); }
     return { show, hide, scan, get live() { return live.size; } };
   })();
   window.Model3D = Model3D;
@@ -11055,7 +11069,7 @@ window.XRay = XRay;
           [22, 21, 17, 36, "b", `data-o="sheet"`, "Tactics board", "Team sheet and set pieces", "tactics"],
           [1.5, 40, 14, 34, "r", `data-o="kits"`, "Jacket", "Kits and the club crest"],
           [0, 3, 17, 31, "r", `data-o="lobby"`, "Trophy shelf", "League table and results", "shelf"],
-          [42, 28, 9, 33, "b", `data-o="market"`, "Scouting files", "Recruitment and auctions"],
+          [42, 28, 9, 33, "b", `data-o="market"`, "Scouting files", "Recruitment and auctions", "files"],
           [56.5, 55, 11.5, 13, "t", c.go("training", "training"), "Chair", "Go down to the training ground"]].concat(c.pro ? [[59, 71, 8, 8, "t", `data-o="pro"`, "Keys", "Home, car and wallet", "proown"]] : []) },
       // the other rooms switch on (off removed) once their picture is in art/ and the spots are placed on it
       training: { img: "art/room-training.webp", w: 1280, h: 720, name: "Training", title: "the training ground", alt: "A training ground at golden hour with cones, mannequins, small goals, a gym and a physio tent",
@@ -11150,8 +11164,11 @@ window.XRay = XRay;
     // 3D kit (art/3d/*.glb, tools/asset3d): what each drill is run with
     const KIT = { attacking: ["goal", "Full-size goal"], passing: ["football", "Match ball"], defending: ["mannequin", "Free-kick mannequin"], speed: ["poles", "Slalom poles"], fitness: ["cones", "Cones and marker discs"], keeper: ["goal", "Full-size goal"],
       recovery: ["treatment-bed", "Treatment bed"], teamgame: ["mini-goal", "Mini goal"], prepatt: ["ball-bag", "Ball bag"], prepdef: ["mannequin", "Free-kick mannequin"], preppos: ["bibs", "Training bibs"] };
-    const kit3d = () => "";   // training stays 2D (Tiago, 15 Dec)
-    const kit3dOld = (c, file, name, note) => { const k = c.Gw.clubs[c.club].kit; return `<figure class="kit3d"><div class="m3d" data-m3d="art/3d/${file}.glb" data-a="${esc(k.a)}" data-b="${esc(k.b)}" role="img" aria-label="${esc(name)}, a 3D model turning slowly"></div><figcaption><strong>${esc(name)}</strong><small>${note}</small></figcaption></figure>`; };
+    const kit3d = (c, file, name, note) => { const k = c.Gw.clubs[c.club].kit; return `<figure class="kit3d"><div class="m3d" data-m3d="art/3d/${file}.glb" data-a="${esc(k.a)}" data-b="${esc(k.b)}" role="img" aria-label="${esc(name)}, a 3D model turning slowly"></div><figcaption><strong>${esc(name)}</strong><small>${note}</small></figcaption></figure>`; };
+    const kit2d = () => "";   // training ground and medical close-ups stay 2D (Tiago, 15 Dec)
+    // a set of props in one viewer, standing on a desk top (the office desk: laptop, phone, mug and lamp)
+    const DESKSET = [["laptop", 0.02, -0.03, 0.12], ["desk-lamp", -0.36, -0.13, 0.55], ["phone", -0.25, 0.17, 0.45], ["coffee-mug", 0.32, 0.11, -0.7]];
+    const set3d = (c, set, name, note) => { const k = c.Gw.clubs[c.club].kit; return `<figure class="set3d"><div class="m3d" data-m3d="${set.map(([f, x, z, r]) => `art/3d/${f}.glb@${x},${z},${r}`).join("|")}" data-base="1" data-tilt="0.4" data-a="${esc(k.a)}" data-b="${esc(k.b)}" role="img" aria-label="${esc(name)}, 3D models turning slowly"></div><figcaption><strong>${esc(name)}</strong><small>${note}</small></figcaption></figure>`; };
     const CLOSE = {
       board: c => { const done = c.ec.trainedToday(c.club), sel = drillSel >= 0 ? drillSel : 0, D = DRILLS[sel];
         return { cls: "wb", title: "Whiteboard · today's sessions", html: `<div class="wbbig">${drillSvg(D.k, 1)}<div><b>${D.name}</b><small>${D.txt}</small><small class="${D.cost < 0 ? "neg" : "pos"}">${D.cost < 0 ? Math.round(D.cost * 100) + "% condition" : "+" + Math.round(D.cost * 100) + "% condition"}${D.prep ? " · boosts the next match" : ""}</small>
@@ -11161,10 +11178,10 @@ window.XRay = XRay;
         return { cls: "glassC", title: "Gym · training ground", html: `<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 3</span></div><p>${FAC[k].txt(l)}.</p>
           ${q ? `<p class="cnote">Level ${q.lvl} is being built: ready ${when(q.ready)}.</p>${bar(1 - (q.ready - c.t) / (FAC[k].days[q.lvl - 1] * 864e5), "#ffd27a")}` : l < 3 ? `<p class="cnote">Next: ${FAC[k].txt(l + 1)} · ${CR.fmt(cost)} · ${FAC[k].days[l]} days to build · upkeep ${CR.fmt(FAC_UPKEEP)} a day per level.</p><button class="cgo" data-o="cbuild" data-fac="${k}" ${c.ec.cash[c.club] >= cost ? "" : "disabled"}>Build level ${l + 1} · ${CR.fmt(cost)}</button>` : `<p class="cnote">Fully built.</p>`}` }; },
       medgym: c => { const k = "medical", l = c.F[k], q = (c.F.q || {})[k], cost = FAC[k].cost[l];
-        return { cls: "glassC", title: "Medical centre", html: `${kit3d(c, "ice-bath", "Ice bath", "Recovery kit · drag to turn")}<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 3</span></div><p>${FAC[k].txt(l)}.</p>
+        return { cls: "glassC", title: "Medical centre", html: `${kit2d(c, "ice-bath", "Ice bath", "Recovery kit · drag to turn")}<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= l ? "on" : q && q.lvl === i ? "build" : ""}"></i>`).join("")}<span>Level ${l} of 3</span></div><p>${FAC[k].txt(l)}.</p>
           ${q ? `<p class="cnote">Level ${q.lvl} is being built: ready ${when(q.ready)}.</p>` : l < 3 ? `<p class="cnote">Next: ${FAC[k].txt(l + 1)} · ${CR.fmt(cost)} · ${FAC[k].days[l]} days.</p><button class="cgo" data-o="cbuild" data-fac="${k}" ${c.ec.cash[c.club] >= cost ? "" : "disabled"}>Build level ${l + 1} · ${CR.fmt(cost)}</button>` : `<p class="cnote">Fully built.</p>`}` }; },
       physio: c => { const L = c.sq.map(p => [p, c.ec.form(p.id)[0]]).sort((a, b) => a[1] - b[1]), avg = L.reduce((s, x) => s + x[1], 0) / (L.length || 1), ok = c.recovAct.includes("recover");
-        return { cls: "glassC", title: "Physio · squad condition", html: `${kit3d(c, "treatment-bed", "Treatment bed", "Recovery kit · drag to turn")}<div class="cbig"><b style="color:${condCol(avg)}">${Math.round(avg * 100)}%</b><small>average condition</small></div>
+        return { cls: "glassC", title: "Physio · squad condition", html: `${kit2d(c, "treatment-bed", "Treatment bed", "Recovery kit · drag to turn")}<div class="cbig"><b style="color:${condCol(avg)}">${Math.round(avg * 100)}%</b><small>average condition</small></div>
           <button class="cgo" data-o="crecover" ${ok ? "" : "disabled"}>${ok ? "Book a recovery session · " + CR.fmt(SHOP.recover.cost) : "Recovery session used today, or a match is on"}</button><small class="cnote">Everyone +8% condition and a little happier · once a day</small>
           <div class="clist">${L.slice(0, 12).map(([p, f]) => `<div><span>${esc(p.name)}</span><em>${p.pos}</em>${bar(f, condCol(f))}<b>${Math.round(f * 100)}%</b></div>`).join("")}</div>` }; },
       bench: c => { const L = c.sq.map(p => [p, c.ec.form(p.id)[0]]).filter(x => x[1] < 0.85).sort((a, b) => a[1] - b[1]), n = c.cs ? c.cs.drink : 0;
@@ -11176,7 +11193,7 @@ window.XRay = XRay;
       ledger: c => { const L = (c.ec.ledger || []).filter(x => x.club === c.club && x.amt).slice(-9).reverse();
         return { cls: "paper", title: "Club ledger", html: `<div class="lbal"><small>In the bank</small><b>${c.bank}</b></div><div class="lrows">${L.length ? L.map(x => `<div><span>${new Date(x.t).toLocaleDateString([], { day: "numeric", month: "short" })}</span><span>${esc(x.why)}</span><b class="${x.amt < 0 ? "neg" : "pos"}">${x.amt < 0 ? "−" : "+"}${CR.fmt(Math.abs(x.amt))}</b></div>`).join("") : `<p>No entries yet: income and wages are booked after each match day.</p>`}</div>` }; },
       desk: c => { const L = inboxItems().filter(i => i.t <= c.t).sort((a, b) => b.t - a.t).slice(0, 4);
-        return { cls: "paper", title: "On the desk", html: L.length ? `<div class="letters">${L.map(i => `<div><small>${esc(i.cat)} · ${ago(i.t)}</small><b>${esc(i.title)}</b>${i.body ? `<p>${i.body}</p>` : ""}</div>`).join("")}</div>` : `<p>The desk is clear.</p>` }; },
+        return { cls: "paper", title: "On the desk", html: set3d(c, DESKSET, "Your desk", (c.un ? c.un + " unread" : "Inbox clear") + " · " + (c.mk ? c.mk + " from other clubs" : "no club messages") + " · drag to turn") + (L.length ? `<div class="letters">${L.map(i => `<div><small>${esc(i.cat)} · ${ago(i.t)}</small><b>${esc(i.title)}</b>${i.body ? `<p>${i.body}</p>` : ""}</div>`).join("")}</div>` : `<p>The desk is clear.</p>`) }; },
       shelf: c => { const T = table(), me = T.findIndex(r => r.i === c.club), rows = T.slice(0, 5).concat(me >= 5 ? [T[me]] : []);
         const L = T[0] && T[0].p > 0 ? T[0] : null, k = c.Gw.clubs[L ? L.i : c.club].kit;   // ribbons: the leaders' colours once a match has been played, yours before that
         const H = honours(c.club), mk = c.Gw.clubs[c.club].kit, seas = L2 => (L2.length > 1 ? L2.length + " times · seasons " : "Season ") + L2.join(", ");
@@ -11193,7 +11210,12 @@ window.XRay = XRay;
         return { cls: "glassC", title: "Monitor wall · on the market", html: L.length ? `<div class="ctable scout">${L.map(A => { const p = c.ec.players[A.pid], tb = A.bids[A.bids.length - 1], w = A.kind !== "transfer"; return `<div><em>${p.pos}</em><span>${esc(p.name)} <small>· ${p.age}</small></span><small>${fmtT(A.ends - c.t)}</small><b>${Math.round(Sim.overall(p.pos, p.a))}</b><i class="sprice">${CR.fmt(tb ? tb.amount : A.min)}${w ? "/day" : ""}</i></div>`; }).join("")}</div>` : `<p class="cnote">No auctions running right now. Players go up for sale through the day.</p>` }; },
       tactics: c => { const plan = (S.plans[c.club] || []).slice(-1)[0], f = plan && plan.tactic && Sim.FORMATIONS[plan.tactic.formation] ? plan.tactic.formation : "4-3-3", F = Sim.FORMATIONS[f], ids = plan ? plan.order : c.ec.squads[c.club];
         return { cls: "chalk", title: "Tactics board · " + f, html: `<svg viewBox="0 0 300 200" class="chpitch" aria-label="Your starting eleven in a ${f}"><rect x="6" y="6" width="288" height="188" rx="4" fill="none" stroke="#e9efe6" stroke-opacity=".55"/><path d="M150 6V194M6 70H40V130H6M294 70H260V130H294" stroke="#e9efe6" stroke-opacity=".5" fill="none"/><circle cx="150" cy="100" r="22" stroke="#e9efe6" stroke-opacity=".5" fill="none"/>
-          ${F.map((r, i) => { const x = 12 + r[1] * 276, y = 8 + r[2] * 184, p = c.ec.players[ids[i]]; return `<g class="chp" style="animation-delay:${i * 60}ms"><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 19}" text-anchor="middle">${p ? esc(p.name.split(" ").slice(-1)[0]) : r[0]}</text></g>`; }).join("")}</svg>` }; } };
+          ${F.map((r, i) => { const x = 12 + r[1] * 276, y = 8 + r[2] * 184, p = c.ec.players[ids[i]]; return `<g class="chp" style="animation-delay:${i * 60}ms"><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 19}" text-anchor="middle">${p ? esc(p.name.split(" ").slice(-1)[0]) : r[0]}</text></g>`; }).join("")}</svg>${kit3d(c, "tactics-board", "Tactics board", esc(f) + " · magnets in your colours · drag to turn")}` }; },
+      // the scouting files: one row per line of the team, how deep the squad is there and the best player on sale now
+      files: c => { const G = [["GK", "Goalkeepers", ["GK"]], ["DF", "Defence", ["LB", "CB", "RB"]], ["MF", "Midfield", ["DM", "CM", "AM"]], ["FW", "Attack", ["LW", "RW", "ST"]]], ov = p => CR.R(CR.ovr(p));
+        const A = Object.values(c.ec.auctions || {}).filter(a => !a.done && a.ends > c.t && c.ec.players[a.pid]).map(a => c.ec.players[a.pid]);
+        return { cls: "glassC", title: "Scouting files · recruitment", html: `${kit3d(c, "filing-cabinet", "Scouting files", A.length + " player" + (A.length === 1 ? "" : "s") + " on sale now · drag to turn")}<div class="ctable files">${G.map(([k, name, P]) => { const mine = c.sq.filter(p => P.includes(p.pos)), avg = mine.length ? Math.round(mine.reduce((n, p) => n + ov(p), 0) / mine.length) : 0, best = A.filter(p => P.includes(p.pos)).sort((a, b) => ov(b) - ov(a))[0];
+          return `<div><em>${k}</em><span>${name} <small>· ${mine.length}<i> player${mine.length === 1 ? "" : "s"}</i></small></span><small>${best ? "On sale: " + esc(best.name) + " " + ov(best) : "None on sale"}</small><b>${avg || "–"}</b></div>`; }).join("")}</div><p class="cnote">Each row: players in your squad, the best one on sale now, and your average rating.</p>` }; } };
     Object.assign(CLOSE, {
       youth: c => { const Y = ((c.ec.mk || {}).youth || {})[c.club] || [], L = Y.map(id => c.ec.players[id]).filter(Boolean).sort((a, b) => (b.pot || 0) - (a.pot || 0)).slice(0, 10);
         return { cls: "glassC", title: "Youth pitch · the academy squad", html: L.length ? `<div class="ctable">${L.map(p => `<div><em>${p.pos}</em><span>${esc(p.name)} <small>· ${p.age}</small></span><small></small><b>${Math.round(Sim.overall(p.pos, p.a))}</b></div>`).join("")}</div>` : `<p class="cnote">Nobody in the youth squad yet: the first intake arrives on intake day.</p>` }; },

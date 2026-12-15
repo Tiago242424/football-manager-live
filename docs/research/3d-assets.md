@@ -80,7 +80,15 @@ New helpers in `glb.py`: `rbox` (rounded box), `cyl`, `rod` (cylinder between tw
 
 Drill → kit: Finishing and Goalkeeping → goal · Passing patterns → football · Defensive shape and Defensive drills → mannequin · Sprints → poles · Endurance run → cones · Recovery → treatment bed · Small-sided game → mini goal · Attacking moves → ball bag · Possession rondos → bibs.
 
-Not placed in a screen yet: desk lamp, tactics board, laptop, phone, coffee mug, filing cabinet, super cup, and the five stadium props. They load in the viewer (tested) and wait for a home.
+Round 3 (`agent/props`) placed the rest:
+
+| Screen | What shows |
+|---|---|
+| Office → desk | Laptop, phone, mug and lamp on one walnut desk top, in one viewer (`set3d`, `DESKSET` in `index.html`) |
+| Office, dressing room, tunnel → tactics board | `tactics-board.glb` under the starting eleven |
+| Office → scouting files (new close-up `files`) | `filing-cabinet.glb` above the squad by line and the best player on sale |
+
+Still not placed: the five stadium props (matches are 2D only, by Tiago's decision of round 3) and the super cup (no competition behind it).
 
 ### Honours: only what was won
 
