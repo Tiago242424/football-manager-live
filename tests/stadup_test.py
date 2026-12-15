@@ -84,7 +84,7 @@ async def main():
             await A.screenshot(path=f"{SHOTS}/boardroom-after.png")
             # contact sheet: the five levels in the preview viewer, seats in a club red
             await A.keyboard.press("Escape"); await A.wait_for_timeout(400)
-            await A.evaluate("""()=>{const w=document.createElement('div'); w.id='sheet'; w.style.cssText='position:fixed;inset:0;z-index:99999;background:#10151c;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px';
+            await A.evaluate("""()=>{const w=document.createElement('div'); w.id='stadsheet'; w.style.cssText='position:fixed;inset:0;z-index:99999;background:#10151c;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px';
               for(let n=1;n<=5;n++){const d=document.createElement('div'); d.style.cssText='height:420px;position:relative;background:radial-gradient(ellipse at 50% 60%,#2c3746,#10151c 80%)'; d.id='lv'+n; w.appendChild(d);} document.body.appendChild(w);
               for(let n=1;n<=5;n++) Model3D.show(document.getElementById('lv'+n),'art/3d/stadium/level-'+n+'.glb',{tint:{seats:'#c8102e'},elev:0.6,yaw:-0.6,spin:false});}""")
             await A.wait_for_function("()=>[1,2,3,4,5].every(n=>document.getElementById('lv'+n).dataset.state==='ready')", timeout=90000); await A.wait_for_timeout(1500)
@@ -94,10 +94,13 @@ async def main():
             for n in range(1, 6): tiles.append(Image.open(io.BytesIO(await A.locator(f"#lv{n}").screenshot())).convert("RGB"))
             w, h = tiles[0].size; sheet = Image.new("RGB", (w * 3, h * 2), (16, 21, 28))
             for i, t in enumerate(tiles): sheet.paste(t, ((i % 3) * w, (i // 3) * h))
-            sheet.save(f"{SHOTS}/levels.png"); await A.evaluate("()=>{const w=document.getElementById('sheet'); [1,2,3,4,5].forEach(n=>{try{Model3D.hide(document.getElementById('lv'+n))}catch(e){}}); w.remove()}"); await A.wait_for_function("()=>!document.getElementById('sheet')")
+            sheet.save(f"{SHOTS}/levels.png"); await A.evaluate("()=>{const w=document.getElementById('stadsheet'); [1,2,3,4,5].forEach(n=>{try{Model3D.hide(document.getElementById('lv'+n))}catch(e){}}); w.remove()}"); await A.wait_for_function("()=>!document.getElementById('stadsheet')")
             # the match view: the club's level from the economy, then every level through setLook
             await A.evaluate("()=>document.querySelector('.fmtop [data-o=lobby]').click()"); await A.mouse.move(800, 450); await A.wait_for_timeout(800)
-            await A.evaluate("()=>{const b=document.querySelector('[data-o=friendlyai]'); b&&b.click()}")
+            for _ in range(6):   # the lobby can take a while to draw on a busy machine: retry the friendly button
+                await A.evaluate("()=>{if(!document.querySelector('[data-o=friendlyai]')){const l=document.querySelector('.fmtop [data-o=lobby]'); l&&l.click()} const b=document.querySelector('[data-o=friendlyai]'); b&&b.click()}")
+                try: await A.wait_for_function("()=>document.body.classList.contains('inmatch')", timeout=20000); break
+                except Exception: await A.screenshot(path=f"{SHOTS}/lobby-wait.png")
             await A.wait_for_function("()=>document.body.classList.contains('inmatch') && window.__fm.am && window.__fm.am.tick>50", timeout=120000)
             await A.wait_for_function("()=>window.__st3d && window.__st3d.on", timeout=60000)
             for n in range(1, 6):

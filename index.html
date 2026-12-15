@@ -4466,7 +4466,7 @@ const Stadium = (() => {
   const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
   // ---- Blender stadium kit (tools/blender/build_stadium.py): one GLB per stadium level 1-5, seat-row anchors in a JSON beside it ----
   const stadLv = o => Math.max(1, Math.min(5, (o && o.stad) | 0 || ({ 1: 1, 2: 2, 3: 4 })[(o && o.level) | 0] || 2));
-  const kitCache = {}; let atlasP = null;
+  const kitCache = {}, nearCut = { value: 1 }; let atlasP = null;   // nearCut: the broadcast camera sits in the main stand, so kit geometry above 4 m on the near side (z > 43) is cut; Stadium.nearStand(true) shows it (overhead camera)
   function glbParse(buf) {   // reads what Blender's glTF exporter writes for the kit: one mesh, one primitive per material, float or normalised colours
     const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546c67) throw new Error("not a GLB");
     const jl = dv.getUint32(12, true), js = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 20 + jl + 8, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
@@ -4496,7 +4496,10 @@ const Stadium = (() => {
       const m = new T.MeshLambertMaterial({ color: COL[name] != null ? C(COL[name]) : C(0x888888), vertexColors: true });
       if (name !== "seats" && name !== "lamp") m.color.multiplyScalar(dk);
       if (tex[name]) { m.map = tex[name]; if (name !== "seats" && name !== "wall") m.color.setScalar(dk); }
-      if (name === "glass") { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; } return m; };
+      if (name === "glass") { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; }
+      m.onBeforeCompile = sh => { sh.uniforms.nearCut = nearCut; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vKw;").replace("#include <project_vertex>", "#include <project_vertex>\nvKw = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float nearCut; varying vec3 vKw;").replace("void main() {", "void main() {\nif (nearCut > 0.5 && vKw.z > 43.0 && vKw.y > 4.0) discard;"); };
+      return m; };
     for (const p of glbParse(kit.glb)) { const ms = new T.Mesh(p.geo, mat(p.name)); ms.name = p.name; grp.add(ms); }
     if (kit.cons) { const cg = new T.Group(); cg.name = "construction"; for (const p of glbParse(kit.cons)) { const ms = new T.Mesh(p.geo, mat(p.name)); ms.name = p.name; cg.add(ms); } grp.add(cg); }
     // seat rows -> the same seat list the procedural stands made: x, y, z, side, position along the row, row, section, tier
@@ -4819,7 +4822,7 @@ const Stadium = (() => {
     if (q) { q.textContent = quality[0].toUpperCase() + quality.slice(1); q.hidden = !(enabled && !failed); } }
   function toggle(v) { enabled = v == null ? !enabled : !!v; try { localStorage.setItem("fm-st3d", enabled ? "1" : "0"); } catch (e) {} if (!enabled) unmount(); syncBtn(); }
   function setQuality(q) { if (!QUAL[q]) q = { low: "med", med: "high", high: "low" }[quality]; quality = q; try { localStorage.setItem("fm-st3q", q); } catch (e) {} unmount(); syncBtn(); }
-  return { spec, build, tick, setLook, toggle, setQuality, syncBtn, unmount, setTime: v => { tod = v; unmount(); }, setWeather: w => { if (look) look = Object.assign({}, look, { wx: w }); unmount(); }, get look() { return look; }, get on() { return !!(st && st.ready); }, get enabled() { return enabled; }, get quality() { return quality; }, get failed() { return failed; }, get frameMs() { return ms.slice(); }, get updateMs() { return ums.slice(); },
+  return { nearStand: v => { nearCut.value = v ? 0 : 1; }, spec, build, tick, setLook, toggle, setQuality, syncBtn, unmount, setTime: v => { tod = v; unmount(); }, setWeather: w => { if (look) look = Object.assign({}, look, { wx: w }); unmount(); }, get look() { return look; }, get on() { return !!(st && st.ready); }, get enabled() { return enabled; }, get quality() { return quality; }, get failed() { return failed; }, get frameMs() { return ms.slice(); }, get updateMs() { return ums.slice(); },
     replay: () => !!(st && st.ready && startReplay()), goal: (team, side) => { if (st && st.ready) goal(team | 0, side || 1, 0.5, 1.4); }, bench: s => { if (st) st.bench = s == null ? 7 : s; }, setWear: w => { if (look) look = Object.assign({}, look, { wear: w }); unmount(); }, setQualityTo: q => setQuality(q),
     get mode() { return st ? st.mode : null; }, get debug() { return st ? { buf: st.buf && st.buf.length, wait: st.rpWait, rp: !!st.rp, reduceM, cele: st.cele } : null; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; } };
 })();
