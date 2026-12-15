@@ -1428,6 +1428,45 @@
   @media (max-width: 1100px) { #front.fm .mnbody, #front.fm .mnsearch { grid-template-columns: minmax(0, 1fr); } #front.fm .mnside, #front.fm .mnfilt { position: static; } #front.fm .mnhome { grid-template-columns: 1fr; grid-template-areas: "hero" "snap" "form" "task" "inb" "news"; } }
   @media (max-width: 760px) { #front.fm .mnctx { flex-wrap: wrap; gap: 10px 14px; padding: 10px 12px; } #front.fm .mnctx .mnid { flex: 1 1 60%; } #front.fm .mnk { padding-left: 12px; } #front.fm .mntabs .fmsub { flex-wrap: nowrap; overflow-x: auto; } #front.fm .mntabs .fmsub .fmclub { font-size: 18px; } #front.fm .mnres, #front.fm .mntbl, #front.fm .mninbox, #front.fm .mnsnap { overflow-x: auto; } #front.fm .mnt td.pts .mnbar { display: none; } #front.fm .mnvs .mnko b { font-size: 40px; } }
   #front.fm.light .mnpan, #front.fm.light .mnctx { color: #1c2733; } #front.fm.light .mnk { border-color: rgba(15,39,64,.15); } #front.fm.light .mnt th { border-color: rgba(15,39,64,.18); } #front.fm.light .mnt tbody tr:nth-child(even) td { background: rgba(15,39,64,.04); }
+
+  /* X-Ray panel and broadcast packages (presentation only) */
+  .tn, .xray .tn { font-variant-numeric: tabular-nums; }
+  .xray { position: fixed; z-index: 9; top: 70px; right: 12px; bottom: 74px; width: min(360px, calc(100vw - 24px)); overflow-y: auto; padding: 12px 14px; border-radius: 18px; color: #e8edf2;
+    background: var(--lq, linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04))); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
+    border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 18px 40px rgba(0,0,0,.35); transform: translateX(110%); opacity: 0; pointer-events: none; transition: transform .38s cubic-bezier(.2,.8,.2,1), opacity .3s ease-out; }
+  .xray.on { transform: none; opacity: 1; pointer-events: auto; }
+  .xray header { display: flex; align-items: center; gap: 8px; } .xray header b { font: 800 18px Barlow, system-ui; letter-spacing: .02em; } .xray header span { opacity: .7; margin-right: auto; }
+  .xray button { background: rgba(255,255,255,.08); color: inherit; border: 0; border-radius: 10px; padding: 6px 10px; font: 600 12px system-ui; transition: transform .12s ease-out; } .xray button:active { transform: scale(.96); }
+  .xray button[aria-pressed=true] { background: rgba(255,255,255,.24); } .xray button:disabled { opacity: .35; }
+  .xray section { margin-top: 12px; } .xray h4 { margin: 0 0 6px; font: 700 13px system-ui; display: flex; justify-content: space-between; } .xray h4 small { font-weight: 500; opacity: .75; }
+  .xrtabs { display: flex; gap: 6px; margin-top: 8px; } .xrtabs i, .xrrow i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 5px; }
+  .xrpit { width: 100%; display: block; } .xrgr { width: 100%; display: block; } .xrgr .ax { font: 9px system-ui; fill: #9aa6b2; font-variant-numeric: tabular-nums; }
+  .xrmom { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; } .xrmom u { display: block; height: 100%; transition: width .4s ease-out; }
+  .xrrow { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 12px; } .xrmut { opacity: .6; font-size: 12px; }
+  .xrbnav { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 4px; }
+  .xrstep { opacity: 0; animation: xrin .35s ease-out forwards; animation-delay: calc(var(--i) * .35s); } @keyframes xrin { to { opacity: 1; } }
+  .xrov { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .xrov h4 { width: 100%; }
+  #xrvar { position: fixed; z-index: 12; left: 50%; top: 22%; transform: translate(-50%, 0); display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 16px; color: #fff;
+    background: var(--lq, rgba(20,24,30,.5)); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgba(255,255,255,.14); animation: xrvin .35s cubic-bezier(.2,.8,.2,1); }
+  #xrvar b { font: 800 16px Barlow, system-ui; letter-spacing: .06em; text-transform: uppercase; } #xrvar span { font-size: 13px; opacity: .85; }
+  #xrvar i { width: 10px; height: 10px; border-radius: 50%; background: var(--bc-acc, #f2c14e); animation: xrpulse 1s ease-out infinite; } #xrvar.done i { animation: none; } #xrvar.rm, #xrvar.rm i { animation: none; }
+  @keyframes xrvin { from { opacity: 0; transform: translate(-50%, -10px); } } @keyframes xrpulse { 50% { opacity: .3; } }
+  #bcnet { display: none; } body.inmatch #bcnet { display: block; position: fixed; z-index: 7; right: 14px; top: 14px; font: 800 10px Barlow, system-ui; letter-spacing: .14em; color: var(--bc-acc); opacity: .85; pointer-events: none; }
+  .bci { position: fixed; z-index: 11; left: 50%; bottom: 18%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; display: grid; grid-auto-flow: column; align-items: center; gap: 14px; padding: 14px 22px; border-radius: 14px;
+    background: linear-gradient(120deg, var(--bc-bg), rgba(0,0,0,.6)); border-top: 3px solid var(--bc-acc); color: #fff; transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .35s ease-out; }
+  .bci.on { opacity: 1; transform: translate(-50%, 0); } .bci small { position: absolute; top: -18px; left: 0; font: 800 10px Barlow, system-ui; letter-spacing: .14em; color: var(--bc-acc); }
+  .bci b { font: 800 22px Barlow, system-ui; text-transform: uppercase; } .bci i { font-style: normal; color: var(--bc-acc); font-weight: 800; }
+  .bci.tilt { border-radius: 0; transform: translate(-50%, 20px) skewX(-8deg); } .bci.tilt.on { transform: translate(-50%, 0) skewX(-8deg); } .bci.slice { border-top: 0; border-left: 6px solid var(--bc-acc); border-radius: 4px; } .bci.drop { bottom: auto; top: 18%; } .bci.rise { border-radius: 22px; }
+  .bcg { position: fixed; z-index: 11; left: 50%; bottom: 14%; transform: translate(-50%, 24px); opacity: 0; pointer-events: none; display: flex; align-items: baseline; gap: 14px; padding: 12px 24px; color: #fff;
+    background: var(--bc-bg); border-bottom: 4px solid var(--bc-acc); border-radius: 10px; transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s ease-out; }
+  .bcg.on { opacity: 1; transform: translate(-50%, 0); } .bcg b { font: 900 38px Barlow, system-ui; color: var(--bc-acc); letter-spacing: .04em; } .bcg span { font: 700 18px system-ui; } .bcg em { font: 800 22px Barlow, system-ui; font-style: normal; } .bcg small { font: 800 9px Barlow, system-ui; letter-spacing: .14em; opacity: .7; }
+  .bcg.s1 { border-radius: 40px; } .bcg.s2 { border-bottom: 0; border-left: 8px solid var(--bc-acc); } .bcg.s3 { bottom: 6%; border-radius: 0; width: 100vw; justify-content: center; } .bcg.s4 { border-radius: 0; transform: translate(-50%, 24px) skewX(-10deg); } .bcg.s4.on { transform: translate(-50%, 0) skewX(-10deg); } .bcg.s5 { flex-direction: column; align-items: center; gap: 2px; }
+  /* scoreboard variants per package */
+  body[data-bcs] .score { border-bottom: 2px solid var(--bc-acc); } body[data-bcs] .score .num { font-variant-numeric: tabular-nums; }
+  body[data-bcs=pill] .score { border-radius: 999px; } body[data-bcs=split] .score .num { background: var(--bc-acc); color: #0b0f14; border-radius: 6px; padding: 0 8px; }
+  body[data-bcs=ticker] .score { border-radius: 4px; border-bottom: 0; border-left: 4px solid var(--bc-acc); } body[data-bcs=angle] .score { border-radius: 2px 14px 2px 14px; }
+  body[data-bcs=stack] .score .clock { color: var(--bc-acc); } body[data-bcs=slab] .score { border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) { .xray, .bci, .bcg, .xrmom u { transition: none; } .xrstep { animation: none; opacity: 1; } }
 </style>
 </head>
 <body>
@@ -1450,6 +1489,7 @@
   <button id="disc" hidden aria-hidden="true" tabindex="-1" style="display:none">Discs</button>
   <button id="st" aria-expanded="false" aria-controls="sheet">Team</button>
   <button id="anb" aria-label="Open match analysis">Analysis</button>
+  <button id="xrb" aria-pressed="false" aria-controls="xray" aria-label="X-Ray: pass network, shot build-ups, sprints, xG race and pitch overlays">X-Ray</button>
   <button id="pnl" aria-label="Show or hide the statistics and radar panels">Panels</button>
   <button id="new" aria-label="Open the club hub">Hub</button>
   <button id="lobby" aria-label="Back to the league lobby">Lobby</button>
@@ -1463,6 +1503,7 @@
 </div>
 <div class="e7p glass" id="e7p" role="dialog" aria-label="Touchline"></div>
 <div class="an" id="an" role="dialog" aria-label="Match analysis"></div>
+<aside class="xray glass" id="xray" aria-label="X-Ray match analysis"></aside>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 <div class="duelcap" id="duelcap" aria-hidden="true"></div>
 <div class="qtac glass" id="qtac" role="group" aria-label="Team mentality"><button data-m="-1">Defend</button><button data-m="0" class="on">Balanced</button><button data-m="1">Attack</button></div>
@@ -4448,8 +4489,8 @@ const Stadium = (() => {
       for (const z of [-3.66, 3.66]) { const sd = add(new T.PlaneGeometry(2, 2.44, 6, 8), nm, gx + s, 1.22, z); sd.geometry.attributes.uv.array.forEach((v, i, a) => (a[i] = v * (i % 2 ? 2.44 : 2) / 0.14)); }
       nets.push(nu); }
     // LED boards: a canvas of fictional sponsors, scrolled through the texture offset
-    const led = canvasTex(2048, 64, (g, w, h) => { let x = 0, i = 0; while (x < w) { const t = SPONSORS[i % SPONSORS.length], bgc = i % 2 ? o.home.a : "#0c1118"; g.font = "800 38px Barlow, system-ui, sans-serif"; const tw = g.measureText(t).width + 80; g.fillStyle = bgc; g.fillRect(x, 0, tw, h); g.fillStyle = i % 2 ? o.home.b : "#f5f7fa"; g.textBaseline = "middle"; g.fillText(t, x + 40, h / 2 + 2); x += tw; i++; } });
-    const goalT = [0, 1].map(v => { const t2 = canvasTex(1024, 64, (g, w, h) => { g.fillStyle = v ? "#ffffff" : o.home.a; g.fillRect(0, 0, w, h); g.fillStyle = v ? o.home.a : o.home.b; g.font = "900 44px Barlow, system-ui, sans-serif"; g.textBaseline = "middle"; for (let x = 20; x < w; x += 200) g.fillText("GOLO", x, h / 2 + 2); }); t2.wrapS = T.RepeatWrapping; t2.repeat.set(2, 1); return t2; });
+    const BP = typeof Broadcast !== "undefined" ? Broadcast.cur : null; const led = canvasTex(2048, 64, (g, w, h) => { let x = 0, i = 0; while (x < w) { const t = SPONSORS[i % SPONSORS.length], bgc = BP ? (i % 2 ? BP.led[1] : BP.led[0]) : i % 2 ? o.home.a : "#0c1118"; g.font = "800 38px Barlow, system-ui, sans-serif"; const tw = g.measureText(t).width + 80; g.fillStyle = bgc; g.fillRect(x, 0, tw, h); g.fillStyle = BP ? (i % 2 ? BP.led[0] : BP.led[2]) : i % 2 ? o.home.b : "#f5f7fa"; g.textBaseline = "middle"; g.fillText(t, x + 40, h / 2 + 2); x += tw; i++; } });
+    const goalT = [0, 1].map(v => { const t2 = canvasTex(1024, 64, (g, w, h) => { g.fillStyle = v ? "#ffffff" : o.home.a; g.fillRect(0, 0, w, h); g.fillStyle = v ? o.home.a : o.home.b; g.font = "900 44px Barlow, system-ui, sans-serif"; g.textBaseline = "middle"; for (let x = 20; x < w; x += 200) g.fillText(BP ? BP.word : "GOLO", x, h / 2 + 2); }); t2.wrapS = T.RepeatWrapping; t2.repeat.set(2, 1); return t2; });
     led.wrapS = T.RepeatWrapping; led.repeat.set(2, 1); const ledM = new T.MeshBasicMaterial({ map: led, toneMapped: false }), ledDark = std(0x15181c);
     for (const [x, z, ry, len] of [[0, -37.5, 0, 110], [0, 37.5, Math.PI, 110], [-57, 0, Math.PI / 2, 72], [57, 0, -Math.PI / 2, 72]]) { const b = add(new T.BoxGeometry(len, 0.9, 0.2), [ledDark, ledDark, ledDark, ledDark, ledM, ledDark], x, 0.45, z); b.rotation.y = ry; }
     // ring of sponsor boards between tiers: a second, slower scrolling copy of the LED canvas
@@ -4716,6 +4757,152 @@ const Stadium = (() => {
     get mode() { return st ? st.mode : null; }, get debug() { return st ? { buf: st.buf && st.buf.length, wait: st.rpWait, rp: !!st.rp, reduceM, cele: st.cele } : null; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; } };
 })();
 if (typeof window !== "undefined") window.Stadium = Stadium;
+/* Broadcast: one fictional TV package per league or world (intro card, scoreboard variant, goal graphic, LED scheme). Presentation only. */
+const Broadcast = (() => {
+  const h32 = s => { let h = 2166136261; s = String(s || ""); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; };
+  // fictional channels: names, colours and styles invented for this game
+  const BASE = [
+    ["lum", "LUMA DESPORTO", "#0b1f3a", "#f2c14e", "GOLO", "slab"],
+    ["orl", "ORLA SPORT", "#13261b", "#58d68d", "GOAL", "pill"],
+    ["ver", "VÉRTICE TV", "#2a0f1e", "#ff5d73", "GOL", "split"],
+    ["kes", "KESTREL LIVE", "#101820", "#4cc9f0", "TOR", "ticker"],
+    ["mer", "MERIDIANO 9", "#1d1433", "#c77dff", "BUT", "angle"],
+    ["pra", "PRAÇA BOLA", "#2b1a07", "#ff9f1c", "GOLAÇO", "stack"],
+    ["nor", "NORDA ARENA", "#0d2626", "#2ec4b6", "GOAL", "slab"],
+    ["cer", "CERRO CANAL", "#24110a", "#e9c46a", "GOL", "pill"]];
+  const VAR = { slab: 0, pill: 1, split: 2, ticker: 3, angle: 4, stack: 5 };
+  const PK = BASE.map(([id, name, bg, acc, word, sb], i) => ({ id, name, bg, acc, word, sb, sbv: VAR[sb], intro: ["wipe", "rise", "slice", "fade", "tilt", "drop", "wipe", "rise"][i],
+    led: [bg, acc, "#f5f7fa"], ledStyle: i % 3 }));
+  const KNOWN = { "liga lusitana": 0, "primeira liga": 5, "liga portugal": 5, "premier league": 3, "la liga": 2, "bundesliga": 1, "serie a": 4, "ligue 1": 6 };
+  function forLeague(key) { const k = String(key || "Liga Lusitana").toLowerCase().trim(); for (const n in KNOWN) if (k.indexOf(n) >= 0) return PK[KNOWN[n]]; return PK[h32(k) % PK.length]; }
+  let cur = forLeague("Liga Lusitana"), curKey = "Liga Lusitana";
+  function apply(key) { const p = forLeague(key); curKey = String(key || ""); const changed = p !== cur; cur = p; const B = document.body; if (!B) return p;
+    B.dataset.bc = p.id; B.dataset.bcs = p.sb; B.style.setProperty("--bc-bg", p.bg); B.style.setProperty("--bc-acc", p.acc);
+    let tag = document.getElementById("bcnet"); if (!tag) { tag = document.createElement("div"); tag.id = "bcnet"; tag.setAttribute("aria-hidden", "true"); B.appendChild(tag); } tag.textContent = p.name;
+    if (changed && typeof Stadium !== "undefined" && Stadium.on) Stadium.unmount(); return p; }
+  function introCard(home, away, label) { const B = document.body; let el = document.getElementById("bcintro"); if (!el) { el = document.createElement("div"); el.id = "bcintro"; el.setAttribute("role", "status"); B.appendChild(el); }
+    const e = s => String(s || "").replace(/[<>&"]/g, "");
+    el.className = "bci " + cur.intro; el.innerHTML = `<small>${e(cur.name)} · ${e(label || curKey)}</small><b>${e(home)}</b><i>v</i><b>${e(away)}</b>`; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3800); return el; }
+  function goal(team, name, score) { const B = document.body; let el = document.getElementById("bcgl"); if (!el) { el = document.createElement("div"); el.id = "bcgl"; el.setAttribute("role", "status"); B.appendChild(el); }
+    const e = s => String(s || "").replace(/[<>&"]/g, ""); el.className = "bcg s" + cur.sbv; el.innerHTML = `<b>${e(cur.word)}</b><span>${e(name)}</span><em class="tn">${e(score)}</em><small>${e(cur.name)}</small>`;
+    el.dataset.team = team; void el.offsetWidth; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3200); }
+  return { list: () => PK.slice(), forLeague, apply, introCard, goal, get cur() { return cur; }, get key() { return curKey; } };
+})();
+window.Broadcast = Broadcast;
+
+/* X-Ray: match analysis read from the real Sim state (passes, shots, sprints, xG, momentum) plus live pitch-control and team-shape overlays. Never writes to the match. */
+const XRay = (() => {
+  const GX = 21, GY = 14, W = 105, H = 68;
+  let D = null, ov = { ctrl: false, shape: false }, open = false, varQ = [], hold = 0, bannerEl = null, lastRender = 0;
+  try { const o = JSON.parse(localStorage.getItem("fm-xrov") || "{}"); ov.ctrl = !!o.ctrl; ov.shape = !!o.shape; } catch (e) {}
+  const fresh = m => ({ m, tick: -1, evN: 0, passes: [0, 0], edges: {}, other: [0, 0], pos: {}, last: {}, sprint: [new Uint16Array(GX * GY), new Uint16Array(GX * GY)], sprints: [0, 0],
+    acts: [], builds: [], xg: [[], []], goals: [], mom: [], owner: -1, offsM: null, offsRef: null, vars: [] });
+  const fx = (m, x) => m.half === 2 ? W - x : x;
+  function push(a) { D.acts.push(a); if (D.acts.length > 30) D.acts.shift(); }
+  function observe(m) {
+    if (!m) return; if (!D || D.m !== m || m.tick < D.tick) D = fresh(m); const st = m.stats; D.tick = m.tick;
+    for (const t of [0, 1]) if (st.passes[t] > D.passes[t]) { const d = st.passes[t] - D.passes[t], p = m.pending; D.passes[t] = st.passes[t];
+      if (p && p.team === t && p.from != null && p.to != null) { const k = p.from + "-" + p.to; D.edges[k] = (D.edges[k] || 0) + d; const a = m.players[p.from], b = m.players[p.to];
+        push({ k: "pass", team: t, id: p.from, to: p.to, x: fx(m, a.x), y: a.y, tx: fx(m, p.tx != null ? p.tx : b.x), ty: p.ty != null ? p.ty : b.y }); } else D.other[t] += d; }
+    const o = m.owner ? m.owner.id : -1; if (o !== D.owner && o >= 0) { const p = m.players[o]; push({ k: "touch", team: p.team, id: o, x: fx(m, p.x), y: p.y }); } D.owner = o;
+    if (m.offs && m.offs !== D.offsRef) { D.offsRef = m.offs; D.offsM = margin(m, m.offs); }
+    while (D.evN < m.events.length) { const e = m.events[D.evN++];
+      if (e.type === "shot" || e.type === "header") { const sh = m.players.find(p => p.team === e.team && p.num === e.num && !p.off) || { x: m.ball.x, y: m.ball.y };
+        D.builds.push({ team: e.team, t: e.t, name: e.name || "#" + e.num, head: e.type === "header", onT: !!e.onT, goal: false, acts: D.acts.slice(-5), x: fx(m, sh.x), y: sh.y });
+        D.xg[e.team].push([e.t, st.xg[e.team]]); }
+      else if (e.type === "goal") { D.goals.push([e.t, e.team]); for (let i = D.builds.length - 1; i >= 0; i--) if (D.builds[i].team === e.team) { D.builds[i].goal = true; break; }
+        if (m.tick - D.tick < 5 && typeof Broadcast !== "undefined") D.pendGoal = { team: e.team, name: e.name || "", score: m.score.join("–"), tick: m.tick }; }
+      else if (e.type === "penalty") D.vars.push({ kind: "Penalty", verdict: "Penalty stands", team: e.team, tick: m.tick, t: e.t });
+      else if (e.type === "offside" && D.offsM != null && D.offsM < 1.0) D.vars.push({ kind: "Offside", verdict: "Offside confirmed", team: e.team, tick: m.tick, t: e.t, margin: +D.offsM.toFixed(2) }); }
+    if (m.phase !== "play" || m.tick % 5) return;
+    const bk = Math.floor(m.time / 180), mb = D.mom[bk] || (D.mom[bk] = [0, 0]);
+    if (m.lastTeam >= 0) { const bx = fx(m, m.ball.x), adv = m.lastTeam === 0 ? bx : W - bx; mb[m.lastTeam] += adv > 70 ? 3 : adv > 52 ? 1 : 0.2; }
+    for (const p of m.players) { if (p.off) continue; const x = fx(m, p.x), a = D.pos[p.id] || (D.pos[p.id] = [0, 0, 0]); a[0] += x; a[1] += p.y; a[2]++;
+      const l = D.last[p.id]; if (l && l[2] === m.half) { const v = Math.hypot(p.x - l[0], p.y - l[1]) / (5 / 50); if (v > 7.0 && v < 13) { const gi = Math.min(GY - 1, Math.floor(p.y / H * GY)) * GX + Math.min(GX - 1, Math.max(0, Math.floor(x / W * GX))); D.sprint[p.team][gi]++; if (!l[3]) D.sprints[p.team]++; l[3] = 1; } else l[3] = 0; }
+      D.last[p.id] = [p.x, p.y, m.half, l ? l[3] : 0]; }
+  }
+  function margin(m, offs) {  // metres the furthest flagged attacker stands beyond the second-last defender at the moment of the pass
+    const def = m.players.filter(p => p.team !== offs.team && !p.off), gk = def.find(p => p.role === "GK"); if (!gk) return null; const left = gk.x < W / 2, key = p => left ? p.x : -p.x;
+    const s = def.map(key).sort((a, b) => a - b), second = s[1]; let best = null;
+    for (const id of offs.ids) { const q = m.players[id]; if (!q) continue; const d = second - key(q); if (d > 0 && (best == null || d < best)) best = d; } return best; }
+  // ---------------- VAR moment (presentational: a banner and a short hold of the view) ----------------
+  function frame(m) { if (!D || D.m !== m) return; const now = performance.now();
+    if (D.pendGoal) { const g = D.pendGoal; D.pendGoal = null; if (m.tick - g.tick < 300) Broadcast.goal(g.team, g.name, g.score); }
+    while (D.vars.length) { const v = D.vars.shift(); if (m.tick - v.tick > 300) continue; v.at = now; varQ.push(v); }
+    const v = varQ[0]; if (v && !bannerEl) showVar(v, now);
+    if (open && now - lastRender > 1000) render(); }
+  function showVar(v, now) { const rm = matchMedia("(prefers-reduced-motion: reduce)").matches; hold = now + 2400; bannerEl = document.createElement("div"); bannerEl.id = "xrvar"; bannerEl.className = "glass" + (rm ? " rm" : ""); bannerEl.setAttribute("role", "status");
+    bannerEl.innerHTML = `<i></i><b>VAR check</b><span>Possible ${v.kind.toLowerCase()}${v.margin != null ? ` · <em class="tn">${v.margin.toFixed(2)} m</em>` : ""}</span>`; document.body.appendChild(bannerEl); (D.varLog || (D.varLog = [])).push(v);
+    setTimeout(() => { if (bannerEl) bannerEl.querySelector("span").textContent = v.verdict; bannerEl && bannerEl.classList.add("done"); }, 1600);
+    setTimeout(() => { if (bannerEl) bannerEl.remove(); bannerEl = null; varQ.shift(); }, 2600); }
+  const holding = () => performance.now() < hold;
+  // ---------------- 2D overlays ----------------
+  function drawOverlay(g, f, X, Y, sc, col, m) { if (!(ov.ctrl || ov.shape) || !m || !f || !f.pl) return; const pts = [];
+    m.players.forEach((p, i) => { if (!p.off && f.pl[i]) pts.push([f.pl[i][0], f.pl[i][1], p.team, p.role]); }); if (!pts.length) return;
+    const kc = [col.home || "#fff", col.away || "#000"]; g.save();
+    if (ov.ctrl) { const cs = 1.5, nx = Math.ceil(W / cs), ny = Math.ceil(H / cs); g.globalAlpha = 0.22;   // pitch control: each cell goes to the nearest player (a Voronoi diagram of the positions)
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = (i + 0.5) * cs, y = (j + 0.5) * cs; let bd = 1e9, bt = 0; for (const q of pts) { const d = (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y); if (d < bd) { bd = d; bt = q[2]; } }
+        g.fillStyle = kc[bt]; const x0 = X(i * cs, j * cs), y0 = Y(i * cs, j * cs), x1 = X((i + 1) * cs, (j + 1) * cs), y1 = Y((i + 1) * cs, (j + 1) * cs); g.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) + 0.6, Math.abs(y1 - y0) + 0.6); }
+      g.globalAlpha = 1; }
+    if (ov.shape) for (const t of [0, 1]) { const P = pts.filter(q => q[2] === t && q[3] !== "GK"); if (P.length < 3) continue; const hull = convex(P);
+      g.beginPath(); hull.forEach((q, k) => k ? g.lineTo(X(q[0], q[1]), Y(q[0], q[1])) : g.moveTo(X(q[0], q[1]), Y(q[0], q[1]))); g.closePath(); g.globalAlpha = 0.14; g.fillStyle = kc[t]; g.fill(); g.globalAlpha = 0.9; g.strokeStyle = kc[t]; g.lineWidth = 2; g.stroke();
+      for (const L of lines(P)) { g.setLineDash([6, 5]); g.beginPath(); g.moveTo(X(L, 0), Y(L, 0)); g.lineTo(X(L, H), Y(L, H)); g.stroke(); g.setLineDash([]); } }
+    g.restore(); }
+  function convex(P) { const a = P.map(q => [q[0], q[1]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]), cr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]), lo = [], up = [];
+    for (const p of a) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = a.length - 1; i >= 0; i--) { const p = a[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } return lo.slice(0, -1).concat(up.slice(0, -1)); }
+  function lines(P) { const xs = P.map(q => q[0]).sort((a, b) => a - b), n = xs.length, avg = a => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);   // three line heights: back, middle, front (sorted thirds)
+    const k = Math.max(1, Math.round(n / 3)); return [avg(xs.slice(0, k)), avg(xs.slice(k, n - k)), avg(xs.slice(n - k))]; }
+  function setOverlay(k, v) { ov[k] = v == null ? !ov[k] : !!v; try { localStorage.setItem("fm-xrov", JSON.stringify(ov)); } catch (e) {} syncBtns(); return ov[k]; }
+  function syncBtns() { document.querySelectorAll("[data-xro]").forEach(b => b.setAttribute("aria-pressed", String(!!ov[b.dataset.xro]))); }
+  // ---------------- panel ----------------
+  const esc = s => String(s == null ? "" : s).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+  const pit = (inner, id) => `<svg viewBox="-2 -2 109 72" class="xrpit"${id ? ` id="${id}"` : ""} role="img"><rect width="105" height="68" rx="1" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.28)" stroke-width=".4"/><path d="M52.5 0V68M0 13.84H16.5V54.16H0M105 13.84H88.5V54.16H105" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".4"/><circle cx="52.5" cy="34" r="9.15" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".4"/>${inner}</svg>`;
+  function summary() { if (!D) return null; const m = D.m, sum = t => Object.entries(D.edges).filter(([k]) => m.players[+k.split("-")[0]].team === t).reduce((s, [, v]) => s + v, 0);
+    return { passes: D.passes.slice(), edgePasses: [sum(0), sum(1)], other: D.other.slice(), shots: [0, 1].map(t => D.builds.filter(b => b.team === t).length), builds: D.builds.length,
+      xg: [0, 1].map(t => +(D.xg[t].length ? D.xg[t][D.xg[t].length - 1][1] : 0).toFixed(3)), goals: [0, 1].map(t => D.goals.filter(g => g[1] === t).length), sprints: D.sprints.slice(), vars: (D.varLog || []).length + varQ.length }; }
+  function momentum() { if (!D) return 0.5; const b = Math.floor(D.m.time / 180); let a = 0, c = 0; for (let i = Math.max(0, b - 3); i <= b; i++) { const v = D.mom[i]; if (v) { a += v[0]; c += v[1]; } } return a + c ? a / (a + c) : 0.5; }
+  function render() { const el = document.getElementById("xray"); if (!el || !D) return; lastRender = performance.now(); const m = D.m, S = summary(), cs = getComputedStyle(document.documentElement),
+      kc = [cs.getPropertyValue("--home").trim() || "#e8edf2", cs.getPropertyValue("--away").trim() || "#4cc9f0"], N = [0, 1].map(t => esc((document.getElementById("n" + t) || {}).textContent || (t ? "Away" : "Home"))), tm = el.dataset.t ? +el.dataset.t : 0;
+    const ap = id => { const a = D.pos[id]; return a && a[2] ? [a[0] / a[2], a[1] / a[2]] : null; };
+    // pass network
+    const E = Object.entries(D.edges).map(([k, v]) => [k.split("-").map(Number), v]).filter(([[a]]) => m.players[a].team === tm), mx = Math.max(1, ...E.map(e => e[1])); let net = "";
+    for (const [[a, b], v] of E) { const p = ap(a), q = ap(b); if (!p || !q || a === b) continue; net += `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${kc[tm]}" stroke-opacity="${(0.25 + 0.65 * v / mx).toFixed(2)}" stroke-width="${(0.3 + 2.2 * v / mx).toFixed(2)}" stroke-linecap="round"><title>${v} passes</title></line>`; }
+    const inv = {}; for (const [[a, b], v] of E) { inv[a] = (inv[a] || 0) + v; inv[b] = (inv[b] || 0) + v; }
+    for (const p of m.players) { if (p.team !== tm) continue; const q = ap(p.id); if (!q) continue; const r = 1.6 + Math.sqrt(inv[p.id] || 0) * 0.35; net += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r.toFixed(1)}" fill="${kc[tm]}" stroke="#0b0f14" stroke-width=".5"><title>${esc(p.name || "No. " + p.num)} · ${inv[p.id] || 0} passes</title></circle><text x="${q[0].toFixed(1)}" y="${(q[1] + 0.9).toFixed(1)}" font-size="2.4" text-anchor="middle" fill="#0b0f14" font-weight="800" class="tn">${p.num}</text>`; }
+    // sprint heatmap: one hue (the team accent), magnitude by opacity
+    const sg = D.sprint[tm], smx = Math.max(1, ...sg); let heat = ""; for (let i = 0; i < GX * GY; i++) { const v = sg[i] / smx; if (v < 0.04) continue; heat += `<rect x="${((i % GX) * W / GX).toFixed(2)}" y="${(Math.floor(i / GX) * H / GY).toFixed(2)}" width="${(W / GX - 0.3).toFixed(2)}" height="${(H / GY - 0.3).toFixed(2)}" rx=".6" fill="${kc[tm]}" opacity="${(0.12 + 0.8 * v).toFixed(2)}"><title>${sg[i]} sprint samples</title></rect>`; }
+    // xG race
+    const Wd = 300, Hd = 120, T = Math.max(90 * 60, m.time), ymx = Math.max(0.5, S.xg[0], S.xg[1]) * 1.12, XX = t => 30 + t / T * (Wd - 40), YY = v => Hd - 16 - v / ymx * (Hd - 28);
+    let race = `<line x1="30" y1="${Hd - 16}" x2="${Wd - 10}" y2="${Hd - 16}" stroke="rgba(255,255,255,.25)"/><text x="26" y="${YY(0) + 3}" class="ax" text-anchor="end">0</text><text x="26" y="${YY(ymx / 1.12) + 3}" class="ax" text-anchor="end">${(ymx / 1.12).toFixed(1)}</text><text x="${XX(2700)}" y="${Hd - 4}" class="ax" text-anchor="middle">45'</text><text x="${XX(5400)}" y="${Hd - 4}" class="ax" text-anchor="middle">90'</text>`;
+    for (const t of [0, 1]) { let d = `M${XX(0)} ${YY(0)}`; for (const [tt, v] of D.xg[t]) d += `H${XX(tt).toFixed(1)}V${YY(v).toFixed(1)}`; d += `H${XX(Math.min(T, m.time)).toFixed(1)}`; race += `<path d="${d}" fill="none" stroke="${kc[t]}" stroke-width="2" stroke-linejoin="round"/>`;
+      for (const [gt, gtm] of D.goals) if (gtm === t) { const pv = D.xg[t].filter(x => x[0] <= gt).pop(); race += `<circle cx="${XX(gt).toFixed(1)}" cy="${YY(pv ? pv[1] : 0).toFixed(1)}" r="4" fill="${kc[t]}" stroke="#0b0f14" stroke-width="2"><title>Goal ${Math.ceil(gt / 60)}'</title></circle>`; } }
+    // shot build-ups
+    const bi = Math.min(D.builds.length - 1, el.dataset.b != null ? +el.dataset.b : D.builds.length - 1), B = D.builds[bi]; let bu = "";
+    if (B) { const seq = B.acts.concat([{ k: "shot", x: B.x, y: B.y, team: B.team }]); seq.forEach((a, i) => { const n = seq[i + 1], c = a.team === B.team ? kc[B.team] : "rgba(255,255,255,.55)";
+        if (a.k === "pass") bu += `<line class="xrstep" style="--i:${i}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${a.tx.toFixed(1)}" y2="${a.ty.toFixed(1)}" stroke="${c}" stroke-width=".7" stroke-dasharray="1.6 1"/>`;
+        bu += `<circle class="xrstep" style="--i:${i}" cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${a.k === "shot" ? 2.2 : 1.3}" fill="${a.k === "shot" ? (B.goal ? "#fff" : c) : c}" stroke="#0b0f14" stroke-width=".4"/>`;
+        if (n && a.k !== "pass") bu += `<line class="xrstep" style="--i:${i}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${n.x.toFixed(1)}" y2="${n.y.toFixed(1)}" stroke="${c}" stroke-width=".5" stroke-opacity=".6"/>`; }); }
+    const mo = momentum(), tab = (t, l) => `<button data-xrt="${t}" aria-pressed="${tm === t}"><i style="background:${kc[t]}"></i>${l}</button>`;
+    el.innerHTML = `<header><b>X-Ray</b><span class="tn">${Math.min(90, Math.ceil(m.time / 60))}'</span><button data-xrx aria-label="Close X-Ray">Close</button></header>
+      <div class="xrtabs" role="group" aria-label="Team">${tab(0, N[0])}${tab(1, N[1])}</div>
+      <section><h4>Momentum <small>last 12 minutes</small></h4><div class="xrmom" role="img" aria-label="Momentum ${Math.round(mo * 100)} to ${100 - Math.round(mo * 100)}"><u style="width:${(mo * 100).toFixed(1)}%;background:${kc[0]}"></u><u style="width:${(100 - mo * 100).toFixed(1)}%;background:${kc[1]}"></u></div><p class="xrrow tn"><span>${N[0]} ${Math.round(mo * 100)}%</span><span>${100 - Math.round(mo * 100)}% ${N[1]}</span></p></section>
+      <section><h4>xG race</h4><svg viewBox="0 0 ${Wd} ${Hd}" class="xrgr" role="img" aria-label="Cumulative expected goals">${race}</svg><p class="xrrow tn"><span><i style="background:${kc[0]}"></i>${N[0]} <b id="xrxg0">${S.xg[0].toFixed(2)}</b></span><span><b id="xrxg1">${S.xg[1].toFixed(2)}</b> ${N[1]}<i style="background:${kc[1]}"></i></span></p></section>
+      <section><h4>Pass network <small class="tn"><b id="xrpass">${S.passes[tm]}</b> passes</small></h4>${pit(net, "xrnet")}</section>
+      <section><h4>Shot build-ups <small class="tn"><b id="xrshots">${S.builds}</b> shots</small></h4>${B ? `<div class="xrbnav"><button data-xrb="${bi - 1}" ${bi <= 0 ? "disabled" : ""} aria-label="Previous shot">Prev</button><span class="tn">${esc(N[B.team])} · ${esc(B.name)} · ${Math.ceil(B.t / 60)}'${B.goal ? " · goal" : ""}</span><button data-xrb="${bi + 1}" ${bi >= D.builds.length - 1 ? "disabled" : ""} aria-label="Next shot">Next</button></div>${pit(bu, "xrbu")}` : `<p class="xrmut">No shots yet.</p>`}</section>
+      <section><h4>Sprint zones <small class="tn">${S.sprints[tm]} sprints</small></h4>${pit(heat, "xrheat")}</section>
+      <section class="xrov"><h4>Pitch overlays</h4><button data-xro="ctrl" aria-pressed="${ov.ctrl}">Pitch control</button><button data-xro="shape" aria-pressed="${ov.shape}">Team shape</button></section>`;
+    el.dataset.t = tm; }
+  function toggle(v) { const el = document.getElementById("xray"); if (!el) return; open = v == null ? !open : !!v; el.classList.toggle("on", open); const b = document.getElementById("xrb"); if (b) b.setAttribute("aria-pressed", String(open)); if (open) render(); }
+  function bind() { const el = document.getElementById("xray"); if (!el || el._b) return; el._b = 1;
+    el.addEventListener("click", e => { const t = e.target.closest("button"); if (!t) return; if (t.hasAttribute("data-xrx")) return toggle(false);
+      if (t.dataset.xrt != null) { el.dataset.t = t.dataset.xrt; render(); } else if (t.dataset.xrb != null) { el.dataset.b = t.dataset.xrb; render(); } else if (t.dataset.xro) { setOverlay(t.dataset.xro); } });
+    const b = document.getElementById("xrb"); if (b) b.onclick = () => toggle(); syncBtns(); }
+  if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else setTimeout(bind, 0); }
+  return { observe, frame, drawOverlay, holding, toggle, render, setOverlay, summary, momentum, get overlays() { return Object.assign({}, ov); }, get open() { return open; }, get data() { return D; } };
+})();
+window.XRay = XRay;
+
 
 (function () {
   const { PITCH, DT, createMatch } = Sim;
@@ -4805,7 +4992,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     k.fillStyle = "#1f4d22"; k.beginPath(); pts.forEach((p, i) => i ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1])); k.closePath(); k.fill();
     const label = ((document.getElementById("n0") || {}).textContent || "LIGA LUSITANA").toUpperCase();
     const board = (x0, y0, x1, y1) => { const A = [X(x0, y0), Y(x0, y0)], B = [X(x1, y1), Y(x1, y1)], hh = 9 * Math.max(S(x0, y0), 0.35) * (sc / 9), len = Math.hypot(B[0] - A[0], B[1] - A[1]), ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
-      k.save(); k.translate(A[0], A[1]); k.rotate(ang); k.fillStyle = home; k.fillRect(0, -hh, len, hh); k.fillStyle = home2; k.globalAlpha = 0.85;
+      const BP = typeof Broadcast !== "undefined" ? Broadcast.cur : null; k.save(); k.translate(A[0], A[1]); k.rotate(ang); k.fillStyle = BP ? BP.led[0] : home; k.fillRect(0, -hh, len, hh); k.fillStyle = BP ? BP.led[1] : home2; k.globalAlpha = 0.85;
       for (let x = 0; x < len; x += hh * 1.6) { k.beginPath(); k.moveTo(x, -hh); k.lineTo(x + hh * 0.5, -hh / 2); k.lineTo(x, 0); k.lineTo(x + hh * 0.35, 0); k.lineTo(x + hh * 0.85, -hh / 2); k.lineTo(x + hh * 0.35, -hh); k.fill(); }
       k.globalAlpha = 1; k.fillStyle = "rgba(255,255,255,.95)"; k.font = `800 ${Math.max(6, hh * 0.62)}px Barlow, system-ui`; for (let x = hh * 2; x < len - 40; x += Math.max(150, hh * 18)) k.fillText(label, x, -hh * 0.26);
       k.fillStyle = "rgba(255,255,255,.18)"; k.fillRect(0, -hh, len, 1); k.restore(); };
@@ -5284,7 +5471,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
     if (!rp && VS.ff < 0.5 && VS.kp && VS.kp.team >= 0 && !rm) { const k = VS.kp, fly = !m.owner && !m.held && m.phase === "play" && !(m.shot && m.shot.live); if (fly) k.e = nowT;   // one faint line for the pass on its way; it fades as soon as the ball is controlled
       const al = (classic ? 0.15 : 0.26) * Math.min(1, (nowT - k.t) / 120) * (fly ? 1 : Math.max(0, 1 - (nowT - (k.e || k.t)) / 320)), x0 = X(k.x, k.y), y0 = Y(k.x, k.y), x1 = X(f.b[0], f.b[1]), y1 = Y(f.b[0], f.b[1]);
       if (al > 0.01 && Math.hypot(x1 - x0, y1 - y0) > sc * 2.5) { g.lineCap = "round"; g.strokeStyle = "rgba(" + (k.team === 0 ? "244,247,255," : "255,200,185,") + al.toFixed(3) + ")"; g.lineWidth = Math.max(1, sc * 0.13); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); } }
-    drawScene(f, !rp, nowT); if (!rp) drawFx(nowT, f); if (!rp) bcKeeperArms(); bcWorld(nowT, f);
+    drawScene(f, !rp, nowT); if (!rp && typeof XRay !== "undefined") XRay.drawOverlay(g, f, X, Y, sc, col, m); if (!rp) drawFx(nowT, f); if (!rp) bcKeeperArms(); bcWorld(nowT, f);
     g.restore();
     { const bx = f.b[0], by = f.b[1], sx = (X(bx, by) - ccx) * cz + W / 2, sy = (Y(bx, by) - ccy) * cz + H / 2; occlude(nowT, sx, sy); }
     if (VS.flash && !rm && !classic) { const a = (nowT - VS.flash) / 450; if (a > 1) VS.flash = 0; else { g.fillStyle = "rgba(255,255,255," + (0.22 * (1 - a) * (1 - a)).toFixed(3) + ")"; g.fillRect(0, 0, W, H); } }   // crowd flash: a quick burst of camera flashes
@@ -5447,7 +5634,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
     if (typeof Online !== "undefined" && Online.pump()) { acc = Online.alpha * DT; } else if (!paused && m.phase !== "full" && !bcHold()) { acc += dt * speed; let n = 0; while (acc >= DT && n < 400) { prev = snap(); m.step(); track(); acc -= DT; n++; } if (n === 400) acc = 0; }
-    draw(paused ? 1 : acc / DT); if (lastF) Stadium.tick(lastF, { col, m, wx }); weather(); hud(); checkFT(); coach(); requestAnimationFrame(frame);
+    draw(paused ? 1 : acc / DT); if (lastF) Stadium.tick(lastF, { col, m, wx }); if (typeof XRay !== "undefined") try { XRay.frame(m); } catch (e) {} weather(); hud(); checkFT(); coach(); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
@@ -6267,7 +6454,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       G.live = { season: G.season, round: G.round, opp }; save();
       G.live.weather = weatherFor(); start(seed, script, [CR.squadFor(G, G.mine), CR.squadFor(G, opp)], G.live.weather, f.h === G.mine ? 0 : 1); corner = null; pick = -1;
     }
-    NAMES[0] = me().name; NAMES[1] = G.clubs[opp].name; flip = f.h !== G.mine; const ks = kitsFor(opp); window.__fm.setLook(ks[0], ks[1], G.live.weather, G.clubs[f.h].short); setSides(!flip);
+    NAMES[0] = me().name; NAMES[1] = G.clubs[opp].name; flip = f.h !== G.mine; const ks = kitsFor(opp); window.__fm.setLook(ks[0], ks[1], G.live.weather, G.clubs[f.h].short); setSides(!flip); try { Broadcast.apply("Liga Lusitana"); Broadcast.introCard(G.clubs[f.h].name, G.clubs[f.a].name, "Liga Lusitana"); } catch (e) {}
     showHub(false); setPaused(false);
   }
   function finish() {
@@ -11098,7 +11285,8 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
       window.__fm.setLook(Object.assign(look(Hk), { g: H0.gk.c1 }), Object.assign(look(near(kh.a, Ak.c1) ? { c1: ka.b, c2: ka.a, num: "c2" } : Ak), { g: near(H0.gk.c1, A0.gk.c1) ? A0.gk.c2 : A0.gk.c1 }), optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); } catch (x) { console.error("kits", x); const clash = near(kh.a, ka.a); window.__fm.setLook({ a: kh.a, b: kh.b }, clash ? { a: ka.b, b: ka.a } : { a: ka.a, b: ka.b }, optsFor(M).weather, Gw.clubs[M.h].short, groundOf(econ(M.kickoff - 2000).skills[M.h])); }   // a kit problem never stops a match
       build(); showHub(false); setPaused(false); document.getElementById("ft").classList.remove("on"); cur.ft = false;
       try { const tg = document.getElementById("comptag"), lab = M.round < 0 ? "Friendly" : M.ct ? "Continental cup" : M.cup ? "Cup" : leagueName(M.season || 0, M.h), sub = M.round >= 0 && !M.cup && !M.ct ? (FMMod.groups() ? "Jornada " : "Round ") + (M.round + 1) : "";
-        tg.innerHTML = `<b>${esc(lab)}</b>${esc(sub)}`; tg.classList.toggle("on", !!FMMod.info()); } catch (x) {} try { introBuild(M); } catch (x) { console.error("intro", x); } }
+        tg.innerHTML = `<b>${esc(lab)}</b>${esc(sub)}`; tg.classList.toggle("on", !!FMMod.info());
+        const bk = (FMMod.info() && FMMod.info().name) || leagueName(M.season || 0, M.h); Broadcast.apply(bk); Broadcast.introCard(Gw.clubs[M.h].name, Gw.clubs[M.a].name, lab); } catch (x) {} try { introBuild(M); } catch (x) { console.error("intro", x); } }
     const sigOf = M => JSON.stringify([!!M.sheets[0], !!M.sheets[1], (planFor(M, 0) || {}).at, (planFor(M, 1) || {}).at]);
     let sh = null, reelOn = true, zoom = 0, hlLevel = "ext"; try { reelOn = store.getItem("fml-reel") !== "0"; hlLevel = store.getItem("fml-hl") === "key" ? "key" : "ext"; } catch (x) {}
     // Highlights: the match itself (sh) runs on the shared clock; the screen (m) replays it a few seconds behind, skipping quickly through quiet play and slowing to match speed for every real chance.
@@ -11475,7 +11663,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
   const bcAtk = team => (team === 0) === (m.half === 1) ? PITCH.w : 0;          // the goal line this team attacks in this half
   const bcSkip = () => typeof Online !== "undefined" && Online.on ? Online.fast : VS.ff > 0.5;   // quiet play is being skipped
   const bcCanHold = () => typeof Online !== "undefined" && Online.on ? Online.canHold : true;
-  function bcHold() { const t = performance.now(); return !!(replay && replay.hold) || !!(celeb && celeb.long && t - celeb.t0 > 2500) || !!(BC.rmHold && t > BC.rmHold[0] && t < BC.rmHold[1]); }                         // a replay is on screen and the match view waits for it
+  function bcHold() { const t = performance.now(); return (typeof XRay !== "undefined" && XRay.holding()) || !!(replay && replay.hold) || !!(celeb && celeb.long && t - celeb.t0 > 2500) || !!(BC.rmHold && t > BC.rmHold[0] && t < BC.rmHold[1]); }                         // a replay is on screen and the match view waits for it
   function bcDirect(f, rp, nowT, tz, setP) {        // per-shot direction: high and wide for the build-up, push in through the final third, tight on the strike
     const out = { z: tz, lx: null, ly: null, roll: 0, k: 1, hold: false }; if (rm || !pr) return out;
     const bx = f.b[0], by = f.b[1], gx = goalSide(bx), dG = Math.hypot(gx - bx, (PITCH.h / 2 - by) * 0.6), reel = typeof Online !== "undefined" && Online.zoom > 0, sa = BC.shot ? (nowT - BC.shot.t0) / 1000 : 9;
@@ -11761,6 +11949,7 @@ if (typeof window !== "undefined") window.Stadium = Stadium;
   const GX = 21, GY = 14; let trk = null;
   function trkNew() { return { m, pos: Array.from({ length: 22 }, () => [0, 0, 0]), heat: [new Uint16Array(GX * GY), new Uint16Array(GX * GY)], ph: {}, zones: [0, 0, 0], flank: [[0, 0, 0], [0, 0, 0]], pb: [], links: {}, shots: [], mom: [], lastP: null, pOk: [0, 0], evN: 0, xg: [0, 0], cand: null }; }
   function track() {
+    if (typeof XRay !== "undefined") try { XRay.observe(m); } catch (e) { console.warn("xray", e); }
     if (!trk || trk.m !== m) trk = trkNew(); const T = trk, st = m.stats, f2 = m.half === 2, fx = x => f2 ? 105 - x : x, fy = y => y;   // the engine swaps ends along x only: a left winger stays on the same touchline after half-time
     if (m.pending && m.pending !== T.lastP) { T.lastP = m.pending; T.cand = m.pending.to != null ? [m.pending.team, m.pending.from, m.pending.to] : null; }
     for (const t of [0, 1]) if (st.passesOk[t] > T.pOk[t]) { T.pOk[t] = st.passesOk[t]; if (T.cand && T.cand[0] === t) { const k = T.cand[1] + "-" + T.cand[2]; T.links[k] = (T.links[k] || 0) + 1; } T.cand = null; }
