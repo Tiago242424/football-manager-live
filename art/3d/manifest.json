@@ -3,7 +3,7 @@
   "file": "trophy-league.glb",
   "family": "trophies",
   "title": "League trophy (fictional, original design)",
-  "bytes": 499572,
+  "bytes": 504120,
   "triangles": 17554,
   "size_m": [
    0.419,
@@ -22,7 +22,7 @@
   "file": "trophy-cup.glb",
   "family": "trophies",
   "title": "Domestic cup trophy (fictional, original design)",
-  "bytes": 437600,
+  "bytes": 442148,
   "triangles": 19364,
   "size_m": [
    0.361,
@@ -41,7 +41,7 @@
   "file": "trophy-super.glb",
   "family": "trophies",
   "title": "Super cup plate (fictional, original design)",
-  "bytes": 228484,
+  "bytes": 233032,
   "triangles": 8740,
   "size_m": [
    0.3,
