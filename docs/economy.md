@@ -22,9 +22,9 @@ Everything here is replayed from the event log by `econ()` in index.html. The br
 | Fees | 0.5×–4× market fee (existing band), and a hard cap of 10× the world's median player value. |
 | Two human clubs | At most €20m in fees between them per season, both directions. No buy-back within 7 days. At most 2 deals per 14 days (existing). |
 | Wages | Renewal at most 3× the fair wage. The wage bill must stay within 70% of daily income (private worlds) or 120% (public worlds). |
-| Loans | At most 2, none while in debt, and total debt ≤ 50% of the club's facilities and stadium value. A club with no built facilities can't borrow. |
+| Loans | At most 2, none while in debt, and total debt ≤ 50% of the club's facilities and stadium value. The limit has a floor of €500k (starter allowance), so a club with no built facilities can borrow up to €500k in total. |
 | Pro mode | Investment at most €1m a week, and never more than the salary earned. |
-| Training | Gains per player of at most 0.12 a day and 1.5 a season (scheduled training sessions). Campus sessions are not capped yet. |
+| Training | Gains per player of at most 0.12 a day and 1.5 a season (scheduled and campus training sessions share one cap). |
 | Commissioner | A `void` event from the league creator returns the player and the fee. |
 
 ## Stress test (tests/integrity_engine.mjs, 8 clubs, 2 managers, 28 days)

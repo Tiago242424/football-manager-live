@@ -36,8 +36,9 @@ async def main():
             await A.evaluate("()=>{window.__adv+=15*864e5; localStorage.setItem('__adv',window.__adv)}"); await A.wait_for_timeout(300)
             info = await A.evaluate("""async c=>{const O=window.__online,E0=O.econ(Date.now()),sq=E0.squads,rv=FMSeason.rivalOf(O._world(),c);
                 const L=Object.values(O.state.matches).filter(M=>M.season===0&&M.round>=0).sort((a,b)=>a.kickoff-b.kickoff); let dm=null;
+                const mine=L.filter(M=>M.h===c||M.a===c), di=mine.findIndex(M=>M.h===c&&FMSeason.isDerby(O._world(),M)), low=new Set(mine.slice(Math.max(0,di-4),Math.max(0,di)).map(M=>M.mid));   // lose the four games before the derby (still scoring 4) so morale is below the cap and the +0.06 is measurable
                 for(const M of L){ const isD=FMSeason.isDerby(O._world(),M), me=M.h===c||M.a===c; let s=[(M.mid.length+M.round)%3,(M.round+M.h)%2];
-                  if(me&&isD&&M.h===c&&!dm){ s=[3,0]; dm=M.mid; } else if(me) s=M.h===c?[4,1]:[1,4];
+                  if(me&&isD&&M.h===c&&!dm){ s=[3,0]; dm=M.mid; } else if(me&&low.has(M.mid)) s=M.h===c?[4,5]:[5,4]; else if(me) s=M.h===c?[4,1]:[1,4];
                   const st=[]; [[M.h,0,s[0]],[M.a,1,s[1]]].forEach(([cl,tm,g])=>sq[cl].slice(0,11).forEach((pid,k)=>st.push([pid,tm,k===10?g:0,0,k===10?80:k===9?(cl===c?79:70):65])));
                   await O._emit('result',{mid:M.mid,score:s,hash:1,st}); }
                 return {dm,rv,n:L.length}}""", c)
@@ -50,12 +51,12 @@ async def main():
             print("INFO derby", r)
             ok("derby gate is +15% and says so", len(r[0]) == 1 and "derby +15%" in r[0][0][1] and abs(r[0][0][0] / r[1][0] - 1.15) < 0.02, str(r[:2]))
             ok("losing derby squad drops 0.06 morale", abs(r[2] + 0.06) < 0.011, str(r[2]))
-            ok("winning derby squad gains 0.06 morale (unless capped)", 0 <= r[4] <= 0.061 and r[4] > 0.0 or abs(r[4]) < 1e-9, str(r[4]))
+            ok("winning derby squad gains 0.06 morale (below the cap)", abs(r[4] - 0.06) < 0.011, str(r[4]))
             # ---- awards and ceremony ----
             await A.evaluate("()=>{window.__adv+=3600e3; localStorage.setItem('__adv',window.__adv)}")
             r = await A.evaluate("""c=>{const O=window.__online,A=FMSeason.awards(0),st=Object.values(O.seasonStats?O.seasonStats(0):{}); return [A.done,A.champ,A.top,A.best,A.young,A.mgr,A.pts]}""", c)
             print("INFO awards", r)
-            ok("season is done and I am champion (won every match)", r[0] and r[1] == c and r[6] == 42, str(r[:2]))
+            ok("season is done and I am champion (won all but the four set-up defeats: 30 points)", r[0] and r[1] == c and r[6] == 30, str(r[:2]))
             ok("top scorer is my striker (4 a game, 3 in the derby)", r[2] and r[2]["club"] == c and r[2]["g"] == 4 * 13 + 3, str(r[2]))
             ok("best player has the top average rating", r[3] and r[3]["avg"] == 8.0, str(r[3]))
             ok("manager of the season is named", r[5] and r[5]["name"] == "Tiago", str(r[5]))
@@ -69,7 +70,7 @@ async def main():
             # ---- club history ----
             await A.click("#sncer [data-o=snhist]"); await A.wait_for_timeout(800)
             r = await A.evaluate("""c=>{const H=FMSeason.historyData(c); return [H.rows.length,H.rows[0]&&H.rows[0].pos,H.honours.league,H.win,H.loss,!!document.querySelector('.snhist'),!document.getElementById('sncer')]}""", c)
-            ok("history: season 1 finish 1st, a title, biggest win 4-1 or 3-0", r[0] == 1 and r[1] == 1 and r[2] == [1] and r[3]["score"] in ("4–1", "3–0") and r[4] is None and r[5] and r[6], str(r))
+            ok("history: season 1 finish 1st, a title, biggest win 4-1 or 3-0, worst loss 4-5", r[0] == 1 and r[1] == 1 and r[2] == [1] and r[3]["score"] in ("4–1", "3–0") and r[4] and r[4]["score"] == "4–5" and r[5] and r[6], str(r))
             await A.screenshot(path=f"{SHOTS}/history_1470.png")
             # ---- deadline day: move to 3 hours before the weekly close ----
             await A.evaluate("()=>{const D=FMSeason.deadline(Date.now()); window.__adv+=D.end-3*3600e3-Date.now(); localStorage.setItem('__adv',window.__adv)}")
