@@ -7946,11 +7946,39 @@ window.XRay = XRay;
     const tierOf = (r, legend, special) => special === "inform" || special === "hero" ? special : legend ? "icon" : r >= 84 ? "rare" : r >= 75 ? "gold" : r >= 65 ? "silver" : "bronze";
     const CF = "'Barlow Condensed','Oswald','Roboto Condensed','Arial Narrow','Helvetica Neue',sans-serif";
     // the silhouette on a 240 x 340 board. Its top edge sits at y 32, so the player's head can break out above the frame.
-    const SHAPE = "M120 32 Q156 32 190 42 Q205 46 213 40 Q222 45 222 59 L222 258 Q222 283 199 294 L132 327 Q120 333 108 327 L41 294 Q18 283 18 258 L18 59 Q18 45 27 40 Q35 46 50 42 Q84 32 120 32Z";
+    const SHAPE = "M10 0H230Q240 0 240 10V330Q240 340 230 340H10Q0 340 0 330V10Q0 0 10 0Z", SHAPE0 = "M120 32 Q156 32 190 42 Q205 46 213 40 Q222 45 222 59 L222 258 Q222 283 199 294 L132 327 Q120 333 108 327 L41 294 Q18 283 18 258 L18 59 Q18 45 27 40 Q35 46 50 42 Q84 32 120 32Z";
+    // rectangle card (round 14b): matte foil stock, a 1px inner border, a soft studio panel behind the cut-out, a solid name band, two stat columns. No glows.
+    const RT = { bronze: ["#ecc8a6", "#bd8656", "#7e4d28", "#2a160a", "#5c3418"], silver: ["#f6f8fa", "#cfd5db", "#8e98a2", "#1b2128", "#38424c"], gold: ["#fbf0c6", "#e3c269", "#a97f26", "#2d2008", "#634509"],
+      rare: ["#fff4c8", "#ebbd40", "#906314", "#1c1303", "#16130d"], icon: ["#fcf9f1", "#ece2c8", "#c3a566", "#33260a", "#7d5f22"], inform: ["#33333a", "#1a1a1f", "#08080a", "#f1d27a", "#000000"], hero: ["#43308a", "#211a5c", "#0b0926", "#f2eeff", "#08061a"] };
+    function card(d) { const t = tierOf(d.r, d.legend, d.special), C = RT[t] || RT.gold, u = "c" + String(d.uid).replace(/[^A-Za-z0-9]/g, ""), ink = C[3], dark = t === "inform" || t === "hero", X = s => String(s == null ? "" : s).replace(/[<>&"]/g, "");
+      const NM = nameFit(d.name), sur = X(NM.t), inner = s => String(s || "").replace(/^<svg[^>]*?viewBox="([^"]+)"[^>]*>/, (m, vb) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet"${(m.match(/ (?:class|data-[a-z]+)="[^"<>]*"/g) || []).join("")} WH>`);
+      const place = (s, x, y, w, hh) => inner(s).replace("WH", `x="${x}" y="${y}" width="${w}" height="${hh}"`);
+      const photo = typeof d.photo === "string" && /^data:image\/(png|jpe?g|webp);base64,/.test(d.photo) ? d.photo : "", fb = photo ? photoBox(photo) : null;
+      const cut = photo ? `<image class="mc-ph" data-fk="${fkey(photo)}" href="${FSRC.get(fkey(photo)) || photo}" x="${fb[0]}" y="${fb[1]}" width="${fb[2]}" height="${fb[3]}" preserveAspectRatio="xMidYMid meet"/>` : place(d.face, 56, 6, 196, 196);
+      const st = (d.stats || []).slice(0, 6).map(([l, v], i) => { const c = i < 3 ? 0 : 1, y = 262 + (i % 3) * 24, nx = c ? 170 : 74; return `<text class="mc-sv" x="${nx}" y="${y}" font-size="22" font-weight="800" fill="${ink}" text-anchor="end" style="font-variant-numeric:tabular-nums">${Math.max(1, Math.min(99, Math.round(v)))}</text><text class="mc-sl" x="${nx + 6}" y="${y}" font-size="14" font-weight="600" fill="${ink}" opacity=".7" letter-spacing="1">${X(String(l).slice(0, 3))}</text>`; }).join("");
+      const fl = d.nat ? flag(d.nat, 30) : "", icons = (fl ? `<g class="mc-flag">${place(fl, 21, 104, 30, 20)}</g>` : "") + (d.crest ? `<g class="mc-crest">${place(d.crest, 22, fl ? 132 : 104, 28, 28)}</g>` : "");
+      const lab = { rare: "RARE", icon: "ICON", inform: "IN FORM", hero: "HERO" }[t] || "";
+      return `<svg viewBox="0 0 240 340" class="mcard-svg" role="img" aria-label="${X(d.name)}, ${X(d.pos)}, rating ${d.r}" xmlns="http://www.w3.org/2000/svg" font-family="${CF}">
+        <defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient>
+        <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2=".6"><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity="${dark ? .07 : .22}"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="${u}st" cx="140" cy="96" r="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="${dark ? .16 : .62}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <pattern id="${u}p" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height=".6" fill="${dark ? "#fff" : "#000"}" opacity="${dark ? .05 : .05}"/></pattern>
+        <linearGradient id="${u}fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${u}m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="196"><rect width="240" height="196" fill="url(#${u}fd)"/></mask>
+        <clipPath id="${u}k"><rect x="8" y="8" width="224" height="188" rx="5"/></clipPath><clipPath id="${u}c"><path d="${SHAPE}"/></clipPath></defs>
+        <path d="${SHAPE}" fill="url(#${u}g)"/><g clip-path="url(#${u}c)"><rect width="240" height="340" fill="url(#${u}p)"/><rect width="240" height="340" fill="url(#${u}s)"/></g>
+        <g clip-path="url(#${u}k)"><rect x="8" y="8" width="224" height="188" fill="url(#${u}st)"/><g class="mc-cut"><g mask="url(#${u}m)">${cut}</g></g></g>
+        <rect x="4.5" y="4.5" width="231" height="331" rx="7" fill="none" stroke="${dark ? C[3] : "#fff"}" stroke-opacity="${dark ? .5 : .75}" stroke-width="1"/>
+        <rect x=".5" y=".5" width="239" height="339" rx="9.5" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/>
+        <text x="36" y="62" font-size="46" font-weight="800" fill="${ink}" text-anchor="middle" style="font-variant-numeric:tabular-nums">${d.r}</text>
+        <text x="36" y="86" font-size="${String(d.pos).length > 3 ? 14 : 17}" font-weight="700" fill="${ink}" text-anchor="middle" letter-spacing="1.2">${X(d.pos)}</text><rect x="24" y="92" width="24" height="2" fill="${ink}" opacity=".35"/>${icons}
+        <rect x="8" y="196" width="224" height="34" fill="${C[4]}"/>${lab ? `<text x="224" y="190" font-size="10" font-weight="700" fill="${dark ? C[3] : C[4]}" text-anchor="end" letter-spacing="2" opacity=".8">${lab}</text>` : ""}
+        <text class="mc-name" x="120" y="${221 - (28 - NM.fs) * .35}" font-size="${NM.fs}" font-weight="800" fill="${dark ? C[3] : "#fff"}" text-anchor="middle" letter-spacing=".8">${sur}</text>
+        ${st}<rect x="119.5" y="244" width="1" height="62" fill="${ink}" opacity=".22"/><rect x="40" y="318" width="160" height="1" fill="${ink}" opacity=".18"/>
+        <text x="120" y="331" font-size="9.5" font-weight="600" fill="${ink}" opacity=".55" text-anchor="middle" letter-spacing="1.6">${X(String(d.club || "").toUpperCase().slice(0, 30))}</text></svg>`; }
     const INSET = 'transform="translate(120 182) scale(.93 .95) translate(-120 -182)"';
     const rays = (cx, cy, n, R) => { let d = ""; for (let i = 0; i < n; i++) { const a = (i * 360 / n - 90) * Math.PI / 180, w = Math.PI / n * .46, p = t => (cx + R * Math.cos(t)).toFixed(1) + " " + (cy + R * Math.sin(t)).toFixed(1); d += `M${cx} ${cy}L${p(a - w)}L${p(a + w)}Z`; } return d; };
     // d: { uid, name, pos, r, legend, special, stats [[label, value] x6], face (svg), photo (data URL, user-imported), crest (svg), nat, club }
-    function card(d) { const t = tierOf(d.r, d.legend, d.special), C = TIERS[t], u = "c" + String(d.uid).replace(/[^A-Za-z0-9]/g, ""), ink = C[3], dark = t === "inform" || t === "hero", X = s => String(s == null ? "" : s).replace(/[<>&"]/g, "");
+    function cardShield(d) { const t = tierOf(d.r, d.legend, d.special), C = TIERS[t], u = "c" + String(d.uid).replace(/[^A-Za-z0-9]/g, ""), ink = C[3], dark = t === "inform" || t === "hero", X = s => String(s == null ? "" : s).replace(/[<>&"]/g, "");
       const NM = nameFit(d.name), sur = X(NM.t);
       const inner = s => String(s || "").replace(/^<svg[^>]*?viewBox="([^"]+)"[^>]*>/, (m, vb) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet"${(m.match(/ (?:class|data-[a-z]+)="[^"<>]*"/g) || []).join("")} WH>`);
       const place = (s, x, y, w, hh) => inner(s).replace("WH", `x="${x}" y="${y}" width="${w}" height="${hh}"`);
@@ -8002,7 +8030,7 @@ window.XRay = XRay;
       return { t, fs }; }
     // a photo cut-out sits by its face box: head width 92 units, crown at y 40, centred at x 150. Boxes are measured once per photo (fitPhoto) and cached.
     const FBOX = new Map(), FSRC = new Map(), fkey = u => { let h = 0; for (let i = 0; i < u.length; i += Math.max(1, u.length >> 9)) h = (h * 31 + u.charCodeAt(i)) | 0; return "f" + (h >>> 0).toString(36) + u.length; };
-    function photoBox(u) { const b = FBOX.get(fkey(u)); if (!b) { fitPhoto(u); return [86, 34, 128, 160]; } return b; }
+    function photoBox(u) { const b = FBOX.get(fkey(u)); if (!b) { fitPhoto(u); return [76, 24, 128, 160]; } return b; }
     function fitPhoto(u) { const k = fkey(u); if (FBOX.has(k) || typeof Image === "undefined") return Promise.resolve(FBOX.get(k)); FBOX.set(k, [86, 34, 128, 160]);
       return new Promise(ok => { const im = new Image(); im.onload = () => { try { const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const ID = g.getImageData(0, 0, W, H), D = ID.data;
           const wht = i => D[i + 3] > 200 && D[i] > 222 && D[i + 1] > 222 && D[i + 2] > 222; let src = u;
@@ -8012,7 +8040,7 @@ window.XRay = XRay;
           const on = (x, y) => { const i = (y * W + x) * 4; return D[i + 3] > 40 && !(D[i] > 236 && D[i + 1] > 236 && D[i + 2] > 236); };
           let top = -1; for (let y = 0; y < H && top < 0; y++) for (let x = 0; x < W; x++) if (on(x, y)) { top = y; break; }
           if (top < 0) top = 0; const hy = Math.min(H - 1, top + Math.round(H * .3)); let l = W, r = -1; for (let y = top; y <= hy; y++) for (let x = 0; x < W; x++) if (on(x, y)) { if (x < l) l = x; if (x > r) r = x; }
-          const hw = r > l ? r - l : W * .6, s = 92 / hw, w = W * s, h = H * s, box = [+(150 - (l + hw / 2) * s).toFixed(1), +(40 - top * s).toFixed(1), +w.toFixed(1), +h.toFixed(1)];
+          const hw = r > l ? r - l : W * .6, s = 92 / hw, w = W * s, h = H * s, box = [+(140 - (l + hw / 2) * s).toFixed(1), +(30 - top * s).toFixed(1), +w.toFixed(1), +h.toFixed(1)];
           FBOX.set(k, box); if (typeof document !== "undefined") for (const el of document.querySelectorAll(`image.mc-ph[data-fk="${k}"]`)) { if (src !== u) el.setAttribute("href", src); el.setAttribute("x", box[0]); el.setAttribute("y", box[1]); el.setAttribute("width", box[2]); el.setAttribute("height", box[3]); } ok(box); } catch (x) { ok(null); } }; im.onerror = () => ok(null); im.src = u; }); }
     function cardHTML(d, opts) { opts = opts || {}; return `<div class="mcard ${tierOf(d.r, d.legend, d.special)}${opts.size ? " sz-" + opts.size : opts.big ? " sz-l" : ""}"${opts.attr ? " " + opts.attr : ""}><div class="mc3d">${card(d)}<i class="mfx" aria-hidden="true"><b class="mfoil"></b><b class="mglare"></b></i></div></div>`; }
     // live light: the card under the pointer tilts toward it, the holographic foil and the glare slide with it, the cut-out shifts a little further (transform and opacity only)

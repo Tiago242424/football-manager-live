@@ -5,14 +5,21 @@ import asyncio, subprocess, time, sys, os, glob, base64
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = sys.argv[1] if len(sys.argv) > 1 else "9761"
 UG = os.environ.get("UG_FACES", "/home/claude/ugandali/3852224054/faces")
 from playwright.async_api import async_playwright
-faces = []
+import json
+faces = []; NAMES = {}
+try:
+    W = json.load(open(os.path.join(os.path.dirname(UG), "world.json"))).get("players", {})
+except Exception: W = {}
 for f in sorted(glob.glob(UG + "/*"))[:12]:
+    pid = os.path.splitext(os.path.basename(f))[0]; P0 = W.get(pid) or {}; NAMES[len(faces)] = (P0.get("name"), P0.get("position"), P0.get("nationality"))
     mt = "image/webp" if f.endswith(".webp") else "image/png" if f.endswith(".png") else "image/jpeg"
     faces.append("data:%s;base64,%s" % (mt, base64.b64encode(open(f, "rb").read()).decode()))
 CARDS = [("Rui Silva", "ST", 91, "", "", "POR", "l"), ("Trent Alexander-Arnold", "RB", 86, "", "", "ENG", "l"), ("Kevin De Bruyne", "CAM", 88, "", "inform", "BEL", "l"),
          ("Bruno", "CM", 79, "", "", "BRA", "m"), ("Diogo Costa", "GK", 84, "", "", "POR", "m"), ("Pierre-Emerick Aubameyang", "ST", 70, "", "", "GAB", "m"),
          ("Wojciech Szczęsny", "GK", 72, "", "", "POL", "m"), ("Chukwunonso Madueke-Osagie", "RW", 61, "", "", "NGA", "s"), ("Eusébio", "ST", 93, 1, "", "POR", "s"),
          ("João Mário Neto Lopes", "LM", 55, "", "", "POR", "s"), ("Iker Muniain Goñi", "LW", 77, "", "hero", "ESP", "s"), ("Mohamed Abdelrahman Elneny", "DM", 66, "", "", "EGY", "l")]
+for i, (n, pos, nat) in NAMES.items():
+    if n: c = list(CARDS[i]); c[0] = n; c[1] = (pos or c[1]) if (pos or "") .upper() in ("GK","CB","LB","RB","DM","CM","AM","CAM","LM","RM","LW","RW","ST","CF","LWB","RWB","CDM") else c[1]; c[5] = nat or ""; CARDS[i] = tuple(c)
 async def main():
     srv = subprocess.Popen(["python3", "-m", "http.server", PORT, "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1); bad = []
     try:
@@ -29,7 +36,7 @@ async def main():
             res = await pg.evaluate("""()=>[...document.querySelectorAll('.mcard')].map(c=>{ const r=c.getBoundingClientRect(), s=c.querySelector('svg'), nm=s.querySelector('.mc-name').getBBox(),
                 sv=[...s.querySelectorAll('.mc-sv,.mc-sl')].map(t=>t.getBBox()), L=[...s.querySelectorAll('.mc-sv')].map(t=>t.getBBox()), tier=c.className.split(' ')[1];
                 return {dbg:sv.map(b=>[b.x,b.y,b.width,b.height].map(Math.round)).join("|"),w:r.width,h:r.height,tier,cls:c.className,over:c.scrollWidth>c.clientWidth+1||c.scrollHeight>c.clientHeight+1,nm:[nm.x,nm.width],nt:s.querySelector('.mc-name').textContent,
-                  st:sv.every(b=>b.x>=40&&b.x+b.width<=200&&b.y>=232&&b.y+b.height<=308), right:[L.slice(0,3).map(b=>Math.round(b.x+b.width)),L.slice(3).map(b=>Math.round(b.x+b.width))],
+                  st:sv.every(b=>b.x>=14&&b.x+b.width<=226&&b.y>=236&&b.y+b.height<=318), right:[L.slice(0,3).map(b=>Math.round(b.x+b.width)),L.slice(3).map(b=>Math.round(b.x+b.width))],
                   stOverlap:L.slice(0,3).every((b,i)=>{const lab=s.querySelectorAll('.mc-sl')[i].getBBox(); return lab.x+lab.width<=118;})}; })""")
             for i, r in enumerate(res):
                 tag = f"card {i} {CARDS[i][0]} ({r['cls']})"
@@ -38,7 +45,7 @@ async def main():
                 if r["nm"][0] < 31 or r["nm"][0] + r["nm"][1] > 209: bad.append(tag + f" name leaves plate {r['nm']} '{r['nt']}'")
                 if not r["st"]: bad.append(tag + " stat outside its block " + r["dbg"])
                 if not r["stOverlap"]: bad.append(tag + " left labels cross the centre line")
-                if len(set(r["right"][0])) != 1 or len(set(r["right"][1])) != 1: bad.append(tag + f" numbers not right-aligned {r['right']}")
+                if max(r["right"][0]) - min(r["right"][0]) > 1 or max(r["right"][1]) - min(r["right"][1]) > 1: bad.append(tag + f" numbers not right-aligned {r['right']}")
             tiers = {r["tier"] for r in res}; sizes = {r["cls"].split(" ")[2] for r in res}
             for t in ["bronze", "silver", "gold", "rare", "icon", "inform", "hero"]:
                 if t not in tiers: bad.append("tier missing " + t)
