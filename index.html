@@ -7833,7 +7833,10 @@ window.XRay = XRay;
     ];
     const BEARD = ["", "M36 60 Q50 74 64 60 Q62 70 50 73 Q38 70 36 60Z", "M33 52 Q34 74 50 78 Q66 74 67 52 Q62 64 50 66 Q38 64 33 52Z", "M43 64 Q50 70 57 64 Q56 72 50 74 Q44 72 43 64Z", "M33 50 Q33 80 50 82 Q67 80 67 50 Q64 66 50 67 Q36 66 33 50Z", "M41 60 Q50 57 59 60 Q55 62 50 61 Q45 62 41 60Z"];
     // one illustrated bust on a 100x100 board; uid keeps gradient ids unique when many faces share a page
-    function face(spec, kit, size, uid) { const f = spec || specOf(uid), sk = SK[f.sk % 10], hc = HC[f.hc % 8], H = HAIR[f.hs % 12], k = kit || { a: "#3a6ea5", b: "#ffffff" }, u = "f" + String(uid).replace(/[^A-Za-z0-9]/g, "");
+    // no generated faces (Tiago, 16 Dec): without the mod, or for a mod player with no face file, every face slot is a blank neutral silhouette.
+    // Real faces come only from Ugandali's mod (FMUg / FMImp.photo). faceGen keeps the old drawing for nothing but tests and old exports.
+    function face(spec, kit, size, uid) { const z = size || 100; return `<svg viewBox="0 0 100 100" width="${z}" height="${z}" class="fface blank" aria-hidden="true"><circle cx="50" cy="38" r="17" fill="#c7cfd9" opacity=".22"/><path d="M16 100Q18 64 50 60Q82 64 84 100Z" fill="#c7cfd9" opacity=".22"/></svg>`; }
+    function faceGen(spec, kit, size, uid) { const f = spec || specOf(uid), sk = SK[f.sk % 10], hc = HC[f.hc % 8], H = HAIR[f.hs % 12], k = kit || { a: "#3a6ea5", b: "#ffffff" }, u = "f" + String(uid).replace(/[^A-Za-z0-9]/g, "");
       const EH = [3, 2.2, 2.8, 2.5][f.ey % 4], ET = [0, 0, -.7, .5][f.ey % 4], iris = f.sk >= 6 ? "#2a1a10" : ["#3b2716", "#4d3a25", "#3f5f7a", "#4d6b42", "#2f2419", "#5a4630"][(f.hc + f.ey * 2 + f.hs) % 6];
       const eye = (cx, s) => { const y = 47.6, o = cx - 3.6 * s, i = cx + 3.6 * s, yo = y + ET * 1, yi = y - ET * 1; return `<path d="M${o} ${yo}Q${cx} ${y - EH} ${i} ${yi}Q${cx} ${y + EH * .78} ${o} ${yo}Z" fill="#fdfaf5"/><circle cx="${cx}" cy="${y - .1}" r="${Math.min(1.9, EH * .72).toFixed(2)}" fill="${iris}"/><circle cx="${cx}" cy="${y - .1}" r=".85" fill="#0b0806"/><circle cx="${cx + .7}" cy="${y - .8}" r=".5" fill="#fff" opacity=".9"/><path d="M${o - .5 * s} ${yo + .1}Q${cx} ${y - EH - .5} ${i + .3 * s} ${yi}" stroke="#1d1713" stroke-width="1.25" fill="none" stroke-linecap="round"/>`; };
       return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" class="fface"><defs><radialGradient id="${u}s" cx=".4" cy=".3" r=".78"><stop offset="0" stop-color="${sh(sk, .2)}"/><stop offset=".6" stop-color="${sk}"/><stop offset="1" stop-color="${sh(sk, -.34)}"/></radialGradient>
@@ -8075,7 +8078,7 @@ window.XRay = XRay;
       g.drawImage(img, 0, 0, W, H); await new Promise(r => setTimeout(r, 60)); g.clearRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H);            // the second pass is for browsers that decode the embedded font late
       return new Promise(ok => c.toBlob(ok, "image/png")); }
     function png(svgEl, name) { return pngBlob(svgEl).then(b => { if (!b) return false; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (name || "card").replace(/[^\w.-]+/g, "-") + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); return true; }, () => false); }
-    return { POSK, PCOL, face, flag, flagCode, FLAGS: Object.keys(FLAGS), card, cardHTML, nameFit, fitPhoto, TIERS: Object.keys(TIERS), png, pngBlob, fontStyle, specOf, tierOf, SHAPE };
+    return { photoSrc: u => FSRC.get(fkey(u)) || u, POSK, PCOL, face, flag, flagCode, FLAGS: Object.keys(FLAGS), card, cardHTML, nameFit, fitPhoto, TIERS: Object.keys(TIERS), png, pngBlob, fontStyle, specOf, tierOf, SHAPE };
   })();
   window.FMArt = FMArt;
   // ================= manager-to-manager market, direct messages, youth academy, wonderkids, milestones =================
@@ -12433,7 +12436,7 @@ window.XRay = XRay;
     // FIFA-style card (FMArt): the game's own rating and attributes (what the match engine uses); mod players add their flag and face spec
     // the six attributes a card shows, by position family (Sim.FMA keys, 1-20)
     const CARD_KEYS = { GK: ["han", "ref", "one", "aer", "kic", "pos"], DEF: ["pac", "tck", "mar", "hea", "str", "pas"], MID: ["pas", "vis", "dri", "tck", "sta", "fin"], ATT: ["pac", "fin", "dri", "pas", "otb", "str"] },
-      CARD_LAB = { han: "Handling", ref: "Reflexes", one: "One on one", aer: "Aerial", kic: "Kicking", pos: "Positioning", pac: "Pace", tck: "Tackling", mar: "Marking", hea: "Heading", str: "Strength", pas: "Passing", vis: "Vision", dri: "Dribbling", sta: "Stamina", fin: "Finishing", otb: "Off ball" };
+      CARD_LAB = { han: "Handling", ref: "Reflexes", one: "One on one", aer: "Aerial", kic: "Kicking", pos: "Position", pac: "Pace", tck: "Tackling", mar: "Marking", hea: "Heading", str: "Strength", pas: "Passing", vis: "Vision", dri: "Dribbling", sta: "Stamina", fin: "Finishing", otb: "Off ball" };
     function cardData(p, c) { const A = p.a, R = CR.R, gk = p.pos === "GK", rl = p.real || {};
       const stats = gk ? [["DIV", A.kee], ["HAN", A.kee * 0.9 + A.hea * 0.1], ["KIC", A.pas], ["REF", A.kee * 0.8 + A.pac * 0.2], ["SPD", A.pac], ["POS", A.kee * 0.7 + A.sta * 0.3]] : [["PAC", A.pac], ["SHO", A.sho], ["PAS", A.pas], ["DRI", A.dri], ["DEF", A.tac], ["PHY", (A.sta + A.hea) / 2]];
       const C = c >= 0 ? world().clubs[c] : null;
