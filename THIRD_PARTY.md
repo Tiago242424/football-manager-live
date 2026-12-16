@@ -31,7 +31,7 @@ These projects are under GPL, LGPL or unclear terms. They were read for concepts
 
 ### Barlow Condensed — SIL Open Font License 1.1
 - Files: `fonts/barlow-condensed-latin-600.woff2`, `fonts/barlow-condensed-latin-800.woff2` (player-card lettering, also embedded in exported card PNGs).
-- Source: the npm package `@fontsource/barlow-condensed` (The Barlow Project Authors, https://github.com/jpt/barlow), Latin and Latin Extended merged and subset with fonttools by `tools/build_fonts.sh`.
+- Source: the npm package `@fontsource/barlow-condensed` (The Barlow Project Authors, https://github.com/jpt/barlow), Latin, Latin Extended and Vietnamese merged and subset with fonttools by `tools/build_fonts.sh`.
 - Licence text: `fonts/OFL-BarlowCondensed.txt`.
 
 ### Flags

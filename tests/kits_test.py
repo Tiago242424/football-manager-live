@@ -8,7 +8,7 @@ import _settle
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
 async def main():
-    port = "8969"
+    port = sys.argv[1] if len(sys.argv) > 1 else "8969"
     srv = subprocess.Popen(["python3", "-m", "http.server", port, "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:
         async with async_playwright() as p:
@@ -25,7 +25,7 @@ async def main():
             await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(2500)
             await A.evaluate("()=>document.querySelector('.fmtop [data-o=club]').click()"); await A.mouse.move(800, 450); await A.wait_for_timeout(700)
             await A.click(".fmsub [data-o=kits]"); await A.wait_for_timeout(600)
-            ok("Kits & crest opens from Club: 5 entries, big shirt, disc", await A.locator(".klist button").count() == 5 and await A.locator(".kbig svg").count() == 1 and await A.locator(".kcrestrow svg").count() == 1)
+            ok("Kits & crest opens from Club: 6 entries (5 kits and the crest), big shirt, disc", await A.locator(".klist button").count() == 6 and await A.locator(".kbig svg").count() == 1 and await A.locator(".kcrestrow svg").count() == 1)
             await A.screenshot(path="/tmp/kits_home.png")
             await A.click(".ktabs [data-k=pattern]"); await A.click(".ktile[data-v=stripes]"); await A.click(".ktabs [data-k=model]"); await A.click(".ktile[data-v=v]")
             await A.click(".ktabs [data-k=trim]"); await A.click(".kseg [data-kf=shoulder][data-v=panel]")
