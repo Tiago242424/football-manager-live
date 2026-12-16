@@ -8141,9 +8141,10 @@ window.XRay = XRay;
     function setLeague(ref) { const nx = ref && typeof ref.id === "string" ? { id: ref.id, v: ref.v || "" } : null; if (JSON.stringify(nx) === JSON.stringify(league)) return false; league = nx; cache = new WeakMap(); pcache2 = new WeakMap(); pcacheP = new WeakMap(); xcache = new WeakMap(); return true; }
     const txt = (v, n) => String(v == null ? "" : v).replace(/[<>&"]/g, "").trim().slice(0, n), hexc = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
     const n99 = v => { v = Math.round(+v); return Number.isFinite(v) && v >= 1 && v <= 100 ? Math.min(99, v) : null; }, fi = (v, m) => Number.isInteger(v) && v >= 0 && v < m ? v : 0;
+    const fm20 = f => { if (!f || typeof f !== "object") return null; const o = {}; let n = 0; for (const k of Object.keys(f).slice(0, 48)) { const v = Math.round(+f[k]); if (/^[a-z][A-Za-z]{1,20}$/.test(k) && v >= 1 && v <= 20) { o[k] = v; n++; } } return n >= 8 ? o : null; };
     function cleanP(p, club) { if (!p || typeof p !== "object") return null; const n = txt(p.n, 32), g = p.g, r = n99(p.r); if (n.length < 2 || !GROUPS.includes(g) || r == null) return null;
       const a = {}; for (const k of AK) { const v = n99(p.a && p.a[k]); a[k] = v == null ? r : v; } const f = p.face && typeof p.face === "object" ? p.face : {};
-      return { id: txt(p.id, 16), club, n, g, pos: txt(p.pos, 3).toUpperCase().replace(/[^A-Z]/g, ""), r, age: Math.max(15, Math.min(45, Math.round(+p.age) || 27)), nat: txt(p.nat, 3).toUpperCase().replace(/[^A-Z]/g, ""), a, face: { sk: fi(f.sk, 10), hs: fi(f.hs, 12), hc: fi(f.hc, 8), bd: fi(f.bd, 6), ey: fi(f.ey, 4) } }; }
+      return { id: txt(p.id, 16), club, n, g, pos: txt(p.pos, 3).toUpperCase().replace(/[^A-Z]/g, ""), r, age: Math.max(15, Math.min(45, Math.round(+p.age) || 27)), nat: txt(p.nat, 3).toUpperCase().replace(/[^A-Z]/g, ""), a, fm: fm20(p.fm), face: { sk: fi(f.sk, 10), hs: fi(f.hs, 12), hc: fi(f.hc, 8), bd: fi(f.bd, 6), ey: fi(f.ey, 4) } }; }
     function checkPack(man, clubs, players, ov) {
       if (!man || man.format !== "fml-mod" || typeof man.id !== "string" || !/^[a-z0-9-]{2,40}$/.test(man.id)) return "This is not a mod manifest.";
       if (!Array.isArray(clubs) || !Array.isArray(players)) return "The mod is missing its clubs or players.";
@@ -8180,21 +8181,36 @@ window.XRay = XRay;
             p.pot = Math.round(CR.ovr(p) * 10) / 10; players[id] = p; add.push(id); }
           clubs[i] = Object.assign({}, C, { squad: C.squad.concat(add) }); });
         const out = Object.assign({}, Gw, { players, clubs, leagueLegends: legends }); xcache.set(Gw, out); return out; } catch (x) { console.error("mod extend", x); return Gw; } }
-    const realOf2 = (p, r, extra) => Object.assign({}, p, { name: r.n, gname: p.gname || p.name, real: Object.assign({ nat: r.nat, age: r.age, r: r.r, a: r.a, face: r.face, pos: r.pos, id: r.id }, extra || {}) });
+    const realOf2 = (p, r, extra) => Object.assign({}, p, { name: r.n, gname: p.gname || p.name, real: Object.assign({ nat: r.nat, age: r.age, r: r.r, a: r.a, fm: r.fm || null, face: r.face, pos: r.pos, id: r.id }, extra || {}) });
+    // The port table: built once per (world seed, pack), then read back, so loading or unloading the mod only switches names, faces, nation and
+    // position over the same game ids. Engine attributes come from the mod only through statsAt (league packs, from UGSTAT_T).
+    const MKEY = "fml-modmap", UGSTAT_T = Date.UTC(2026, 11, 19, 0, 0);
+    function mapRead(seed, id) { try { const all = JSON.parse(localStorage.getItem(MKEY) || "{}"), m = all[seed + "|" + id]; return m && m.v === 1 ? m : null; } catch (x) { return null; } }
+    function mapWrite(seed, id, m) { try { const all = JSON.parse(localStorage.getItem(MKEY) || "{}"); all[seed + "|" + id] = m; const ks = Object.keys(all); while (ks.length > 12) delete all[ks.shift()]; localStorage.setItem(MKEY, JSON.stringify(all)); } catch (x) {} }
+    function portTable(Gw, k) { const seed = ((Gw.seed >>> 0) || 0) + "x" + Gw.clubs.length, old = mapRead(seed, k.id); if (old) return old;
+      const T = { v: 1, pack: k.id, clubs: {}, players: {} }, P = Gw.players;
+      Gw.clubs.forEach((C, i) => { const MC = k.clubs[i]; if (!C || C.foreign || C.custom || !MC || i < 0) return; T.clubs[i] = MC.s;
+        const mine = Object.keys(P).map(Number).filter(id => id < 500000 && P[id].club === i), left = [], real = k.players.filter(p => p.club === MC.s).sort((a, b) => b.r - a.r || (a.n < b.n ? -1 : 1)), taken = new Set(), key = r => r.id || MC.s + ":" + r.n;
+        for (const g of GROUPS) { const L = mine.filter(id => grp(P[id].pos) === g).sort((a, b) => CR.ovr(P[b]) - CR.ovr(P[a]) || a - b), R = real.filter(p => p.g === g);
+          L.forEach((id, x) => { const r = R[x]; if (r) { T.players[id] = key(r); taken.add(r); } else left.push(id); }); }
+        const rest = real.filter(r => !taken.has(r)); left.sort((a, b) => CR.ovr(P[b]) - CR.ovr(P[a]) || a - b).forEach((id, x) => { const r = rest[x]; if (r) T.players[id] = key(r); }); });
+      mapWrite(seed, k.id, T); return T; }
+    // mod stats as engine attributes: only in a league that plays the pack (every browser has it), and only from UGSTAT_T, so older matches replay identically
+    function statsAt(P, t) { if (!(t >= UGSTAT_T) || !leaguePack() || !P) return P; const out = Object.assign({}, P);
+      for (const id in P) { const p = P[id], r = p && p.real; if (!r || r.legend || p.mx || !r.a) continue; const a = Object.assign({}, p.a); for (const q in r.a) if (q in a && !(q === "kee" && grp(p.pos) !== "GK")) a[q] = to20(r.a[q]);
+        out[id] = Object.assign({}, p, { a, fm: r.fm || p.fm, modStats: 1 }); } return out; }
+    const to20 = v => Math.round(Math.max(1, Math.min(20, (v - 10) / 5)) * 5) / 5;   // the inverse of the card scale (CR.R: 10 + 5v), so the mod's 80 shows as 80
     function dressPack(Gw) { const k = activePack(); if (!k || !Gw || !Gw.players) return Gw; if (pcache2.has(Gw)) return pcache2.get(Gw);
-      try { const players = Object.assign({}, Gw.players), clubs = Object.assign([], Gw.clubs), legends = {};
+      try { const players = Object.assign({}, Gw.players), clubs = Object.assign([], Gw.clubs), legends = {}, T = portTable(Gw, k), byKey = new Map(k.players.map(r => [r.id || r.club + ":" + r.n, r]));
+        for (const id in T.players) { const r = byKey.get(T.players[id]); if (r && players[id]) players[id] = realOf2(players[id], r, { club: r.club }); }
         Gw.clubs.forEach((C, i) => { const MC = k.clubs[i]; if (!C || C.foreign || C.custom || !MC || i < 0) return;
           clubs[i] = Object.assign({}, C, { name: MC.n, short: MC.s, gname: C.name, kit: Object.assign({}, C.kit, MC.a ? { a: MC.a } : {}, MC.b ? { b: MC.b } : {}), mod: MC.s, ulogo: MC.u || "" }); legends[i] = MC.legend;
-          const mine = Object.keys(players).map(Number).filter(id => id < 500000 && players[id].club === i), left = [];
-          const real = k.players.filter(p => p.club === MC.s).sort((a, b) => b.r - a.r || (a.n < b.n ? -1 : 1)), taken = new Set();
-          for (const g of GROUPS) { const L = mine.filter(id => grp(players[id].pos) === g).sort((a, b) => CR.ovr(players[b]) - CR.ovr(players[a]) || a - b), R = real.filter(p => p.g === g);
-            L.forEach((id, x) => { const r = R[x]; if (r) { players[id] = realOf2(players[id], r, { club: MC.s }); taken.add(r); } else left.push(id); }); }
-          const rest = real.filter(r => !taken.has(r)); left.sort((a, b) => CR.ovr(players[b]) - CR.ovr(players[a]) || a - b).forEach((id, x) => { const r = rest[x]; if (r) players[id] = realOf2(players[id], r, { club: MC.s }); }); });
+        });
         const out = Object.assign({}, Gw, { players, clubs, modLegends: legends, realYoung: null }); pcache2.set(Gw, out); return out; } catch (x) { console.error("mod", x); return Gw; } }   // bad data never stops the game: it falls back to the game's own names
     function dressPackP(P, Gw) { if (!P || !Gw || !Gw.modLegends) return P; if (pcacheP.has(P)) return pcacheP.get(P); const out = Object.assign({}, P);
       Object.keys(P).map(Number).filter(id => id >= 950000).forEach(id => { const L = Gw.modLegends[id - 950000]; if (L) out[id] = realOf2(P[id], L, { legend: true, born: L.born }); else if (P[id].rn) out[id] = Object.assign({}, P[id], { name: P[id].rn, gname: P[id].name }); });
       pcacheP.set(P, out); return out; }
-    return { install, remove, dress, dressP, extend, info, groups, checkPack, installPack, fetchPack, removePack, setLeague, EXT_MAX, has: id => { const p = loadPack(); return !!p && p.id === id; }, pack: () => activePack(), league: () => leaguePack(), wanted: () => league && league.id && !(loadPack() && loadPack().id === league.id) ? league.id : "", VER: "2026.12.2" };
+    return { UGSTAT_T, statsAt, portTable, install, remove, dress, dressP, extend, info, groups, checkPack, installPack, fetchPack, removePack, setLeague, EXT_MAX, has: id => { const p = loadPack(); return !!p && p.id === id; }, pack: () => activePack(), league: () => leaguePack(), wanted: () => league && league.id && !(loadPack() && loadPack().id === league.id) ? league.id : "", VER: "2026.12.2" };
   })();
   window.FMMod = FMMod;
   // ================= Imports: ratings files and facepacks the managers supply themselves (mods/README.md) =================
@@ -8511,7 +8527,7 @@ window.XRay = XRay;
       const pal = ["#c8102e", "#0047ab", "#006b3f", "#111111", "#f2c800", "#6a1b9a", "#e65100", "#00838f"];
       const clubs = cl.map(([c, C], i) => { let s = C.s || C.n.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "CLB"; for (let t = 0; used.has(s) && t < 26; t++) s = s.slice(0, 2) + String.fromCharCode(65 + t); if (used.has(s)) s = "U" + String(i).padStart(2, "0"); used.add(s); return { n: C.n, s, u: c, a: C.a || pal[i % pal.length], b: C.b || "#ffffff" }; });
       const players = []; cl.forEach(([, , P], i) => P.slice().sort((a, b) => b.ovr - a.ovr || (a.id < b.id ? -1 : 1)).slice(0, 30).forEach(r => { const v = Object.fromEntries(r.six), gk = r.g === "GK";
-        players.push({ id: r.id, club: clubs[i].s, n: r.n, age: r.age || 25, nat: r.nat, g: r.g, pos: r.pos.slice(0, 3), r: r.ovr, a: gk ? { kee: r.ovr, pac: v.SPD, pas: v.KIC, hea: 40, sta: 50, sho: 20, dri: 30, tac: 25 } : { pac: v.PAC, sho: v.SHO, pas: v.PAS, dri: v.DRI, tac: v.DEF, hea: v.PHY, sta: v.PHY, kee: 10 }, face: FMArt.specOf(r.id) }); }));
+        players.push({ id: r.id, club: clubs[i].s, n: r.n, age: r.age || 25, nat: r.nat, g: r.g, pos: r.pos.slice(0, 3), r: r.ovr, a: gk ? { kee: r.ovr, pac: v.SPD, pas: v.KIC, hea: 40, sta: 50, sho: 20, dri: 30, tac: 25 } : { pac: v.PAC, sho: v.SHO, pas: v.PAS, dri: v.DRI, tac: v.DEF, hea: v.PHY, sta: v.PHY, kee: 10 }, fm: r.fm || null, face: FMArt.specOf(r.id) }); }));
       const c0 = credit(); return { manifest: { format: "fml-mod", id: packId(lg), version: c0.version, name: L.name + " · Ugandali's mod", legends: false }, clubs, players }; }
     async function install(id) { const lg = lgOf(id); if (!lg) return "Unknown mod."; const pk = await buildPack(lg); if (typeof pk === "string") return pk; const msg = FMMod.installPack(pk); if (!msg) await activate(id); return msg; }
     // the active league's rows, faces and crests, in memory (data URLs: the card SVG and its PNG export only take those), so cards draw synchronously
@@ -11374,8 +11390,10 @@ window.XRay = XRay;
       { const on = {}; for (const e of S.raw) if (e.type === "staff" && e.at >= STAFF_T) (on[e.uid] = on[e.uid] || []).push([e.at, !!e.on]);   // delegation spans per manager -> one staff session item per day
         for (const u in on) { const L = on[u].sort((a, b) => a[0] - b[0]); for (let k = 0; k < L.length; k++) { if (!L[k][1]) continue; const end = Math.min(t, k + 1 < L.length ? L[k + 1][0] : t), base = S.t0 || 0;
           for (let d = Math.floor((L[k][0] - base) / DAY); base + d * DAY + STAFF.at <= end && d < 4000; d++) { const at = base + d * DAY + STAFF.at; if (at >= L[k][0]) items.push({ t: at, e: { type: "train", uid: u, at, staff: 1, drill: STAFF.rot[d % STAFF.rot.length], id: "staff-" + u + "-" + d } }); } } } }   // public worlds: every club's wonderkid arrives on day one
-      items.sort((x, y) => x.t - y.t || (x.day ? -1 : y.day ? 1 : x.wk0 ? 1 : y.wk0 ? -1 : x.e.id < y.e.id ? -1 : 1));
+      if (t >= FMMod.UGSTAT_T && FMMod.league()) items.push({ t: FMMod.UGSTAT_T, ugs: true });
+      items.sort((x, y) => x.t - y.t || (x.ugs ? -1 : y.ugs ? 1 : x.day ? -1 : y.day ? 1 : x.wk0 ? 1 : y.wk0 ? -1 : x.e.id < y.e.id ? -1 : 1));
       for (const it of items) { advance(it.t);
+        if (it.ugs) { const Q = FMMod.statsAt(P, it.t); for (const id in Q) if (Q[id] !== P[id]) P[id] = Q[id]; continue; }   // Ugandali's league packs: the mod's stats play from UGSTAT_T
         if (it.wk0) { MK.wonder({ at: it.t, n: 0 }, 0, it.t); MK.reborn(0, it.t); continue; }
         if (it.day) { const rep = repAt(it.t);                                    // once a day: income by reputation, wages, contract expiries, administration
           for (let c = 0; c < nC; c++) { if (!human(c, it.t)) { for (const pid of squads[c]) if (cend[pid] <= it.t) cend[pid] += 28 * DAY; if (it.t >= INTEG_T) { book(c, it.t, ECO.aiInc, "Gate and sponsors", "income"); if (cash[c] < 0) book(c, it.t, -cash[c], "League reserve grant", "grant");
