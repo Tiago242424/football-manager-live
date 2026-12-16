@@ -76,7 +76,7 @@ async def main():
             if await B.locator("#lbcname").count(): await B.fill("#lbcname", "Clube Medtest"); await B.click("[data-o=mkclub]"); await B.wait_for_timeout(2500)
             EB = "const O=window.__online,E=O.econ(Date.now()),c=O._world().clubs.map(x=>x.name).indexOf('Clube Medtest'),a=O._world().clubs.map(x=>x.name).indexOf('Atlético Ribeira');"
             r = await B.evaluate(f"""async()=>{{{EB} if(c<0) return null; const CR=window.Career; const L=E.squads[c].map(id=>E.players[id]).map(p=>[p,CR.fair(p),E.medGrade(p.id,Date.now()+20e3)]).filter(([p,F,g])=>g.fail&&Math.ceil(F.lo/1000)*1000<=F.hi&&Math.ceil(F.lo/1000)*1000<E.cash[a]*0.8).sort((x,y)=>x[1].lo-y[1].lo);
-                for(const [p,F] of L.slice(0,6)){{ const st=Math.ceil(F.lo/1000)*1000; await O._emit('list',{{pid:p.id,start:st,buy:st}}); const E2=O.econ(Date.now()); const A=Object.values(E2.auctions).find(x=>x.pid===p.id&&!x.done); if(A) return [p.id, A.aid, st, E2.cash[c]]; }} return 'none'}}""")
+                for(const [p,F] of L.slice(0,6)){{ const st=Math.ceil(Math.max(F.lo, E.eco2&&Date.now()>=E.ECO2_T?E.eco2.minFee(p.id):0)/1000)*1000; await O._emit('list',{{pid:p.id,start:st,buy:st}}); const E2=O.econ(Date.now()); const A=Object.values(E2.auctions).find(x=>x.pid===p.id&&!x.done); if(A) return [p.id, A.aid, st, E2.cash[c]]; }} return 'none'}}""")
             ok("a second manager joins and lists a player who will fail a medical", isinstance(r, list) and r[1], str(r))
             if isinstance(r, list) and r[1]:
                 tp, aid, price, bcash0 = r

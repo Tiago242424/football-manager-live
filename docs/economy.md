@@ -36,3 +36,6 @@ Everything here is replayed from the event log by `econ()` in index.html. The br
 | Greedy, after | €5.0m | 6.1%, 5.8%, 5.4% (greedy renewals and loans are refused) |
 
 The greedy managers renew three players a day at €999,999, take academy and facility loans daily, and bid above their cash.
+
+## ECO2 (from 21 Dec 2026 18:00 UTC)
+The balance pass adds a luxury tax, stadium upkeep, a 12% levy, agent fees, a wage cap with amortised fees, 25 registered seniors, release clauses, minimum fees, sealed-bid wage windows (12:00 and 19:00 Lisbon), more free agents, narrower prizes and capped computer-run cash. See docs/research/economy-balance.md and tools/econ_stress.mjs.
