@@ -1565,6 +1565,37 @@
   body[data-bcs=ticker] .score { border-radius: 4px; border-bottom: 0; border-left: 4px solid var(--bc-acc); } body[data-bcs=angle] .score { border-radius: 2px 14px 2px 14px; }
   body[data-bcs=stack] .score .clock { color: var(--bc-acc); } body[data-bcs=slab] .score { border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) { .xray, .bci, .bcg, .xrmom u { transition: none; } .xrstep { animation: none; opacity: 1; } }
+  /* ===== LOOK: one design system (type scale, hairlines, concentric radii, glass depth) ===== */
+  .front.fm { --t-cap: 11px; --t-s: 12.5px; --t-m: 14px; --t-l: 17px; --t-xl: 26px; --hair: rgba(255,255,255,.12); --hair2: rgba(255,255,255,.06);
+    --r-rail: 22px; --r-page: 16px; --r-panel: 12px; --r-in: 8px; --r-chip: 5px; --ink2: rgba(232,237,242,.66); --ink3: rgba(232,237,242,.44); }
+  .front.fm td, .front.fm th, .front.fm b, .front.fm .tn, .front.fm .kpis, .front.fm .kv, .front.fm svg text { font-variant-numeric: tabular-nums; }
+  /* depth: rail < page < panel < popover */
+  .front.fm .glassD { border-radius: var(--r-panel) !important; }
+  .front.fm .glassD .glassD, .front.fm .glassD .anc, .front.fm .glassD .kpis > div { border-radius: var(--r-in) !important; }
+  .front.fm .moresheet, .lktip, .front.fm [role="dialog"] { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 0 rgba(0,0,0,.4), 0 30px 80px rgba(0,0,0,.5) !important; }
+  /* panel headers: small caps title, hairline rule, chevron */
+  .front.fm .glassD.p > h3 { display: flex; align-items: baseline; gap: 6px; margin: -2px 0 12px; padding: 0 0 9px; border-bottom: 1px solid var(--hair);
+    font: 700 var(--t-s)/1.2 Barlow, system-ui, sans-serif; letter-spacing: .085em; text-transform: uppercase; color: var(--ink2); }
+  .front.fm .glassD.p > h3 > span { color: var(--ink3) !important; font-weight: 600; letter-spacing: 0; }
+  .front.fm .glassD.p > h3 > em { margin-left: auto; font: 500 var(--t-cap)/1 Barlow, system-ui; letter-spacing: .02em; text-transform: none; color: var(--ink3); font-style: normal; }
+  .front.fm .sub.up, .front.fm small.up { font-size: var(--t-cap); letter-spacing: .09em; color: var(--ink3); }
+  .front.fm .tbl th { font: 600 var(--t-cap)/1 Barlow, system-ui; letter-spacing: .07em; text-transform: uppercase; color: var(--ink3); border-bottom: 1px solid var(--hair); }
+  .front.fm .tbl td { border-bottom: 1px solid var(--hair2); }
+  /* hover tooltips for charts */
+  .lktip { position: fixed; z-index: 9999; pointer-events: none; padding: 6px 9px; border-radius: 7px; font: 600 12px/1.3 Barlow, system-ui; color: #eef2f6; font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.04)), rgba(14,18,26,.78); backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
+    border: 1px solid rgba(255,255,255,.14); opacity: 0; transform: translateY(3px); transition: opacity .14s ease-out, transform .14s ease-out; max-width: 260px; }
+  .lktip.on { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .lktip { transition: none; } }
+  /* player analysis: form strip and pros/cons */
+  .lkform { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; height: 74px; padding: 4px 0 0; border-bottom: 1px solid var(--hair); }
+  .lkform i { display: block; border-radius: 3px 3px 0 0; min-height: 4px; background: var(--c); opacity: .9; }
+  .lkform i:hover { opacity: 1; filter: brightness(1.15); }
+  .lkfx { display: flex; justify-content: space-between; font: 500 var(--t-cap)/1 Barlow, system-ui; color: var(--ink3); margin: 5px 0 12px; }
+  .lkpc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lkpc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; } .lkpc li { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: var(--t-s); padding: 5px 0; border-bottom: 1px solid var(--hair2); }
+  .lkpc li b { font-weight: 700; } .lkpc .pro b { color: #5ccf8a; } .lkpc .con b { color: #e9806e; }
+  .lkpc h4 { margin: 0 0 4px; font: 700 var(--t-cap)/1 Barlow, system-ui; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); }
 </style>
 </head>
 <body>
@@ -11733,7 +11764,7 @@ window.XRay = XRay;
           <div class="ph-ovr"><small>CURRENT</small><b class="${tierOf(o)}">${fog ? show(CR.ovr(p)) : o}</b>${pot ? `<small>POTENTIAL</small><b class="pot">${fog ? "?" : pot}</b>` : ""}</div><div class="ph-card">${futCard(p, c)}<button class="mcpng" data-o="cardpng" data-pid="${p.id}">Save card as PNG</button></div></section>
         <div class="pgrid"><section class="glassD p"><h3>Attributes <span>›</span><em>1–99${fog ? " · scouted ±" + fog : ""}</em></h3>${groups.map(([g, ks]) => `<small class="sub up">${g}</small>${ks.map(k => `<div class="attr2"><span>${Sim.ATTR_NAMES[k]}</span><i style="--v:${p.a[k] * 5}%;--c:${attrCol(p.a[k])}"></i><b style="color:${attrCol(p.a[k])}">${show(p.a[k])}</b></div>`).join("")}`).join("")}
             ${radar(p)}</section>
-          <section class="glassD p"><h3>Analysis <span>›</span></h3>${pizza(p, ec, fog)}</section>
+          <section class="glassD p"><h3>Analysis <span>›</span></h3>${pizza(p, ec, fog)}</section>${lkFormPanel(p, ec, fog)}
           <section class="glassD p"><h3>This season <span>›</span></h3><div class="kpis">${[["Apps", s1.apps], ["Goals", s1.g], ["Assists", s1.a], ["Av rat", s1.apps ? s1.avg.toFixed(2) : "–"]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join("")}</div>
             <small class="sub up">Career in this league</small><div class="kpis sm">${[["Apps", sA.apps], ["Goals", sA.g], ["Assists", sA.a], ["Av rat", sA.apps ? sA.avg.toFixed(2) : "–"]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join("")}</div>
             <small class="sub up">Last matches</small>${last5.length ? `<table class="tbl lm"><tbody>${last5.map(M => { const r = M.result.st.find(x => x[0] === pid), team = r[1], opp = team ? M.h : M.a, [a, b] = M.result.score, us = team ? b : a, them = team ? a : b; return `<tr><td><span class="lmn">${crest(opp, 16)} ${esc(Gw.clubs[opp].name)}</span></td><td><b class="sc ${us > them ? "w" : us < them ? "l" : "d"}">${us}:${them}</b></td><td>${r[2] ? "⚽".repeat(Math.min(3, r[2])) : ""}${r[3] ? " 🅰" : ""}</td><td><b class="rt2" style="background:${r[4] >= 75 ? "#2e7d32" : r[4] >= 65 ? "#5d6b3a" : "#7a3a2a"}">${(r[4] / 10).toFixed(1)}</b></td></tr>`; }).join("")}</tbody></table>` : '<p class="sub">No league matches yet.</p>'}</section>
@@ -12315,6 +12346,16 @@ window.XRay = XRay;
       ofront("calendar", `<div class="fmsub"><span class="fmclub">Calendar</span><button class="cl" data-o="calnav" data-d="-1" aria-label="Previous month">‹</button><b class="cl on">${first.toLocaleDateString([], { month: "long", year: "numeric" })}</b><button class="cl" data-o="calnav" data-d="1" aria-label="Next month">›</button><button class="cl" data-o="calnav" data-d="0">Today</button><span class="fill"></span></div>
         <div class="calwrap"><section class="glassD p"><div class="calh">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(x => `<span>${x}</span>`).join("")}</div><div class="calg">${cells.join("")}</div></section>
         <div class="stack"><section class="glassD p"><h3>${sd.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</h3><div class="olist">${list}</div></section>${up ? `<section class="glassD p"><h3>Your next matches</h3><div class="olist">${up}</div></section>` : ""}</div></div>`, true); }
+    // LOOK: form strip (last 10 league/cup ratings, oldest first) and pros/cons from percentiles against position peers
+    function lkFormPanel(p, ec, fog) { const pid = p.id, Gw = world(), grp = Sim.group(p.pos), peers = Object.values(ec.players).filter(q => Sim.group(q.pos) === grp);
+      const ms = Object.values(S.matches).filter(M => M.result && M.result.st && M.result.st.some(r => r[0] === pid)).sort((a, b) => a.kickoff - b.kickoff).slice(-10);
+      const bars = ms.map(M => { const r = M.result.st.find(x => x[0] === pid), v = r[4] / 10, opp = r[1] ? M.h : M.a; return `<i style="height:${Math.max(6, (v - 4) / 6 * 100).toFixed(0)}%;--c:${v >= 7.5 ? "#3fae6a" : v >= 6.8 ? "#8a9a4a" : v >= 6.2 ? "#b08a3a" : "#b0533f"}" data-tip="${esc(Gw.clubs[opp].name)} · ${v.toFixed(1)}${r[2] ? " · " + r[2] + " goal" + (r[2] > 1 ? "s" : "") : ""}${r[3] ? " · " + r[3] + " assist" + (r[3] > 1 ? "s" : "") : ""}"></i>`; }).join("");
+      const ks = (grp === "GK" ? ["kee"] : []).concat(["pac", "sta", "hea", "tac", "dri", "pas", "sho"]), pc = k => { const v = p.a[k]; let n = 0; for (const q of peers) if (q.a[k] <= v) n++; return Math.round(n / (peers.length || 1) * 100); };
+      const rk = ks.map(k => [Sim.ATTR_NAMES[k] || k, pc(k)]).sort((a, b) => b[1] - a[1]), pros = rk.filter(x => x[1] >= 60).slice(0, 3), cons = rk.slice().reverse().filter(x => x[1] <= 40).slice(0, 3);
+      const li = (x, cl) => `<li class="${cl}"><span>${esc(x[0])}</span><b>${fog ? "~" : ""}${x[1]}th</b></li>`, pg = grp === "GK" ? "goalkeepers" : grp === "DEF" ? "defenders" : grp === "MID" ? "midfielders" : "forwards";
+      return `<section class="glassD p lkfp"><h3>Form <span>›</span><em>last ${ms.length || 0} matches</em></h3>${ms.length ? `<div class="lkform" role="img" aria-label="Match ratings, oldest to newest">${bars}</div><div class="lkfx"><span>Older</span><span>Rating 4–10</span><span>Latest</span></div>` : `<p class="sub">No competitive matches yet.</p>`}
+        <div class="lkpc"><div><h4>Strengths</h4><ul>${pros.map(x => li(x, "pro")).join("") || `<li><span class="sub">Nothing stands out</span><b></b></li>`}</ul></div><div><h4>Weaknesses</h4><ul>${cons.map(x => li(x, "con")).join("") || `<li><span class="sub">No clear weakness</span><b></b></li>`}</ul></div></div>
+        <p class="mini">Percentile against the league's ${pg}.</p></section>`; }
     function pizza(p, ec, fog) { const all = Object.values(ec.players), grp = Sim.group(p.pos), peers = all.filter(q => Sim.group(q.pos) === grp), cs = seasonStats(curSeason()), s = cs[p.id] || { apps: 0, g: 0, a: 0, avg: 0 };
       const pct = (v, arr) => { if (!arr.length) return 0; let n = 0; for (const x of arr) if (x <= v) n++; const r = n / arr.length * 100; return fog ? Math.round(r / 20) * 20 : r; }, played = Object.entries(cs).filter(([id, x]) => x.apps > 0 && ec.players[id] && Sim.group(ec.players[id].pos) === grp).map(([, x]) => x);
       const sl = [["Pace", pct(p.a.pac, peers.map(q => q.a.pac)), "#f59e0b"], ["Stamina", pct(p.a.sta, peers.map(q => q.a.sta)), "#f59e0b"], ["Heading", pct(p.a.hea, peers.map(q => q.a.hea)), "#f59e0b"],
@@ -13295,5 +13336,13 @@ window.XRay = XRay;
 })();
 </script>
 <script>(() => { const d = document.querySelector(".dock"); if (!d) return; const f = () => d.classList.toggle("end", d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); d.addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); setTimeout(f, 500); })();   /* phone: fade the bar's edge only while more buttons are off to the right */</script>
+
+<script>
+/* LOOK: one glass tooltip for every chart (svg <title> and data-tip) */
+(() => { let el = null; const get = t => { const d = t.closest && t.closest("[data-tip]"); if (d) return [d, d.dataset.tip]; const g = t.closest && t.closest("svg *"); if (!g) return null; const ti = g.querySelector(":scope > title"); if (ti) { g.dataset.tip = ti.textContent; ti.remove(); return [g, g.dataset.tip]; } return null; };
+  document.addEventListener("pointerover", e => { const r = get(e.target); if (!r) return; if (!el) { el = document.createElement("div"); el.className = "lktip"; el.setAttribute("role", "tooltip"); document.body.appendChild(el); } el.textContent = r[1]; el.classList.add("on"); }, true);
+  document.addEventListener("pointermove", e => { if (!el || !el.classList.contains("on")) return; const w = el.offsetWidth; el.style.left = Math.min(innerWidth - w - 8, e.clientX + 12) + "px"; el.style.top = (e.clientY - el.offsetHeight - 12) + "px"; }, true);
+  document.addEventListener("pointerout", e => { if (el && get(e.target)) el.classList.remove("on"); }, true); })();
+</script>
 </body>
 </html>
