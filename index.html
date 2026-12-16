@@ -2871,6 +2871,7 @@ if (typeof module !== "undefined") module.exports = Sim;
 </script>
 <script src="echarts.min.js" defer></script>
 <script>
+const SAFE_T = Date.UTC(2026, 11, 17, 0, 0);   // economy safety levels and market integrity start here (docs/economy.md)
 // Deterministic match simulation core (M2). No DOM, no Date, no Math.random.
 // Same seed + same number of ticks => identical match.
 const PITCH = { w: 105, h: 68, goal: 7.32, box: 16.5, boxH: 40.32, spot: 11 };
@@ -8010,8 +8011,8 @@ window.XRay = XRay;
         if (busy(D.seller, t) || busy(D.buyer, t)) return ["failed", "A match was being played. Try again after the final whistle."];
         if (T.swap != null && (owner[T.swap] !== D.buyer || E.openA(T.swap) || loans[T.swap] || yset.has(T.swap))) return ["failed", "The swap player is no longer available."];
         if (cash[D.buyer] < T.fee) return ["failed", name(D.buyer) + " did not have " + CR.fmt(T.fee) + " in the bank."];
-        if (!y && T.swap == null && squads[D.buyer].length >= MAXSQ) return ["failed", name(D.buyer) + " already has " + MAXSQ + " players."];
-        if (!y && T.swap == null && squads[D.seller].length - 1 < MINSQ) return ["failed", name(D.seller) + " would have fewer than " + MINSQ + " players."];
+        if (!y && T.swap == null && squads[D.buyer].length >= (t >= SAFE_T ? 30 : MAXSQ)) return ["failed", name(D.buyer) + " already has " + MAXSQ + " players."];
+        if (!y && T.swap == null && squads[D.seller].length - 1 < (t >= SAFE_T ? 16 : MINSQ)) return ["failed", name(D.seller) + " would have fewer than " + MINSQ + " players."];
         const no = unwilling(pid, D.buyer, D.seller, T, t); if (no) return ["refused", no];
         const cl = collude(D, t); if (cl) return ["failed", cl];
         const ig = E.integ ? E.integ(D.buyer, D.seller, pid, T.loan ? 0 : T.fee, t) : ""; if (ig) return ["failed", ig];
@@ -10564,7 +10565,8 @@ window.XRay = XRay;
         if (a === "contract") { const days = PRO.wage.len[e.days] ? e.days : 0, w = e.wage; if (!days || !int(w, 100, 1e6) || !canTalk(u, c, tt)) return;
           const dn = dayN(tt), T = s.talk && s.talk.day === dn ? s.talk : (s.talk = { day: dn, n: 0, last: null }); if (T.n >= PRO.wage.tries) return; T.n++; const mx = ask(u, c, days, tt);
           if (w <= mx) { s.ctr = { club: c, wage: w, days, start: tt, end: tt + days * D, max: mx }; s.ctrs.push(s.ctr); T.last = { ok: 1, w, days, at: tt }; } else T.last = { ok: 0, w, days, max: mx, at: tt }; return; }
-        if (a === "invest") { const amt = e.amount; if (c < 0 || !int(amt, PRO.investMin, 1e9) || amt > s.wallet) return; W(u, tt, -amt, "Invested in " + Gw.clubs[c].name); book(c, tt, amt, "Manager's investment", "pro"); s.invested += amt; return; }
+        if (a === "invest") { const amt = e.amount; if (c < 0 || !int(amt, PRO.investMin, 1e9) || amt > s.wallet) return;
+          if (tt >= SAFE_T) { const iv = s.inv || (s.inv = []), w7 = iv.filter(x => x[0] > tt - 7 * 864e5).reduce((m, x) => m + x[1], 0), all = iv.reduce((m, x) => m + x[1], 0); if (w7 + amt > 1e6 || all + amt > s.earned) return; iv.push([tt, amt]); }   /* from SAFE_T: at most 1m a week, and never more than the salary earned */ W(u, tt, -amt, "Invested in " + Gw.clubs[c].name); book(c, tt, amt, "Manager's investment", "pro"); s.invested += amt; return; }
         if (a === "buy") { const L = PRO[e.kind], tier = e.tier; if ((e.kind !== "house" && e.kind !== "car") || !int(tier, 1, L.length) || tier <= s[e.kind] || L[tier - 1][1] > s.wallet) return; W(u, tt, -L[tier - 1][1], L[tier - 1][0]); s[e.kind] = tier; return; }
         if (a === "lic") { const n = s.lics.length, L = PRO.lic[n]; if (!L || (n && s.lics[n - 1].ready > tt) || L[1] > s.wallet) return; W(u, tt, -L[1], "Coaching licence " + L[0]); s.lics.push({ lvl: n + 1, name: L[0], at: tt, ready: tt + L[2] * D }); return; }
         if (a === "deal") { const d = s.deals.find(x => x.id === e.ref); if (!d || d.state !== "open" || tt >= d.exp) return; if (e.yes === true) { d.state = "active"; d.start = tt; d.end = tt + d.days * D; } else d.state = "declined"; return; }
@@ -10597,7 +10599,7 @@ window.XRay = XRay;
       const stLv = (c, tt) => { stPromote(c, tt); return Math.max(stBase(c), stad[c].lvl); }, stCap = (c, tt) => { const l = stLv(c, tt); return Math.round(STAD.cap[l - 1] * (stad[c].q ? 1 - STAD.shut : 1)); };
       const stGate = (c, tt, rp) => { const cap = stCap(c, tt), fill = Math.min(1, 0.55 + 0.4 * (rp == null ? 0.5 : rp)), att = Math.floor(cap * fill); return { cap, fill, att, gate: Math.round(att * STAD.ticket * (S.pub ? 0.5 : 1) / 1000) * 1000 }; }; const aiBought = {};   // stGate: match-day gate = capacity x fill x ticket
       const book = (c, tt, amt, why, kind) => { cash[c] += amt; ledger.push({ t: tt, club: c, amt, why, kind }); };
-      const loanOk = c => cash[c] >= 0 && loans[c].filter(L => L.left > 0).length < GRD.loan.max;   // a board loan: never while overdrawn, at most two running
+      const loanOk = (c, cost, tt) => cash[c] >= 0 && loans[c].filter(L => L.left > 0).length < GRD.loan.max && !(tt >= SAFE_T && debt(c) + (cost || 0) > 0.5 * assets(c));   // a board loan: never while overdrawn, at most two running
       const takeLoan = (c, tt, cost, name, lv) => { const daily = GRD.daily(cost); loans[c].push({ name, lvl: lv, at: tt, amt: cost, total: daily * GRD.loan.days, daily, left: daily * GRD.loan.days }); book(c, tt, cost, "Board loan · " + name + " level " + lv, "loan"); };
       const busyNow = (c, tt) => Object.values(S.matches).some(M => (M.h === c || M.a === c) && tt >= M.kickoff - 120000 && tt <= M.kickoff + 25 * 60000);   // no drinks or builds during a match
       const shopDay = (c, tt, k) => shop[c + ":" + k + ":" + Math.floor((tt - (S.t0 || 0)) / DAY)] || 0, shopInc = (c, tt, k) => { const key = c + ":" + k + ":" + Math.floor((tt - (S.t0 || 0)) / DAY); shop[key] = (shop[key] || 0) + 1; };   // objectives pay out from 4 Dec; nothing earlier changes
@@ -10624,7 +10626,17 @@ window.XRay = XRay;
       const addMed = (pid, mg, o) => { if (!mg) return; const id = pid + "@" + o.at; meds[id] = Object.assign({ id, pid, deadline: o.at + DAY, outcome: mg.fail ? null : "passed", ask: null }, mg, o); medOf[pid] = id; };
       const medCut = (m, tt) => { const cut = m.ask.cut; book(m.buyer, tt, cut, "Medical: fee cut agreed · " + P[m.pid].name, "transfer"); if (m.seller >= 0) book(m.seller, tt, -m.ask.back, "Medical: fee cut agreed · " + P[m.pid].name, "transfer"); m.ask.state = "accepted"; m.outcome = "renegotiated"; m.endAt = tt; };
       // market integrity (from INTEG_T, 17 Dec 2026): no buying back a player you sold within 7 days; between two human clubs at most INTEG.cap in fees a season (both directions)
-      const INTEG_T = Date.UTC(2026, 11, 17, 0, 0), INTEG = { back: 7 * DAY, cap: 20000000 };
+      const sqMax = tt => tt >= SAFE_T ? 30 : 25;
+      // base income from SAFE_T (docs/economy.md): scaled to the league's median wage bill instead of fixed sums, so money in tracks money out;
+      // a club's own wages cannot raise it. Computer-run clubs get a small daily income so money circulates. Upkeep grows with each facility level.
+      const ECO = { k: 1.02, repK: 0.08, flat: 5000, aiInc: 3000, upk: 0.25 }; let ecoDay = -1, ecoMed = 0;
+      const ecoBase = (c, tt, rep) => { const d = Math.floor((tt - t0) / DAY); if (d !== ecoDay) { ecoDay = d; const b = Gw.clubs.map((_, i) => bill(i)).sort((x, y) => x - y); ecoMed = b[b.length >> 1] || 0; }
+        return ecoMed * (ECO.k + ECO.repK * (rep[c] || 0)) + ECO.flat; };   // squad size 16-30 from SAFE_T (was 12-25)
+      const assets = c => FAC_KEYS.reduce((m, k) => m + FAC[k].cost.slice(0, fac[c][k]).reduce((a, b) => a + b, 0), 0) + STAD.cost.slice(0, stad[c] ? stad[c].lvl : 0).reduce((a, b) => a + b, 0),
+        debt = c => loans[c].reduce((m, L) => m + Math.max(0, L.left), 0);   // loan-to-value: from SAFE_T total debt stays within half the club's facilities and stadium
+      const TRN = { day: 0.12, season: 1.5 }, trnUse = {}, trainCap = (pid, tt, g) => { const d = "d" + pid + ":" + Math.floor((tt - t0) / DAY), sn = "s" + pid + ":" + S.seasons.filter(x => x.at <= tt).length;   // training gains per player: at most 0.12 a day, 1.5 a season
+        const v = Math.max(0, Math.min(g, TRN.day - (trnUse[d] || 0), TRN.season - (trnUse[sn] || 0))); trnUse[d] = (trnUse[d] || 0) + v; trnUse[sn] = (trnUse[sn] || 0) + v; return v; };
+      const INTEG_T = SAFE_T, INTEG = { back: 7 * DAY, cap: 20000000 };
       const integWhy = (buyer, seller, pid, fee, tt) => { if (tt < INTEG_T || !(buyer >= 0) || buyer === seller) return "";
         if (fee > SAFE.feeMul * medValue()) return "The fee is above this world's cap of " + CR.fmt(SAFE.feeMul * medValue()) + "."; if (!(seller >= 0)) return "";
         if (log.some(x => x.pid === pid && x.from === buyer && x.to === seller && x.kind !== "void" && x.t > tt - INTEG.back)) return "You sold him less than 7 days ago: no buy-backs.";
@@ -10653,12 +10665,12 @@ window.XRay = XRay;
           if (b == null) break; cash[b] -= fee; move(pid, c, b); book(c, tt, fee, "Board forced sale (cash below " + CR.fmt(SAFE.floor) + ") · " + P[pid].name, "transfer"); log.push({ t: tt, pid, from: c, to: b, price: fee, fee, kind: "board" }); } };
       const move = (pid, from, to) => { if (from >= 0) { squads[from] = squads[from].filter(x => x !== pid); locks[from].delete(pid); } if (to >= 0) squads[to].push(pid); owner[pid] = to; };
       const settle = a => { a.done = true; a.end = endA(a); const pid = a.pid, fee = feeOf(P[pid]);
-        if (a.kind === "transfer") { let w = a.bids.slice().reverse().find(b => b.amount <= cash[b.club] && squads[b.club].length < 25);
+        if (a.kind === "transfer") { let w = a.bids.slice().reverse().find(b => b.amount <= cash[b.club] && squads[b.club].length < sqMax(a.end));
           if (!w && S.pub && a.end >= ECON2_T && a.start <= CR.fair(P[pid]).fee * 0.7) {   // computer-run clubs pick up unsold bargains at the start price (at most 70% of the market fee), so a fair listing always finds a buyer
             const rr = Sim.rng((S.seed ^ Math.imul(pid + 1, 0x85EBCA6B) ^ Math.floor(a.end / DAY)) >>> 0), cands = Gw.clubs.map((_, i) => i).filter(i => i !== a.seller && !human(i, a.end) && squads[i].length < 22 && cash[i] >= a.start && !aiBought[i + ":" + Math.floor(a.end / DAY)]);
             if (cands.length) { const i = cands[Math.floor(rr() * cands.length)]; w = { club: i, amount: a.start, at: a.end, ai: true }; aiBought[i + ":" + Math.floor(a.end / DAY)] = 1; } }
           if (w && owner[pid] === a.seller && squads[a.seller].length > 11) { const mg = a.end >= MED_T && !w.ai && human(w.club, a.end) ? medGrade(pid, a.end) : null, got = Math.round(w.amount * 0.9) - MK.sellOnCut(pid, a.seller, w.amount); cash[w.club] -= w.amount; cash[a.seller] += got; move(pid, a.seller, w.club); addMed(pid, mg, { kind: "transfer", buyer: w.club, seller: a.seller, paid: w.amount, fee: w.amount, got, at: a.end, start: a.start, buy: a.buy, aid: a.aid }); if (a.end >= LIVE_T) MK.setSellOn(pid, a.seller, FMLive.SELLON); a.winner = w.club; a.price = w.amount; log.push({ t: a.end, pid, from: a.seller, to: w.club, price: w.amount, kind: a.kind, ai: !!w.ai }); if (a.end >= ECON2_T) { ledger.push({ t: a.end, club: w.club, amt: -w.amount, why: "Signed " + P[pid].name + " at auction", kind: "transfer" }); ledger.push({ t: a.end, club: a.seller, amt: Math.round(w.amount * 0.9), why: "Sold " + P[pid].name + " at auction (10% levy)", kind: "transfer" }); } } else a.winner = -1; return; }
-        const w = a.bids.slice().reverse().find(b => b.club === a.seller || (cash[b.club] >= fee + 10 * b.amount && squads[b.club].length < 25));   // wage auction: the highest daily wage wins
+        const w = a.bids.slice().reverse().find(b => b.club === a.seller || (cash[b.club] >= fee + 10 * b.amount && squads[b.club].length < sqMax(a.end)));   // wage auction: the highest daily wage wins
         if (!w) { a.winner = -1; return; }
         if (w.club !== a.seller) { const fee2 = a.end >= LIVE_T && LV.feeMul(w.club) !== 1 ? Math.round(fee * LV.feeMul(w.club)) : fee, mg = a.end >= MED_T && human(w.club, a.end) ? medGrade(pid, a.end) : null; cash[w.club] -= fee2 + 10 * w.amount; if (a.seller >= 0) cash[a.seller] += fee2; move(pid, a.seller, w.club); addMed(pid, mg, { kind: "wage", buyer: w.club, seller: a.seller, paid: fee2 + 10 * w.amount, fee: fee2, got: a.seller >= 0 ? fee2 : 0, wage: w.amount, at: a.end, aid: a.aid }); log.push({ t: a.end, pid, from: a.seller, to: w.club, price: fee, wage: w.amount, kind: a.kind }); }
         wage[pid] = w.amount; cend[pid] = a.end + 28 * DAY; a.winner = w.club; a.price = w.amount; };
@@ -10679,7 +10691,7 @@ window.XRay = XRay;
         MK.ageOut(tt); MK.wonder(e, n, tt); LV.season(e, tt);   // seasons from 10 Dec 2026: academy players who turn 20 move up; each club's wonderkid arrives once
         for (let c = 0; c < nC; c++) { let k = 0; const Y = MK.yOn(e, c), intake = 3 + Math.floor(rr() * 3) + (Y ? MK.extra(c) : 0);              // 3 to 5 academy graduates a season, more if the squad is short
           while (k < intake || squads[c].length < (Y ? 14 : 18)) { const yy = Y && k < intake, id = mk(c, ROLES[Math.floor(rr() * ROLES.length)], Gw.clubs[c].lvl - 2 + rr() * 1.5 + (yy ? MK.qual(c) + LV.youthAdd(c) + (e.at >= GROUNDS_T ? GRD.youthQ * (MK.acadLvl(c) - 1) : 0) : 0), 16 + Math.floor(rr() * 3), k++); if (yy) MK.addYouth(c, id, n, tt); else { squads[c].push(id); cend[id] = tt + 28 * DAY; } if (k > 12) break; }   // human clubs (seasons from the gate): graduates go to the youth squad
-          while (squads[c].length > 25) { const id = squads[c].slice().sort((x, y) => CR.ovr(P[x]) - CR.ovr(P[y]))[0]; squads[c] = squads[c].filter(x => x !== id); owner[id] = -1; delete cend[id]; } }
+          while (squads[c].length > sqMax(tt)) { const id = squads[c].slice().sort((x, y) => CR.ovr(P[x]) - CR.ovr(P[y]))[0]; squads[c] = squads[c].filter(x => x !== id); owner[id] = -1; delete cend[id]; } }
         for (let k = 0; k < 12; k++) mk(-1, ROLES[k], 8 + rr() * 3, 18 + Math.floor(rr() * 8), 40 + k);   // new free agents arrive every season
         seasonsSeen = n; };
       let seasonsSeen = 0;
@@ -10699,13 +10711,16 @@ window.XRay = XRay;
       for (const it of items) { advance(it.t);
         if (it.wk0) { MK.wonder({ at: it.t, n: 0 }, 0, it.t); MK.reborn(0, it.t); continue; }
         if (it.day) { const rep = repAt(it.t);                                    // once a day: income by reputation, wages, contract expiries, administration
-          for (let c = 0; c < nC; c++) { if (!human(c, it.t)) { for (const pid of squads[c]) if (cend[pid] <= it.t) cend[pid] += 28 * DAY; if (it.t >= INTEG_T && cash[c] < 0) book(c, it.t, -cash[c], "League reserve grant", "grant"); continue; }
+          for (let c = 0; c < nC; c++) { if (!human(c, it.t)) { for (const pid of squads[c]) if (cend[pid] <= it.t) cend[pid] += 28 * DAY; if (it.t >= INTEG_T) { book(c, it.t, ECO.aiInc, "Gate and sponsors", "income"); if (cash[c] < 0) book(c, it.t, -cash[c], "League reserve grant", "grant");
+              if (squads[c].length < 16) { const fa = Object.keys(owner).map(Number).filter(id => owner[id] === -1 && P[id]).sort((x, y) => CR.ovr(P[y]) - CR.ovr(P[x]) || x - y);   // a short computer-run squad signs free agents, free
+                for (const id of fa) { if (squads[c].length >= 16) break; move(id, -1, c); wage[id] = CR.wage(P[id]); cend[id] = it.t + 28 * DAY; log.push({ t: it.t, pid: id, from: -1, to: c, price: 0, kind: "free" }); } } }
+            continue; }
             if (sdir[c] && it.t >= SD_T) { book(c, it.t, -SD.wage, "Sporting Director wage", "wages"); for (const pid of squads[c].slice()) { const p = P[pid]; if (!p || cend[pid] == null || !Number.isFinite(cend[pid]) || cend[pid] - it.t > SD.within * DAY || cend[pid] <= it.t || openA(pid)) continue;
               const ask = askOf(p, SD.len, 0, it.t); if (ask > sdir[c].cap || cash[c] < 3 * ask) continue; wage[pid] = ask; cend[pid] += SD.len * DAY; book(c, it.t, -3 * ask, "Signing-on bonus · " + p.name + " (Sporting Director)", "contract"); log.push({ t: it.t, kind: "renew", pid, club: c, price: ask }); sdLog.push({ t: it.t, club: c, kind: "renew", pid, wage: ask }); } }
-            const w = bill(c); income[c] = Math.round((S.pub ? 85000 + 40000 * rep[c] : 100000 + 200000 * rep[c]) *   // public worlds: income sits just above a typical wage bill, so fees and wages matter all season
+            const w = bill(c); income[c] = Math.round((it.t >= SAFE_T ? ecoBase(c, it.t, rep) : S.pub ? 85000 + 40000 * rep[c] : 100000 + 200000 * rep[c]) *   // public worlds: income sits just above a typical wage bill, so fees and wages matter all season
                (1 + 0.05 * lvl(c, "management") + 0.03 * lvl(c, "infrastructure") + LV.incAdd(c))); if (it.t >= INTEG_T) income[c] = safeInc(c, it.t, income[c], it.day); cash[c] += income[c] - w - Math.max(0, w - WAGE_SOFT); if (it.t >= INTEG_T) safeFloor(c, it.t);
             if (it.t >= ECON2_T) { ledger.push({ t: it.t, club: c, amt: income[c], why: "Match day income, sponsors and TV", kind: "income" }); ledger.push({ t: it.t, club: c, amt: -w, why: "Wages", kind: "wages" }); if (w > WAGE_SOFT) ledger.push({ t: it.t, club: c, amt: -(w - WAGE_SOFT), why: "Wage tax", kind: "wages" });
-              const F = fac[c]; for (const k of FAC_KEYS) { const q = F.q[k]; if (q && q.ready <= it.t) { F[k] = q.lvl; delete F.q[k]; ledger.push({ t: q.ready, club: c, amt: 0, why: FAC[k].name + " level " + q.lvl + " opens", kind: "build" }); } if (F[k] > 0) book(c, it.t, -FAC_UPKEEP * F[k], FAC[k].name + " upkeep", "upkeep"); }
+              const F = fac[c]; for (const k of FAC_KEYS) { const q = F.q[k]; if (q && q.ready <= it.t) { F[k] = q.lvl; delete F.q[k]; ledger.push({ t: q.ready, club: c, amt: 0, why: FAC[k].name + " level " + q.lvl + " opens", kind: "build" }); } if (F[k] > 0) book(c, it.t, -Math.round(FAC_UPKEEP * F[k] * (it.t >= SAFE_T ? 1 + ECO.upk * F[k] : 1)), FAC[k].name + " upkeep", "upkeep"); }
               for (const L of loans[c]) if (L.left > 0) { const amt = Math.min(L.daily, L.left); L.left -= amt; book(c, it.t, -amt, "Board loan repayment · " + L.name + " level " + L.lvl, "loan"); }
               if (F.coaching > 0 && it.t >= GROUNDS_T) { const g0 = 0.006 * F.coaching, G = grew[c];   // coaching staff: players who did not play in the last day still grow, towards their potential
                 for (const pid of squads[c]) { const p = P[pid]; if (!p || (lastPlay[pid] || 0) > it.t - DAY || p.ceil) continue; const cap = p.pot || CR.ovr(p) + 0.5; if (CR.ovr(p) >= cap) continue;
@@ -10743,7 +10758,7 @@ window.XRay = XRay;
           log.push({ t: e.at, pid: x.pid, from: x.to, to: x.from, price: 0, fee, kind: "void", why: e.why.slice(0, 120) }); continue; }
         const e = it.e, c = clubAt(e.uid, it.t); if (c < 0) continue;
         if (e.type === "soc") { SOC.take(e, c, it.t); continue; }
-        if (e.type === "academy" && e.act === "upgrade" && e.fund === "loan") { if (e.at < GROUNDS_T || !human(c, e.at) || !loanOk(c)) continue;   // the youth academy on a board loan: lend the cost, and take it back if the build did not start
+        if (e.type === "academy" && e.act === "upgrade" && e.fund === "loan") { if (e.at < GROUNDS_T || !human(c, e.at) || !loanOk(c, FMMk.UPC[MK.acadLvl(c)] || 0, e.at)) continue;   // the youth academy on a board loan: lend the cost, and take it back if the build did not start
           const L0 = MK.acadLvl(c), cost = FMMk.UPC[L0]; if (!(cost > 0) || MK.acadUp(c)) continue; cash[c] += cost; MK.take(e, c, it.t); if (!MK.acadUp(c)) { cash[c] -= cost; continue; }
           ledger.push({ t: e.at, club: c, amt: cost, why: "Board loan · Youth academy level " + (L0 + 1), kind: "loan" }); ledger.push({ t: e.at, club: c, amt: -cost, why: "Youth academy level " + (L0 + 1) + " · building", kind: "build" });
           loans[c].push({ name: "Youth academy", lvl: L0 + 1, at: e.at, amt: cost, total: GRD.daily(cost) * GRD.loan.days, daily: GRD.daily(cost), left: GRD.daily(cost) * GRD.loan.days }); continue; }
@@ -10763,7 +10778,7 @@ window.XRay = XRay;
             continue; }
           const okBid = amt >= minBid(a) && (a.kind === "transfer" ? c !== a.seller && amt <= cash[c] && !integWhy(c, a.seller, a.pid, amt, e.at) : c === a.seller || cash[c] >= fee + 10 * amt);
           if (okBid) { a.bids.push({ club: c, amount: amt, at: e.at }); a.first = a.first || e.at; a.last = e.at; if (fresh2) A[a.aid] = a; } }
-        else if (e.type === "buynow") { const a = A[e.aid]; if (a && !a.done && a.kind === "transfer" && a.buy > 0 && c !== a.seller && cash[c] >= a.buy && squads[c].length < 25 && e.at < endA(a) && !integWhy(c, a.seller, a.pid, a.buy, e.at)) { a.bids.push({ club: c, amount: a.buy, at: e.at }); a.over = e.at; settle(a); } }
+        else if (e.type === "buynow") { const a = A[e.aid]; if (a && !a.done && a.kind === "transfer" && a.buy > 0 && c !== a.seller && cash[c] >= a.buy && squads[c].length < sqMax(e.at) && e.at < endA(a) && !integWhy(c, a.seller, a.pid, a.buy, e.at)) { a.bids.push({ club: c, amount: a.buy, at: e.at }); a.over = e.at; settle(a); } }
         else if (e.type === "renew") { const pid = e.pid, p = P[pid]; if (!p || owner[pid] !== c || cend[pid] == null || !Number.isFinite(cend[pid])) continue;   // contract talks: offer a wage and a length; the player answers from rules every browser replays
           const day = Math.floor((e.at - t0) / DAY), T = talk[pid] && talk[pid].day === day ? talk[pid] : (talk[pid] = { day, n: 0, last: null }), days = [14, 28, 42, 56].includes(e.days) ? e.days : 0, offer = Math.round(+e.wage);
           if (!days || !Number.isFinite(offer) || offer <= 0 || T.n >= 3 || cend[pid] - e.at > 7 * DAY || openA(pid) || (e.at >= INTEG_T && (offer > SAFE.wageMul * CR.wage(p) || (human(c, e.at) && income[c] > 0 && bill(c) - wage[pid] + offer > SAFE.wageShare * income[c])))) continue;
@@ -10784,7 +10799,7 @@ window.XRay = XRay;
           if (e.staff) { if (sessions[key] || cash[c] < STAFF.fee) continue; book(c, e.at, -STAFF.fee, "Staff training session · " + d.name, "train"); } sessions[key] = (sessions[key] || 0) + 1; if (sessions[key] === 3 && e.at >= OBJ_T) pay(c, e.at, 15000, "Full training day"); if (d.prep) (prepLog[c] = prepLog[c] || []).push([e.at, e.drill | 0]);
           for (const pid of squads[c]) { const p = P[pid]; if (d.gk === false && p.pos === "GK") continue; if (d.gk === true && p.pos !== "GK") continue; touch(pid, e.at, d.cost * (d.cost < 0 ? 1 - 0.1 * fac[c].training : 1), d.mor || 0);   // and sessions tire players 10% less a level
             if (!d.attrs.length) continue; const age = p.age <= 21 ? 1.5 : p.age <= 25 ? 1.1 : p.age <= 29 ? 0.8 : 0.45, cap = (p.pot || CR.ovr(p) + 0.5), gain = 0.02 * age * (1 + 0.1 * lvl(c, "coaching")) * (CR.ovr(p) < cap ? 1 : 0.15) * LV.trainMul(c, p) * (1 + 0.12 * fac[c].training) * PR.trainMul(c, e.at);   // training ground: +12% gains a level; Pro mode: +2% a coaching licence
-            prog[pid] = (prog[pid] || 0) + gain; const q = Object.assign({}, p, { a: Object.assign({}, p.a) }); for (const k of d.attrs) q.a[k] = Math.min(20, Math.round((q.a[k] + gain) * 100) / 100); P[pid] = q; } }
+            const gn = e.at >= SAFE_T ? trainCap(pid, e.at, gain) : gain; prog[pid] = (prog[pid] || 0) + gn; const q = Object.assign({}, p, { a: Object.assign({}, p.a) }); for (const k of d.attrs) q.a[k] = Math.min(20, Math.round((q.a[k] + gn) * 100) / 100); P[pid] = q; } }
         else if (e.type === "econ" && e.at >= ECON2_T && human(c, e.at)) { const act = e.act, F = fac[c];
           if (act === "drink") { const pid = e.pid; if (owner[pid] !== c || !P[pid] || shopDay(c, e.at, "drink") >= SHOP.drink.perDay || cash[c] < SHOP.drink.cost || cAt(pid, e.at)[0] >= 0.85 || busyNow(c, e.at)) continue;
             shopInc(c, e.at, "drink"); book(c, e.at, -SHOP.drink.cost, "Energy drink · " + P[pid].name, "shop"); touch(pid, e.at, 0.2, 0); }
@@ -10792,7 +10807,7 @@ window.XRay = XRay;
             shopInc(c, e.at, "recover"); book(c, e.at, -SHOP.recover.cost, "Team recovery session", "shop"); for (const pid of squads[c]) touch(pid, e.at, 0.08, 0.02); }
           else if (act === "build") { const k = e.fac; if (!hasOwn(FAC, k) || F.q[k]) continue; const nl = F[k] + 1, late = e.at >= GROUNDS_T, cost = FAC[k].cost[nl - 1];
             if (nl > FAC[k].cost.length || (!late && (FAC[k].g || nl > 3))) continue;   // the coaching staff, the scouting network and levels 4-5 exist only from GROUNDS_T
-            if (late && e.fund === "loan") { if (!loanOk(c)) continue; takeLoan(c, e.at, cost, FAC[k].name, nl); } else if (cash[c] < cost) continue;
+            if (late && e.fund === "loan") { if (!loanOk(c, cost, e.at)) continue; takeLoan(c, e.at, cost, FAC[k].name, nl); } else if (cash[c] < cost) continue;
             book(c, e.at, -cost, FAC[k].name + " level " + nl + " · building", "build"); F.q[k] = { lvl: nl, at: e.at, ready: e.at + FAC[k].days[nl - 1] * DAY, fund: late && e.fund === "loan" ? "loan" : "bank" }; } }
         else if (e.type === "sd" && e.at >= SD_T) { if (e.act === "hire") { if (sdir[c] || cash[c] < SD.wage) continue; sdir[c] = { at: e.at, cap: Math.max(0, Math.round(+e.cap || 0)) }; sdLog.push({ t: e.at, club: c, kind: "hire" }); }
           else if (e.act === "cap") { if (sdir[c]) sdir[c].cap = Math.max(0, Math.round(+e.cap || 0)); } else if (e.act === "fire") { if (sdir[c]) { delete sdir[c]; sdLog.push({ t: e.at, club: c, kind: "fire" }); } } }
@@ -10822,7 +10837,7 @@ window.XRay = XRay;
           q: { training: F.q.training || null, coaching: F.q.coaching || null, medical: F.q.medical || null, scouting: F.q.scouting || null, youth: A.up ? { lvl: A.lvl + 1, at: A.up.at, ready: A.up.ends } : null },
           fx: { gain: 12 * F.training, tire: 10 * F.training, grow: 0.006 * F.coaching, recov: Math.round((5 + 1.5 * F.medical) * 10) / 10, injCut: Math.round(GRD.injCut * F.medical * 100), fog, acadQ: Math.round((0.35 + GRD.youthQ) * (A.lvl - 1) * 100) / 100, acadN: [3 + Math.floor((A.lvl - 1) / 2), 5 + Math.floor((A.lvl - 1) / 2)] },
           season: { sessions: ses, gain: Math.round(gain * 100) / 100, grow: Math.round(grow * 100) / 100, injuries: inj.length, daysOut: inj.reduce((a, x) => a + x.days, 0), signed, intake, youth: (mv.youth[c] || []).length },
-          loans: loans[c].map(L => Object.assign({}, L)), canLoan: loanOk(c), upkeep: FAC_UPKEEP * FAC_KEYS.reduce((a, k) => a + F[k], 0), repay: loans[c].reduce((a, L) => a + (L.left > 0 ? Math.min(L.daily, L.left) : 0), 0) }; };
+          loans: loans[c].map(L => Object.assign({}, L)), canLoan: loanOk(c, 0, t), upkeep: FAC_UPKEEP * FAC_KEYS.reduce((a, k) => a + F[k], 0), repay: loans[c].reduce((a, L) => a + (L.left > 0 ? Math.min(L.daily, L.left) : 0), 0) }; };
       const r = { safe: SAFE, integWhy, pro: PR.view(t), biz: BZ.view(t), STAD, STAD_T, PITCH, pitch: c => pitch[c], SD, sd: c => sdir[c] || null, sdLog, WALK, walk: c => walk[c], STAFF, staffOn: u => { let v = false; for (const e of S.raw) if (e.type === "staff" && e.uid === u && e.at >= STAFF_T && e.at <= t) v = !!e.on; return v; }, PROM, proms, TOUCH, protests: (mid, side) => (protests[mid + ":" + (side ? 1 : 0)] || []).length, morale: pid => cAt(pid, t)[1], PRESS, pressDue: c => pressDue[c] && t - pressDue[c].at <= DAY ? pressDue[c] : null, pressLog, stad: c => ({ lvl: stLv(c, t), base: stBase(c), q: stad[c].q, cap: stCap(c, t) }), gateOf: (c, rp) => stGate(c, t, rp), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, loans, GROUNDS_T, grounds: c => groundsView(c, t), shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }

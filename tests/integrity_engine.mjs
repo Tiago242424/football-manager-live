@@ -50,5 +50,8 @@ async function season(greedy) { const r = base(greedy ? "TINT06" : "TINT07", 2);
   ok("safety: computer-run clubs stay solvent", G.cash.slice(2).every(v => v >= 0), G.cash.slice(2).join());
   ok("safety: greedy wages are refused (3x fair wage)", Object.keys(G.wage).every(k => G.wage[k] < 999999));
   ok("safety: the honest control's computer-run clubs are unaffected", JSON.stringify(G.cash.slice(2)) === JSON.stringify(H.cash.slice(2)), "");
-  const wk = S.metrics.map(x => x.total), gr = wk.slice(1).map((v, i) => +(v / wk[i] - 1).toFixed(3)); console.log("INFO weekly world cash growth", gr.join(", "), "tax", S.tax, "alerts", S.alerts.length); }
+  const grow = X => { const wk = X.safe.metrics.map(x => x.total); return wk.slice(1).map((v, i) => +(v / wk[i] - 1).toFixed(3)); }, gG = grow(G), gH = grow(H);
+  console.log("INFO weekly world cash growth: greedy", gG.join(", "), "| honest", gH.join(", "), "| tax", S.tax, "alerts", S.alerts.length);
+  ok("safety: world cash grows at most 8% a week (greedy and honest)", gG.length >= 3 && gG.concat(gH).every(g => g <= 0.08));
+  ok("safety: computer-run squads stay 16-30", G.squads.slice(2).every(q => q.length >= 16 && q.length <= 30)); }
 console.log(R.filter(Boolean).length + "/" + R.length + " passed"); process.exit(R.every(Boolean) ? 0 : 1);
