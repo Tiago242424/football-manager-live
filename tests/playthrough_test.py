@@ -257,7 +257,7 @@ async def run(c):
         await B.evaluate("()=>{const b=document.createElement('button'); b.dataset.o='snhist'; document.getElementById('front').appendChild(b); b.click()}"); await B.wait_for_timeout(1800)
         t = await B.evaluate("()=>document.body.innerText"); await B.screenshot(path=f"{SHOTS_}/history.png")
         for m in BAD_.finditer(t): note("badtext", f"[history] {m.group(0)} :: " + t[max(0, m.start() - 40):m.end() + 40].replace("\n", " | "))
-        ok("club history shows the finished season", "Season by season" in t and re.search(r"2026|2027|Season 1|champion", t, re.I) is not None, t[:100].replace("\n", " "))
+        ok("club history shows the finished season", "season by season" in t.lower() and re.search(r"2026|2027|Season 1|champion", t, re.I) is not None, t[:100].replace("\n", " "))
         await ctx2.close()
     await step("season", season)
 

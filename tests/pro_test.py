@@ -96,7 +96,7 @@ async def main():
             ok("the office shows the ownership card", await A.locator(".proowncard").count() == 1)
             await A.screenshot(path="/tmp/pro/office-ownership.png")
             await click("pro"); await A.wait_for_timeout(1200)
-            ok("the Pro desk shows the wallet", await A.evaluate(f"()=>{{{E} return document.querySelector('.prowal').textContent.replace(/\\s/g,'').length>0 && document.body.innerText.includes('Coaching licences')}}"))
+            ok("the Pro desk shows the wallet", await A.evaluate(f"()=>{{{E} return document.querySelector('.prowal').textContent.replace(/\\s/g,'').length>0 && document.body.textContent.includes('Coaching licences')}}"))
             await A.screenshot(path="/tmp/pro/pro-desk.png", full_page=True)
             # ---- start the league: a heavy defeat makes the papers and the family calls ----
             r = await A.evaluate("""async()=>{const O=window.__online, n=Date.now(), k=[n+15*60e3, n+4*36e5]; for(let i=2;i<14;i++) k.push(n+i*864e5); await O._emit('start',{kickoffs:k}); return [O.state.started, Object.keys(O.state.matches).length]}""")

@@ -23,7 +23,7 @@ def lum(c):
 def ratio(a, b): la, lb = lum(a), lum(b); return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 async def contrast(A, tag):
     await A.add_style_tag(content="#front *, #front *::before, #front *::after{animation:none!important;transition:none!important}"); await A.wait_for_timeout(100)
-    info = await A.evaluate("""(sel)=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect(); return e.offsetParent&&r.width>4&&r.height>4&&r.top>=0&&r.bottom<=innerHeight&&e.textContent.trim()}).slice(0,60).map(e=>{const r=e.getBoundingClientRect(), cs=getComputedStyle(e); let a=1; for(let x=e;x&&x.nodeType===1;x=x.parentElement) a*=+getComputedStyle(x).opacity;
+    info = await A.evaluate("""(sel)=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect(); return e.offsetParent&&getComputedStyle(e).visibility!=='hidden'&&r.width>4&&r.height>4&&r.top>=0&&r.bottom<=innerHeight&&e.textContent.trim()}).slice(0,60).map(e=>{const r=e.getBoundingClientRect(), cs=getComputedStyle(e); let a=1; for(let x=e;x&&x.nodeType===1;x=x.parentElement) a*=+getComputedStyle(x).opacity;
         const m=cs.color.match(/[\\d.]+/g).map(Number); return {t:e.textContent.trim().slice(0,24), c:m.slice(0,3), a:a*(m[3]==null?1:m[3]), r:[r.left,r.top,r.width,r.height]}})""", SAMPLES)
     await A.add_style_tag(content="#front .fw *{color:transparent!important;text-shadow:none!important} #front .fw svg text{fill:transparent!important} .fmfx{display:none!important}")
     await A.wait_for_timeout(150); img = Image.open(io.BytesIO(await A.screenshot())).convert("RGB")

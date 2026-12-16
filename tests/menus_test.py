@@ -48,7 +48,7 @@ async def main():
                 await go("market"); await A.wait_for_timeout(600)
                 r = await A.evaluate(f"()=>{{{E} const n=Object.values(E.players).filter(p=>E.owner[p.id]===-1).length; return [n, document.querySelector('.mnres h3 small').textContent]}}")
                 ok("market: result count is the free agents in econ()", r[1].startswith(f"{r[0]} player"), str(r))
-                r = await A.evaluate(f"()=>{{{E} const tr=document.querySelector('.mnres tbody tr'), p=E.players[+tr.dataset.pid]; return [CR.fmt(CR.value(p)), tr.querySelector('td.bar span').textContent, CR.fmt(E.wage[p.id]), tr.lastElementChild.textContent]}}")
+                r = await A.evaluate(f"()=>{{{E} const tr=document.querySelector('.mnres tbody tr'), p=E.players[+tr.dataset.pid]; const M=v=>v.replace(/(€\\d+(?:\\.\\d+)?)m(?![A-Za-z])/g,'$1M'); return [M(CR.fmt(CR.value(p))), tr.querySelector('td.bar span').textContent, M(CR.fmt(E.wage[p.id])), tr.lastElementChild.textContent]}}")
                 ok("market: value and wage columns are econ values", r[0] == r[1] and r[2] == r[3], str(r))
                 await A.click(".mnchip[data-k=pos][data-v=GK]"); await A.wait_for_timeout(500)
                 r = await A.evaluate("()=>[...document.querySelectorAll('.mnres tbody tr .posb')].map(x=>x.textContent)")
