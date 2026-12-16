@@ -1691,12 +1691,13 @@
   #front.fm .mnhome.cust > .hpw.hp-m { grid-column: span 6; } #front.fm .fphc .fpkpis { margin-top: var(--sp-1); }
   /* section bar: Home / My office / Team / World / Transfers / Club over the rail */
   .fpsec { display: none; }
-  @media (min-width: 761px) { .front.fm .fpsec { display: grid; gap: var(--sp-1); position: sticky; top: 0; z-index: 4; margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-page); background: var(--glass-1); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--hl); border: 1px solid var(--hair); }
+  @media (min-width: 761px) { .front.fm .fpsec { display: grid; gap: var(--sp-1); position: relative; margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-page); background: var(--glass-1); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--hl); border: 1px solid var(--hair); }
     .front.fm .fpsecs, .front.fm .fpsubs { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
     .front.fm .fpsecs button { background: none; border: 0; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-in); color: var(--ink2); font: 700 var(--fs-m)/1.6 Barlow, system-ui; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
     .front.fm .fpsecs button.on { color: var(--ink); background: var(--glass-3); }
     .front.fm .fpsubs button { background: none; border: 0; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-chip); color: var(--ink3); font: 600 var(--fs-s)/1.5 Barlow, system-ui; cursor: pointer; }
     .front.fm .fpsubs button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--acc); } .front.fm .fpsubs button:disabled { opacity: .4; }
+    .front.fm:has(.ofcclose) .fpsec, .front.fm:has(.fmscene.room) .fpsec { display: none; }
     .front.fm .fpsec button { transition: background .15s ease-out, color .15s ease-out; } }
   /* cards and parts shared by the parity screens */
   .front.fm .fpcard { min-width: 0; padding: var(--sp-4); border-radius: var(--r-panel); background: var(--lq, var(--glass-1)); border: 1px solid var(--hair); box-shadow: var(--hl); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
@@ -12421,7 +12422,7 @@ window.XRay = XRay;
     const mnRate = (ec, c) => { const sc = Math.min(5, (ec.skills[c].scouting || 0) + FMLive.scoutAdd(ec, c)), fog = Math.max(0, 10 - 2 * sc - ((ec.fac[c] || {}).scouting || 0)); return p => { const o2 = CR.R(CR.ovr(p)); if (ec.owner[p.id] === c || !fog) return o2; const lo = Math.max(1, o2 - fog + (p.id * 7) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); }; };
     // ---- the template: rearranges the rendered screen into context bar · tabs · main · detail ----
     function mnLayout(active) { const fw = frontEl.querySelector(":scope > .fw"); if (!fw || myClub() < 0 || !S.seed || fw.querySelector(".kroom, .ktabs, .fdash, .grnd")) return;   // the kit room is an immersive scene of its own
-      const kids = [...fw.children], skip = el => el.matches(".fmtop,.tabbar,.moresheet,.robanner,.fldock,.fmticker,.ticker"), body = kids.filter(el => !skip(el)); if (!body.length) return;
+      const kids = [...fw.children], skip = el => el.matches(".fmtop,.tabbar,.moresheet,.robanner,.fldock,.fmticker,.ticker,.fpsec"), body = kids.filter(el => !skip(el)); if (!body.length) return;
       const page = document.createElement("div"); page.className = "mnpage"; page.dataset.mn = active; page.innerHTML = mnCtx() + `<div class="mntabs"></div><div class="mnbody"><div class="mnmain"></div><aside class="mnside" aria-label="Details"></aside></div>`;
       const tabs = page.querySelector(".mntabs"), main = page.querySelector(".mnmain"), side = page.querySelector(".mnside"); let head = true;
       const TT = { overview: "Home", squad: "Squad", sheet: "Tactics", market: "Transfers", club: "Club", lobby: "League", inbox: "Inbox" }; body.forEach(el => { const t2 = el.matches && el.matches(".fmsub") && el.querySelector(".fmclub"); if (t2 && t2.textContent.trim() === world().clubs[myClub()].name) t2.textContent = TT[active]; });
