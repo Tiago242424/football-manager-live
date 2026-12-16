@@ -1660,19 +1660,6 @@
   .lkpc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; } .lkpc li { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: var(--t-s); padding: 5px 0; border-bottom: 1px solid var(--hair2); }
   .lkpc li b { font-weight: 700; } .lkpc .pro b { color: #5ccf8a; } .lkpc .con b { color: #e9806e; }
   .lkpc h4 { margin: 0 0 4px; font: 700 var(--t-cap)/1 Barlow, system-ui; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); }
-  /* FMMx: ECO2 market sheets */
-  .mxback { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: end center; background: rgba(4,8,12,.46); animation: mxf .3s ease-out; }
-  .mxsheet { width: min(560px, 100vw); max-height: 88vh; overflow: auto; margin: 0; padding: 20px 22px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; color: #eef4f8; background: linear-gradient(160deg, rgba(40,56,72,.86), rgba(14,20,28,.92)); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 -18px 60px rgba(0,0,0,.45); animation: mxs .38s cubic-bezier(.2,.9,.25,1); }
-  @media (min-width: 900px) { .mxback { place-items: center; } .mxsheet { border-radius: 22px; } }
-  .mxsheet, .mxsheet * { color: #eef4f8; } .mxkv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; margin: 12px 0; font-variant-numeric: tabular-nums; } .mxkv > span { color: rgba(238,244,248,.78); } .mxkv > b { text-align: right; white-space: nowrap; } .mxlux { margin: 0 0 6px; font-size: .85em; opacity: .75; } .mxkv > .mxsub { padding-left: 12px; opacity: .7; font-size: .9em; } .mxsheet p.mini { color: rgba(238,244,248,.86); }
-  .mxsheet h3 { margin: 0 0 8px; font-size: 1.15rem; } .mxsheet .mini { opacity: .85; line-height: 1.45; }
-  .mxsheet .kv, .mxmoney .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; margin: 12px 0; font-variant-numeric: tabular-nums; } .mxsheet .kv .mxsub { padding-left: 12px; opacity: .65; font-size: .9em; }
-  .mxsheet .neg, .mxmoney .neg { color: #ff9c8a; } .mxin { display: grid; gap: 6px; margin: 10px 0; font-weight: 600; } .mxin input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: inherit; font: 700 1.1rem/1 inherit; }
-  .mxwhy { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,120,100,.14); color: #ffc2b6; font-weight: 600; }
-  .mxacts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; } .mxacts button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: rgba(255,255,255,.1); color: inherit; font-weight: 700; transition: transform .12s ease-out; } .mxacts button:active { transform: scale(.97); } .mxacts .go { background: linear-gradient(180deg, #3fae6a, #23864c); } .mxacts button:disabled { opacity: .45; }
-  .mxseal small, .mxwon small { display: block; font-weight: 500; opacity: .75; } .mxcd { font-variant-numeric: tabular-nums; }
-  @keyframes mxf { from { opacity: 0; } } @keyframes mxs { from { transform: translateY(40px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .mxback, .mxsheet { animation: none; } }
 </style>
 <style id="fmattrs-css">/* FM-style attribute panel (agent/attrs) */
   .fmatt { margin-bottom: 14px; } .fmat { display: grid; grid-template-columns: 1fr 210px; gap: 18px; }
@@ -1698,6 +1685,10 @@
     --band-1: #c2463a; --band-2: #e0893a; --band-3: #d8c25a; --band-4: #8fcf6a; --band-5: #2fbf71; --ok: #2fbf71; --warn: #e0a33a; --bad: #e0564a;
     --grass: #2f6b3a; --grass-2: #3a7a45; --stand: #1b2530; --line: rgba(255,255,255,.7);
     --hot: #f5c542; --info: #5b8fd8; --info-hi: #8fc3ff; --ok-hi: #4ade80; --warn-hi: #e8b04a; --bad-hi: #ff8a7a; --draw: #6b7280; --paper: #ffffff; --black: #000000; --ink-on-hot: #111111; --chip-bg: #0f1724; --glass-panel: rgba(16,20,28,.5);
+    --mx-back: rgba(4,8,12,.46); --mx-sheet: linear-gradient(160deg, rgba(40,56,72,.86), rgba(14,20,28,.92)); --mx-ink: #eef4f8; --mx-ink2: rgba(238,244,248,.8); --mx-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 -18px 60px rgba(0,0,0,.45);
+    --mx-in: rgba(255,255,255,.08); --mx-line: rgba(255,255,255,.18); --mx-why-bg: rgba(255,120,100,.14); --mx-why: #ffc2b6; --mx-go: linear-gradient(180deg, #3fae6a, #23864c); --mx-neg: #ff9c8a;
+    --dp-sheen: radial-gradient(130% 70% at 0% 0%, rgba(255,255,255,.11), rgba(255,255,255,0) 55%); --dp-panel: rgba(14,19,28,.5); --dp-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.22), 0 22px 56px rgba(0,0,0,.42);
+    --dp-nest: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.035)); --dp-nest-sh: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.22); --dp-nest-line: rgba(255,255,255,.09); --dp-title: #f4f7fb; --dp-row-hi: rgba(255,255,255,.04);
     --ink-light: #1c2733; --hair-light: rgba(15,39,64,.15); --zebra-light: rgba(15,39,64,.04); }
   /* position colours: one scheme for chips, the lineup pitch, the market and the player header */
   .posb.gGK { background: var(--pos-gk); } .posb.gDEF { background: var(--pos-def); } .posb.gMID { background: var(--pos-mid); } .posb.gATT { background: var(--pos-st); }
@@ -1802,6 +1793,31 @@
   .front.fm .fpmsets { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); } .front.fm .fpmsets input { min-height: 40px; padding: 0 var(--sp-3); border-radius: var(--r-in); border: 1px solid var(--hair); background: var(--glass-1); color: var(--ink); font-size: var(--fs-m); }
   .front.fm .fpmset { display: inline-flex; gap: var(--sp-1); }
   @media (max-width: 760px) { .front.fm .fpmgrid { grid-template-columns: 1fr; } }
+  /* DEPTH (16 Dec): the layered look of 15-16 Dec on top of the tokens: lit top-level glass, raised inner tiles, real panel titles, a compact section bar */
+  @media (min-width: 761px) {
+    #front.front.fm :is(.glassD, .fdash, .panel, .ocard, .fdc, .fpcard, .mnpan) { background: var(--dp-sheen), var(--lq), var(--dp-panel) !important; box-shadow: var(--dp-shadow) !important; }
+    #front.front.fm :is(.glass, .glassD, .fdash, .box, .panel, .card, .ocard, .tile, .fdc) :is(.glass, .glassD, .box, .card, .tile, .fdit, .fdr, .fdday) { background: var(--dp-nest) !important; box-shadow: var(--dp-nest-sh) !important; border-color: var(--dp-nest-line) !important; }
+    #front.front.fm .fpkpis > div, #front.front.fm .fpk { background: var(--dp-nest); box-shadow: var(--dp-nest-sh); }
+    .front.fm .fpsec { grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-2); padding: var(--sp-1) var(--sp-2); background: var(--dp-sheen), var(--lq), var(--dp-panel); box-shadow: var(--dp-shadow); }
+    .front.fm .fpsubs { padding-left: var(--sp-3); border-left: 1px solid var(--hair); } }
+  .front.fm .glassD.p > h3, .front.fm .fpcard > h3 { font: 700 var(--fs-l)/1.2 Barlow, system-ui, sans-serif; letter-spacing: .005em; text-transform: none; color: var(--dp-title); }
+  .front.fm .glassD.p > h3 > span { font-size: var(--fs-m); }
+  .front.fm .tbl tbody tr:nth-child(even) td { background: var(--dp-row-hi); }
+  @media (min-width: 761px) { .front.fm .fpsqp { grid-template-columns: 170px minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); } .front.fm .fpsqp svg { max-height: 120px; width: 100%; } .front.fm .fpsqp .fpsqh .fpnote { display: none; } .front.fm .fpsqp .fpsqh h3 { font-size: var(--fs-m); }
+    .front.fm .fpsqp .fpkpis { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: var(--sp-1); } .front.fm .fpsqp .fpkpis > div { padding: var(--sp-1) var(--sp-2); } }
+  /* FMMx: ECO2 market sheets (sealed bid, release clause) */
+  .mxback { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: end center; background: var(--mx-back); animation: mxf .3s ease-out; }
+  .mxsheet { width: min(560px, 100vw); max-height: 88vh; overflow: auto; margin: 0; padding: 20px 22px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; color: var(--mx-ink); background: var(--mx-sheet); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--hair); box-shadow: var(--mx-shadow); animation: mxs .38s cubic-bezier(.2,.9,.25,1); font-family: Barlow, system-ui, sans-serif; }
+  @media (min-width: 900px) { .mxback { place-items: center; } .mxsheet { border-radius: 22px; } }
+  .mxsheet, .mxsheet * { color: var(--mx-ink); } .mxsheet h3 { margin: 0 0 8px; font-size: var(--fs-l); } .mxsheet p.mini { color: var(--mx-ink2); line-height: 1.45; font-size: var(--fs-s); }
+  .mxkv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; margin: 12px 0; font-variant-numeric: tabular-nums; font-size: var(--fs-m); } .mxkv > span { color: var(--mx-ink2); } .mxkv > b { text-align: right; white-space: nowrap; } .mxkv > .mxsub { padding-left: 12px; opacity: .7; font-size: var(--fs-s); }
+  .mxlux { margin: 0 0 6px; font-size: var(--fs-s); opacity: .75; } .mxsheet .neg, .mxmoney .neg { color: var(--mx-neg); }
+  .mxin { display: grid; gap: 6px; margin: 10px 0; font-weight: 600; } .mxin input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--mx-line); background: var(--mx-in); color: inherit; font-weight: 700; font-size: var(--fs-l); }
+  .mxwhy { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--mx-why-bg); font-weight: 600; } .mxsheet .mxwhy { color: var(--mx-why); }
+  .mxacts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; } .mxacts button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--mx-in); font-weight: 700; font-size: var(--fs-m); transition: transform .12s ease-out; cursor: pointer; } .mxacts button:active { transform: scale(.97); } .mxacts .go { background: var(--mx-go); } .mxacts button:disabled { opacity: .45; }
+  .mxseal small, .mxwon small { display: block; font-weight: 500; opacity: .75; } .mxcd { font-variant-numeric: tabular-nums; }
+  @keyframes mxf { from { opacity: 0; } } @keyframes mxs { from { transform: translateY(40px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .mxback, .mxsheet { animation: none; } }
 </style>
 </head>
 <body>
