@@ -25,7 +25,7 @@ async def main():
             ok("form strip shows one bar per recorded match", await A.locator(".lkform i").count() == 6, await A.locator(".lkform i").count())
             ok("strengths and weaknesses listed", await A.locator(".lkpc li").count() >= 2)
             h = await A.evaluate("()=>{const h=document.querySelector('.front.fm .glassD.p > h3'); const s=getComputedStyle(h); return [s.textTransform, s.borderBottomWidth]}")
-            ok("panel headers use small caps and a 1px hairline", h == ["uppercase", "1px"], h)
+            ok("panel headers are real titles (sentence case, depth pass 16 Dec) over a 1px hairline", h == ["none", "1px"], h)
             await A.hover(".lkform i >> nth=0", timeout=5000); await A.wait_for_timeout(250)
             t = await A.evaluate("()=>{const e=document.querySelector('.lktip.on'); return e?e.textContent:''}")
             ok("chart hover shows the glass tooltip", " · " in t, t)
