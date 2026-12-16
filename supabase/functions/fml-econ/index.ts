@@ -23,7 +23,7 @@ function audit(E: any, R: any[]) { const rej: any[] = [], A = Object.values(E.au
   return rej.filter(x => x.id); }
 async function run(world: string) { const started = new Date().toISOString(), t0 = performance.now(); await ensureEngine(); const R = await rows(world); if (!R.length) return { world, skipped: true };
   const at = Date.now(), { E, world: W } = await eng.replay(world, R, at), s: any = eng.summary(E, W, at);
-  s.hash = eng.stateHash(s); s.last = R[R.length - 1].id; s.engine = engine.hash; s.at = at; s.ms = Math.round(performance.now() - t0); s.started = started; s.rejected = audit(E, R);
+  s.hash = eng.stateHash(s); s.last = R[R.length - 1].id; s.engine = engine.hash; s.at = at; s.ms = Math.round(performance.now() - t0); s.started = started; s.rejected = audit(E, R); s.flags = ((E.safe && E.safe.alerts) || []).map((x: any) => ({ kind: x.kind, uids: ["world"], detail: JSON.stringify(x) }));
   await rpc("fml_econ_store", { p_world: world, p: s }); return { world, hash: s.hash, clubs: s.nC, transfers: s.transfers.length, ledger: s.ledger.length, rejected: s.rejected.length, ms: s.ms }; }
 Deno.serve(async req => {
   try { if (!key) key = await rpc("fml_econ_key", {}); if (req.headers.get("x-fml-key") !== key) return new Response("forbidden", { status: 403 });

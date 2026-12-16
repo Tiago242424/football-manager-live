@@ -54,6 +54,7 @@ begin
   insert into fml_ledger select p_world, (o.n - 1)::int, (x->>'club')::int, (x->>'at')::bigint, (x->>'amount')::bigint, x->>'label', x->>'kind' from jsonb_array_elements(p->'ledger') with ordinality o(x, n);
   insert into fml_events_rejected (world, uid, event_id, type, reason, data, source)
     select p_world, x->>'uid', x->>'id', x->>'type', x->>'reason', x->'data', 'econ' from jsonb_array_elements(coalesce(p->'rejected', '[]')) x on conflict do nothing;
+  insert into fml_flags (world, kind, uids, detail) select p_world, x->>'kind', array[x->>'detail'], x->>'detail' from jsonb_array_elements(coalesce(p->'flags', '[]')) x on conflict do nothing;   -- inflation / concentration alerts (one row per alert)
   insert into fml_econ_runs (world, last_event_id, state_hash, engine, at_ms, ms, error, updated_at) values (p_world, (p->>'last')::bigint, p->>'hash', p->>'engine', (p->>'at')::bigint, (p->>'ms')::int, null, now())
     on conflict (world) do update set last_event_id = excluded.last_event_id, state_hash = excluded.state_hash, engine = excluded.engine, at_ms = excluded.at_ms, ms = excluded.ms, error = null, updated_at = now();
   delete from private.fml_dirty where world = p_world and since <= coalesce((p->>'started')::timestamptz, now());

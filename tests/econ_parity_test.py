@@ -10,7 +10,7 @@ FN = SHIM[SHIM.index('export function summary'):].replace('export function', 'fu
 FAKE = SHIM[SHIM.index('function fakeSb'):SHIM.index('export async function boot')]
 async def main():
     port = sys.argv[1] if len(sys.argv) > 1 else "9301"
-    files = sorted(glob.glob(os.path.join(HERE, 'data', '*.json')))
+    files = sorted(glob.glob(os.path.join(HERE, os.environ.get('DATA', 'data'), '*.json')))
     subprocess.run(["node", os.path.join(ROOT, "tools/build_econ.mjs")], check=True, stdout=subprocess.DEVNULL)
     node = json.loads(subprocess.run(["node", os.path.join(HERE, "econ_parity_node.mjs")] + files, capture_output=True, text=True, check=True).stdout)
     srv = subprocess.Popen(["python3", "-m", "http.server", port, "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
