@@ -3,3 +3,4 @@ tests/.vendor/
 art/3d/tex/src/*.png
 tests/data/
 tests/data_integ/
+tests/.vendor

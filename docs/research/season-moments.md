@@ -1,0 +1,10 @@
+# Season moments (FMSeason, index.html)
+
+Everything comes from the replayed world: econ(), standings/ladder, seasonStats and the transfer log. Rules that touch money or morale are date-gated by `FMSeason.GATE` (16 Dec 2026), so older leagues replay unchanged.
+
+- **Ceremony**: opens once per device when a season's last league result arrives (from GATE onwards). It shows the champion (ladder[0]) lifting `art/3d/trophy-league.glb` through Model3D, plus promoted and relegated clubs (100-club worlds: top 3 up, bottom 3 down), the top scorer (goals, then assists), the player of the season (best average rating with at least a third of the rounds played), the young player of the season (21 or under), and the manager of the season. The manager award goes to the biggest climb from the pre-season reputation rank to the final position, with human managers first. Each award also becomes an inbox item. Club › History › "Last ceremony" opens it again.
+- **Deadline day**: online auctions run all the time, so there are no windows. We define a weekly market close: week k ends at t0 + (k+1)·7 days, and its last 24 hours are deadline day. This adds a countdown in the context bar, a live ticker of real signings from `econ().log` for the week, and a glass panel on the Market page. It changes presentation only. No rule blocks trades.
+- **Derbies**: a club's rival is another club from the same town. Clubs without one are paired by closest reputation (sorted, then paired in twos), so rivalries are mutual and deterministic. For league derbies, the home gate is ×1.15 (the ledger line says "derby +15%"). After a decisive result, every squad player of the winner gets +0.06 morale and every squad player of the loser gets −0.06. There is an intro banner when the match is entered, and "Derby" badges appear in the calendar.
+- **Club history** (Club › History): per-season finish and record, honours (honours()), the record signing and record sale (largest log prices), the top scorer by season, and the biggest win and heaviest defeat across all competitions.
+
+Test: `tests/season_test.py` (18 checks).
