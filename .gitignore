@@ -5,3 +5,5 @@ tests/data/
 tests/data_integ/
 tests/.vendor
 tests/data_integ/
+# Ugandali mod screenshots use the real mod data: never commit them
+shots/ugandali-*

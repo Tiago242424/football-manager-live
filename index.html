@@ -649,6 +649,10 @@
   .faceprog::before { content: ""; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p, 0)); background: rgba(120,200,255,.22); transition: transform .3s ease-out; z-index: -1; }
   .impbox { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); transition: background .2s ease-out; } .impbox.over { background: rgba(127,179,255,.16); }
   .impprev { display: grid; gap: 8px; } .imprep { margin: 0; font-weight: 600; } .imptbl { font-size: 12px; } .imptbl td, .imptbl th { padding: 4px 6px; }
+  .ugcred { display: grid; gap: 2px; } .ugcred .ugname { font-size: 17px; } .ugcred .ugby { opacity: .75; } .ugdesc { margin: 4px 0 0; white-space: pre-wrap; font-size: 12px; line-height: 1.45; opacity: .78; max-height: 160px; overflow: auto; }
+  .ugline { margin: 6px 0 0; font-size: 11px; opacity: .65; } .ugrep .lghead { display: flex; justify-content: space-between; align-items: baseline; } .ugrep table button { min-height: 32px; padding: 0 12px; border-radius: 10px; border: 0; background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+  .ugrep table { width: 100%; border-collapse: collapse; } .ugrep th { color: inherit; background: none; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; } .ugrep td { border-top: 1px solid rgba(255,255,255,.08); }
+  .modbox.over { box-shadow: inset 0 0 0 1.5px var(--accent); } img.ugcrest { display: inline-block; }
   .impfix { display: grid; gap: 6px; } .impfix ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .impfix li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .impfix li > span { min-width: 9em; font-weight: 600; } .impfix li button { font-size: 12px; padding: 4px 8px; } .impfix input { flex: 1 1 10em; min-width: 8em; font-size: 12px; }
   .mcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; justify-items: center; padding: 6px 2px 10px; } .mcgrid .mcard { width: 100%; max-width: 170px; }
   .ph-card .mcard { width: 190px; } .ph-card { display: grid; justify-items: center; gap: 8px; } .mcpng { min-height: 36px; padding: 0 14px; border-radius: 12px; border: 0; background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
@@ -8026,7 +8030,7 @@ window.XRay = XRay;
   const FMMod = (() => {
     const KEY = "fml-realmod", GROUPS = ["GK", "DEF", "MID", "ATT"]; let mod, cache = new WeakMap();
     const grp = r => r === "GK" ? "GK" : /B$/.test(r) ? "DEF" : /M$/.test(r) ? "MID" : "ATT";
-    function load() { if (mod !== undefined) return mod; try { mod = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (x) { mod = null; } return mod; }
+    function load() { if (mod !== undefined) return mod; mod = null; try { localStorage.removeItem(KEY); } catch (x) {} return mod; }   // old real-name files are retired: Ugandali's mod is the only source of real players
     function check(j) { if (!j || j.format !== "fml-realnames" || !Array.isArray(j.players)) return "This is not a real-names mod file.";
       const P = j.players.filter(p => p && typeof p.n === "string" && p.n.trim().length >= 2 && GROUPS.includes(p.g)).map(p => ({ n: p.n.replace(/[<>&"]/g, "").trim().slice(0, 32), g: p.g, v: +p.v || 0, nat: typeof p.nat === "string" ? p.nat.slice(0, 24) : "", age: +p.age || 0 }));
       if (P.length < 200) return "The mod has too few players (" + P.length + ").";
@@ -8070,7 +8074,7 @@ window.XRay = XRay;
     // replays the same economy. The pack's own ratings (mods/ratings.md) only decide who stands in for whom and are shown on the cards.
     // A private league stores { id, v } of its pack (soc act "mod", commissioner only), so every manager in it sees the same names.
     const PKEY = "fml-modpack", AK = ["sho", "pas", "tac", "hea", "pac", "sta", "dri", "kee"]; let pack, league = null, pcache2 = new WeakMap(), pcacheP = new WeakMap();
-    function loadPack() { if (pack !== undefined) return pack; try { pack = JSON.parse(localStorage.getItem(PKEY) || "null"); if (!pack || pack.format !== "fml-mod" || !Array.isArray(pack.clubs)) pack = null; } catch (x) { pack = null; } return pack; }
+    function loadPack() { if (pack !== undefined) return pack; try { pack = JSON.parse(localStorage.getItem(PKEY) || "null"); if (!pack || pack.format !== "fml-mod" || !Array.isArray(pack.clubs) || !(window.FMUg && FMUg.isMod(pack.id))) pack = null; } catch (x) { pack = null; } return pack; }
     function activePack() { const k = loadPack(); if (!k) return null; if (league && league.id !== undefined && league.id !== k.id) return null; return k; }
     function setLeague(ref) { const nx = ref && typeof ref.id === "string" ? { id: ref.id, v: ref.v || "" } : null; if (JSON.stringify(nx) === JSON.stringify(league)) return false; league = nx; cache = new WeakMap(); pcache2 = new WeakMap(); pcacheP = new WeakMap(); xcache = new WeakMap(); return true; }
     const txt = (v, n) => String(v == null ? "" : v).replace(/[<>&"]/g, "").trim().slice(0, n), hexc = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
@@ -8083,7 +8087,7 @@ window.XRay = XRay;
       if (!Array.isArray(clubs) || !Array.isArray(players)) return "The mod is missing its clubs or players.";
       const O = ov && ov.players && typeof ov.players === "object" ? ov.players : {}, edit = p => p && typeof p === "object" && p.id && O[p.id] && typeof O[p.id] === "object" ? Object.assign({}, p, O[p.id], { a: Object.assign({}, p.a, O[p.id].a || {}), face: Object.assign({}, p.face, O[p.id].face || {}) }) : p;
       const CL = []; for (const c of clubs.slice(0, 200)) { if (!c || typeof c.n !== "string") continue; const s = String(c.s || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase(); if (!s || CL.some(x => x.s === s)) continue;
-        const L = c.legend ? cleanP(Object.assign({}, edit(c.legend), { age: (c.legend && c.legend.peak) || 27 }), s) : null; if (L) L.born = Math.round(+c.legend.born) || 0; CL.push({ n: txt(c.n, 32), s, a: hexc(c.a), b: hexc(c.b), legend: L }); }
+        const L = c.legend ? cleanP(Object.assign({}, edit(c.legend), { age: (c.legend && c.legend.peak) || 27 }), s) : null; if (L) L.born = Math.round(+c.legend.born) || 0; CL.push({ n: txt(c.n, 32), s, u: /^c_[0-9a-f]{4,12}$/.test(c.u || "") ? c.u : "", a: hexc(c.a), b: hexc(c.b), legend: L }); }
       if (!CL.length) return "The mod has no clubs.";
       const seen = new Set(), PL = []; for (const p of players.slice(0, 20000)) { if (!p || !CL.some(c => c.s === p.club)) continue; const q = cleanP(edit(p), p.club); if (!q || (q.id && seen.has(q.id))) continue; if (q.id) seen.add(q.id); PL.push(q); }
       const bad = CL.filter(c => PL.filter(p => p.club === c.s).length < 18 || (!c.legend && man.legends !== false)); if (bad.length) return "Every club needs 18 players and a legend: check " + bad.map(c => c.s).join(", ") + ".";
@@ -8091,9 +8095,7 @@ window.XRay = XRay;
       return { format: "fml-mod", id: man.id, version: txt(man.version, 20), name: txt(man.name, 48) || man.id, groups: GR, clubs: CL, players: PL }; }
     function installPack(b) { const k = b && b.format === "fml-mod" && b.clubs && b.players ? checkPack(b, b.clubs, b.players, b.overrides) : b && b.manifest ? checkPack(b.manifest, b.clubs, b.players, b.overrides) : "This is not a mod file.";
       if (typeof k === "string") return k; try { localStorage.setItem(PKEY, JSON.stringify(k)); } catch (x) { return "Not enough space in this browser to store the mod."; } pack = k; cache = new WeakMap(); pcache2 = new WeakMap(); pcacheP = new WeakMap(); xcache = new WeakMap(); return ""; }
-    async function fetchPack(id) { if (!/^[a-z0-9-]{2,40}$/.test(id || "")) return "Unknown mod."; try { const g = async f => { const r = await fetch("mods/" + id + "/" + f, { cache: "no-cache" }); if (!r.ok) throw new Error(f); return r.json(); };
-        const man = await g("manifest.json"), F = man.files || {}; const [cl, pl] = await Promise.all([g(F.clubs || "clubs.json"), g(F.players || "players.json")]); let ov = null; try { ov = await g(F.overrides || "overrides.json"); } catch (x) {}
-        return installPack({ manifest: man, clubs: cl, players: pl, overrides: ov }); } catch (x) { return "The mod could not be loaded (" + (x && x.message || "network") + ")."; } }
+    async function fetchPack(id) { if (window.FMUg && FMUg.isMod(id)) return FMUg.install(id); return "Unknown mod."; }   // Ugandali's mod is the only source of real players
     function removePack() { try { localStorage.removeItem(PKEY); } catch (x) {} pack = null; cache = new WeakMap(); pcache2 = new WeakMap(); pcacheP = new WeakMap(); xcache = new WeakMap(); }
     // ---- league-wide pack (chosen by the commissioner, stored in the league's events): the only case where a pack changes the world itself ----
     // Squads: a mod club with more than 18 real players gets extra squad players, up to EXT_MAX = 21 (the squad limit is 25: with the reborn legend
@@ -8120,7 +8122,7 @@ window.XRay = XRay;
     function dressPack(Gw) { const k = activePack(); if (!k || !Gw || !Gw.players) return Gw; if (pcache2.has(Gw)) return pcache2.get(Gw);
       try { const players = Object.assign({}, Gw.players), clubs = Object.assign([], Gw.clubs), legends = {};
         Gw.clubs.forEach((C, i) => { const MC = k.clubs[i]; if (!C || C.foreign || C.custom || !MC || i < 0) return;
-          clubs[i] = Object.assign({}, C, { name: MC.n, short: MC.s, gname: C.name, kit: Object.assign({}, C.kit, MC.a ? { a: MC.a } : {}, MC.b ? { b: MC.b } : {}), mod: MC.s }); legends[i] = MC.legend;
+          clubs[i] = Object.assign({}, C, { name: MC.n, short: MC.s, gname: C.name, kit: Object.assign({}, C.kit, MC.a ? { a: MC.a } : {}, MC.b ? { b: MC.b } : {}), mod: MC.s, ulogo: MC.u || "" }); legends[i] = MC.legend;
           const mine = Object.keys(players).map(Number).filter(id => id < 500000 && players[id].club === i), left = [];
           const real = k.players.filter(p => p.club === MC.s).sort((a, b) => b.r - a.r || (a.n < b.n ? -1 : 1)), taken = new Set();
           for (const g of GROUPS) { const L = mine.filter(id => grp(players[id].pos) === g).sort((a, b) => CR.ovr(players[b]) - CR.ovr(players[a]) || a - b), R = real.filter(p => p.g === g);
@@ -8130,11 +8132,7 @@ window.XRay = XRay;
     function dressPackP(P, Gw) { if (!P || !Gw || !Gw.modLegends) return P; if (pcacheP.has(P)) return pcacheP.get(P); const out = Object.assign({}, P);
       Object.keys(P).map(Number).filter(id => id >= 950000).forEach(id => { const L = Gw.modLegends[id - 950000]; if (L) out[id] = realOf2(P[id], L, { legend: true, born: L.born }); else if (P[id].rn) out[id] = Object.assign({}, P[id], { name: P[id].rn, gname: P[id].name }); });
       pcacheP.set(P, out); return out; }
-    // BUNDLED: [id, name, line, suggested world code]; one league per world (the pack's clubs are the world's first group, clubs 0-19)
-    return { install, remove, dress, dressP, extend, info, groups, checkPack, installPack, fetchPack, removePack, setLeague, EXT_MAX, has: id => { const p = loadPack(); return !!p && p.id === id; }, pack: () => activePack(), league: () => leaguePack(), wanted: () => league && league.id && !(loadPack() && loadPack().id === league.id) ? league.id : "", VER: "2026.12.2",
-      BUNDLED: [["liga-portugal", "Liga Portugal 2026-27", "18 clubs, every real player and a legend at each club", "MUNDO1"], ["premier-league", "Premier League 2026-27", "20 clubs, every real player and a legend at each club", "MUNDO2"],
-        ["la-liga", "La Liga 2026-27", "20 clubs, every real player and a legend at each club", "MUNDO3"], ["bundesliga", "Bundesliga 2026-27", "18 clubs, every real player and a legend at each club", "MUNDO4"],
-        ["serie-a", "Serie A 2026-27", "20 clubs, every real player and a legend at each club", "MUNDO5"], ["ligue-1", "Ligue 1 2026-27", "18 clubs, every real player and a legend at each club", ""]] };
+    return { install, remove, dress, dressP, extend, info, groups, checkPack, installPack, fetchPack, removePack, setLeague, EXT_MAX, has: id => { const p = loadPack(); return !!p && p.id === id; }, pack: () => activePack(), league: () => leaguePack(), wanted: () => league && league.id && !(loadPack() && loadPack().id === league.id) ? league.id : "", VER: "2026.12.2" };
   })();
   window.FMMod = FMMod;
   // ================= Imports: ratings files and facepacks the managers supply themselves (mods/README.md) =================
@@ -8261,15 +8259,14 @@ window.XRay = XRay;
       try { await tx("faces", "readwrite", s => { for (const [k, u] of put) s.put(u, k); }); } catch (x) {}
       st.stored = put.length; st.matched = put.filter(([k]) => wantU.has(k) || wantN.has(k) || (k.startsWith("nd:") && wantD.has(k.slice(3)))).length; st.phase = "done"; ver++; prog(st); return opt.stats ? st : put.length; }
     async function clearFaces() { faces.clear(); ver++; try { await tx("faces", "readwrite", s => { s.clear(); }); } catch (x) {} }
-    async function load() { try { const v = await tx("kv", "readonly", s => req(s.get("ratings"))); if (v && Array.isArray(v.rows)) { rows = v.rows; meta = v.meta; index(); }
-        const keys = await tx("faces", "readonly", s => req(s.getAllKeys())), vals = await tx("faces", "readonly", s => req(s.getAll())); (keys || []).forEach((k, i) => faces.set(k, vals[i])); ver++; } catch (x) {} }
+    async function load() { try { await tx("kv", "readwrite", s => { s.delete("ratings"); }); await tx("faces", "readwrite", s => { s.clear(); }); } catch (x) {} }   // ratings and facepacks from other sources are retired (Ugandali's mod only)
     ready = typeof indexedDB !== "undefined" ? load() : Promise.resolve();
-    const find = (name, id, club) => { if (id != null && byId.get(String(id))) return byId.get(String(id)); const x = fuzzy && fuzzy(name, club); return x ? x.r : null; };
+    const find = (name, id, club) => { { const u = window.FMUg && FMUg.row(id); if (u) return u; } if (id != null && byId.get(String(id))) return byId.get(String(id)); const x = fuzzy && fuzzy(name, club); return x ? x.r : null; };
     // best file names for an unmatched game name (shown in the preview's fix-up list)
     function suggest(P, name, n) { const c = core(name), sl = slug(name), last = c[c.length - 1] || ""; const sc = r => { const k = slug(r.n), kc = core(r.n); return (kc[kc.length - 1] === last ? 0 : 3) + Math.min(4, lev(k, sl, 4)) - (kc[0] && c[0] && kc[0][0] === c[0][0] ? 1 : 0); };
       return P.rows.map(r => [sc(r), r.n]).filter(x => x[0] <= 4).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).slice(0, n || 3).map(x => x[1]).filter((v, i, A) => A.indexOf(v) === i); }
-    const photo = (name, id, extra, dob) => { if (!faces.size) return null; { const d = dobKey(dob); if (d && name) { const u = faces.get("nd:" + slug(name) + "|" + d); if (u) return u; } } for (const k of [id, name, extra]) { if (k == null || k === "") continue; const u = faces.get(slug(k)); if (u) return u; } return null; };
-    const hasFace = r => !!(r && ((!r.ea && r.id && faces.has(String(r.id))) || (r.n && faces.has(slug(r.n))) || (dobKey(r.dob) && [r.n, r.ln].some(nm => nm && faces.has("nd:" + slug(nm) + "|" + dobKey(r.dob))))));
+    const photo = (name, id, extra, dob) => { { const u = window.FMUg && (FMUg.photo(extra) || FMUg.photo(id)); if (u) return u; } if (!faces.size) return null; { const d = dobKey(dob); if (d && name) { const u = faces.get("nd:" + slug(name) + "|" + d); if (u) return u; } } for (const k of [id, name, extra]) { if (k == null || k === "") continue; const u = faces.get(slug(k)); if (u) return u; } return null; };
+    const hasFace = r => !!(r && ((window.FMUg && r.id && FMUg.hasFace(r.id)) || (!r.ea && r.id && faces.has(String(r.id))) || (r.n && faces.has(slug(r.n))) || (dobKey(r.dob) && [r.n, r.ln].some(nm => nm && faces.has("nd:" + slug(nm) + "|" + dobKey(r.dob))))));
     return { csvRows: csv, hasFace, rows: () => rows, dobKey, ndOf, parse, report, suggest, matcher, save, clear, toPack, addFaces, clearFaces, find, photo, ready: () => ready, info: () => meta, faceCount: () => faces.size, ver: () => ver, slug };
   })();
   window.FMImp = FMImp;
@@ -8289,7 +8286,7 @@ window.XRay = XRay;
       P.lgN = P.rows.filter(r => r.lgId).length; return P; }
     const apply = (P, ids) => { if (!P.top) return P; const set = new Set(ids || LG.map(x => x[0])); return Object.assign({}, P, { rows: P.rows.filter(r => set.has(r.lgId)) }); };
     // per league: players, clubs, faces found, players without a face; plus the rows that belong to none of the ten
-    function report(rows) { const out = LG.map(([id, name]) => ({ id, name, players: 0, clubs: new Set(), faces: 0, noface: 0 })), by = Object.fromEntries(out.map(x => [x.id, x])); let other = 0, otherFaces = 0;
+    function report(rows, L) { const out = (L || LG).map(([id, name]) => ({ id, name, players: 0, clubs: new Set(), faces: 0, noface: 0 })), by = Object.fromEntries(out.map(x => [x.id, x])); let other = 0, otherFaces = 0;
       for (const r of rows || []) { const x = by[r.lgId], f = FMImp.hasFace(r); if (!x) { other++; if (f) otherFaces++; continue; } x.players++; if (r.club) x.clubs.add(slug(r.club)); if (f) x.faces++; else x.noface++; }
       return { leagues: out.map(x => Object.assign(x, { clubs: x.clubs.size })), other, otherFaces, total: (rows || []).length }; }
     const pack = (P, id) => FMImp.toPack(Object.assign({}, P, { rows: P.rows.filter(r => r.lgId === id) }), 20);
@@ -8346,6 +8343,133 @@ window.XRay = XRay;
     return { LG, leagueOf, tag, apply, report, pack, parseUrl, fromUrl, jsonToCsv, parseExport, link };
   })();
   window.FMLg = FMLg;
+  // ================= Ugandali's mod: the only source of real players (docs/research/ugandali-format.md) =================
+  // "Full Mod Football 2026" by Ugandali (a World League Football Steam Workshop mod), used with the author's permission. Nothing of it ships with
+  // the game: the manager picks the mod folder, his browser reads it and keeps players, clubs, leagues, faces and crests in IndexedDB
+  // ("fml-ugandali"). A league of the mod becomes an "fml-mod" pack (FMMod.installPack), so a private league can be played with it.
+  const FMUg = (() => {
+    const DEF = { name: "Full Mod Football 2026", author: "Ugandali", version: "1.4.0", description: "" }, PFX = "ugandali-";
+    const db = () => new Promise((ok, no) => { const r = indexedDB.open("fml-ugandali", 1); r.onupgradeneeded = () => { for (const s of ["kv", "rows", "faces", "logos"]) r.result.createObjectStore(s); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    const tx = async (st, mode, fn) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(st, mode), s = t.objectStore(st); let out; Promise.resolve(fn(s)).then(v => { out = v; }); t.oncomplete = () => ok(out); t.onerror = () => no(t.error); }); };
+    const req = r => new Promise(ok => { r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); });
+    let meta = null, faceIds = new Set(), logoIds = new Set(), live = { id: null, rows: new Map(), faces: new Map(), logos: new Map() }, loading = null, ver = 0;
+    const txt = (v, n) => String(v == null ? "" : v).replace(/[<>&"]/g, "").trim().slice(0, n);
+    const c99 = v => Math.max(1, Math.min(99, Math.round(+v || 0)));
+    // the mod's roles (FM-style codes) to the game's positions
+    const ROLE = { GK: "GK", DC: "CB", CB: "CB", DL: "LB", DR: "RB", WB: "LWB", WBL: "LWB", WBR: "RWB", DM: "DM", DMC: "DM", MC: "CM", CM: "CM", ML: "LM", LM: "LM", MR: "RM", RM: "RM", AMC: "AM", AM: "AM", AML: "LW", LW: "LW", AMR: "RW", RW: "RW", ST: "ST", FW: "ST", DF: "CB", MF: "CM" };
+    const grp = p => p === "GK" ? "GK" : /B$/.test(p) ? "DEF" : /M$/.test(p) ? "MID" : "ATT";
+    // the mod's 1-99 abilities, named as the EA dataset columns so Sim.FMA.fromRow turns them into the game's 1-20 attributes
+    const EA = { attacking_crossing: "crossing", skill_dribbling: "dribbling", attacking_finishing: "finishing", skill_ball_control: "firstTouch|technique", skill_fk_accuracy: "freeKick", attacking_heading_accuracy: "heading|aerial",
+      power_long_shots: "longShots", power_strength: "strength", defending_marking_awareness: "marking", attacking_short_passing: "passing", mentality_penalties: "penalty", defending_standing_tackle: "tackling", mentality_aggression: "aggression",
+      mentality_interceptions: "positioning|decisions", mentality_composure: "composure", mentality_vision: "vision", power_stamina: "stamina", movement_acceleration: "accel", movement_agility: "agility|accel", movement_balance: "agility|strength",
+      power_jumping: "jumping|aerial", movement_sprint_speed: "pace", mentality_positioning: "offBall", skill_curve: "freeKick|crossing", skill_moves: "dribbling", goalkeeping_diving: "oneOnOnes|reflexes", goalkeeping_positioning: "gkPositioning|commandOfArea",
+      goalkeeping_speed: "pace", goalkeeping_handling: "handling", goalkeeping_kicking: "kicking", goalkeeping_reflexes: "reflexes" };
+    const avg = (...v) => { const L = v.filter(x => Number.isFinite(x)); return L.length ? L.reduce((s, x) => s + x, 0) / L.length : null; };
+    function ratingsOf(V, ovr, pos) { const v = k => { for (const x of k.split("|")) if (Number.isFinite(V[x])) return V[x]; return null; }, gk = pos === "GK";
+      const six = gk ? [["DIV", avg(v("oneOnOnes"), v("reflexes"))], ["HAN", v("handling")], ["KIC", v("kicking")], ["REF", v("reflexes")], ["SPD", avg(v("pace"), v("accel"))], ["POS", v("gkPositioning")]]
+        : [["PAC", avg(v("pace"), v("accel"))], ["SHO", avg(v("finishing"), v("longShots"))], ["PAS", avg(v("passing"), v("vision"), v("crossing"))], ["DRI", avg(v("dribbling"), v("technique"))], ["DEF", avg(v("tackling"), v("marking"))], ["PHY", avg(v("strength"), v("stamina"), v("aggression"))]];
+      const full = six.every(x => x[1] != null), out = { six: six.map(([l, x]) => [l, c99(x == null ? ovr : x)]), fm: null };
+      if (full) { const get = (...ks) => { for (const k of ks) if (EA[k]) { const x = v(EA[k]); if (x != null) return x; } return null; }; try { out.fm = Sim.FMA.fromRow(get, true); } catch (x) {} }
+      return out; }
+    // ---- reading the folder: File objects with webkitRelativePath (or relPath from a drop / the File System Access API) ----
+    const pathOf = f => String(f.relPath || f.webkitRelativePath || f.name || "").replace(/\\/g, "/");
+    const stemOf = p => p.split("/").pop().replace(/\.[^.]+$/, "");
+    async function readJSON(f) { if (!f) return null; try { return JSON.parse(await (f.lazy ? (await f.lazy()) : f).text()); } catch (x) { return null; } }
+    function roots(files) { const R = files.filter(f => /(^|\/)wlf-mod\.json$/i.test(pathOf(f))).map(f => pathOf(f).replace(/wlf-mod\.json$/i, ""));
+      R.sort((a, b) => a.length - b.length || (a < b ? -1 : 1)); return R; }
+    // main mod first (the one that carries data/squads.json), then expansions such as "Lower Leagues & Academies"
+    async function parse(files, progress) { progress = progress || (() => {}); files = Array.from(files || []); const R = roots(files); if (!R.length) return { err: "This folder has no wlf-mod.json: pick the mod's own folder." };
+      const inRoot = (r, rel) => files.find(f => pathOf(f) === r + rel), mods = [], W = { clubs: {}, leagues: {}, players: {}, add: [], move: [], remove: [] }, SQ = {}, AP = {}, VAL = {}, WAG = {}, HIST = [];
+      for (const r of R) { const man = await readJSON(inRoot(r, "wlf-mod.json")); if (!man || man.format !== "wlf-mod") continue;
+        mods.push({ id: txt(man.id, 60), name: String(man.name || DEF.name).slice(0, 120), author: String(man.author || "").slice(0, 80), version: String(man.modVersion || man.version || "").slice(0, 20), description: String(man.description || "").slice(0, 4000) });
+        progress("Reading " + (man.name || "the mod") + ": world"); const w = await readJSON(inRoot(r, "world.json"));
+        if (w) { Object.assign(W.clubs, w.clubs || {}); Object.assign(W.leagues, w.leagues || {}); Object.assign(W.players, w.players || {}); const s = w.squads || {}; W.add.push(...(s.add || [])); W.move.push(...(s.move || [])); W.remove.push(...(s.remove || [])); }
+        progress("Reading squads"); Object.assign(SQ, (await readJSON(inRoot(r, "data/squads.json"))) || {});
+        progress("Reading ratings"); const ap = await readJSON(inRoot(r, "data/abilityProfiles.json")); if (ap && ap.players) Object.assign(AP, ap.players);
+        const va = await readJSON(inRoot(r, "data/values.json")); if (va && va.values) Object.assign(VAL, va.values); const wa = await readJSON(inRoot(r, "data/wages.json")); if (wa && wa.wages) Object.assign(WAG, wa.wages);
+        const wh = await readJSON(inRoot(r, "data/worldHistory.json")); if (wh && wh.l && wh.c) HIST.push(wh); }
+      if (!mods.length) return { err: "The wlf-mod.json in this folder is not a World League Football mod." };
+      // squads: base, then the mod's remove / move / add
+      progress("Building squads"); const at = new Map();
+      for (const c in SQ) for (const p of SQ[c] || []) if (p && p.id) at.set(p.id, [c, p]);
+      for (const m of W.move) if (m && at.has(m.player)) at.set(m.player, [m.to, at.get(m.player)[1]]);
+      for (const p of W.add) if (p && p.id && p.club) at.set(p.id, [p.club, p]);
+      for (const id of W.remove) at.delete(id);
+      const byClub = new Map(); for (const [id, [c, p]] of at) { if (/^nt_/.test(c)) continue; const o = W.players[id] || {}, P = Object.assign({}, p, o), A = AP[id] || {}, prof = (A.abilityProfile || {});
+        const V = Object.assign({}, prof.values || {}, prof.components || {}, p.abilities || {}, p.components || {}, o.abilities || {}, o.components || {}), pos = ROLE[String(P.role || P.position || "").toUpperCase()] || "CM";
+        const ovr = c99(o.rating != null ? o.rating : A.rating != null ? A.rating : P.rating != null ? P.rating : 50), RT = ratingsOf(V, ovr, pos);
+        const row = { id, n: txt(P.name || [P.firstName, P.lastName].filter(Boolean).join(" "), 40), ln: "", ovr, pot: c99(o.potential || A.potential || P.potential || ovr), pos, g: grp(pos), six: RT.six, fm: RT.fm, cid: c, age: Math.round(+P.age) || 0, nat: txt(P.nationality, 3).toUpperCase(), val: +VAL[id] || 0, wage: +WAG[id] || 0 };
+        if (row.n.length < 2) continue; if (!byClub.has(c)) byClub.set(c, []); byClub.get(c).push(row); }
+      // clubs to leagues (the mod does not list members): country from history, else the squad's main nationality; tiers by squad strength
+      progress("Placing clubs in leagues"); const cn = new Map();
+      for (const wh of HIST) for (const lg in wh.l) { const cc = lg.split("_")[1]; for (const r of (wh.l[lg].r || [])) for (const i of r.slice(1)) { const c = wh.c[i]; if (!c) continue; const m = cn.get(c) || {}; m[cc] = (m[cc] || 0) + 1; cn.set(c, m); } }
+      const top = m => Object.entries(m).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0];
+      const reserve = n => /(\sB|\sII|\sU-?\d\d|\sSub-?\d\d|\sYouth|\sAcademy|\sReserves?|\sJuniors?)$/i.test(n);
+      const clubs = {}, byCountry = new Map();
+      for (const [c, L] of byClub) { const W0 = W.clubs[c] || {}, nm = txt(W0.name || c, 40), nats = {}; L.forEach(r => { if (r.nat) nats[r.nat] = (nats[r.nat] || 0) + 1; });
+        const cc = cn.has(c) ? top(cn.get(c)) : Object.keys(nats).length ? top(nats).toLowerCase() : "", best = L.map(r => r.ovr).sort((a, b) => b - a).slice(0, 16), str = best.reduce((s, x) => s + x, 0) / Math.max(1, best.length);
+        const hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : null;
+        clubs[c] = { n: nm, s: txt(W0.shortName, 3).toUpperCase().replace(/[^A-Z0-9]/g, ""), a: hex(W0.primaryColor), b: hex(W0.secondaryColor), cc, str: Math.round(str * 10) / 10, res: reserve(nm), lg: "" };
+        if (!byCountry.has(cc)) byCountry.set(cc, []); byCountry.get(cc).push(c); }
+      const SIZE = { eng: [20, 24, 24, 24], esp: [20, 22], ita: [20, 20], ger: [18, 18, 20], fra: [18, 18], bra: [20, 20], ned: [18, 20], sco: [12, 10], bel: [16, 16], aut: [12, 16], sui: [12, 10], den: [12, 12] };
+      const leagues = {}; for (const id in W.leagues) leagues[id] = { id, name: txt(W.leagues[id].name, 60), clubs: [] };
+      for (const [cc, L] of byCountry) { if (!cc) continue; L.sort((a, b) => (clubs[a].res - clubs[b].res) || clubs[b].str - clubs[a].str || (a < b ? -1 : 1)); let k = 0;
+        for (let t = 1; t <= 6 && k < L.length; t++) { const id = "nat_" + cc + (t === 1 ? "" : "_" + t); if (!leagues[id]) break; const n = (SIZE[cc] || [])[t - 1] || 18;
+          for (const c of L.slice(k, k + n)) { clubs[c].lg = id; leagues[id].clubs.push(c); } k += n; } }
+      const lgList = Object.values(leagues).filter(x => x.clubs.length), rows = {}; let nPlayers = 0;
+      for (const [c, L] of byClub) { const C = clubs[c]; for (const r of L) { r.club = C.n; r.lgId = C.lg; r.lg = C.lg ? leagues[C.lg].name : ""; } if (C.lg) { (rows[C.lg] = rows[C.lg] || []).push(...L); nPlayers += L.length; } }
+      // images: faces/p_*.{webp,jpg,png}; club crests c_*; league logos named by league id
+      const IMG = /\.(png|jpe?g|webp)$/i, faceF = [], logoF = [];
+      for (const f of files) { const p = pathOf(f); if (!IMG.test(p)) continue; const s = stemOf(p); if (/(^|\/)faces\//i.test(p) && /^p_[0-9a-f]+$/i.test(s)) faceF.push([s, f]); else if (/^c_[0-9a-f]+$/i.test(s) && clubs[s]) logoF.push([s, f]); else if (leagues[s] && leagues[s].clubs.length) logoF.push([s, f]); }
+      return { mods, clubs, leagues: lgList.map(x => ({ id: x.id, name: x.name, clubs: x.clubs.slice() })), rows, nPlayers, faceF, logoF }; }
+    // ---- images: downscaled to WebP (faces 160px, crests 128px) and stored as Blobs ----
+    async function shrink(f, px) { const b = f.lazy ? await f.lazy() : f; if (!b) return null; try { if (typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") return b; const bm = await createImageBitmap(b), s = Math.min(1, px / Math.max(bm.width, bm.height));
+        if (s >= 1 && /webp/i.test(b.type || "")) { bm.close && bm.close(); return b; } const w = Math.max(1, Math.round(bm.width * s)), h = Math.max(1, Math.round(bm.height * s)), cv = new OffscreenCanvas(w, h); cv.getContext("2d").drawImage(bm, 0, 0, w, h); bm.close && bm.close(); return await cv.convertToBlob({ type: "image/webp", quality: 0.82 }); } catch (x) { return b; } }
+    async function putImages(store, list, px, progress, label) { let done = 0; const B = 64;
+      for (let i = 0; i < list.length; i += B) { const part = await Promise.all(list.slice(i, i + B).map(async ([k, f]) => [k, await shrink(f, px)])); await tx(store, "readwrite", s => { for (const [k, b] of part) if (b) s.put(b, k); }); done += part.length; progress(label + " " + done.toLocaleString() + " of " + list.length.toLocaleString(), done / list.length); } }
+    async function save(X, progress) { progress = progress || (() => {});
+      const credits = X.mods, FS = new Set(X.faceF.map(f => f[0])), lgMeta = X.leagues.map(L => { const R = X.rows[L.id] || []; return { id: L.id, name: L.name, clubs: L.clubs, players: R.length, faces: R.filter(r => FS.has(r.id)).length, logo: X.logoF.some(f => f[0] === L.id) }; });
+      await tx("rows", "readwrite", s => { s.clear(); for (const id in X.rows) s.put(X.rows[id], id); });
+      await tx("faces", "readwrite", s => { s.clear(); }); await tx("logos", "readwrite", s => { s.clear(); });
+      await putImages("logos", X.logoF, 128, progress, "Crests"); await putImages("faces", X.faceF, 160, progress, "Faces");
+      meta = { credits, at: Date.now(), leagues: lgMeta, clubs: X.clubs, players: X.nPlayers, faces: X.faceF.length, logos: X.logoF.length };
+      await tx("kv", "readwrite", s => { s.put(meta, "meta"); }); faceIds = new Set(X.faceF.map(x => x[0])); logoIds = new Set(X.logoF.map(x => x[0])); live = { id: null, rows: new Map(), faces: new Map(), logos: new Map() }; ver++; return ""; }
+    async function clear() { meta = null; faceIds = new Set(); logoIds = new Set(); live = { id: null, rows: new Map(), faces: new Map(), logos: new Map() }; ver++;
+      try { for (const s of ["kv", "rows", "faces", "logos"]) await tx(s, "readwrite", t => { t.clear(); }); } catch (x) {} }
+    async function load() { try { meta = (await tx("kv", "readonly", s => req(s.get("meta")))) || null; faceIds = new Set((await tx("faces", "readonly", s => req(s.getAllKeys()))) || []); logoIds = new Set((await tx("logos", "readonly", s => req(s.getAllKeys()))) || []); ver++; } catch (x) { meta = null; } }
+    const ready = typeof indexedDB !== "undefined" ? load() : Promise.resolve();
+    // ---- a league of the mod as an "fml-mod" pack: its clubs (20 at most) and their 30 best players each ----
+    const packId = lg => PFX + String(lg).replace(/_/g, "-"), lgOf = id => String(id || "").startsWith(PFX) ? id.slice(PFX.length).replace(/-/g, "_") : null;
+    const credit = () => { const c = meta && meta.credits && meta.credits[0]; return c ? { name: c.name || DEF.name, author: c.author || DEF.author, version: c.version || DEF.version, description: c.description || "" } : Object.assign({}, DEF); };
+    const creditLine = () => { const C = meta && meta.credits && meta.credits.length ? meta.credits : [DEF]; return C.map(c => (c.name || DEF.name) + " by " + (c.author || DEF.author) + (c.version ? ", v" + c.version : "")).join(" · "); };
+    async function rowsOf(lg) { try { return (await tx("rows", "readonly", s => req(s.get(lg)))) || []; } catch (x) { return []; } }
+    async function buildPack(lg) { if (!meta) return "Import Ugandali's mod on this device first (Mods, on the home screen)."; const L = meta.leagues.find(x => x.id === lg); if (!L) return "This league is not in Ugandali's mod on this device.";
+      const R = await rowsOf(lg), used = new Set(), cl = L.clubs.map(c => [c, meta.clubs[c], R.filter(r => r.cid === c)]).filter(x => x[1] && x[2].length >= 18).slice(0, 20);
+      if (cl.length < 2) return "Too few clubs with 18 players in " + L.name + ".";
+      const pal = ["#c8102e", "#0047ab", "#006b3f", "#111111", "#f2c800", "#6a1b9a", "#e65100", "#00838f"];
+      const clubs = cl.map(([c, C], i) => { let s = C.s || C.n.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "CLB"; for (let t = 0; used.has(s) && t < 26; t++) s = s.slice(0, 2) + String.fromCharCode(65 + t); if (used.has(s)) s = "U" + String(i).padStart(2, "0"); used.add(s); return { n: C.n, s, u: c, a: C.a || pal[i % pal.length], b: C.b || "#ffffff" }; });
+      const players = []; cl.forEach(([, , P], i) => P.slice().sort((a, b) => b.ovr - a.ovr || (a.id < b.id ? -1 : 1)).slice(0, 30).forEach(r => { const v = Object.fromEntries(r.six), gk = r.g === "GK";
+        players.push({ id: r.id, club: clubs[i].s, n: r.n, age: r.age || 25, nat: r.nat, g: r.g, pos: r.pos.slice(0, 3), r: r.ovr, a: gk ? { kee: r.ovr, pac: v.SPD, pas: v.KIC, hea: 40, sta: 50, sho: 20, dri: 30, tac: 25 } : { pac: v.PAC, sho: v.SHO, pas: v.PAS, dri: v.DRI, tac: v.DEF, hea: v.PHY, sta: v.PHY, kee: 10 }, face: FMArt.specOf(r.id) }); }));
+      const c0 = credit(); return { manifest: { format: "fml-mod", id: packId(lg), version: c0.version, name: L.name + " · Ugandali's mod", legends: false }, clubs, players }; }
+    async function install(id) { const lg = lgOf(id); if (!lg) return "Unknown mod."; const pk = await buildPack(lg); if (typeof pk === "string") return pk; const msg = FMMod.installPack(pk); if (!msg) await activate(id); return msg; }
+    // the active league's rows, faces and crests, in memory (data URLs: the card SVG and its PNG export only take those), so cards draw synchronously
+    const toURL = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(b); });
+    async function activate(id) { if (!id || !lgOf(id) || !meta) return; if (live.id === id) return; const lg = lgOf(id), R = await rowsOf(lg), L = meta.leagues.find(x => x.id === lg);
+      const faces = new Map(), logos = new Map(), rows = new Map(R.map(r => [r.id, r]));
+      try { await tx("faces", "readonly", s => Promise.all(R.filter(r => faceIds.has(r.id)).map(r => req(s.get(r.id)).then(b => { if (b) faces.set(r.id, b); })))); } catch (x) {}
+      try { await tx("logos", "readonly", s => Promise.all(((L && L.clubs) || []).concat([lg]).filter(k => logoIds.has(k)).map(k => req(s.get(k)).then(b => { if (b) logos.set(k, b); })))); } catch (x) {}
+      for (const M of [faces, logos]) for (const [k, b] of M) { const u = await toURL(b); if (u) M.set(k, u); else M.delete(k); } live = { id, rows, faces, logos }; ver++; }
+    function sync() { const k = FMMod.pack(), id = k && k.id; if (id && lgOf(id) && live.id !== id && !loading) loading = activate(id).finally(() => { loading = null; try { if (typeof window.fmlRedraw === "function") window.fmlRedraw(); } catch (x) {} }); }
+    const photo = pid => { if (pid == null) return null; sync(); return live.faces.get(String(pid)) || null; };
+    const logo = k => { if (!k) return null; sync(); return live.logos.get(String(k)) || null; };
+    const row = pid => { if (pid == null) return null; sync(); return live.rows.get(String(pid)) || null; };
+    // per-league report in FMLg's shape (players, clubs, faces, players without a face)
+    const report = () => meta ? { leagues: meta.leagues.map(L => ({ id: L.id, name: L.name, clubs: L.clubs.length, players: L.players, faces: L.faces, noface: L.players - L.faces })), other: 0, otherFaces: 0, total: meta.players } : null;
+    // top divisions first (biggest first), then second divisions, and so on
+    const tierOf = id => +((/_(\d)$/.exec(id) || [0, 1])[1]), order = (a, b) => tierOf(a.id) - tierOf(b.id) || b.players - a.players || (a.name < b.name ? -1 : 1);
+    return { order, parse, save, clear, ready: () => ready, info: () => meta, credit, creditLine, report, packId, lgOf, install, buildPack, activate, photo, logo, row, hasFace: id => faceIds.has(String(id)), ver: () => ver, isMod: id => !!lgOf(id) };
+  })();
+  window.FMUg = FMUg;
   const FMMk = (() => {
     let X = null;
     const DAY = 864e5, GATE = Date.UTC(2026, 11, 10, 0, 0), EXP = 48 * 3600e3, MAXSQ = 25, MINSQ = 12;
@@ -8360,46 +8484,46 @@ window.XRay = XRay;
     // Each legend's ceiling, as tags on the game's own attribute scale ("++" elite, "+" strong, "-" weak, "--" very weak). Not anyone's database numbers.
     // fin finishing, ls long shots, hea heading, air aerial, pas passing, cro crossing, fk free kicks, cmp composure, dri dribbling, pac pace, sta stamina/work rate,
     // tac tackling, pos positioning, agg aggression, str strength, mov off-ball movement, feet both feet, kee keeping. Discipline and leadership have no attribute here.
-    const LEGENDS = [["striker", ["Edyson Cavani", "hea++ sta++ fin+ mov+ agg+ feet+ dri-"], ["Dyego Costa", "agg++ str++ fin+ sta+ hea+"], ["Luiz Suárez", "fin++ dri+ mov+ sta+ agg+ pas+"], ["Karlos Tevez", "sta++ str+ dri+ fin+ ls+ air-"],
-        ["Jamey Vardy", "pac++ fin+ mov+ sta+ pas- hea-"], ["Radamael Falcao", "fin++ hea++ mov+ pac-"], ["Marjo Mandžukić", "hea++ sta++ str+ agg+ pac- dri-"], ["Fernandu Llorente", "hea++ str++ pas+ pac-"], ["Gonzallo Higuaín", "fin++ mov+ feet+ sta-"],
-        ["Didyer Drogba", "str++ hea++ fin+ ls+"], ["Dunkan Ferguson", "hea++ str++ agg++ pac-"], ["Miroslaw Klose", "hea++ mov++ fin+"], ["Hernan Crespo", "fin++ mov+ hea+"], ["Pipo Inzaghi", "mov++ fin+ str- dri- pas-"], ["Gabriell Batistuta", "fin++ ls++ str+ hea+"]],
-      ["winger", ["Angell Di María", "dri++ cro+ sta+ ls+ str-"], ["Ricardu Quaresma", "dri++ cro+ ls+ sta-"], ["Frank Ribéry", "dri++ pac+ pas+ sta+"], ["Arjan Robben", "dri++ pac++ ls++ hea-"], ["Jesus Navas", "pac++ cro++ sta+ fin-"]],
-      ["playmaker", ["Juan Romano Riquelme", "pas++ cmp++ dri+ pac-- sta-"], ["Andreas Pirlo", "pas++ fk++ cmp+ pac-- tac-"], ["Pablito Aimar", "dri++ pas+ str-"], ["Ruy Costa", "pas++ dri+ ls+ pac-"], ["Zinedin Zidane", "dri++ pas++ cmp++ pac-"],
-        ["Mezut Özil", "pas++ dri+ str- sta-"], ["Dimitri Berbatov", "dri++ cmp++ fin+ pac- sta-"]],
-      ["warrior", ["Genaro Gattuso", "sta++ tac++ agg++ pas-"], ["Roi Keane", "tac++ agg++ pas+ sta+"], ["Javyer Mascherano", "tac++ sta++ pos+ agg+"], ["Artturo Vidal", "sta++ tac+ agg++ ls+"], ["Danielle De Rossi", "tac+ pas+ ls+ agg+"], ["Patrik Vieira", "sta++ tac+ str++ pas+"]],
-      ["defender", ["Karles Puyol", "tac++ hea+ sta++"], ["Dyego Godín", "hea++ tac++ pos+ pac-"], ["Peppe", "tac++ agg++ pac+"], ["Sérgio Ramos", "hea++ tac+ agg+ pac+"], ["Nemanya Vidić", "hea++ tac++ str++ pac-"]],
-      ["keeper", ["Yker Casillas", "kee++ kee+ air-"], ["Gianluygi Buffon", "kee++ pos++ air+"]]].flatMap(([a, ...ns]) => ns.map(([n, tg]) => [n, a, tg]));
+    const LEGENDS = [["striker", ["Ezris Vaskos", "hea++ sta++ fin+ mov+ agg+ feet+ dri-"], ["Sevuel Caldley", "agg++ str++ fin+ sta+ hea+"], ["Nelar Sellovic", "fin++ dri+ mov+ sta+ agg+ pas+"], ["Tavo Morvinho", "sta++ str+ dri+ fin+ ls+ air-"],
+        ["Gorano Zareiro", "pac++ fin+ mov+ sta+ pas- hea-"], ["Pellek Dravovic", "fin++ hea++ mov+ pac-"], ["Pellito Holtsen", "hea++ sta++ str+ agg+ pac- dri-"], ["Doran Zarain", "hea++ str++ pas+ pac-"], ["Orar Quarrani", "fin++ mov+ feet+ sta-"],
+        ["Zedian Naskberg", "str++ hea++ fin+ ls+"], ["Mavor Kessovic", "hea++ str++ agg++ pac-"], ["Torano Farnova", "hea++ mov++ fin+"], ["Zedian Ulmeda", "fin++ mov+ hea+"], ["Kelio Harrström", "mov++ fin+ str- dri- pas-"], ["Ivoen Caldino", "fin++ ls++ str+ hea+"]],
+      ["winger", ["Ivoan Farnsen", "dri++ cro+ sta+ ls+ str-"], ["Quinuel Dravard", "dri++ cro+ ls+ sta-"], ["Basim Dravuk", "dri++ pac+ pas+ sta+"], ["Basuel Holtard", "dri++ pac++ ls++ hea-"], ["Varan Yernez", "pac++ cro++ sta+ fin-"]],
+      ["playmaker", ["Kelar Paskade", "pas++ cmp++ dri+ pac-- sta-"], ["Sevan Lamino", "pas++ fk++ cmp+ pac-- tac-"], ["Faluel Bravsen", "dri++ pas+ str-"], ["Wenian Rookani", "pas++ dri+ ls+ pac-"], ["Morim Woldeiro", "dri++ pas++ cmp++ pac-"],
+        ["Yario Jorvsen", "pas++ dri+ str- sta-"], ["Lorar Fennard", "dri++ cmp++ fin+ pac- sta-"]],
+      ["warrior", ["Yaren Gasketti", "sta++ tac++ agg++ pas-"], ["Loris Fennetti", "tac++ agg++ pas+ sta+"], ["Varim Paskström", "tac++ sta++ pos+ agg+"], ["Gorano Dunova", "sta++ tac+ agg++ ls+"], ["Nelen Gralez", "tac+ pas+ ls+ agg+"], ["Toror Istvani", "sta++ tac+ str++ pas+"]],
+      ["defender", ["Basel Lamley", "tac++ hea+ sta++"], ["Loran Fennino", "hea++ tac++ pos+ pac-"], ["Zedas Kessez", "tac++ agg++ pac+"], ["Taven Gaskino", "hea++ tac+ agg+ pac+"], ["Ulim Jorvova", "hea++ tac++ str++ pac-"]],
+      ["keeper", ["Ivoen Thalard", "kee++ kee+ air-"], ["Mavim Kesseda", "kee++ pos++ air+"]]].flatMap(([a, ...ns]) => ns.map(([n, tg]) => [n, a, tg]));
     const TAG = { fin: { sho: 1 }, ls: { sho: 0.5 }, hea: { hea: 1 }, air: { hea: 0.6 }, pas: { pas: 1 }, cro: { pas: 0.8 }, fk: { pas: 0.4, sho: 0.3 }, cmp: { dri: 0.5, pas: 0.4 }, dri: { dri: 1 }, pac: { pac: 1 }, sta: { sta: 1 },
       tac: { tac: 1 }, pos: { tac: 0.5 }, agg: { tac: 0.5, sta: 0.2 }, str: { hea: 0.4, tac: 0.4, sta: 0.2 }, mov: { sho: 0.5, pac: 0.3 }, feet: { sho: 0.5, dri: 0.3 }, kee: { kee: 1 } };
 
-    // Retired cult legends, reborn at 17 as academy players (public worlds: one per club, on day one, next to the wonderkid). Without the real-names mod
-    // they carry a lightly altered first name (as the wonderkids do); with it, their real name, so everyone knows the potential they are signing.
+    // Retired cult legends, reborn at 17 as academy players (public worlds: one per club, on day one, next to the wonderkid). They carry fictional names, lightly altered (as the wonderkids are).
+    // Real players come only from Ugandali's mod (FMUg).
     // Tags describe each ceiling on the game's own scale (as for LEGENDS above), not anyone's database numbers.
-    const RETIRED = [["Oliver Kahn", "keeper", "kee++ cmp+ agg+"], ["Peter Schmeichel", "keeper", "kee++ air+ str+"], ["Edwin van der Sar", "keeper", "kee++ pas+ cmp+"], ["Iker Casillas", "keeper", "kee++ cmp+"],
-      ["Gianluigi Buffon", "keeper", "kee++ cmp++"], ["Fabien Barthez", "keeper", "kee+ feet+"], ["José Luis Chilavert", "keeper", "kee+ fk++"], ["Jorge Campos", "keeper", "kee+ dri+"], ["René Higuita", "keeper", "kee+ feet+ dri+"],
-      ["Vítor Baía", "keeper", "kee++ cmp+"], ["Petr Čech", "keeper", "kee++ pos+"], ["Dida", "keeper", "kee+ air+"],
-      ["Paolo Maldini", "defender", "tac++ pos++ cmp+ pas+"], ["Franco Baresi", "defender", "tac++ pos++ pas+"], ["Fabio Cannavaro", "defender", "tac++ hea+ pac+"], ["Alessandro Nesta", "defender", "tac++ pos+ pac+"],
-      ["Carles Puyol", "defender", "tac++ sta+ agg+"], ["Roberto Carlos", "defender", "pac++ fk+ ls+ sta+"], ["Cafu", "defender", "sta++ pac+ cro+"], ["Lilian Thuram", "defender", "tac+ str+ pac+"],
-      ["Marcel Desailly", "defender", "tac+ str++"], ["Jaap Stam", "defender", "str++ tac+ hea+"], ["Rio Ferdinand", "defender", "pos+ pac+ pas+"], ["John Terry", "defender", "hea++ tac+ agg+"], ["Nemanja Vidić", "defender", "hea++ agg+ str+"],
-      ["Fernando Hierro", "defender", "pas+ hea+ fk+"], ["Ricardo Carvalho", "defender", "tac++ pos+"], ["Philipp Lahm", "defender", "tac+ pos+ pas+ sta+"], ["Javier Zanetti", "defender", "sta++ tac+"], ["Ashley Cole", "defender", "tac+ pac+"],
-      ["Lúcio", "defender", "str+ tac+ dri+"], ["Sami Hyypiä", "defender", "hea++ pos+"], ["Jamie Carragher", "defender", "tac+ agg+ sta+"], ["Laurent Blanc", "defender", "pas+ hea+ cmp+"],
-      ["Roy Keane", "warrior", "agg++ tac+ sta+"], ["Patrick Vieira", "warrior", "str++ tac+ sta+"], ["Claude Makélélé", "warrior", "tac++ pos+"], ["Gennaro Gattuso", "warrior", "agg++ sta++"], ["Edgar Davids", "warrior", "agg+ sta+ dri+"],
-      ["Michael Essien", "warrior", "str+ sta+ ls+"], ["Fernando Redondo", "warrior", "pas++ cmp+"], ["Lothar Matthäus", "warrior", "pas+ ls+ sta+"], ["Steven Gerrard", "warrior", "ls++ pas+ sta+"], ["Dunga", "warrior", "tac+ pas+"],
-      ["Stefan Effenberg", "warrior", "pas+ agg+"], ["Costinha", "warrior", "tac+ pos+"],
-      ["Zinedine Zidane", "playmaker", "dri++ pas++ cmp++"], ["Juan Román Riquelme", "playmaker", "pas++ cmp++ pac-"], ["Ronaldinho", "playmaker", "dri++ fk+ pas+"], ["Kaká", "playmaker", "pac+ dri+ fin+"],
-      ["Andrea Pirlo", "playmaker", "pas++ fk++ pac-"], ["Xavi", "playmaker", "pas++ cmp+"], ["Andrés Iniesta", "playmaker", "dri++ pas+ cmp+"], ["Rui Costa", "playmaker", "pas++ ls+"], ["Deco", "playmaker", "pas+ dri+ sta+"],
-      ["Michael Laudrup", "playmaker", "pas++ dri+"], ["Gheorghe Hagi", "playmaker", "ls++ dri+"], ["Pablo Aimar", "playmaker", "dri+ pas+"], ["Francesco Totti", "playmaker", "fin+ pas+ ls+"], ["Juan Sebastián Verón", "playmaker", "pas+ ls+"],
-      ["Paul Scholes", "playmaker", "pas+ ls++"], ["Frank Lampard", "playmaker", "ls+ mov+ fin+"], ["Rivaldo", "playmaker", "ls+ dri+ fk+"], ["Wesley Sneijder", "playmaker", "pas+ fk+"], ["Matt Le Tissier", "playmaker", "fk++ cmp+ pac-"],
-      ["Jay-Jay Okocha", "playmaker", "dri++ fk+"], ["Clarence Seedorf", "playmaker", "str+ pas+ ls+"],
-      ["Luís Figo", "winger", "dri++ cro+ pas+"], ["Ryan Giggs", "winger", "pac+ dri+ sta+"], ["David Beckham", "winger", "cro++ fk++ sta+"], ["Pavel Nedvěd", "winger", "sta++ ls+"], ["Arjen Robben", "winger", "pac++ dri+ ls+"],
-      ["Franck Ribéry", "winger", "dri++ pac+"], ["Ricardo Quaresma", "winger", "dri+ cro+ ls+"], ["Joaquín", "winger", "dri+ pac+"], ["Marc Overmars", "winger", "pac++"], ["Simão Sabrosa", "winger", "dri+ cro+ fk+"],
-      ["Denílson", "winger", "dri++"], ["Robert Pirès", "winger", "pas+ cmp+"],
-      ["Ronaldo Nazário", "striker", "fin++ pac++ dri++"], ["Thierry Henry", "striker", "pac++ fin+ cmp+"], ["Gabriel Batistuta", "striker", "fin++ ls+ str+"], ["Alessandro Del Piero", "striker", "fk+ fin+ cmp+"],
-      ["Andriy Shevchenko", "striker", "fin++ pac+"], ["Ruud van Nistelrooy", "striker", "fin++ mov+"], ["Didier Drogba", "striker", "str++ hea+ fin+"], ["Samuel Eto'o", "striker", "pac+ fin+ mov+"], ["Raúl", "striker", "fin+ mov+ cmp+"],
-      ["Alan Shearer", "striker", "fin+ hea++"], ["Dennis Bergkamp", "striker", "cmp++ pas+"], ["Hernán Crespo", "striker", "fin+ mov+"], ["Filippo Inzaghi", "striker", "mov++ fin+"], ["Christian Vieri", "striker", "str+ hea+ fin+"],
-      ["Romário", "striker", "fin++ cmp+"], ["Hristo Stoichkov", "striker", "ls+ agg+ fk+"], ["George Weah", "striker", "pac+ dri+ str+"], ["Eric Cantona", "striker", "cmp+ pas+ str+"], ["Roberto Baggio", "striker", "dri+ fk+ cmp+"],
-      ["Henrik Larsson", "striker", "fin+ hea+ mov+"], ["Fernando Torres", "striker", "pac+ fin+"], ["Miroslav Klose", "striker", "hea++ mov+"], ["Zlatan Ibrahimović", "striker", "str+ fin+ dri+"], ["Mário Jardel", "striker", "hea++ fin+ pac-"],
-      ["Pauleta", "striker", "fin+ mov+"], ["Nuno Gomes", "striker", "fin+ mov+"], ["Davor Šuker", "striker", "fin+ ls+"], ["Marco van Basten", "striker", "fin++ hea+"], ["Gianfranco Zola", "striker", "fk+ dri+"], ["Diego Forlán", "striker", "ls++ fin+"]];
+    const RETIRED = [["Mavito Caldeiro", "keeper", "kee++ cmp+ agg+"], ["Luno Crominho", "keeper", "kee++ air+ str+"], ["Toris Bravard", "keeper", "kee++ pas+ cmp+"], ["Lunel Vaskino", "keeper", "kee++ cmp+"],
+      ["Gorel Kessani", "keeper", "kee++ cmp++"], ["Tavis Paskeiro", "keeper", "kee+ feet+"], ["Wenar Cromström", "keeper", "kee+ fk++"], ["Wenian Thalström", "keeper", "kee+ dri+"], ["Aldio Dunuk", "keeper", "kee+ feet+ dri+"],
+      ["Ezrek Dravley", "keeper", "kee++ cmp+"], ["Falen Naskley", "keeper", "kee++ pos+"], ["Moras Rookeda", "keeper", "kee+ air+"],
+      ["Gorano Gaskström", "defender", "tac++ pos++ cmp+ pas+"], ["Goro Woldani", "defender", "tac++ pos++ pas+"], ["Wenis Woldberg", "defender", "tac++ hea+ pac+"], ["Baso Draveiro", "defender", "tac++ pos+ pac+"],
+      ["Pellel Gaskley", "defender", "tac++ sta+ agg+"], ["Basian Vaskeiro", "defender", "pac++ fk+ ls+ sta+"], ["Ivois Sellberg", "defender", "sta++ pac+ cro+"], ["Loren Vaskard", "defender", "tac+ str+ pac+"],
+      ["Falo Gralard", "defender", "tac+ str++"], ["Basel Vaskard", "defender", "str++ tac+ hea+"], ["Falen Rookeda", "defender", "pos+ pac+ pas+"], ["Gorim Rookani", "defender", "hea++ tac+ agg+"], ["Quinito Zarsen", "defender", "hea++ agg+ str+"],
+      ["Lunito Thalani", "defender", "pas+ hea+ fk+"], ["Taven Paskley", "defender", "tac++ pos+"], ["Corek Jorvley", "defender", "tac+ pos+ pas+ sta+"], ["Caelas Gaskain", "defender", "sta++ tac+"], ["Yaran Jorvuk", "defender", "tac+ pac+"],
+      ["Jaror Morveiro", "defender", "str+ tac+ dri+"], ["Yarim Morvino", "defender", "hea++ pos+"], ["Nelano Woldard", "defender", "tac+ agg+ sta+"], ["Gorek Dravain", "defender", "pas+ hea+ cmp+"],
+      ["Sevan Duneiro", "warrior", "agg++ tac+ sta+"], ["Pellio Yerninho", "warrior", "str++ tac+ sta+"], ["Corano Ulmino", "warrior", "tac++ pos+"], ["Ular Eskain", "warrior", "agg++ sta++"], ["Jarim Zarard", "warrior", "agg+ sta+ dri+"],
+      ["Nelo Sellade", "warrior", "str+ sta+ ls+"], ["Pellen Belsen", "warrior", "pas++ cmp+"], ["Halan Gaskain", "warrior", "pas+ ls+ sta+"], ["Moruel Lamade", "warrior", "ls++ pas+ sta+"], ["Wenas Cromani", "warrior", "tac+ pas+"],
+      ["Ezrano Holtani", "warrior", "pas+ agg+"], ["Falis Paskard", "warrior", "tac+ pos+"],
+      ["Caelian Ulmetti", "playmaker", "dri++ pas++ cmp++"], ["Zedor Harrberg", "playmaker", "pas++ cmp++ pac-"], ["Mavor Belani", "playmaker", "dri++ fk+ pas+"], ["Caelis Fennani", "playmaker", "pac+ dri+ fin+"],
+      ["Quinan Wolduk", "playmaker", "pas++ fk++ pac-"], ["Kelas Woldade", "playmaker", "pas++ cmp+"], ["Ulen Belovic", "playmaker", "dri++ pas+ cmp+"], ["Lorar Zareiro", "playmaker", "pas++ ls+"], ["Zedano Lameiro", "playmaker", "pas+ dri+ sta+"],
+      ["Lorio Rookade", "playmaker", "pas++ dri+"], ["Sevim Belain", "playmaker", "ls++ dri+"], ["Varor Rookard", "playmaker", "dri+ pas+"], ["Halel Yerneda", "playmaker", "fin+ pas+ ls+"], ["Brenian Harrinho", "playmaker", "pas+ ls+"],
+      ["Rasor Harreda", "playmaker", "pas+ ls++"], ["Falan Morvinho", "playmaker", "ls+ mov+ fin+"], ["Gorito Thalinho", "playmaker", "ls+ dri+ fk+"], ["Brenuel Belino", "playmaker", "pas+ fk+"], ["Wenan Eskain", "playmaker", "fk++ cmp+ pac-"],
+      ["Wenel Paskard", "playmaker", "dri++ fk+"], ["Torim Bravino", "playmaker", "str+ pas+ ls+"],
+      ["Kelim Woldovic", "winger", "dri++ cro+ pas+"], ["Toren Caldinho", "winger", "pac+ dri+ sta+"], ["Haluel Caldard", "winger", "cro++ fk++ sta+"], ["Sevas Gralade", "winger", "sta++ ls+"], ["Breno Gralade", "winger", "pac++ dri+ ls+"],
+      ["Lorim Holtetti", "winger", "dri++ pac+"], ["Goras Belley", "winger", "dri+ cro+ ls+"], ["Ulano Woldino", "winger", "dri+ pac+"], ["Neluel Kessovic", "winger", "pac++"], ["Varen Zarard", "winger", "dri+ cro+ fk+"],
+      ["Raso Ulmade", "winger", "dri++"], ["Zedio Sellsen", "winger", "pas+ cmp+"],
+      ["Nelano Zarley", "striker", "fin++ pac++ dri++"], ["Ezro Morvuk", "striker", "pac++ fin+ cmp+"], ["Morel Morvard", "striker", "fin++ ls+ str+"], ["Mavel Holtström", "striker", "fk+ fin+ cmp+"],
+      ["Pellim Yerneiro", "striker", "fin++ pac+"], ["Basen Vasksen", "striker", "fin++ mov+"], ["Sevas Gaskeda", "striker", "str++ hea+ fin+"], ["Pellar Lamez", "striker", "pac+ fin+ mov+"], ["Ivoan Fennino", "striker", "fin+ mov+ cmp+"],
+      ["Sevim Lametti", "striker", "fin+ hea++"], ["Mavito Orlova", "striker", "cmp++ pas+"], ["Orim Sellinho", "striker", "fin+ mov+"], ["Torel Esksen", "striker", "mov++ fin+"], ["Tavito Lamez", "striker", "str+ hea+ fin+"],
+      ["Ulis Rookani", "striker", "fin++ cmp+"], ["Ulim Dunez", "striker", "ls+ agg+ fk+"], ["Coran Farnez", "striker", "pac+ dri+ str+"], ["Ivouel Cromino", "striker", "cmp+ pas+ str+"], ["Zedio Dunos", "striker", "dri+ fk+ cmp+"],
+      ["Ivoen Crominho", "striker", "fin+ hea+ mov+"], ["Jarel Vaskard", "striker", "pac+ fin+"], ["Pellek Cromovic", "striker", "hea++ mov+"], ["Rasan Gralley", "striker", "str+ fin+ dri+"], ["Falo Zareda", "striker", "hea++ fin+ pac-"],
+      ["Brenis Beletti", "striker", "fin+ mov+"], ["Tavano Graleiro", "striker", "fin+ mov+"], ["Caelim Dravain", "striker", "fin+ ls+"], ["Falian Zarain", "striker", "fin++ hea+"], ["Ivoim Vaskinho", "striker", "fk+ dri+"], ["Brenis Paskova", "striker", "ls++ fin+"]];
     const alterName = n => { const parts = n.split(" "), i = parts.length > 1 ? 0 : 0, w = parts[i], sw = { a: "e", e: "i", i: "y", o: "u", u: "o", á: "é", é: "í", í: "y", ó: "ú", ú: "u" };
       for (let k = 1; k < w.length; k++) if (sw[w[k]]) { parts[i] = w.slice(0, k) + sw[w[k]] + w.slice(k + 1); break; } return parts.join(" "); };
     function ceilingOf(name, arch) { const L = LEGENDS.find(x => x[0] === name) || RETIRED.map(R => [alterName(R[0]), R[1], R[2]]).find(x => x[0] === name), pos = ARCH[arch][0], w = Sim.WEIGHTS[Sim.group(pos)] || {}, gk = pos === "GK", c = {};
@@ -10956,7 +11080,7 @@ window.XRay = XRay;
     const humanAt = (c, t) => Object.keys(S.members).find(u => clubAt(u, t) === c), clubSince = c => { const u = humanOf(c); return u ? sinceOf(u) : 0; };
     const busyTill = (c, t) => { let r = 0; for (const k in S.matches) { const M = S.matches[k]; if ((M.h === c || M.a === c) && t >= M.kickoff && t < M.kickoff + TAKE_HOLD) r = Math.max(r, M.kickoff + TAKE_HOLD); } return r; };
     let modWant = "";   // a league's mod that this browser still has to load (mods/<id>/), fetched once
-    const leagueMod = () => { const r = S && S.soc ? FMSoc.modRef(S) : null; /* public worlds too: the world's commissioner picks one league pack per world */ if (FMMod.setLeague(r)) { W0 = null; ecache = null; }
+    const leagueMod = () => { const r = S && S.soc ? FMSoc.modRef(S) : null; /* public worlds too: the world's commissioner picks one league pack per world */ if (FMMod.setLeague(r)) { W0 = null; ecache = null; } { const k = FMMod.pack(); if (k && FMUg.isMod(k.id)) FMUg.activate(k.id).then(() => { try { window.fmlRedraw && window.fmlRedraw(); } catch (x) {} }); }
       const want = FMMod.wanted(); if (want && want !== modWant) { modWant = want; FMMod.fetchPack(want).then(msg => { if (!msg) { W0 = null; ecache = null; try { if (screen === "lobby") lobby(); } catch (x) {} } }); } };
     const world = () => W0 || (leagueMod(), W0) || (W0 = FMMod.dress(FMMod.extend(FMSoc.dress(FMCt.dress(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal })), S))));   // FMMod.extend: only with a league-wide pack (squads above 18, legends at their peak)   // FMMod: optional real-names mod, names only (display), so every browser still replays the same economy   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
     const BIG = () => (S.size || 8) === 100, DIVN0 = ["Primeira Liga", "Segunda Liga", "Liga 3", "Campeonato de Portugal", "Liga Regional"], GROUPN = ["Group A", "Group B", "Group C", "Group D", "Group E"], LEVEL = () => BIG() && !!S.equal, divN = () => LEVEL() ? (FMMod.groups() || GROUPN) : DIVN0;
@@ -11412,36 +11536,31 @@ window.XRay = XRay;
     function lisbon19(daysAhead) {                      // the next 19:00 in Lisbon, as a timestamp
       const d = new Date(now() + daysAhead * 864e5), p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false }).formatToParts(d).reduce((o, x) => (o[x.type] = +x.value, o), {});
       let t = Date.UTC(p.year, p.month - 1, p.day, 19); const off = (new Date(new Date(t).toLocaleString("en-US", { timeZone: "Europe/Lisbon" })) - new Date(new Date(t).toLocaleString("en-US", { timeZone: "UTC" }))); t -= off; return t; }
-    // mods/realnames.json (Transfermarkt-derived, unclear licence) is no longer bundled: a manager can build his own name file (mods/README.md) and install it below
-    let impPrev = null;   // a parsed ratings file waiting for the manager's OK: { P, rep }
-    const impHTML = () => { const I = FMImp.info(), nf = FMImp.faceCount();
-      const prev = impPrev ? `<div class="impprev"><b>${esc(impPrev.P.kind)} · ${esc(impPrev.P.file)}</b><p class="imprep">${impPrev.rep.against ? `${impPrev.rep.matched.toLocaleString()} players matched, ${impPrev.rep.unmatched.toLocaleString()} unmatched` : `${impPrev.rep.read.toLocaleString()} players read`}${impPrev.rep.against ? ` (${impPrev.rep.rate}%)` : ""}${impPrev.rep.skipped ? ` · ${impPrev.rep.skipped} rows skipped` : ""}</p>${impFixHTML()}
-        <table class="tbl imptbl"><thead><tr><th>Name</th><th>Pos</th><th>OVR</th>${impPrev.P.rows[0] ? impPrev.P.rows[0].six.map(x => `<th>${x[0]}</th>`).join("") : ""}<th>Club</th></tr></thead><tbody>${impPrev.P.rows.slice(0, 6).map(r => `<tr><td>${esc(r.n)}</td><td>${esc(r.pos)}</td><td><b>${r.ovr}</b></td>${r.six.map(x => `<td>${x[1]}</td>`).join("")}<td>${esc(r.club)}</td></tr>`).join("")}</tbody></table>
-        <div class="menu two"><button class="go" data-o="impsave">Use these ratings<small>Cards show these numbers for matching names</small></button><button data-o="impmod">Build a world from this file<small>Its clubs with 18+ players become the mod</small></button><button data-o="impcancel">Cancel</button></div></div>` : "";
-      const lgRows = impPrev ? impPrev.P.rows : FMImp.rows(), lgRep = lgRows && lgRows.some(r => r.lgId) ? FMLg.report(lgRows) : null;
-      const lgHTML = lgRep ? `<div class="lgrep"><div class="lghead"><b>Leagues</b></div><table class="tbl lgt"><thead><tr><th>League</th><th>Clubs</th><th>Players</th><th>Faces</th><th>No face</th></tr></thead><tbody>${lgRep.leagues.filter(x => x.players).map(x => `<tr><td>${esc(x.name)}</td><td>${x.clubs}</td><td>${x.players.toLocaleString()}</td><td>${x.faces.toLocaleString()} <small>${Math.round(x.faces / x.players * 100)}%</small></td><td>${x.noface.toLocaleString()}</td></tr>`).join("")}</tbody></table>${lgRep.other ? `<p class="mini">${lgRep.other.toLocaleString()} players are in none of the ten leagues.</p>` : ""}</div>` : "";
-      return `<div class="impbox" id="impdrop"><b>Your own files</b><small>Drop a ratings file (EA FC dataset CSV, or the HTML or CSV an FM view prints) or a facepack (folder or zip; FM megapack files <code>face_&lt;UID&gt;.png</code> are matched by UID). Drop the FM view and the facepack folder together. Everything stays in this browser.</small>
-        <div class="menu two"><label class="filebtn" for="oimp"><span>Ratings file</span><small>${I ? esc(I.kind) + " · " + I.n.toLocaleString() + " players" : "CSV or HTML"}</small><input type="file" id="oimp" accept=".csv,.txt,.html,.htm,text/csv,text/html"></label>
-        <label class="filebtn" for="ofz"><span>Facepack</span><small>${nf ? nf.toLocaleString() + " faces on this device" : "Zip or images"}</small><input type="file" id="ofz" accept=".zip,image/png,image/jpeg,image/webp" multiple></label>
-        <label class="filebtn" for="ofd"><span>Facepack folder</span><input type="file" id="ofd" webkitdirectory multiple></label>${I ? `<button data-o="impoff">Remove ratings</button>` : ""}${nf ? `<button data-o="facesoff">Remove faces</button>` : ""}</div><div class="faceprog" id="faceprog" role="status" aria-live="polite" hidden></div>${prev}${lgHTML}</div>`; };
-    // fix-up list: the game names the file did not match, each with the closest names in the file, a "no match" choice and a free field (datalist)
-    const impFixHTML = () => { const R = impPrev.rep, F = impPrev.P.fix || {}, fixed = Object.keys(F); if (!R.miss.length && !fixed.length) return "";
-      return `<div class="impfix"><b>Fix-ups</b> <small>${R.miss.length ? R.miss.length + " name" + (R.miss.length > 1 ? "s" : "") + " to check" : "All names placed"}${fixed.length ? " · " + fixed.length + " fixed by you" : ""}</small>
-        <datalist id="impnames">${impPrev.P.rows.slice(0, 6000).map(r => `<option value="${esc(r.n)}">`).join("")}</datalist><ul>${R.miss.slice(0, 15).map(n => `<li><span>${esc(n)}</span>${FMImp.suggest(impPrev.P, n, 3).map(x => `<button data-o="impfix" data-n="${esc(n)}" data-r="${esc(x)}">${esc(x)}</button>`).join("")}<button data-o="impfix" data-n="${esc(n)}" data-r="">No match</button><input class="impfixin" data-n="${esc(n)}" list="impnames" placeholder="Name in the file" aria-label="Name in the file for ${esc(n)}"></li>`).join("")}</ul>
-        ${fixed.length ? `<p class="mini">${fixed.slice(0, 8).map(k => esc(k) + " → " + (F[k] ? esc(F[k]) : "no match")).join(" · ")}</p>` : ""}</div>`; };
-    const impNames = () => { const k = FMMod.pack(); if (!k) return []; const cn = {}; k.clubs.forEach(c => { cn[c.s] = c.n; }); return k.players.map(x => [x.n, cn[x.club] || ""]); };
-    function impFix(n, r) { if (!impPrev || !n) return; impPrev.P.fix = Object.assign({}, impPrev.P.fix || {}, { [n]: r }); impPrev.rep = FMImp.report(impPrev.P, impNames()); }
-    async function impFile(f) { if (!f) return; const P = FMImp.parse(await f.text(), f.name); if (P.err) { err = P.err; return home(); } P.fix = {}; FMLg.tag(P); impPrev = { P, rep: FMImp.report(P, impNames()) }; note(P.rows.length.toLocaleString() + " players read" + ". Check the preview."); return home(); }
+    // ---- Mods: Ugandali's mod is the only source of real players. The manager picks the mod folder; it is read here and kept on this device. ----
+    let ugBusy = false, ugAll = false;
+    const ugCredits = () => { const I = FMUg.info(), C = I && I.credits && I.credits.length ? I.credits : [FMUg.credit()];
+      return C.map(c => `<div class="ugcred"><b class="ugname">${esc(c.name)}</b><small class="ugby">by ${esc(c.author)}${c.version ? " · version " + esc(c.version) : ""}</small>${c.description ? `<p class="ugdesc">${esc(c.description)}</p>` : ""}</div>`).join(""); };
+    const ugCreditLine = () => `<p class="ugline">Real players: ${esc(FMUg.creditLine())}. Used with the author's permission.</p>`;
+    const ugReportHTML = () => { const R = FMUg.report(); if (!R) return ""; const L = R.leagues.slice().sort(FMUg.order), show = ugAll ? L : L.slice(0, 12), on = FMMod.pack();
+      return `<div class="lgrep ugrep"><div class="lghead"><b>Leagues</b><small>${R.total.toLocaleString()} players in ${L.length} leagues</small></div><table class="tbl lgt"><thead><tr><th>League</th><th>Clubs</th><th>Players</th><th>Faces</th><th>No face</th><th></th></tr></thead><tbody>${show.map(x => { const id = FMUg.packId(x.id), cur = on && on.id === id;
+        return `<tr><td>${esc(x.name)}</td><td>${x.clubs}</td><td>${x.players.toLocaleString()}</td><td>${x.faces.toLocaleString()} <small>${x.players ? Math.round(x.faces / x.players * 100) : 0}%</small></td><td>${x.noface.toLocaleString()}</td><td>${cur ? `<button data-o="packoff">Switch off</button>` : `<button data-o="ugon" data-id="${id}">Use</button>`}</td></tr>`; }).join("")}</tbody></table>${L.length > 12 ? `<button data-o="ugall">${ugAll ? "Show the top 12" : "Show all " + L.length + " leagues"}</button>` : ""}</div>`; };
+    const modHTML = () => { const I = FMUg.info(), k = FMMod.pack(), fsa = typeof window.showDirectoryPicker === "function";
+      return `<section class="modbox ugmod" id="ugdrop" aria-label="Ugandali's mod"><b>Ugandali's mod</b>${ugCredits()}
+        <small>${I ? `${I.players.toLocaleString()} players, ${Object.keys(I.clubs).length.toLocaleString()} clubs, ${I.faces.toLocaleString()} faces and ${I.logos.toLocaleString()} crests on this device.${k ? " Playing: " + esc(k.name) + "." : ""}` : "Pick the mod's folder (the one with wlf-mod.json) from your World League Football Workshop content. It is read in this browser and stays on this device."}</small>
+        <div class="menu two">${fsa ? `<button class="go" data-o="ugpick">${I ? "Import again" : "Choose the mod folder"}<small>Add Lower Leagues &amp; Academies too if you have it</small></button>` : ""}<label class="filebtn" for="ougd"><span>${fsa ? "Or pick the folder here" : I ? "Import again" : "Choose the mod folder"}</span><small>Everything stays in this browser</small><input type="file" id="ougd" webkitdirectory multiple></label>${I ? `<button data-o="ugoff">Remove the mod from this device</button>` : ""}</div>
+        <div class="faceprog" id="faceprog" role="status" aria-live="polite" hidden></div>${ugReportHTML()}${I ? ugCreditLine() : ""}</section>`; };
+    async function ugImport(files) { const F = Array.from(files || []); if (!F.length || ugBusy) return; ugBusy = true;
+      const show = (t, p) => { const b = document.getElementById("faceprog"); if (!b) return; b.hidden = false; b.textContent = t; if (p != null) b.style.setProperty("--p", p); };
+      try { const X = await FMUg.parse(F, t => show(t)); if (X.err) { err = X.err; return; } show("Storing " + X.nPlayers.toLocaleString() + " players", 0);
+        const msg = await FMUg.save(X, show); if (msg) err = msg; else note(`Ugandali's mod imported: ${X.nPlayers.toLocaleString()} players in ${X.leagues.length} leagues, ${X.faceF.length.toLocaleString()} faces.`); }
+      catch (x) { err = "The mod could not be read (" + (x && x.message || "error") + ")."; } finally { ugBusy = false; } return screen === "lobby" ? lobby() : home(); }
+    // File System Access API: walk the picked folder; files carry their path so the importer finds wlf-mod.json, data/ and faces/
+    async function ugPick() { let dir; try { dir = await window.showDirectoryPicker({ id: "ugandali", mode: "read" }); } catch (x) { return; } const out = [], q = [[dir, dir.name + "/"]];
+      while (q.length) { const [d, pre] = q.shift(); for await (const [nm, h] of d.entries()) { if (h.kind === "directory") q.push([h, pre + nm + "/"]); else if (/\.(json|png|jpe?g|webp)$/i.test(nm)) out.push({ name: nm, relPath: pre + nm, lazy: () => h.getFile() }); } }
+      return ugImport(out); }
+    window.fmlRedraw = () => { if (screen === "home") home(); else if (screen === "lobby") lobby(); };
     let philPick = "";   // the club philosophy chosen on the create-club form (kept here because the lobby redraws)
-    async function impFaces(files) { const F = Array.from(files || []); if (!F.length) return; let names = impNames(); if (!names.length) { try { const E = econ(now()); names = Object.values(E.players || {}).map(p => p.name).filter(Boolean); } catch (x) { names = []; } }
-      const bar = () => document.getElementById("faceprog"), show = st => { const b = bar(); if (!b) return; b.hidden = false; b.textContent = st.phase === "scan" ? `Scanning ${st.scanned.toLocaleString()} of ${st.total.toLocaleString()} files` : st.phase === "read" ? `Resizing ${st.done.toLocaleString()} of ${st.kept.toLocaleString()} faces for this league` : `${st.matched.toLocaleString()} faces matched to players`; b.style.setProperty("--p", st.phase === "scan" ? (st.total ? st.scanned / st.total * .3 : 0) : st.phase === "read" ? .3 + (st.kept ? st.done / st.kept * .7 : .7) : 1); };
-      const st = await FMImp.addFaces(F, { names, rows: impPrev ? FMLg.apply(impPrev.P).rows : null, progress: show, stats: true });
-      note(st.stored ? `${st.matched.toLocaleString()} faces matched to players · ${st.stored.toLocaleString()} stored on this device (${st.total.toLocaleString()} files checked).` : "No face in these files matches a player in this league."); return home(); }
-    FMImp.ready().then(() => { try { if (screen === "home") home(); } catch (x) {} });
-    const modHTML = () => { const m = FMMod.info(), k = FMMod.pack();
-      const bundled = FMMod.BUNDLED.map(([id, nm, sub]) => FMMod.has(id) ? `<button data-o="packoff" data-id="${id}">Switch off ${esc(nm)}<small>Back to the game's own names</small></button>` : `<button data-o="packon" data-id="${id}">${esc(nm)}<small>${esc(sub)}</small></button>`).join("");
-      return `<section class="modbox"><b>Mods</b><small>${k ? esc(k.name) + " · version " + esc(k.version) + " · " + k.players.length + " players, " + k.clubs.length + " clubs. Names, colours, generated faces and cards: squads, ratings and money stay level." : m ? esc(m.name) + " · " + m.n.toLocaleString() + " players" + (m.clubs ? " and " + m.clubs + " clubs" : "") + " installed in this browser. Names and colours only." : "Real club and player names from open data, a club legend at every club, generated faces and player cards. Squads stay level."}</small>
-        <div class="menu two">${bundled}${m && !m.pack ? `<button data-o="modoff">Remove name file</button>` : !m ? `<label class="filebtn" for="omod"><span>Install mod file</span><input type="file" id="omod" accept=".json,application/json"></label>` : ""}</div>${impHTML()}</section>`; };
+    FMUg.ready().then(() => { try { if (screen === "home") home(); } catch (x) {} });
     let wcount = null;   // managers per public world, read from the server for the home screen
     async function countWorlds() { if (!CFG) return WORLDS.map(() => 0); try { const a = window.supabase.createClient(CFG.url, CFG.key);
       return await Promise.all(WORLDS.map(async ([c]) => { const { data } = await a.from("fml_events").select("data").eq("world", c).eq("data->>type", "join").limit(1000); return new Set((data || []).map(r => r.data && r.data.uid)).size; })); } catch (x) { return WORLDS.map(() => 0); } }
@@ -11497,9 +11616,9 @@ window.XRay = XRay;
       const inviteHTML = !S.pub && isOwner && !RO && Gw ? `<section class="glassD p lbinvite"><h3>Invite a friend</h3><p class="sub">${!S.started ? "Friends join with the league code or the link below, then pick a club." : freeClubs.length ? "The league has started, but friends can still join: they take over one of the " + freeClubs.length + " computer-run club" + (freeClubs.length === 1 ? "" : "s") + " as it stands." : "Every club has a manager now, so the league is full."}</p><p class="lbinv"><span>Code <b>${esc(code)}</b></span><span class="lblink">${esc(link)}</span></p><div class="menu">${navigator.share ? `<button class="go" data-o="share">Send the invite</button>` : ""}<button class="${navigator.share ? "" : "go"}" data-o="copy">Copy invite link</button></div></section>` : "";
       ofront("lobby", `<div class="lobby"><section class="glassD p lbhead"><div class="lbcode"><span class="eyebrow">${S.pub ? "Game world" : BIG() ? "Big league" : "League"}${S.pub ? "" : " code"}</span><b>${esc(S.pub ? wname(code) : code)}</b></div><div class="lbshare">${navigator.share && !S.pub ? `<button class="go" data-o="share">Invite friends</button>` : ""}${S.started ? `<button data-o="cal">Add matches to calendar</button>` : ""}<button data-o="export">Download world</button>${S.pub ? "" : `<button data-o="copy">Copy invite link</button>`}</div>
         <p class="lbmem"><span>${mem.length} manager${mem.length === 1 ? "" : "s"}</span>${mem.slice(0, S.pub ? 24 : 999).map(([u, x]) => `<i${u === uid ? ' class="me"' : ""}>${esc(x.name)}${u === S.owner && !S.pub ? " · commissioner" : ""}</i>`).join("")}${S.pub && mem.length > 24 ? `<i>+${mem.length - 24} more</i>` : ""}<small>${S.started ? "The league is under way." : "Pick a club each, then the commissioner starts the league."}</small></p></section>
-        ${(() => { const r = FMSoc.modRef(S), on = r && r.id, nm = on ? ((FMMod.BUNDLED.find(x => x[0] === r.id) || [r.id, r.id])[1]) : "", sug = S.pub ? FMMod.BUNDLED.find(x => x[3] === code) : null;   // one league pack per world; public worlds: the world's commissioner (its creator) picks
+        ${(() => { const r = FMSoc.modRef(S), on = r && r.id, UL = (FMUg.info() || { leagues: [] }).leagues.slice().sort(FMUg.order), cur = on ? UL.find(x => FMUg.packId(x.id) === r.id) : null, nm = on ? (cur ? cur.name + " · Ugandali's mod" : r.id) : "";   // one league pack per world; public worlds: the world's commissioner (its creator) picks
           if (S.pub && !on && !isOwner) return "";
-          return `<section class="glassD p lbmod"><h3>${S.pub ? "League of this world" : "World"}</h3><p class="sub">${on ? esc(nm) + (r.v ? " · version " + esc(r.v) : "") + `. Its clubs are ${esc(GROUPN[0])} of this world, with every real player, extra squad places and each club's legend at his peak. Every manager here sees the same names, faces and cards.` : "The game's own fictional clubs and players."}${isOwner ? "" : " The commissioner chooses this."}</p>${isOwner && !RO ? `<div class="menu two">${on ? `<button data-o="leaguemod" data-id="">Use the game's own names</button>` : FMMod.BUNDLED.slice().sort((x, y) => (y === sug) - (x === sug)).map(([id, n2]) => `<button data-o="leaguemod" data-id="${id}" data-v="${FMMod.VER}">Real names: ${esc(n2)}${sug && sug[0] === id ? "<small>Suggested for this world</small>" : ""}</button>`).join("")}</div>` : ""}</section>`; })()}
+          return `<section class="glassD p lbmod"><h3>${S.pub ? "League of this world" : "World"}</h3><p class="sub">${on ? esc(nm) + (r.v ? " · version " + esc(r.v) : "") + `. Its clubs are ${esc(GROUPN[0])} of this world, with their real players, faces and crests from Ugandali's mod. Every manager imports the mod on his own device (Mods, on the home screen) to see the same names.` : "The game's own fictional clubs and players."}${isOwner ? "" : " The commissioner chooses this."}</p>${on ? ugCreditLine() : ""}${isOwner && !RO ? `<div class="menu two">${on ? `<button data-o="leaguemod" data-id="">Use the game's own names</button>` : UL.length ? `<label class="fld">League from Ugandali's mod<select id="uglg">${UL.map(x => `<option value="${FMUg.packId(x.id)}">${esc(x.name)} · ${x.clubs.length} clubs</option>`).join("")}</select></label><button data-o="ugleague" data-v="${esc(FMUg.credit().version)}">Play this league with real players<small>Ugandali's mod</small></button>` : `<p class="mini">Import Ugandali's mod (Mods, on the home screen) to play a real league.</p>`}</div>` : ""}</section>`; })()}
         ${createHTML}${S.pub ? "" : takeHTML}${S.started && mine < 0 && S.members[uid] && !RO ? `<section class="glassD p lbtake"><h3>${proOn() ? "Between jobs" : "Pro mode"}</h3><p class="sub">${proOn() ? "Take a TV pundit shift, study for a licence, or look after your wallet." : "Your own career: wallet, licences, brand deals and TV punditry between jobs."}</p><button class="go" data-o="pro">${proOn() ? "Pro desk" : "Open Pro mode"}</button></section>` : ""}${mine < 0 ? "" : inviteHTML}${!S.started && !S.pub ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
         ${S.started || mine < 0 ? "" : `<div class="menu">${isOwner ? `<button class="go" data-o="start">Start the league<small>Round 1 at 19:00 Lisbon</small></button>` : ""}${others.map(([u, x]) => `<button data-o="friendly" data-u="${u}">Friendly v ${esc(x.name)}<small>5 minutes to set up, or sooner when both are ready</small></button>`).join("")}<button data-o="friendlyai">Friendly v an AI club<small>Kicks off in 30 seconds</small></button></div>`}
         ${!S.started && !S.pub ? "</section>" : ""}${mine < 0 ? inviteHTML : ""}${S.pub ? worldsHTML() : ""}<div class="lbcols"><div class="lbmain">
@@ -11703,7 +11822,7 @@ window.XRay = XRay;
       for (const M of Object.values(S.matches)) { if ((n != null && M.season !== n) || M.round < 0 || !M.result || !M.result.st) continue;
         for (const [pid, team, g, a, r] of M.result.st) { const x = agg[pid] || (agg[pid] = { pid, club: -1, apps: 0, g: 0, a: 0, rs: 0 }); x.apps++; x.g += g; x.a += a; x.rs += r / 10; x.club = team ? M.a : M.h; } }
       for (const x of Object.values(agg)) x.avg = x.rs / x.apps; return agg; }
-    const crest = (c, s) => { const C = world().clubs[c], k = C.kit, sp = Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0, idx: c }, FMSoc.crestSpec(c)); let v; try { v = Badge2.svg(sp, s); } catch (x) { v = Badge.svg(sp, s); } return v.replace("<svg ", '<svg class="crest" '); };
+    const crest = (c, s) => { const C = world().clubs[c]; { const u = C && C.ulogo && FMUg.logo(C.ulogo); if (u) return `<img class="crest ugcrest" src="${u}" width="${s}" height="${s}" alt="" style="width:${s}px;height:${s}px;object-fit:contain">`; } const k = C.kit, sp = Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0, idx: c }, FMSoc.crestSpec(c)); let v; try { v = Badge2.svg(sp, s); } catch (x) { v = Badge.svg(sp, s); } return v.replace("<svg ", '<svg class="crest" '); };
     const face = (pid, c, s) => { let sp = null, ph = null; if (FMMod.info() || FMImp.faceCount()) { try { const p = econ(now()).players[pid]; sp = p && p.real && p.real.face; ph = p && FMImp.photo(p.name, null, p.real && p.real.id); } catch (x) {} }
       if (ph) return `<img class="rface" src="${ph}" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px;object-fit:cover;object-position:top;border-radius:50%">`;   // a facepack this manager imported (stays on this device)   // generated illustration only (FMArt): never a photo
       return FMArt.face(sp, world().clubs[c >= 0 ? c : 0].kit, s, pid + "_" + s); };
@@ -12247,7 +12366,7 @@ window.XRay = XRay;
         <section class="fmhead glassD phead"><div class="ph-face">${face(pid, c, 132)}</div><div class="fmid"><h1>${esc(p.name)}</h1><p>${esc(CR.POS_NAME && CR.POS_NAME[p.pos] || p.pos)} · ${p.age} years old · #${p.num || "–"}${fog ? "" : " · " + esc(temper) + " temperament"}</p>${FMMg.fitChip(p)}${FMMk.chip(pid)}${FMLive.chip(pid)}
           <div class="fmmgr">${c >= 0 ? crest(c, 40) : ""}<span><small>Club</small><b>${c >= 0 ? esc(Gw.clubs[c].name) : c === -2 ? "Retired" : "Free agent"}</b><small>${own ? "Your player" : c >= 0 && humanOf(c) ? "Managed by " + esc(S.members[humanOf(c)].name) : c >= 0 ? "AI club" : "Available"}</small></span><span class="sep"></span>
           <span><small>Value</small><b>${CR.fmt(CR.value(p))}</b></span><span class="sep"></span><span><small>Wage</small><b>${CR.fmt(ec.wage[pid] || 0)}/day</b></span><span class="sep"></span><span><small>Contract</small><b>${days == null ? "–" : days + " days"}</b></span></div></div>
-          <div class="ph-ovr"><small>CURRENT</small><b class="${tierOf(o)}">${fog ? show(CR.ovr(p)) : o}</b>${pot ? `<small>POTENTIAL</small><b class="pot">${fog ? "?" : pot}</b>` : ""}</div><div class="ph-card">${futCard(p, c)}<button class="mcpng" data-o="cardpng" data-pid="${p.id}">Save card as PNG</button></div></section>
+          <div class="ph-ovr"><small>CURRENT</small><b class="${tierOf(o)}">${fog ? show(CR.ovr(p)) : o}</b>${pot ? `<small>POTENTIAL</small><b class="pot">${fog ? "?" : pot}</b>` : ""}</div><div class="ph-card">${futCard(p, c)}${p.real && FMUg.row(p.real.id) ? ugCreditLine() : ""}<button class="mcpng" data-o="cardpng" data-pid="${p.id}">Save card as PNG</button></div></section>
         <section class="glassD p fmatt">${fmPanel(p, fog)}</section>
         <div class="pgrid"><section class="glassD p"><h3>Match engine <span>›</span><em>1–99${fog ? " · scouted ±" + fog : ""}</em></h3>${groups.map(([g, ks]) => `<small class="sub up">${g}</small>${ks.map(k => `<div class="attr2"><span>${Sim.ATTR_NAMES[k]}</span><i style="--v:${p.a[k] * 5}%;--c:${attrCol(p.a[k])}"></i><b style="color:${attrCol(p.a[k])}">${show(p.a[k])}</b></div>`).join("")}`).join("")}
             ${radar(p)}</section>
@@ -13169,19 +13288,16 @@ window.XRay = XRay;
       code = String(o.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "SAVED"; S = fresh(); events = []; seen = new Set(); W0 = null; ecache = null; cur = null; cupN = null; pickDiv = null; for (const k in divCache) delete divCache[k];
       RO = { at: evs.reduce((m, e) => Math.max(m, e.at), Number.isFinite(ex) ? ex : 0), n: evs.length };
       try { evs.forEach(e => take(e, true)); if (!S.owner || !Number.isFinite(S.seed) || !S.seed) throw 0; world(); ensureFixtures(); } catch (x) { RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; throw new Error("That saved world is damaged: no league could be rebuilt from it."); } }
-    frontEl.addEventListener("dragover", e => { if (e.target.closest && e.target.closest("#impdrop")) { e.preventDefault(); e.target.closest("#impdrop").classList.add("over"); } });
-    frontEl.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest("#impdrop"); if (d) d.classList.remove("over"); });
-    frontEl.addEventListener("drop", async e => { const d = e.target.closest && e.target.closest("#impdrop"); if (!d) return; e.preventDefault(); const ents = Array.from(e.dataTransfer.items || []).map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
-      let F = Array.from(e.dataTransfer.files || []); if (ents.some(x => x.isDirectory)) F = await walkEntries(ents);
-      const rf = F.find(f => !f.lazy && /\.(csv|txt|html?)$/i.test(f.name)), rest = F.filter(f => f !== rf); if (rf) await impFile(rf); if (rest.length) return impFaces(rest); });
+    frontEl.addEventListener("dragover", e => { if (e.target.closest && e.target.closest("#ugdrop")) { e.preventDefault(); e.target.closest("#ugdrop").classList.add("over"); } });
+    frontEl.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest("#ugdrop"); if (d) d.classList.remove("over"); });
+    frontEl.addEventListener("drop", async e => { const d = e.target.closest && e.target.closest("#ugdrop"); if (!d) return; e.preventDefault(); const ents = Array.from(e.dataTransfer.items || []).map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+      let F = Array.from(e.dataTransfer.files || []); if (ents.some(x => x.isDirectory)) F = await walkEntries(ents); return ugImport(F); });   // a dropped mod folder goes to Ugandali's importer
     // a dropped folder: read every directory entry (readEntries returns 100 at a time); files carry their relative path
     async function walkEntries(ents) { const out = [], q = ents.slice(); while (q.length) { const en = q.shift(); if (en.isFile) { const rel = en.fullPath.replace(/^\//, ""), get = () => new Promise(ok => en.file(ok, () => ok(null)));
           if (/\.(png|jpe?g|webp)$/i.test(en.name)) out.push({ name: en.name, relPath: rel, lazy: get }); else { const f = await get(); if (f) { try { f.relPath = rel; } catch (x) {} out.push(f); } } }
-        else if (en.isDirectory) { const r = en.createReader(); for (;;) { const B = await new Promise(ok => r.readEntries(ok, () => ok([]))); if (!B.length) break; for (const b of B) { if (b.isFile && !/\.(png|jpe?g|webp|xml|zip|csv|html?|txt)$/i.test(b.name)) continue; q.push(b); } } } } return out; }
-    frontEl.addEventListener("change", async e => { if (e.target && e.target.name === "lbphil") { philPick = e.target.value; return; } if (e.target && e.target.id === "oimp") return impFile(e.target.files && e.target.files[0]); if (e.target && (e.target.id === "ofz" || e.target.id === "ofd")) return impFaces(e.target.files || []);
+        else if (en.isDirectory) { const r = en.createReader(); for (;;) { const B = await new Promise(ok => r.readEntries(ok, () => ok([]))); if (!B.length) break; for (const b of B) { if (b.isFile && !/\.(png|jpe?g|webp|json)$/i.test(b.name)) continue; q.push(b); } } } } return out; }
+    frontEl.addEventListener("change", async e => { if (e.target && e.target.name === "lbphil") { philPick = e.target.value; return; } if (e.target && e.target.id === "ougd") return ugImport(e.target.files || []);
       
-      if (e.target && e.target.classList && e.target.classList.contains("impfixin") && e.target.value.trim()) { impFix(e.target.dataset.n, e.target.value.trim()); return home(); }
-      if (e.target && e.target.id === "omod") { const f = e.target.files && e.target.files[0]; if (!f) return; const tx = await f.text(); let j = null; try { j = JSON.parse(tx); } catch (x) {} const msg = j && (j.format === "fml-mod" || j.manifest) ? FMMod.installPack(j) : FMMod.install(tx); W0 = null; ecache = null; err = msg; if (!msg) note("Mod installed: real names are on."); return home(); }
       if (!e.target || e.target.id !== "oworld") return; const f = e.target.files && e.target.files[0]; if (!f) return; err = "";
       try { if (f.size > 80e6) throw new Error("That file is too large to be a saved world."); openSaved(await f.text()); lobby(); } catch (x) { err = x && x.message || "That file could not be opened."; home(); } });
     frontEl.addEventListener("click", e => { const b = e.target.closest(".fmtop nav button[data-o]"); if (!b || b.disabled || b.dataset.vt || b.classList.contains("on")) return; e.stopImmediatePropagation(); e.preventDefault();
@@ -13200,16 +13316,14 @@ window.XRay = XRay;
         if (o.startsWith("lv") && await FMLive.click(o, b)) return;   // proxy bids, traits, associations, votes, holiday, contacts, discipline (live.part.js)   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
-        if (o === "impsave") { const msg = await FMImp.save(FMLg.apply(impPrev.P)); impPrev = null; if (msg) err = msg; else note("Ratings stored on this device: cards now show them."); return home(); }
-        if (o === "impmod") { const P = FMLg.apply(impPrev.P), pk = FMImp.toPack(P, 20); if (typeof pk === "string") { err = pk; return home(); } const m1 = FMMod.installPack(pk), m2 = m1 ? "" : await FMImp.save(P); impPrev = null; W0 = null; ecache = null; if (m1 || m2) err = m1 || m2; else note("World built from your file: " + pk.clubs.length + " clubs."); return home(); }
-        if (o === "impcancel") { impPrev = null; return home(); }
-        if (o === "impoff") { await FMImp.clear(); note("Imported ratings removed."); return home(); }
-        if (o === "facesoff") { await FMImp.clearFaces(); note("Faces removed from this device."); return home(); }
-        if (o === "packon") { b.disabled = true; const msg = await FMMod.fetchPack(b.dataset.id); W0 = null; ecache = null; if (msg) err = msg; else note("Mod on: real names, faces and cards."); return screen === "lobby" ? lobby() : home(); }
+        if (o === "ugpick") return ugPick();
+        if (o === "ugall") { ugAll = !ugAll; return home(); }
+        if (o === "ugoff") { b.disabled = true; await FMUg.clear(); FMMod.removePack(); W0 = null; ecache = null; note("Ugandali's mod removed from this device."); return home(); }
+        if (o === "ugon") { b.disabled = true; const msg = await FMMod.fetchPack(b.dataset.id); W0 = null; ecache = null; if (msg) err = msg; else note("Ugandali's mod on: real names, faces and crests."); return screen === "lobby" ? lobby() : home(); }
+        if (o === "ugleague") { const sel = document.getElementById("uglg"), id = sel && sel.value; if (!id) return; b.disabled = true; const msg = await FMMod.fetchPack(id); if (msg) { err = msg; return lobby(); } await emit("soc", { act: "mod", mod: id, v: b.dataset.v || "" }); W0 = null; ecache = null; note("This league now plays with Ugandali's mod."); return lobby(); }
         if (o === "packoff") { FMMod.removePack(); W0 = null; ecache = null; note("Mod off: back to the game's own names."); return screen === "lobby" ? lobby() : home(); }
         if (o === "leaguemod") { b.disabled = true; await emit("soc", { act: "mod", mod: b.dataset.id || "", v: b.dataset.v || "" }); W0 = null; ecache = null; note(b.dataset.id ? "This league now plays with the mod." : "This league now plays with the game's own names."); return lobby(); }
         if (o === "cardpng") { const el = document.querySelector(".ph-card .mcard-svg"); const ok = el && await FMArt.png(el, "card-" + b.dataset.pid); if (!ok) note("The card could not be saved here."); return; }
-        if (o === "modoff") { FMMod.remove(); W0 = null; ecache = null; note("Mod removed: back to the game's own names."); return home(); }
         if (o === "play") { b.disabled = true; const n = wcount || await countWorlds(), order = WORLDS.map((w, k) => [n[k] || 0, k]).filter(x => x[0] < 100);   // worlds fill in order, so friends who press play land together
           if (!order.length) { err = "Every world is full right now."; return home(); } const c = WORLDS[order[0][1]][0]; S = fresh(); await connect(c);
           if (!S.owner) await emit("create", { seed: hashStr("world|" + c) >>> 0, size: 100 });
