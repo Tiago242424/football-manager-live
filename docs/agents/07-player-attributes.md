@@ -45,3 +45,18 @@ The model: FM-style attributes on the 1–20 scale inside the game, with a FIFA-
   - the position spread is sensible.
 - Determinism.
 - Production replay is unchanged, because matches before the version keep the old mapping.
+
+## Step 0: evaluate existing open-source FM-style engines first (Tiago, 16 Dec)
+Before building anything, assess these candidates against docs/research/match-benchmarks.md (the real league stats) and our needs. Our needs: deterministic results from a seed, it runs in the browser and in the Supabase Edge Function, it drives our 2D top-down view, and its licence allows use in our game.
+- **ZOXEXIVO/open-football:** Rust, Apache-2.0. It aims at an FM-like simulation engine, with player attributes on the FM model. It can be compiled to WASM.
+- **eozgit/footballsim:** a TypeScript fork of footballSimulationEngine, which is a 2D physics match engine.
+- **openfootmanager:** Rust minute-by-minute engine, GPL-3.0. Only adoptable if we accept GPL for the whole game, so treat it as reference only.
+
+Deliverable: docs/research/engine-evaluation.md, a table covering realism against the benchmarks, determinism, speed, how its attribute model maps to 1–20, licence, WASM/JS fit and integration cost.
+
+Then choose one:
+1. Adopt the engine, wrapped behind our Sim API and gated by engine version.
+2. Port its attribute model and decision logic into our engine, with attribution.
+3. Keep ours.
+
+Pick the option with the best measured realism per cost, and state why. Never copy GPL code into the game.
