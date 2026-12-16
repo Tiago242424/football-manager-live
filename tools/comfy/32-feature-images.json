@@ -1,0 +1,2289 @@
+{
+ "format": "fml-comfy-batch",
+ "note": "One ComfyUI API graph per job (Z-Image Turbo int8, same graph as comfy/workflows/stadium-01.json). Queue each job's workflow, convert the SaveImage output to WebP q82 and save it at `out`. The game loads these paths and falls back to its current visuals until a file exists.",
+ "models": {
+  "unet": "z_image_turbo_int8_convrot.safetensors",
+  "text_encoder": "qwen_3_4b_fp4_mixed.safetensors",
+  "vae": "ae.safetensors"
+ },
+ "jobs": [
+  {
+   "id": "feel-calendar",
+   "feature": "Calendar screen",
+   "out": "art/feel-calendar.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3200,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A wall-mounted wooden fixture planner board with a blank grid, coloured pins and fine string, beside a brass desk lamp, dark walnut panelling. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1280,
+      "height": 720,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3200,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/feel-calendar"
+     }
+    }
+   }
+  },
+  {
+   "id": "feel-cup",
+   "feature": "Cup screen",
+   "out": "art/feel-cup.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3201,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A polished silver cup trophy on a dark stone plinth under a single spotlight in a quiet trophy room, glass cabinets blurred behind. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1280,
+      "height": 720,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3201,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/feel-cup"
+     }
+    }
+   }
+  },
+  {
+   "id": "feel-continental",
+   "feature": "Continental screen",
+   "out": "art/feel-continental.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3202,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A large floodlit stadium on a misty night seen from the pitch edge, empty seats, tall floodlight masts, cool blue haze. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1280,
+      "height": 720,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3202,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/feel-continental"
+     }
+    }
+   }
+  },
+  {
+   "id": "feel-stats",
+   "feature": "Stats screen",
+   "out": "art/feel-stats.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3203,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A dark analysis room with a wall of monitors showing blank abstract bar and line charts in grey light, a long desk with a closed laptop and a notebook. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1280,
+      "height": 720,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3203,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/feel-stats"
+     }
+    }
+   }
+  },
+  {
+   "id": "feel-messages",
+   "feature": "Messages screen",
+   "out": "art/feel-messages.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3204,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A leather desk blotter with a smartphone face down, a fountain pen and a stack of cream envelopes, warm lamp light, walnut wall behind. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1280,
+      "height": 720,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3204,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/feel-messages"
+     }
+    }
+   }
+  },
+  {
+   "id": "feel-lounge",
+   "feature": "Lobby (social) screen",
+   "out": "art/feel-lounge.webp",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3205,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A members' lounge in a football club with deep leather armchairs, a low wooden table, framed blank pictures on a dark wall, warm pendant lights. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1280,
+      "height": 720,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3205,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/feel-lounge"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-board",
+   "feature": "Office close-up: training board",
+   "out": "art/cl-board.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3206,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A whiteboard with a hand-drawn blank pitch diagram and magnetic markers, close view, marker pens on the ledge. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3206,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-board"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-physio",
+   "feature": "Close-up: physio",
+   "out": "art/cl-physio.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3207,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A physiotherapy treatment room shelf with folded white towels, tape rolls and a foam roller, clinical soft light. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3207,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-physio"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-bench",
+   "feature": "Close-up: bench / squad",
+   "out": "art/cl-bench.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3208,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A wooden changing-room bench with a row of empty numbered-less football boots and a folded plain training top, low angle. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3208,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-bench"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-ledger",
+   "feature": "Close-up: ledger",
+   "out": "art/cl-ledger.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3209,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "An open accounts ledger with blank ruled pages, a brass calculator and a fountain pen on dark leather. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3209,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-ledger"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-chart",
+   "feature": "Close-up: chart",
+   "out": "art/cl-chart.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3210,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A pinned paper chart with a plain rising line graph drawn in pencil, grid paper, drawing pins, soft side light. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3210,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-chart"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-scout",
+   "feature": "Close-up: scouting",
+   "out": "art/cl-scout.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3211,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A scouting desk with binoculars, a clipboard of blank forms and a small radio on a green baize surface. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3211,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-scout"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-files",
+   "feature": "Close-up: player files",
+   "out": "art/cl-files.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3212,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "Rows of manila folders in an open steel filing drawer, blank tabs, close view, cool overhead light. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3212,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-files"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-youth",
+   "feature": "Close-up: youth",
+   "out": "art/cl-youth.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3213,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A small floodlit youth training pitch at dusk with mini goals and stacked cones, empty, shallow focus. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3213,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-youth"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-clubhouse",
+   "feature": "Close-up: clubhouse",
+   "out": "art/cl-clubhouse.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3214,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "The wooden porch of a small football clubhouse with a bench and a row of coat hooks, evening light. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3214,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-clubhouse"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-fixtures",
+   "feature": "Close-up: fixtures",
+   "out": "art/cl-fixtures.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3215,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A desk diary open to a blank double page next to a matchday programme with a plain cover, pencil beside it. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3215,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-fixtures"
+     }
+    }
+   }
+  },
+  {
+   "id": "cl-window",
+   "feature": "Close-up: stadium window",
+   "out": "art/cl-window.webp",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3216,
+   "convert": "webp q82 to the out path",
+   "workflow": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+     },
+     "_meta": {
+      "title": "Z-Image Turbo (int8)"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "qwen_3_4b_fp4_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+     },
+     "_meta": {
+      "title": "Qwen3-4B text encoder (fp4)"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "shift": 3.0
+     }
+    },
+    "5": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "A tall office window looking out over an empty floodlit stadium at dusk, rain on the glass, dark room. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands"
+     },
+     "_meta": {
+      "title": "Prompt"
+     }
+    },
+    "6": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "text, letters, logo, watermark, face, person, hands, crowd, saturated colours, illustration, cartoon"
+     },
+     "_meta": {
+      "title": "Negative (ignored at cfg 1; kept for non-turbo runs)"
+     }
+    },
+    "7": {
+     "class_type": "EmptySD3LatentImage",
+     "inputs": {
+      "width": 1024,
+      "height": 384,
+      "batch_size": 1
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 3216,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecode",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveImage",
+     "inputs": {
+      "images": [
+       "9",
+       0
+      ],
+      "filename_prefix": "fml/feature/cl-window"
+     }
+    }
+   }
+  }
+ ]
+}
