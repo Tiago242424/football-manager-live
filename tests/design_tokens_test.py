@@ -38,7 +38,7 @@ def ok(name, cond, why=""):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond else " · " + why))
     if not cond: sys.exit(1)
 # ---- whole document ----
-BASE_COL, BASE_FS = 1181, 647   # ratchet: literals still outside the tokens in the older screens (migrated so far: .mn menus, LOOK roots)
+BASE_COL, BASE_FS = 1029, 523   # ratchet: literals still outside the tokens in the older screens (migrated so far: .mn menus, LOOK roots, office rooms, scoreboard and dock, cards, tactics, classic hub)
 ALLOW_HEX = {"#fff", "#ffffff", "#000", "#000000", "#1f5fbf", "#4f8cff", "#0c1a14", "#0a84ff", "#2f6fd6"}   # plain black/white and the brand blues and green
 KIT_SEL = re.compile(r"\.(kit|kits|kit3d|tkit|crest|badge|shirt|jersey|scarf|logo|sponsor)\b|\[data-kit|\.fpkit|\.fplogo")   # kit, crest and sponsor art carries club colours
 ROOTS = re.compile(r"^(:root|body|html|\.front\.fm|#front\.fm|\.fm|\.light|\.front\.fm\.light|#front\.fm\.light|\.front)(\s*,\s*[^{}]*)?$")
