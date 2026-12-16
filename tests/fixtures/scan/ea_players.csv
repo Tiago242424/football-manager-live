@@ -1,0 +1,9 @@
+player_id,short_name,long_name,overall,potential,player_positions,club_name,league_name,dob,age,nationality_name,pace,shooting,passing,dribbling,defending,physic,attacking_crossing,attacking_finishing,attacking_heading_accuracy,attacking_short_passing,skill_dribbling,skill_ball_control,power_long_shots,power_stamina,power_strength,movement_sprint_speed,movement_acceleration,movement_agility,movement_balance,mentality_vision,mentality_composure,mentality_aggression,mentality_interceptions,defending_standing_tackle,defending_marking_awareness
+9001,R. Vandel,Rolf Vandel,82,85,ST,Northgate Rovers,English Premier League (1),1998-12-20,24,Portugal,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61
+9002,T. Olmeda,Tomas Olmeda,79,82,CM,Northgate Rovers,English Premier League (1),2000-03-02,24,Portugal,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62
+9003,A. Sorrel,Aldo Sorrel,80,83,CB,Costa Verde FC,LaLiga EA Sports,1997-07-11,24,Portugal,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63
+9004,M. Quill,Marek Quill,77,80,CB,Costa Verde FC,LaLiga EA Sports,1999-01-25,24,Portugal,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64
+9005,J. Pimenta,Jorge Pimenta,75,78,RW,Rio Alto,Campeonato Brasileiro Série A,2002-09-09,24,Portugal,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65
+9006,K. Dunmore,Keir Dunmore,70,73,LB,Highland Athletic,Scottish Premiership,1996-04-04,24,Portugal,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66
+9007,B. Lindqvist,Bo Lindqvist,74,77,CAM,Estrela do Vale,Liga Portugal Betclic,2001-02-14,24,Portugal,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67
+9008,S. Karahan,Sinan Karahan,73,76,ST,Bosphorus SK,Trendyol Süper Lig,1999-11-30,24,Portugal,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68
