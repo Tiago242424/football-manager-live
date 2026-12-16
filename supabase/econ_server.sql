@@ -75,7 +75,7 @@ end $$;
 create or replace function private.fml_econ_wake() returns trigger language plpgsql security definer set search_path = public, private as $$
 declare due boolean;
 begin
-  if not (new.data->>'type' = any (array['list','bid','buynow','lock','renew','learn','train','deal','academy','campus','econ','medical','biz','stadium','pitch','press','staff','promise','protest','sd','pro','soc','live','season','start','pick','result','void'])) then return null; end if;
+  if new.data->>'type' = any (array['chat','msg','dm','presence','ping','pref','read']) then return null; end if;   -- everything else may move money
   insert into private.fml_dirty (world) values (new.world) on conflict (world) do nothing;
   update private.fml_dirty set sent_at = now() where world = new.world and (sent_at is null or sent_at < now() - interval '20 seconds') returning true into due;
   if due then perform private.fml_econ_call(new.world); end if;
