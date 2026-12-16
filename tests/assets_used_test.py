@@ -66,7 +66,7 @@ async def main():
     finally: srv.kill()
     allf = sorted(os.path.relpath(os.path.join(d, f), ROOT) for d, _, fs in os.walk(os.path.join(ROOT, "art")) for f in fs)
     EXEMPT = {"art/manifest.json"}   # the image-prompt list for the original backgrounds: a build note, not something the game shows
-    never = [f for f in allf if f not in seen and f not in EXEMPT]
+    never = [f for f in allf if f not in seen and f not in EXEMPT and not (f.startswith("art/cards/ref-") and f.endswith(".webp"))]   # ref-*.webp: card frame references, parked
     json.dump({"never": never, "total": len(allf)}, open("/tmp/assets_never.json", "w"))
     print(f"{len(allf) - len(never)}/{len(allf)} art files requested at runtime"); [print("NEVER", f) for f in never]
     sys.exit(1 if never else 0)
