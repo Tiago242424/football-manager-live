@@ -6,7 +6,7 @@ const URL_ = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE
 const SITE = Deno.env.get("FML_SITE") || "https://web-production-1de31b56.up.railway.app/index.html";
 const H = { apikey: SRK, Authorization: `Bearer ${SRK}`, "Content-Type": "application/json" };
 let engine = { hash: "", at: 0 }, key = "";
-async function rpc(fn: string, body: unknown) { const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: H, body: JSON.stringify(body) }); if (!r.ok) throw new Error(`${fn}: ${r.status} ${await r.text()}`); return r.json(); }
+async function rpc(fn: string, body: unknown) { const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: H, body: JSON.stringify(body) }); const t = await r.text(); if (!r.ok) throw new Error(`${fn}: ${r.status} ${t}`); return t ? JSON.parse(t) : null; }
 async function ensureEngine() { if (engine.hash && Date.now() - engine.at < 5 * 60e3) return;   // the live page, re-read at most every 5 minutes
   const r = await fetch(SITE, { headers: { "Cache-Control": "no-cache" } }); if (!r.ok) throw new Error("site " + r.status); engine = { hash: eng.load(await r.text()), at: Date.now() }; }
 async function rows(world: string) { const out: any[] = []; let after = 0;
