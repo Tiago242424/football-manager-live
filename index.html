@@ -8815,6 +8815,7 @@ window.XRay = XRay;
   const FMMk = (() => {
     let X = null;
     const DAY = 864e5, GATE = Date.UTC(2026, 11, 10, 0, 0), EXP = 48 * 3600e3, MAXSQ = 25, MINSQ = 12;
+    const CHAT_T = Date.UTC(2026, 11, 16, 0, 0), CEXP = 24 * 3600e3;   // deals made in a chat thread (from CHAT_T): a manager may also offer his own player (sell), they expire after 24 h, and accepting one also checks the 70% wage rule
     const UPC = [0, 300000, 600000, 1200000, 2400000], UPD = [0, 1, 2, 4, 7];       // academy level L -> L+1: cost and days to build
     const FOCUS = { balanced: ["Balanced", ["pac", "sho", "pas", "dri", "tac", "hea", "sta"]], attack: ["Finishing", ["sho", "dri"]], creative: ["Playmaking", ["pas", "dri"]],
       defence: ["Defending", ["tac", "hea"]], physical: ["Athletic", ["pac", "sta"]], keeper: ["Goalkeeping", ["kee"]] };
@@ -8937,6 +8938,7 @@ window.XRay = XRay;
         if (!y && T.swap == null && squads[D.seller].length - 1 < (t >= SAFE_T ? 16 : MINSQ)) return ["failed", name(D.seller) + " would have fewer than " + MINSQ + " players."];
         const no = unwilling(pid, D.buyer, D.seller, T, t); if (no) return ["refused", no];
         const cl = collude(D, t); if (cl) return ["failed", cl];
+        if (D.chat && !T.loan && E.w70) { const w = E.w70(D.buyer, T.wage - (T.swap != null ? wage[T.swap] || 0 : 0), t); if (w) return ["failed", w]; }
         const ig = E.integ ? E.integ(D.buyer, D.seller, pid, T.loan ? 0 : T.fee, t) : ""; if (ig) return ["failed", ig];
         if (t >= CR.FAIR_T) { (pairs[pairKey(D.buyer, D.seller)] = pairs[pairKey(D.buyer, D.seller)] || []).push(t); if (!T.loan) bought[pid] = t; }
         cash[D.buyer] -= T.fee; cash[D.seller] += T.fee - (T.loan ? 0 : sellOnCut(pid, D.seller, T.fee));
@@ -8955,16 +8957,17 @@ window.XRay = XRay;
             const why = aiWhy(pid, c, t); if (why) return note(why); const price = aiAsk(pid);
             cash[c] -= price; cash[sl] += price; E.move(pid, sl, c); wage[pid] = Math.max(wage[pid] || 0, CR.wage(P[pid])); cend[pid] = t + 28 * DAY; sellOn[pid] = undefined; delete sellOn[pid];
             bought[pid] = t; (aiLog[c] = aiLog[c] || []).push(t); log.push({ t, pid, from: sl, to: c, price, wage: wage[pid], kind: "aibuy", mk: 1 }); feed.push({ t, oid: e.id, pid, from: sl, to: c, fee: price, loan: 0, swap: null }); return; }
-          if (act === "offer") { const pid = e.pid, s = owner[pid]; if (!int(pid, 0, 1e6) || !P[pid]) return;
-            if (!(s >= 0) || s === c || !E.human(s, t)) return note("He does not play for another manager's club."); if (loans[pid]) return note("He is out on loan.");
-            badWhy = ""; const T = parse(e, c, pid); if (!T) return note(badWhy || "Those terms are not valid.");
-            for (const o in deals) { const Q = deals[o]; if (Q.status === "open" && Q.buyer === c && Q.pid === pid) { Q.status = "replaced"; Q.why = "A newer offer replaced it."; } }
-            deals[e.id] = { oid: e.id, pid, buyer: c, seller: s, terms: T, by: c, at: t, last: t, exp: t + EXP, status: "open", why: "", hist: [{ act, by: c, at: t, terms: T, ok: true, id: e.id }] }; return; }
+          if (act === "offer") { const pid = e.pid, chat = e.chat === 1 && t >= CHAT_T, sell = chat && e.sell === 1, s = sell ? c : owner[pid], b = sell ? e.to : c; if (!int(pid, 0, 1e6) || !P[pid]) return;
+            if (sell) { if (owner[pid] !== c || yset.has(pid)) return note("He does not play for your club."); if (!int(b, 0, nC - 1) || b === c || !E.human(b, t)) return note("You can only offer him to another manager's club."); }
+            else if (!(s >= 0) || s === c || !E.human(s, t)) return note("He does not play for another manager's club."); if (loans[pid]) return note("He is out on loan.");
+            badWhy = ""; const T = parse(e, b, pid); if (!T) return note(badWhy || "Those terms are not valid.");
+            for (const o in deals) { const Q = deals[o]; if (Q.status === "open" && Q.buyer === b && Q.seller === s && Q.by === c && Q.pid === pid) { Q.status = "replaced"; Q.why = "A newer offer replaced it."; } }
+            deals[e.id] = { oid: e.id, pid, buyer: b, seller: s, terms: T, by: c, at: t, last: t, exp: t + (chat ? CEXP : EXP), status: "open", why: "", chat: chat ? 1 : 0, hist: [{ act, by: c, at: t, terms: T, ok: true, id: e.id }] }; return; }
           if (!D) return; if (c !== D.buyer && c !== D.seller) return;
-          if (D.status === "open" && t > D.exp) { D.status = "expired"; D.why = "Nobody answered within 48 hours."; }
+          if (D.status === "open" && t > D.exp) { D.status = "expired"; D.why = "Nobody answered within " + (D.chat ? 24 : 48) + " hours."; }
           if (D.status !== "open") return note("Too late: this offer was already " + D.status + ".");
           if (act === "counter") { if (c === D.by) return note("Wait for the other manager's answer."); badWhy = ""; const T = parse(e, D.buyer, D.pid); if (!T) return note(badWhy || "Those terms are not valid.");
-            D.terms = T; D.by = c; D.last = t; D.exp = t + EXP; D.hist.push({ act, by: c, at: t, terms: T, ok: true, id: e.id }); return; }
+            D.terms = T; D.by = c; D.last = t; D.exp = t + (D.chat ? CEXP : EXP); D.hist.push({ act, by: c, at: t, terms: T, ok: true, id: e.id }); return; }
           if (act === "accept") { if (c === D.by) return note("You made these terms; the other manager has to accept them.");
             const [st, why] = complete(D, t); D.status = st; D.why = why; D.last = t; D.hist.push({ act, by: c, at: t, ok: st === "done", why, id: e.id }); return; }
           if (act === "reject" || act === "withdraw") { D.status = c === D.by ? "withdrawn" : "rejected"; D.last = t; D.hist.push({ act: c === D.by ? "withdraw" : "reject", by: c, at: t, ok: true, id: e.id }); }
@@ -8979,6 +8982,7 @@ window.XRay = XRay;
           if (a === "yloan") { const d = [7, 14, 28].includes(e.days) ? e.days : 14; yloan[pid] = { until: t + d * DAY, to: aiClub(pid, t), at: t }; ylog.push({ t, club: c, pid, kind: "yloan", days: d }); } } }
       const aiClub = (pid, t) => { const ai = Gw.clubs.map((_, i) => i).filter(i => !E.human(i, t)); return ai.length ? ai[(pid * 7) % ai.length] : 0; };
       function advance(tt) {
+        for (const o in deals) { const D = deals[o]; if (D.chat && D.status === "open" && D.exp < tt) { D.status = "expired"; D.why = "Nobody answered within 24 hours."; D.last = D.exp; D.hist.push({ act: "expire", by: -1, at: D.exp, ok: true }); } }
         for (const L of Object.values(loans).filter(L => L.until <= tt).sort((a, b) => a.until - b.until || a.pid - b.pid)) { if (owner[L.pid] === L.to) { E.move(L.pid, L.to, L.from); log.push({ t: L.until, pid: L.pid, from: L.to, to: L.from, price: 0, kind: "loanret", mk: 1, ret: 1 }); } delete loans[L.pid]; }
         for (let c = 0; c < nC; c++) { const A = acad[c]; if (A.up && A.up.ends <= tt) { A.lvl++; ylog.push({ t: A.up.ends, club: c, kind: "level", lvl: A.lvl }); A.up = null; } }
         for (const pid in yloan) if (yloan[pid].until <= tt) { ylog.push({ t: yloan[pid].until, club: owner[pid], pid: +pid, kind: "yback" }); delete yloan[pid]; } }
@@ -9041,6 +9045,7 @@ window.XRay = XRay;
     const dms = () => (S().dms || []).slice().sort((a, b) => (a.rid || 0) - (b.rid || 0) || a.at - b.at);
     const mine = () => dms().filter(m => m.from === me() || m.to === me());
     const readKey = u => "fml-dmr-" + X.code() + "-" + me() + "-" + u;
+    const markRead = u => lsSet(readKey(u), String(Math.max(X.now(), ...mine().filter(m => m.from === u).map(m => m.at))));
     const unreadFrom = u => { const r = +lsGet(readKey(u), 0); return mine().filter(m => m.from === u && m.to === me() && m.at > r).length; };
     const awaiting = () => { const c = club(); if (c < 0) return []; const v = ec().mk.deals; return Object.values(v).filter(D => D.status === "open" && (D.buyer === c || D.seller === c) && D.by !== c); };
     function badge() { if (!X || club() < 0) return 0; const us = new Set(mine().filter(m => m.to === me()).map(m => m.from)); let n = 0; us.forEach(u => n += unreadFrom(u)); return n + awaiting().length; }
@@ -9071,18 +9076,18 @@ window.XRay = XRay;
         body = (open.length ? `<h4 class="mksub">Open</h4>` + open.map(d => dealCard(d)).join("") : `<p class="sub mkempty">No open negotiations. Open a player at another manager's club and tap Make an offer.</p>`) + (closed.length ? `<h4 class="mksub">Closed</h4>` + closed.map(d => dealCard(d)).join("") : ""); }
       if (tab === "feed") { const f = E.mk.feed.slice().reverse().slice(0, 30); body = f.length ? f.map(x => { const p = E.players[x.pid]; return `<div class="mkfeed"><span class="mkdone">Done deal</span><span><button class="plink" data-o="player" data-pid="${x.pid}">${esc(p.name)}</button> ${x.loan ? "joins" : "signs for"} <b>${esc(clubName(x.to))}</b> from ${esc(clubName(x.from))}${x.loan ? ` on a ${x.loan}-day loan` : ""}${x.swap != null && E.players[x.swap] ? `, with ${esc(E.players[x.swap].name)} going the other way` : ""}<small>${x.fee ? fmt(x.fee) : "No fee"} · ${ago(x.t)}</small></span></div>`; }).join("") : `<p class="sub mkempty">No deals between managers yet. The first one will be announced here.</p>`; }
       X.ofront("mkmsg", subnav() + `<section class="glassD p mkpanel">${body}</section>`, true); }
-    function threadScreen(u) { X.setScreen("mkthread"); thread = u; tab = "threads"; lsSet(readKey(u), String(X.now()));
+    function threadScreen(u) { X.setScreen("mkthread"); thread = u; tab = "threads"; markRead(u);
       const x = S().members[u] || {}; X.ofront("mkmsg", `<div class="fmsub"><button class="cl" data-o="mktab" data-k="threads">‹ Conversations</button><span class="fmclub">${esc(x.name || "Manager")}</span><span class="cl">${esc(clubName(x.club))}</span><span class="fill"></span><button class="cl" data-o="club" data-c="${x.club}">Their club ›</button></div>
         <section class="glassD p mkthr" data-u="${esc(u)}"><div class="mkmsgs" aria-live="polite">${threadBody(u)}</div><p class="mktyping" aria-live="polite">${esc(x.name || "")} is typing…</p>
-        <form class="mkcompose" onsubmit="return false"><input type="text" id="mkdmin" maxlength="500" autocomplete="off" placeholder="Message ${esc(x.name || "")}" aria-label="Message ${esc(x.name || "")}" value="${esc(draft)}"><button class="go" data-o="mkdmsend">Send</button></form></section>`, true);
+        <form class="mkcompose" onsubmit="return false"><button type="button" class="mkplus" data-o="mkpick" aria-label="Propose a transfer">+ Transfer</button><input type="text" id="mkdmin" maxlength="500" autocomplete="off" placeholder="Message ${esc(x.name || "")}" aria-label="Message ${esc(x.name || "")}" value="${esc(draft)}"><button class="go" data-o="mkdmsend">Send</button></form></section>`, true);
       scrollThread(); }
     function threadBody(u) { const c = club(), oc = (S().members[u] || {}).club, E = ec(), items = [];
       mine().filter(m => m.from === u || m.to === u).forEach(m => items.push({ t: m.at, k: m.rid || 0, html: `<div class="mkm ${m.from === me() ? "me" : "them"}"><p>${esc(m.text)}</p><small>${new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</small></div>` }));
-      Object.values(E.mk.deals).filter(D => (D.buyer === c && D.seller === oc) || (D.seller === c && D.buyer === oc)).forEach(D => items.push({ t: D.at, k: 0, html: dealCard(D, true) }));
+      Object.values(E.mk.deals).filter(D => (D.buyer === c && D.seller === oc) || (D.seller === c && D.buyer === oc)).forEach(D => { D.hist.forEach((h, i) => { if (h.by === c || h.ok !== false) items.push({ t: h.at, k: 1e12, html: histLine(D, h, E) }); }); items.push({ t: D.last, k: 2e12, html: chatCard(D) }); });
       items.sort((a, b) => a.t - b.t || a.k - b.k);
       return items.length ? items.map(i => i.html).join("") : `<p class="sub mkempty">Start the conversation, or make an offer from any of their players' profiles; it shows up here.</p>`; }
     function scrollThread() { const el = X.frontEl().querySelector(".mkmsgs"); if (el) el.scrollTop = el.scrollHeight; }
-    function refreshThread() { const el = X.frontEl().querySelector(".mkmsgs"); if (!el || !thread) return; const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 40; el.innerHTML = threadBody(thread); lsSet(readKey(thread), String(X.now())); if (atEnd) scrollThread(); }
+    function refreshThread() { const el = X.frontEl().querySelector(".mkmsgs"); if (!el || !thread) return; const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 40; el.innerHTML = threadBody(thread); markRead(thread); try { paintBadges(); } catch (x) {} if (atEnd) scrollThread(); }
     // ---- offer composer (new offer or counter) ----
     function willing(pid, buyer, T) { const E = ec(), s = E.owner[pid], r = E.rep; if (s < 0) return null;
       if (r[buyer] < r[s] - 0.5) return `He is unlikely to join: ${clubName(buyer)} is a much smaller club than ${clubName(s)}.`;
@@ -9110,6 +9115,98 @@ window.XRay = XRay;
       if (T.fee + sv < F.lo) return `The fee${sv ? " plus the swap player's value" : ""} must be at least ${fmt(F.lo)} (half his market fee).`;
       if (!y && (T.wage < F.wLo || T.wage > F.wHi)) return `His wage must be between ${fmt(F.wLo)} and ${fmt(F.wHi)} a day.`; return ""; };
     const readComp = () => { const f = id => document.getElementById(id), T = comp.t; if (f("mkfee")) T.fee = Math.max(0, Math.round(+f("mkfee").value || 0)); if (f("mkwage")) T.wage = Math.max(0, Math.round(+f("mkwage").value || 0)); if (f("mksell")) T.sellon = +f("mksell").value || 0; if (f("mkdays")) T.loan = +f("mkdays").value || 7; if (f("mkswap")) T.swap = f("mkswap").value === "" ? null : +f("mkswap").value; };
+    // ---- deals in chat (agent/chat): "+ Transfer" in a thread opens a picker of both squads; a proposal posts as a deal card in the thread.
+    // It emits the same "deal" events (offer / counter / accept / reject) and goes through the same checks as any offer; "sell" and the 24 h expiry are the chat additions (CHAT_T).
+    // Computer-run clubs answer at once from their fixed asking price (aiAsk): at or above it they sell ("aibuy"), from 70% of it they counter at it, below that they decline.
+    let pk = null; const aiTalk = {};
+    const PKG = p => p === "GK" ? "GK" : /^(CB|LB|RB|DC|DL|DR|FB|WB|LWB|RWB)$/.test(p) ? "DEF" : /^(DM|CM|AM|MC|ML|MR|AMC|AML|AMR|WM|CDM|CAM|LM|RM)$/.test(p) ? "MID" : "ATT";
+    const MODES = [["buy", "Buy"], ["sell", "Sell"], ["swap", "Swap"], ["loan", "Loan"]];
+    function pkOpen(oc, o) { const E = ec(), u = X.humanOf(oc) || null; pk = Object.assign({ oc, u, mode: "buy", theirs: null, mine: null, fee: 0, wage: 0, days: 7, side: "theirs", q: "", pos: "ALL", ref: null }, o || {}); pkPrice(E); pickScreen(); }
+    function pkPrice(E) { const P = E.players, id = pkPid(); if (id == null || pk.ref) return; const F = CR.fair(P[id]);   // a fair starting price: market fee less the swap player's value, the player's own wage
+      const sv = pk.mode === "swap" && pk.theirs != null && pk.mine != null ? CR.value(P[pk.mine]) - CR.value(P[pk.theirs]) : 0;
+      pk.fee = pk.mode === "loan" ? Math.min(F.loanHi, Math.round(F.fee * 0.05 / 1000) * 1000) : pk.mode === "swap" ? -Math.round(sv / 10000) * 10000 : pk.oc >= 0 && !pk.u && pk.mode === "buy" ? E.mk.aiAsk(id) : F.fee; pk.wage = Math.max(F.wLo, Math.min(F.wHi, E.wage[id] || CR.wage(P[id]))); }
+    // the deal the picker describes, in "deal" event terms: pid moves seller -> buyer; swap moves the other way; fee is paid by the buyer
+    function pkPid() { if (pk.ref) { const D = ec().mk.deals[pk.ref]; return D ? D.pid : null; } return pk.mode === "sell" ? pk.mine : pk.mode === "swap" ? (pk.fee < 0 ? pk.mine : pk.theirs) : pk.theirs; }
+    function pkDeal() { if (pk.ref) { const D = ec().mk.deals[pk.ref]; if (!D) return null; const T = D.terms; return { pid: D.pid, sell: D.seller === club(), swap: T.swap, fee: Math.max(0, Math.round(pk.fee)), wage: T.loan ? 0 : Math.round(pk.wage), loan: T.loan ? pk.days : 0, buyer: D.buyer, seller: D.seller }; }
+      const m = pk.mode, sw = m === "swap", neg = sw && pk.fee < 0, pid = pkPid(); if (pid == null || (sw && (pk.mine == null || pk.theirs == null))) return null;
+      const sell = m === "sell" || neg; return { pid, sell, swap: sw ? (neg ? pk.theirs : pk.mine) : null, fee: Math.abs(Math.round(pk.fee)), wage: m === "loan" ? 0 : Math.round(pk.wage), loan: m === "loan" ? pk.days : 0, buyer: sell ? pk.oc : club(), seller: sell ? club() : pk.oc }; }
+    function fairBar(T, pid, E) { const P = E.players, p = P[pid]; if (!p) return ""; const F = CR.fair(p), sv = T.swap != null && P[T.swap] ? CR.value(P[T.swap]) : 0, v = T.loan ? T.fee : T.fee + sv, lo = T.loan ? 0 : F.lo, hi = T.loan ? F.loanHi : F.hi, top = Math.max(hi * 1.15, v * 1.05, 1);
+      const why = fairNow(T, pid, E), x = Math.max(0, Math.min(1, v / top)), st = why ? "out" : !T.loan && v > F.fee * 1.6 ? "hi" : !T.loan && v < F.fee * 0.8 ? "lo" : "ok";
+      const lab = why ? "Outside the fair band" : T.loan ? "Within the loan band" : `${(v / F.fee).toFixed(2)}× market fee`;
+      return `<div class="mkfair f-${st}" role="img" aria-label="Fair price: ${esc(lab)}"><span class="mkfb"><i class="band" style="left:${(lo / top * 100).toFixed(1)}%;width:${((hi - lo) / top * 100).toFixed(1)}%"></i>${T.loan ? "" : `<i class="mkt" style="left:${(F.fee / top * 100).toFixed(1)}%"></i>`}<i class="dot" style="left:${(x * 100).toFixed(1)}%"></i></span><small><b>${esc(lab)}</b> · fair ${T.loan ? "loan fee up to " + fmt(hi) : fmt(lo) + "–" + fmt(hi)}${sv ? " incl. swap value " + fmt(sv) : ""}</small></div>`; }
+    const mini = (pid, c, E) => { const p = E.players[pid]; return p ? `<span class="mkpcs">${X.card ? X.card(p, c, { big: false, attr: `data-o="player" data-pid="${pid}" role="button" tabindex="0"` }) : esc(p.name)}</span>` : ""; };
+    function pkWarn(E, d) { const c = club(), out = []; if (!d) return out; const T = { fee: d.fee, wage: d.wage, loan: d.loan, swap: d.swap }, P = E.players, mx = X.now() >= CR.FAIR_T ? 30 : MAXSQ;
+      const fw = fairNow(T, d.pid, E); if (fw) out.push(fw);
+      if (d.buyer === c && E.cash[c] < d.fee) out.push(`You have ${fmt(E.cash[c])} in the bank.`);
+      if (d.swap == null && E.squads[d.buyer].length >= mx) out.push(`${clubName(d.buyer)} already have ${E.squads[d.buyer].length} players.`);
+      if (d.swap == null && E.squads[d.seller].length - 1 < 16) out.push(`${clubName(d.seller)} would drop below 16 players.`);
+      const wl = willing(d.pid, d.buyer, T); if (wl && !d.sell) out.push(wl); if (E.mk.loans[d.pid]) out.push(`${P[d.pid].name} is out on loan.`); return out; }
+    function pickScreen() { X.setScreen("mkpick"); const E = ec(), c = club(), P = E.players, D = pk.ref ? E.mk.deals[pk.ref] : null, ai = !pk.u, d = pkDeal();
+      const nm = pk.u ? mgrName(pk.u) : clubName(pk.oc), lock = !!D;
+      const modes = `<div class="pat mktypes mkpkm" role="group" aria-label="Kind of deal">${MODES.map(([k, l]) => `<button data-o="mkpkmode" data-k="${k}" aria-pressed="${pk.mode === k}" ${lock || (ai && k !== "buy") ? "disabled" : ""}>${l}</button>`).join("")}</div>`;
+      const need = { buy: ["theirs"], loan: ["theirs"], sell: ["mine"], swap: ["theirs", "mine"] }[pk.mode];
+      const sel = `<div class="mkpksel">${["theirs", "mine"].map(sd => { const id = pk[sd], on = need.includes(sd); return `<button class="mkpkslot${on ? "" : " off"}${pk.side === sd ? " cur" : ""}" data-o="mkpkside" data-k="${sd}" ${on && !lock ? "" : "disabled"}><small>${sd === "theirs" ? (pk.mode === "swap" ? "You get" : "From " + esc(clubName(pk.oc))) : pk.mode === "swap" ? "You give" : "From your squad"}</small>${id != null && on ? `<b>${esc(P[id].name)}</b><em>${P[id].pos} · ${R(CR.ovr(P[id]))} · value ${fmt(CR.value(P[id]))}</em>` : `<b>${on ? "Pick a player" : "Not needed"}</b>`}</button>`; }).join("")}</div>`;
+      const sq = pk.side === "mine" ? c : pk.oc, list = (E.squads[sq] || []).map(id => P[id]).filter(p => p && !E.mk.loans[p.id] && (pk.pos === "ALL" || PKG(p.pos) === pk.pos) && (!pk.q || p.name.toLowerCase().includes(pk.q.toLowerCase()))).sort((a, b) => CR.ovr(b) - CR.ovr(a));
+      const grid = lock ? "" : `<div class="mkpkf"><div class="pat" role="tablist">${[["theirs", esc(clubName(pk.oc))], ["mine", "My squad"]].map(([k, l]) => `<button role="tab" data-o="mkpkside" data-k="${k}" aria-selected="${pk.side === k}" aria-pressed="${pk.side === k}" ${need.includes(k) ? "" : "disabled"}>${l}</button>`).join("")}</div>
+        <input type="search" id="mkpkq" placeholder="Search players" aria-label="Search players" value="${esc(pk.q)}" oninput="FMMk.pkq(this.value)"><div class="pat" role="group" aria-label="Position">${["ALL", "GK", "DEF", "MID", "ATT"].map(k => `<button data-o="mkpkpos" data-k="${k}" aria-pressed="${pk.pos === k}">${k === "ALL" ? "All" : k}</button>`).join("")}</div></div>
+        <div class="mcgrid sz-s mkpkg" id="mkpkg">${pkGrid(list, sq)}</div>`;
+      const T = d ? { fee: d.fee, wage: d.wage, loan: d.loan, swap: d.swap } : null, pid = d && d.pid, warn = pkWarn(E, d);
+      const terms = `<div class="mkform">${D ? `<label><span>${T && T.loan ? "Loan fee" : "Fee"} ${esc(D.buyer === c ? "you pay" : clubName(D.buyer) + " pays")} (€)</span><input id="mkpkfee" type="number" min="0" step="10000" value="${Math.round(pk.fee)}"></label>` : pk.mode === "swap" ? `<label class="wide"><span>${pk.fee < 0 ? "They pay you" : pk.fee > 0 ? "You pay them" : "Straight swap"} (€) · negative = they pay</span><input id="mkpkfee" type="number" step="10000" value="${Math.round(pk.fee)}"></label>`
+          : `<label><span>${pk.mode === "loan" ? "Loan fee" : "Transfer fee"} (€)</span><input id="mkpkfee" type="number" min="0" step="10000" value="${Math.round(pk.fee)}"></label>`}
+        ${pk.mode === "loan" ? `<label><span>Loan length</span><select id="mkpkdays">${[3, 7, 14, 28].map(v => `<option value="${v}" ${v === pk.days ? "selected" : ""}>${v} days</option>`).join("")}</select></label>` : ai ? "" : `<label><span>Wage he gets (€ a day)</span><input id="mkpkwage" type="number" min="0" step="1000" value="${Math.round(pk.wage)}"></label>`}</div>`;
+      X.ofront("mkmsg", `<div class="fmsub"><button class="cl" data-o="mkpkcancel">‹ ${esc(nm)}</button><span class="fmclub">${D ? "Counter-offer" : "Propose a transfer"}</span><span class="cl">${esc(clubName(pk.oc))}</span></div>
+        <section class="glassD p mkpick">${modes}${lock ? "" : sel}${grid}${d ? `<div class="mkpksum">${mini(d.pid, E.owner[d.pid], E)}${d.swap != null ? `<span class="mkx">⇄</span>${mini(d.swap, E.owner[d.swap], E)}` : ""}<div>${terms}${fairBar(T, pid, E)}</div></div>` : `<p class="sub">Pick ${need.length > 1 ? "both players" : "a player"} to see the price.</p>`}
+        ${warn.map(w => `<p class="mkwarn" role="status">${esc(w)}</p>`).join("")}
+        <p class="sub">${ai ? `${esc(clubName(pk.oc))} is run by the computer: it answers at once, from its asking price.` : "The proposal posts in your conversation and stays open for 24 hours. The deal is checked again when it is accepted: fair band, buy-backs, the fee cap, squad sizes, the 70% wage rule and cash."}</p>
+        <div class="mkacts"><button class="go" data-o="mkpksend" ${d ? "" : "disabled"}>${D ? "Send counter-offer" : ai ? "Make the bid" : "Post proposal"}</button><button data-o="mkpkcancel">Cancel</button></div></section>`, true); }
+    function pkGrid(list, sq) { return list.length ? list.map(p => `<div class="mkpc${pk[pk.side] === p.id ? " on" : ""}">${X.card ? X.card(p, sq, { big: false, attr: `data-o="mkpksel" data-pid="${p.id}" role="button" tabindex="0" aria-pressed="${pk[pk.side] === p.id}"` }) : `<button data-o="mkpksel" data-pid="${p.id}">${esc(p.name)}</button>`}</div>`).join("") : `<p class="sub mkempty">No players match.</p>`; }
+    function pkq(v) { if (!pk) return; pk.q = String(v || ""); const E = ec(), c = club(), sq = pk.side === "mine" ? c : pk.oc, P = E.players, g = document.getElementById("mkpkg"); if (!g) return;
+      g.innerHTML = pkGrid((E.squads[sq] || []).map(id => P[id]).filter(p => p && !E.mk.loans[p.id] && (pk.pos === "ALL" || PKG(p.pos) === pk.pos) && (!pk.q || p.name.toLowerCase().includes(pk.q.toLowerCase()))).sort((a, b) => CR.ovr(b) - CR.ovr(a)), sq); }
+    const pkRead = () => { const f = id => document.getElementById(id); if (!pk) return; if (f("mkpkfee")) pk.fee = Math.round(+f("mkpkfee").value || 0); if (pk.mode !== "swap" || pk.ref) pk.fee = Math.max(0, pk.fee); if (f("mkpkwage")) pk.wage = Math.max(0, Math.round(+f("mkpkwage").value || 0)); if (f("mkpkdays")) pk.days = +f("mkpkdays").value || 7; };
+    // the conversation with a computer-run club: its replies are worked out here from aiAsk (the same on every device); the signing itself is an "aibuy" event
+    function aiThread(oc) { X.setScreen("mkaith"); thread = null; const E = ec(), L = aiTalk[oc] || [];
+      X.ofront("mkmsg", `<div class="fmsub"><button class="cl" data-o="mktab" data-k="threads">‹ Conversations</button><span class="fmclub">${esc(clubName(oc))}</span><span class="cl">Computer-run club</span><span class="fill"></span><button class="cl" data-o="club" data-c="${oc}">Their club ›</button></div>
+        <section class="glassD p mkthr"><div class="mkmsgs" aria-live="polite">${L.length ? L.map(m => m.sys ? `<p class="mksys">${m.html}</p>` : `<div class="mkm ${m.me ? "me" : "them"}"><p>${m.html}</p></div>`).join("") : `<p class="sub mkempty">Pick one of their players with + Transfer. They answer at once.</p>`}</div>
+        <form class="mkcompose" onsubmit="return false"><button type="button" class="mkplus" data-o="mkpick" data-c="${oc}">+ Transfer</button></form></section>`, true); scrollThread(); }
+    async function aiBid(d) { const E = ec(), c = club(), p = E.players[d.pid], ask = E.mk.aiAsk(d.pid), oc = pk.oc, L = aiTalk[oc] = aiTalk[oc] || [], why = E.mk.aiWhy(d.pid, c, X.now());
+      L.push({ me: 1, html: `I'd like ${esc(p.name)}: I offer <b>${fmt(d.fee)}</b>.` });
+      if (why) L.push({ html: `Not possible: ${esc(why)}` });
+      else if (d.fee >= ask) { const r = await X.emit("deal", { act: "aibuy", pid: d.pid }), E2 = ec(); L.push(r && E2.owner[d.pid] === c ? { html: `Accepted at our asking price of <b>${fmt(ask)}</b>. ${esc(p.name)} is yours.` } : { html: `It fell through: ${esc((r && E2.mk.notes[r.id]) || "the league server did not answer.")}` }); }
+      else if (d.fee >= 0.7 * ask) L.push({ html: `Too low. We would let him go for <b>${fmt(ask)}</b>. <button class="go" data-o="mkaiacc" data-pid="${d.pid}" data-c="${oc}">Accept ${fmt(ask)}</button>` });
+      else L.push({ html: `No. That is far below what he is worth to us (about ${fmt(ask)}).` });
+      aiThread(oc); }
+    function histLine(D, h, E) { const c = club(), p = E.players[D.pid], who = h.by === c ? "You" : h.by >= 0 ? esc(clubName(h.by)) : "", T = h.terms, tm = new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+      const txt = h.act === "offer" ? `${who} proposed: ${esc(p.name)} · ${terms(T, D.pid)}` : h.act === "counter" ? `${who} countered: ${terms(T, D.pid)}` : h.act === "accept" ? (h.ok ? `${who} accepted. Done deal.` : `${who} accepted, but it was refused: ${esc(h.why || D.why)}`) : h.act === "reject" ? `${who} declined.` : h.act === "withdraw" ? `${who} withdrew the offer.` : h.act === "expire" ? `The offer for ${esc(p.name)} expired.` : h.ok === false ? `${who}: ${esc(h.why || "")}` : "";
+      return txt ? `<p class="mksys">${txt}<small>${tm}</small></p>` : ""; }
+    function chatCard(D) { const c = club(), E = ec(), P = E.players, p = P[D.pid], T = D.terms, myTurn = D.status === "open" && D.by !== c && (D.buyer === c || D.seller === c);
+      const head = D.status === "done" ? `${D.buyer === c ? "You" : esc(clubName(D.buyer))} ${T.loan ? "took" : "signed"} ${esc(p.name)}` : `${D.buyer === c ? "You buy" : esc(clubName(D.buyer)) + " buy"} ${esc(p.name)}${T.loan ? " on loan" : ""}${T.swap != null ? " in a swap" : ""}`;
+      return `<article class="mkdeal mkchat st-${D.status}${myTurn ? " turn" : ""}" data-oid="${esc(D.oid)}"><header class="mkch"><b>${head}</b><em class="mkst">${STL[D.status] || D.status}</em></header>
+        <div class="mkcards">${mini(D.pid, D.status === "done" ? D.buyer : D.seller, E)}${T.swap != null ? `<span class="mkx">⇄</span>${mini(T.swap, D.status === "done" ? D.seller : D.buyer, E)}` : ""}
+        <dl class="mkkv"><div><dt>${T.loan ? "Loan fee" : "Fee"}</dt><dd>${fmt(T.fee)}${T.loan ? "" : ` <small>${D.buyer === c ? "you pay" : "you get"}</small>`}</dd></div>${T.loan ? `<div><dt>Length</dt><dd>${T.loan} days</dd></div>` : `<div><dt>Wage</dt><dd>${fmt(T.wage)}/day</dd></div>`}${T.sellon ? `<div><dt>Sell-on</dt><dd>${T.sellon}%</dd></div>` : ""}<div><dt>${D.status === "open" ? "Expires" : "Closed"}</dt><dd>${D.status === "open" ? left(D.exp - X.now()) : ago(D.last)}</dd></div></dl></div>
+        ${fairBar(T, D.pid, E)}${D.why ? `<p class="mkwhy" role="status">${esc(D.why)}</p>` : ""}
+        ${D.status === "open" ? (myTurn ? `<div class="mkacts"><button class="go" data-o="mkacc" data-oid="${esc(D.oid)}">Accept</button><button data-o="mkrej" data-oid="${esc(D.oid)}">Decline</button><button data-o="mkctr" data-oid="${esc(D.oid)}">Counter</button></div>` : `<div class="mkacts"><span class="mkwait">Waiting for ${esc(clubName(D.buyer === c ? D.seller : D.buyer))}</span><button data-o="mkrej" data-oid="${esc(D.oid)}">Withdraw</button></div>`) : ""}</article>`; }
+    async function pkSend(b) { pkRead(); const E = ec(), d = pkDeal(), D = pk.ref ? E.mk.deals[pk.ref] : null; if (!d) return;
+      if (!pk.u && !D) { b.disabled = true; return aiBid(d); }
+      const T = { fee: d.fee, wage: d.wage, loan: d.loan, swap: d.swap }, fw = fairNow(T, d.pid, E); if (fw) { note(fw); return pickScreen(); }
+      b.disabled = true; const ev = D ? { act: "counter", ref: D.oid, fee: d.fee, wage: d.wage, sellon: D.terms.sellon, loan: d.loan, swap: D.terms.swap }
+        : Object.assign({ act: "offer", chat: 1, pid: d.pid, fee: d.fee, wage: d.wage, loan: d.loan, swap: d.swap }, d.sell ? { sell: 1, to: pk.oc } : {});
+      const r = await X.emit("deal", ev), E2 = ec(), okd = r && (D ? !E2.mk.notes[r.id] : !!E2.mk.deals[r.id]);
+      note(!r ? "Could not reach the league server. Nothing was sent." : okd ? (D ? "Counter-offer sent." : "Proposal posted. It stays open for 24 hours.") : "Refused: " + (E2.mk.notes[r.id] || "those terms are not valid."));
+      if (!okd) return pickScreen(); const u = pk.u; pk = null; threadScreen(u); }
+    async function pkClick(o, b) { const E = ec(), c = club();
+      if (o === "mkpick") { if (b.dataset.c != null) return pkOpen(+b.dataset.c), true; const oc = (S().members[thread] || {}).club; if (oc >= 0) pkOpen(oc); return true; }
+      if (o === "mkbid") { const pid = +b.dataset.pid, oc = E.owner[pid]; if (!(oc >= 0) || oc === c || c < 0) return true; const u = X.humanOf(oc); if (u) { thread = u; draft = ""; } pkOpen(oc, { theirs: pid }); return true; }
+      if (!pk && o !== "mkaiacc" && o !== "mkaith") return false;
+      if (o === "mkpkmode") { pkRead(); pk.mode = b.dataset.k; pk.side = pk.mode === "sell" ? "mine" : "theirs"; pkPrice(E); pickScreen(); return true; }
+      if (o === "mkpkside") { pkRead(); pk.side = b.dataset.k; pickScreen(); return true; }
+      if (o === "mkpkpos") { pkRead(); pk.pos = b.dataset.k; pickScreen(); return true; }
+      if (o === "mkpksel") { pkRead(); const id = +b.dataset.pid; pk[pk.side] = pk[pk.side] === id ? null : id; if (pk.mode === "swap" && pk.side === "theirs" && pk.mine == null) pk.side = "mine"; pkPrice(E); const y = X.frontEl().scrollTop; pickScreen(); X.frontEl().scrollTop = y; return true; }
+      if (o === "mkpksend") { await pkSend(b); return true; }
+      if (o === "mkpkcancel") { const u = pk.u, oc = pk.oc; pk = null; u ? threadScreen(u) : aiThread(oc); return true; }
+      if (o === "mkaith") { aiThread(+b.dataset.c); return true; }
+      if (o === "mkaiacc") { const pid = +b.dataset.pid, oc = +b.dataset.c, L = aiTalk[oc] = aiTalk[oc] || []; b.disabled = true; const r = await X.emit("deal", { act: "aibuy", pid }), E2 = ec();
+        L.push(r && E2.owner[pid] === c ? { sys: 1, html: `Done deal: ${esc(E2.players[pid].name)} signs for ${fmt(E2.mk.aiAsk ? CR.fair(E2.players[pid]).fee * 2 : 0)}.` } : { sys: 1, html: `It fell through: ${esc((r && E2.mk.notes[r.id]) || "the league server did not answer.")}` }); aiThread(oc); return true; }
+      return false; }
     // ---- academy ----
     const stars = (pid, E) => { const p = E.players[pid], s = Math.max(0.5, Math.min(5, (R(p.pot || CR.ovr(p)) - 55) / 9)), sc = ((E.skills[club()] || {}).scouting || 0), L = E.mk.acad[club()] ? E.mk.acad[club()].lvl : 1, u = Math.max(0, 1.5 - 0.25 * sc - 0.1 * L);
       const lo = Math.max(0.5, Math.round((s - u * (((pid * 37) % 10) / 10)) * 2) / 2), hi = Math.min(5, Math.round((lo + u) * 2) / 2), row = v => Array.from({ length: 5 }, (_, i) => v >= i + 1 ? "★" : v >= i + 0.5 ? "⯪" : "☆").join("");
@@ -9200,10 +9297,10 @@ window.XRay = XRay;
     // ---- small pieces online.js puts in its own screens ----
     let aiArmed = -1;
     const aiActs = (pid, cls) => { const E = ec(), c = club(), o = E.owner[pid]; if (X.now() < CR.FAIR_T || c < 0 || !(o >= 0) || o === c || X.humanOf(o) || !E.mk.aiWhy) return "";
-      const why = E.mk.aiWhy(pid, c, X.now()); return `<button class="${cls || ""} go" data-o="mkaibuy" data-pid="${pid}" ${why ? "disabled" : ""} title="${esc(why)}">Buy for ${fmt(E.mk.aiAsk(pid))}</button>${why ? `<small class="mkwhy">${esc(why)}</small>` : ""}`; };
+      const why = E.mk.aiWhy(pid, c, X.now()); return `<button class="${cls || ""}" data-o="mkbid" data-pid="${pid}">Bid in chat</button><button class="${cls || ""} go" data-o="mkaibuy" data-pid="${pid}" ${why ? "disabled" : ""} title="${esc(why)}">Buy for ${fmt(E.mk.aiAsk(pid))}</button>${why ? `<small class="mkwhy">${esc(why)}</small>` : ""}`; };
     function profileActs(pid) { const E = ec(), c = club(), o = E.owner[pid], u = o >= 0 ? X.humanOf(o) : null; if (c >= 0 && o >= 0 && o !== c && !u) return aiActs(pid); if (c < 0 || o < 0 || o === c || !u) return "";
       const open = Object.values(E.mk.deals).filter(D => D.pid === pid && D.status === "open" && D.buyer === c);
-      return (open.length ? open.map(D => dealCard(D, true)).join("") : "") + `<button class="go" data-o="mkoffer" data-pid="${pid}" ${E.mk.loans[pid] ? "disabled" : ""}>${open.length ? "New offer" : "Make an offer"}</button><button data-o="mkdm" data-u="${esc(u)}">Message ${esc(mgrName(u))}</button>`; }
+      return (open.length ? open.map(D => dealCard(D, true)).join("") : "") + `<button class="go" data-o="mkbid" data-pid="${pid}" ${E.mk.loans[pid] ? "disabled" : ""}>${open.length ? "New bid in chat" : "Bid in chat"}</button><button data-o="mkoffer" data-pid="${pid}" ${E.mk.loans[pid] ? "disabled" : ""}>Offer form</button><button data-o="mkdm" data-u="${esc(u)}">Message ${esc(mgrName(u))}</button>`; }
     function ownActs(pid) { const E = ec(), c = club(); if (E.owner[pid] !== c) return ""; const open = Object.values(E.mk.deals).filter(D => D.pid === pid && D.status === "open" && D.seller === c); return open.map(D => dealCard(D, true)).join(""); }
     const isYouth = pid => { const E = ec(); return E.mk.youth.some(y => y.includes(pid)); };
     function youthActs(pid) { const E = ec(), c = club(); if (!E.mk.youth[c] || !E.mk.youth[c].includes(pid)) return profileActs(pid); const lo = E.mk.yloan[pid];
@@ -9211,7 +9308,7 @@ window.XRay = XRay;
     function chip(pid) { if (!X) return ""; const E = ec(), w = E.mk.wk[pid]; return w ? `<span class="mkchip wk">Wonderkid · ${esc(w.label)}</span>` : isYouth(pid) ? `<span class="mkchip">Academy</span>` : E.mk.loans[pid] ? `<span class="mkchip">On loan from ${esc(clubName(E.mk.loans[pid].from))}</span>` : ""; }
     function ybadge(pid) { if (!X) return ""; const E = ec(); return E.mk.wk[pid] ? ' <i class="mkwkb" title="Wonderkid">WK</i>' : E.mk.ylog.some(x => x.pid === pid && x.kind === "promote") ? ' <i class="mkyb" title="Academy graduate">Y</i>' : E.mk.loans[pid] ? ' <small title="On loan">⇄</small>' : ""; }
     function quickActs(pid) { if (!X) return ""; const E = ec(), c = club(), o = E.owner[pid], u = o >= 0 ? X.humanOf(o) : null; if (c >= 0 && o >= 0 && o !== c && !u) return aiActs(pid, "cl"); if (c < 0 || o < 0 || o === c || !u) return "";
-      return `<button class="cl go" data-o="mkoffer" data-pid="${pid}" ${E.mk.loans[pid] ? "disabled" : ""}>Make an offer</button><button class="cl" data-o="mkdm" data-u="${esc(u)}">Message</button>`; }
+      return `<button class="cl go" data-o="mkbid" data-pid="${pid}" ${E.mk.loans[pid] ? "disabled" : ""}>Bid</button><button class="cl" data-o="mkdm" data-u="${esc(u)}">Message</button>`; }
     const msgBtn = u => u && u !== me() ? `<button class="mkmsgb" data-o="mkdm" data-u="${esc(u)}">Message</button>` : "";
     // ---- live: called by take() for every new event, and by the league channel for typing ----
     function paintBadges() { const n = badge(); document.querySelectorAll('.fmtop [data-o=mkmsg] span').forEach(el => el.textContent = "Messages" + (n ? " " + n : ""));
@@ -9227,12 +9324,19 @@ window.XRay = XRay;
     function showTyping() { const el = X && X.frontEl().querySelector(".mktyping"); if (el) el.classList.toggle("on", !!thread && Date.now() - (typingAt[thread] || 0) < 3000); }
     // ---- clicks (online.js forwards every data-o that starts with "mk") ----
     async function click(o, b) { const E = ec(), c = club();
+      if (/^mk(pk|pick|bid|aiacc|aith)/.test(o) && await pkClick(o, b)) return true;
       if (o === "mkmsg") { tab = "threads"; messages(); return true; }
       if (o === "mktab") { tab = b.dataset.k; messages(); return true; }
       if (o === "mkthread" || o === "mkdm") { draft = ""; threadScreen(b.dataset.u || (others()[0] || [])[0]); return true; }
-      if (o === "mkdmsend") { const i = document.getElementById("mkdmin"), tx = (i ? i.value : draft).trim(); if (!tx || !thread) return true; draft = ""; if (i) i.value = ""; await X.emit("dm", { to: thread, text: tx.slice(0, 500) }); refreshThread(); const j = document.getElementById("mkdmin"); j && j.focus(); return true; }
+      if (o === "mkdmsend") { const i = document.getElementById("mkdmin"), tx = (i ? i.value : draft).trim(); if (!tx || !thread) return true; draft = ""; if (i) i.value = "";
+        const box = X.frontEl().querySelector(".mkmsgs"); if (box) { box.querySelector(".mkempty") && box.querySelector(".mkempty").remove(); box.insertAdjacentHTML("beforeend", `<div class="mkm me pend"><p>${esc(tx.slice(0, 500))}</p><small>Sending…</small></div>`); scrollThread(); }   // shown at once, replaced by the server's copy
+        const r = await X.emit("dm", { to: thread, text: tx.slice(0, 500) }), got = r && (S().dms || []).some(m => m.id === r.id);
+        if (!got) { draft = tx; note(!r ? "Message not sent: could not reach the league server." : "Message not sent: at most 5 messages in 15 seconds, and no repeats within a minute."); }
+        refreshThread(); const j = document.getElementById("mkdmin"); if (j) { if (!got) j.value = draft; j.focus(); } return true; }
       if (o === "mkoffer") { const pid = +b.dataset.pid; comp = { pid, ref: null, t: { fee: CR.fair(E.players[pid]).fee, wage: E.wage[pid] || CR.wage(E.players[pid]), sellon: X.now() >= FMLive.GATE ? FMLive.SELLON : 0, loan: 0, swap: null } }; composer(); return true; }
-      if (o === "mkctr") { const D = E.mk.deals[b.dataset.oid]; if (!D) return true; comp = { pid: D.pid, ref: D.oid, t: Object.assign({}, D.terms) }; composer(); return true; }
+      if (o === "mkctr") { const D = E.mk.deals[b.dataset.oid]; if (!D) return true; const oc = D.buyer === c ? D.seller : D.buyer, T = D.terms, mineSide = D.seller === c, sw = T.swap != null;
+        if (X.humanOf(oc)) { thread = X.humanOf(oc); pkOpen(oc, { ref: D.oid, mode: T.loan ? "loan" : sw ? "swap" : mineSide ? "sell" : "buy", theirs: mineSide ? T.swap : D.pid, mine: mineSide ? D.pid : T.swap, fee: T.fee, wage: T.wage, days: T.loan || 7 }); return true; }
+        comp = { pid: D.pid, ref: D.oid, t: Object.assign({}, T) }; composer(); return true; }
       if (o === "mktype") { readComp(); const T = comp.t; if (b.dataset.k === "loan") { T.loan = T.loan || 7; T.fee = Math.min(T.fee, 100000); } else T.loan = 0; composer(); return true; }
       if (o === "mkaibuy") { const pid = +b.dataset.pid, p = E.players[pid], price = E.mk.aiAsk(pid); if (aiArmed !== pid) { aiArmed = pid; b.textContent = "Tap again to pay " + fmt(price); return true; } aiArmed = -1; b.disabled = true;
         const r = await X.emit("deal", { act: "aibuy", pid }); const E2 = ec(); note(r && E2.owner[pid] === c ? p.name + " has signed for " + fmt(price) + "." : (r && E2.mk.notes[r.id]) || "The signing did not go through."); rerender(); return true; }
@@ -9310,6 +9414,23 @@ window.XRay = XRay;
       .front.fm .mkgoals li { display: grid; gap: 6px; } .front.fm .mkgoals li span:first-child { display: grid; } .front.fm .mkgoals small { color: var(--ink3, #9aa6b2); font-size: 12px; } .front.fm .mkgoals li.done b::after { content: " ✓"; color: #4ade80; }
       .front.fm .mktro { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; } .front.fm .mkt { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: rgba(255,255,255,.05); opacity: .5; }
       .front.fm .mkt.on { opacity: 1; background: rgba(232,176,74,.14); } .front.fm .mkt i { font-style: normal; font-size: 20px; } .front.fm .mkt b { font-size: 12px; line-height: 1.25; } .front.fm .mkt small { font-size: 11px; color: var(--ink3, #9aa6b2); }
+      .front.fm .mkplus { flex: none; border-radius: 999px; padding: 0 14px; min-height: 40px; background: rgba(232,176,74,.16); color: #f2c66d; box-shadow: inset 0 0 0 .5px rgba(232,176,74,.5); font-weight: 600; }
+      .front.fm .mksys { margin: 2px auto; max-width: 92%; text-align: center; font-size: 12px; color: var(--mut, #9aa6b2); } .front.fm .mksys small { margin-left: 6px; opacity: .7; }
+      .front.fm .mkpick { display: grid; gap: 12px; min-width: 0; } .front.fm .mkpkm button { flex: 1; }
+      .front.fm .mkpksel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .front.fm .mkpkslot { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); min-width: 0; }
+      .front.fm .mkpkslot.cur { box-shadow: inset 0 0 0 1px #e8b04a; } .front.fm .mkpkslot.off { opacity: .4; } .front.fm .mkpkslot small, .front.fm .mkpkslot em { font-size: 11px; opacity: .75; font-style: normal; } .front.fm .mkpkslot b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .front.fm .mkpkf { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .front.fm .mkpkf input[type=search] { flex: 1 1 160px; min-width: 0; min-height: 36px; border-radius: 999px; padding: 0 14px; }
+      .front.fm .mkpkg { max-height: 46vh; overflow: auto; padding: 6px; border-radius: 14px; background: rgba(0,0,0,.12); } .front.fm .mkpc { width: 100%; display: grid; justify-items: center; border-radius: 12px; transition: transform .14s ease-out; }
+      .front.fm .mkpc .mcard { width: 100%; max-width: 116px; cursor: pointer; } .front.fm .mkpc.on { transform: scale(1.04); box-shadow: 0 0 0 2px #e8b04a; } .front.fm .mkpc:active { transform: scale(.97); }
+      .front.fm .mkpksum, .front.fm .mkcards { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; align-items: center; } .front.fm .mkpksum:not(:has(.mkx)), .front.fm .mkcards:not(:has(.mkx)) { grid-template-columns: auto minmax(0, 1fr); }
+      .front.fm .mkpcs { display: block; width: 86px; } .front.fm .mkpcs .mcard { width: 86px; } .front.fm .mkx { font-size: 18px; opacity: .7; } .front.fm .mkcards:has(.mkx) .mkkv { grid-column: 1 / -1; }
+      .front.fm .mkkv { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px 12px; margin: 0; } .front.fm .mkkv div { display: grid; } .front.fm .mkkv dt { font-size: 11px; opacity: .7; } .front.fm .mkkv dd { margin: 0; font-weight: 600; } .front.fm .mkkv dd small { font-weight: 400; opacity: .7; }
+      .front.fm .mkdeal header.mkch { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+      .front.fm .mkfair { display: grid; gap: 4px; } .front.fm .mkfb { position: relative; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: visible; }
+      .front.fm .mkfb i { position: absolute; top: 0; height: 8px; } .front.fm .mkfb .band { border-radius: 4px; background: rgba(76,190,120,.45); } .front.fm .mkfb .mkt { width: 2px; background: rgba(255,255,255,.7); }
+      .front.fm .mkfb .dot { width: 14px; height: 14px; top: -3px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #1d8f52; } .front.fm .mkfair.f-out .dot { box-shadow: 0 0 0 2px #e0483e; } .front.fm .mkfair.f-hi .dot, .front.fm .mkfair.f-lo .dot { box-shadow: 0 0 0 2px #e8b04a; }
+      .front.fm .mkfair small { font-size: 11.5px; opacity: .85; margin-top: 4px; } .front.fm .mkfair.f-out small b { color: #ff7a70; } .front.fm .mkm.pend { opacity: .6; }
+      @media (max-width: 560px) { .front.fm .mkpcs, .front.fm .mkpcs .mcard { width: 70px; } .front.fm .mkpc .mcard { max-width: 96px; } .front.fm .mkcompose { gap: 6px; } .front.fm .mkplus { padding: 0 10px; } }
       .front.fm.light .mkthr-row, .front.fm.light .mkdeal, .front.fm.light .mkm, .front.fm.light .mkcard, .front.fm.light .mkt { background: rgba(15,39,64,.06); } .front.fm.light .mkm.me { background: rgba(40,100,220,.16); } .front.fm.light .mkthr-row.unread b { color: inherit; }
       .front.fm.light .mkform input, .front.fm.light .mkform select { background: rgba(15,39,64,.05); border-color: rgba(15,39,64,.2); } .front.fm.light .mkwarn { color: #8a5a00; } .front.fm.light .st-done .mkst, .front.fm.light .mkdone, .front.fm.light .mkyb, .front.fm.light .mkchip { color: #16803c; }
       @media (max-width: 900px) { .front.fm .mkportal { grid-template-columns: 1fr; } .front.fm .mkahead { grid-template-columns: 1fr; } .front.fm .mkfx { grid-template-columns: repeat(2, minmax(0, 1fr)); } .front.fm .mkyr { grid-template-columns: minmax(0, 1fr) auto; } .front.fm .mkfoc, .front.fm .mkyact { grid-column: 1 / -1; justify-content: flex-start; } }
@@ -9320,7 +9441,7 @@ window.XRay = XRay;
       X.frontEl().addEventListener("keydown", e => { if (e.target && e.target.id === "mkdmin" && e.key === "Enter") { e.preventDefault(); const b = X.frontEl().querySelector("[data-o=mkdmsend]"); b && b.click(); } }); }
     const debug = { target: () => { const c = club(), n = X.curSeason(), SN = S().seasons[n], T = X.standings(n), rep0 = SN ? X.econ(SN.at).rep : ec().rep, order = rep0.map((r, i) => [r, i]).filter(x => !X.BIG() || T.some(y => y.i === x[1])).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[1]); return boardTarget(rep0, order, c, T.length); }, state: t => X.econ(t).mk, deals: t => X.econ(t).mk.deals, sig: t => { const m = X.econ(t).mk; return JSON.stringify({ d: Object.values(m.deals).map(D => [D.oid, D.status, D.why, D.terms]).sort(), l: m.loans, y: m.youth, a: m.acad, w: m.wk, f: m.focus, yl: m.yloan, s: m.sellOn }); },
       feed: () => ec().mk.feed, club: () => club(), threads: () => mine(), willing: pid => willing(pid, club(), null), ceiling: n => { const L = LEGENDS.find(x => x[0] === n); return L ? ceilingOf(n, L[1]) : null; }, legends: () => LEGENDS.map(x => x.slice()), achievements: c => achievements(c).filter(a => a.t <= X.now()) };
-    return { UPC, UPD, init, econ, GATE, click, onEvent, typing, badge, inbox, portal, profileActs, quickActs, ownActs, youthActs, isYouth, chip, ybadge, msgBtn, paintBadges, debug };
+    return { UPC, UPD, init, econ, GATE, CHAT_T, pkq, click, onEvent, typing, badge, inbox, portal, profileActs, quickActs, ownActs, youthActs, isYouth, chip, ybadge, msgBtn, paintBadges, debug };
   })();
   window.FMMk = FMMk;
   // ================= Taça Atlântica: a continental cup against fictional clubs from fictional foreign leagues =================
@@ -11563,6 +11684,8 @@ window.XRay = XRay;
       let after = pullCur, held = false; const edge = now() - 30000;
       for (;;) { const { data, error } = await sb.from("fml_events").select("id,data,created_at").eq("world", code).gt("id", after).order("id").limit(1000); if (error) throw new Error(error.message);
         for (const r of data) { rowTake(r, quiet); if (!held && Date.parse(r.created_at) < edge) pullCur = r.id; else held = true; after = r.id; } if (data.length < 1000) break; } }
+    const wake = () => { if (sb && code && !document.hidden) pull().then(() => { try { FMMk.onEvent({ type: "dm" }); } catch (x) {} }).catch(() => {}); };   // back from sleep or offline: catch up now, not at the next 20 s poll
+    document.addEventListener("visibilitychange", wake); window.addEventListener("online", wake);
     async function connect(c) {
       RO = null; code = c.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); events = []; seen = new Set(); W0 = null; ecache = null; lastId = 0; pullCur = 0; maxRid = 0; clearTimeout(rb); rb = 0; clearInterval(poll); if (chan) { try { sb ? sb.removeChannel(chan) : chan.close(); } catch (x) {} chan = null; }
       if (CFG && CFG.url && CFG.key) {
@@ -11813,7 +11936,7 @@ window.XRay = XRay;
       const touch = (pid, tt, dc, dm) => { const [c0, m0] = cAt(pid, tt); cond[pid] = Math.max(0.3, Math.min(1, c0 + dc)); mor[pid] = Math.max(-1, Math.min(1, m0 + dm)); ct[pid] = tt; };
       for (const id in P) { owner[id] = P[id].club; wage[id] = P[id].mx ? 0 : CR.wage(P[id]);   /* mx: squad places a league-wide mod adds join on no wage (FMMod.extend) */ if (P[id].club >= 0) cend[id] = t0 + (S.pub ? 14 + (Math.imul(+id + 1, 7919) >>> 0) % 29 : 28) * DAY; }   // public worlds: first contracts end between day 14 and day 42, not all at once
       const human = (c, tt) => humanAt(c, tt) != null, lvl = (c, k) => skills[c][k] || 0, bill = c => squads[c].reduce((s, id) => s + wage[id], 0);
-      const MK = FMMk.econ({ integ: (b, s, pid, fee, tt) => integWhy(b, s, pid, fee, tt), P, owner, wage, cend, cash, squads, locks, log, Gw, human, seed: S.seed, matches: () => S.matches, move: (a, b, c) => move(a, b, c), openA: x => openA(x), repAt: x => repAt(x), groups: n => BIG() ? divisionsOf(n) : [Gw.clubs.map((_, i) => i)], legend: c => Gw.leagueLegends ? Gw.leagueLegends[c] || null : null });   // direct deals, loans, academy (market.part.js)
+      const MK = FMMk.econ({ integ: (b, s, pid, fee, tt) => integWhy(b, s, pid, fee, tt), w70: (b, add, tt) => S.r70 && tt >= FMPar.GATE70 && human(b, tt) && income[b] > 0 && bill(b) + add > 0.7 * income[b] ? "The board refuses: " + Gw.clubs[b].name + "'s wage bill would be above 70% of income." : "", P, owner, wage, cend, cash, squads, locks, log, Gw, human, seed: S.seed, matches: () => S.matches, move: (a, b, c) => move(a, b, c), openA: x => openA(x), repAt: x => repAt(x), groups: n => BIG() ? divisionsOf(n) : [Gw.clubs.map((_, i) => i)], legend: c => Gw.leagueLegends ? Gw.leagueLegends[c] || null : null });   // direct deals, loans, academy (market.part.js)
       const SOC = FMSoc.econ({ cash });
       const PHL = FMPhil.econ({ P, cash, bill: c => bill(c), pay: (c, tt, amt, why) => pay(c, tt, amt, why), human: (c, tt) => human(c, tt), group: pos => Sim.group(pos) });   // club philosophy: one board objective and the fans' and board's reaction
       const LIVE_T = FMLive.GATE, LV = FMLive.econ({ nC, lvl: (c, k) => skills[c][k] || 0, pay: (c, tt, amt, why) => pay(c, tt, amt, why), human: (c, tt) => human(c, tt) });   // trait tree (live.part.js): every effect is 1 or 0 for a club without traits, so nothing older changes   // entry fees and prize money of user-run competitions (fml.part.js)
@@ -12421,6 +12544,16 @@ window.XRay = XRay;
         <div class="nav" style="margin-top:12px"><button data-o="lobby">Back</button><button class="go" data-o="savesheet">Save team sheet</button></div><p class="mini" style="margin:10px 2px 80px">This line-up, these roles and these instructions are used for every match from now on, also when you can't be there. Roles and the new instructions apply to matches from 4 December. Changes count for matches that kick off more than a few seconds from now.</p>`, true); }
     // ---- transfer market ----
     let mtab = "auctions", chatDraft = "", lastPid = null;
+    // chat/market audit (agent/chat): a bid used to say "Offer made." even when every browser had refused it. Read the replayed auction back and say why.
+    function bidNote(r, amt) { if (!r) return "Could not reach the league server. Your offer was not sent."; const E = econ(now()), c = myClub(), A = E.auctions || {};
+      const a = (r.aid && A[r.aid]) || Object.values(A).find(x => x.pid === r.pid && !x.done && (x.aid === r.aid || !r.aid)) || Object.values(A).find(x => x.pid === r.pid);
+      if (!a) return "That offer was refused: the auction is not open.";
+      const mine = (a.bids || []).some(x => x.club === c && x.at === r.at) || (a.proxy && JSON.stringify(a.proxy).includes('"club":' + c)); if (mine) return "Offer made.";
+      if (a.done) return "Too late: the auction has closed."; if ((E.deny70 || []).some(x => x.club === c && x.t === r.at)) return "Refused by the board: your wage bill is above 70% of income.";
+      const F = CR.fair(E.players[a.pid]), cap = a.kind === "transfer" ? F.hi : F.wHi; if (amt > cap) return "Refused: the most anyone may offer for him is " + CR.fmt(cap) + (a.kind === "transfer" ? "." : " a day.");
+      if (a.kind === "transfer" && amt > E.cash[c]) return "Refused: you have " + CR.fmt(E.cash[c]) + " in the bank.";
+      if (a.kind === "transfer" && E.integWhy) { const w = E.integWhy(c, a.seller, a.pid, amt, r.at); if (w) return "Refused: " + w; }
+      return "Refused: someone has already offered that much. Raise your offer."; }
     function market() { screen = "market"; clearInterval(timer); const Gw = world(), club = myClub(), t = now(), ec = econ(t), money = CR.fmt, P = id => ec.players[id], sc = Math.min(5, (ec.skills[club].scouting || 0) + FMLive.scoutAdd(ec, club)), fog = Math.max(0, 10 - 2 * sc - ((ec.fac[club] || {}).scouting || 0));   // the scouting network narrows the band a level
       const rate = p => { const o2 = CR.R(CR.ovr(p)); if (ec.owner[p.id] === club || !fog) return o2; const lo = Math.max(1, o2 - fog + (p.id * 7) % (fog + 1)); return lo + "–" + Math.min(99, lo + fog); };
       const open = Object.values(ec.auctions).filter(A => !A.done).sort((a, b) => a.ends - b.ends), done = Object.values(ec.auctions).filter(A => A.done).sort((a, b) => b.end - a.end).slice(0, 6);
@@ -14047,8 +14180,8 @@ window.XRay = XRay;
         if (o === "mnsel") { mnSel = +b.dataset.pid; const y = frontEl.scrollTop; screen === "market" ? market() : squadScreen(); frontEl.scrollTop = y; return; }
         if (o === "mnclub") { mnClub = +b.dataset.c; const y = frontEl.scrollTop; lobby(); frontEl.scrollTop = y; return; }
         if (o === "mtab") { mtab = b.dataset.k; return market(); }
-        if (o === "bid") { await emit("bid", b.dataset.aid ? { aid: b.dataset.aid, amount: +b.dataset.amt } : { pid: +b.dataset.pid, amount: +b.dataset.amt }); mtab = "auctions"; note("Offer made."); return market(); }
-        if (o === "buynow") { await emit("buynow", { aid: b.dataset.aid }); note("Bought."); return market(); }
+        if (o === "bid") { b.disabled = true; const r = await emit("bid", b.dataset.aid ? { aid: b.dataset.aid, amount: +b.dataset.amt } : { pid: +b.dataset.pid, amount: +b.dataset.amt }); mtab = "auctions"; note(bidNote(r, +b.dataset.amt)); return market(); }
+        if (o === "buynow") { b.disabled = true; const r = await emit("buynow", { aid: b.dataset.aid }), E = econ(now()), a = E.auctions[b.dataset.aid]; note(!r ? "Could not reach the league server. Try again." : a && E.owner[a.pid] === myClub() ? E.players[a.pid].name + " is yours." : "That did not go through: " + (a && a.done ? "the auction has closed." : a && E.cash[myClub()] < a.buy ? "you do not have " + CR.fmt(a.buy) + " in the bank." : "the buy-now price is no longer available.")); return market(); }
         if (o === "sell") { const p = econ(now()).players[+b.dataset.pid], f = feeOf(p); await emit("list", { pid: p.id, start: Math.round(f * 0.6 / 1000) * 1000, buy: Math.round(f * 1.5 / 1000) * 1000 }); mtab = "auctions"; note(p.name + " is up for auction."); return market(); }
         if (o === "tdays") { talkDays = +b.dataset.d; const y = frontEl.scrollTop; player(lastPid); frontEl.scrollTop = y; return; }
         if (o === "renew") { const w = +(document.getElementById("tkwage") || {}).value; if (!(w > 0)) return; await emit("renew", { pid: +b.dataset.pid, wage: Math.round(w), days: talkDays }); const y = frontEl.scrollTop; player(+b.dataset.pid); frontEl.scrollTop = y; return; }
@@ -14182,7 +14315,7 @@ window.XRay = XRay;
       setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
     FMCt.init({ dpDiff, S: () => S, nEvents: () => events.length, code: () => code, now, world, econ, standings, BIG, divisionsOf, LEVEL, divOf, curSeason, seasonDone, myClub, humanOf, humanAt, crest, cup, ofront, phaseOf, compOf, when, fmtT, leagueName, CUPNAME, orderOf, inboxItems, unread, settle, ICO, mnHome, RO: () => !!RO, CR: () => CR, portal: () => FMMk.portal(),
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });   // continental cup + home dashboard
-    FMMk.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, clubSince, crest, face, ofront, curSeason, seasonDone, standings, BIG, divOf, cupDraw, cupWinner, emit, player, lastPlayer: () => lastPid,
+    FMMk.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, clubSince, crest, face, card: futCard, ofront, curSeason, seasonDone, standings, BIG, divOf, cupDraw, cupWinner, emit, player, lastPlayer: () => lastPid,
       typingSend: p => { try { if (chan && sb) chan.send({ type: "broadcast", event: "typing", payload: p }); } catch (x) {} }, setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
     FMSoc.init({ teamReport: () => teamReport(), S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, humanOf, crest, face, card: futCard, ofront, emit, phaseOf, compOf, fmtT, curSeason, seasonStats, standings, scriptFor, optsFor, planFor, enter, settle, squadScreen, tierOf, cupPens, unread, SK, PACE, RATE, HT, TO,
       online: () => online, tzPos, trackWorld, hasNet: () => !!(sb && CFG), RO: () => !!RO, resetWorld: () => { W0 = null; ecache = null; }, joinedAt: u => { const e = events.find(x => x.type === "join" && x.uid === u); return e ? e.at : 0; }, lastSeen: u => events.reduce((m, x) => x.uid === u && x.at > m ? x.at : m, 0),
