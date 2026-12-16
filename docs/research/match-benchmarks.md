@@ -60,3 +60,21 @@ Taken from theifab.com/laws/latest/offside [10]. That page offers 2025/26 and 20
 8. playerstats.football, La Liga offsides: https://playerstats.football/la-liga/stats/offsides/previous
 9. statz.ai, Premier League corners 2024/25: https://statz.ai/competitions/premier-league/corners?season=2024-2025
 10. IFAB, Law 11 Offside: https://www.theifab.com/laws/latest/offside/
+
+## Engine 14 (from 19 Dec 2026 18:00): shots and corners
+
+Gate `ENG14` in `index.html` (`engOf`); every match before it replays on engine 13 or older (checked bit for bit by `tests/scan_engine_test.js`). Knobs, all read as `opts.th14` etc. in `engine/sim.js`: shoot when expected goals pass 0.62 x the old bar (`th14`), 1.9 x as many efforts from range (`ls14`), 60% of saves pushed behind instead of 35% (`bh14`), 90% of near-defender goal-line exits become corners instead of 70% (`cn14`). A keeper dive-speed knob (`dv14`) is left at 1: two 20-match trials at 0.93 and 0.85 made goals worse, not better.
+
+`tools/bench14.js 60 <engine>`: 60 seeded matches (seeds 5000 + 31 i), AI against AI, default squads, per team unless stated.
+
+| | engine 13 | engine 14 | real (this file) |
+|---|---|---|---|
+| Goals per match | 2.40 | 2.35 | 2.5 to 3.3 |
+| Shots | 8.94 | 11.90 | 12 to 14 |
+| Shots on target | 3.92 | 4.95 | not sourced |
+| Corners | 2.56 | 4.38 | 5.1 |
+| Fouls | 11.16 | 10.98 | 10.7 to 13.8 |
+| Offsides | 1.73 | 1.83 | 1.58 to 1.99 |
+| Yellow cards per match | 4.45 | 4.08 | 4.2 to 5.1 |
+
+Shots and corners moved most of the way; goals did not. More efforts come from range, so the shot to goal rate fell from 13.4% to 9.9%. Goals need work on finishing and on the quality of the chances, not on how many are taken; 60 matches cannot resolve a change of 0.1 goals (one match has a standard deviation of about 1.6).
