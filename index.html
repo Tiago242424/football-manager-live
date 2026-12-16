@@ -1597,6 +1597,21 @@
   .lkpc li b { font-weight: 700; } .lkpc .pro b { color: #5ccf8a; } .lkpc .con b { color: #e9806e; }
   .lkpc h4 { margin: 0 0 4px; font: 700 var(--t-cap)/1 Barlow, system-ui; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); }
 </style>
+<style id="fmattrs-css">/* FM-style attribute panel (agent/attrs) */
+  .fmatt { margin-bottom: 14px; } .fmat { display: grid; grid-template-columns: 1fr 210px; gap: 18px; }
+  .fmcols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 18px; } .fmcols ul { list-style: none; margin: 4px 0 0; padding: 0; }
+  .fmcols li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 8px; font-size: 14px; border-radius: 6px; border-bottom: .5px solid rgba(255,255,255,.05); }
+  .fmcols li b { font-family: "Barlow Condensed", system-ui; font-size: 17px; font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: right; }
+  .fmcols li.key { background: rgba(255,255,255,.09); box-shadow: inset 2px 0 0 rgba(255,255,255,.55); } .fmcols li.sec { background: rgba(255,255,255,.035); }
+  .fmcols .b5 b { color: #2ecc71; } .fmcols .b4 b { color: #a3d977; } .fmcols .b3 b { color: #e8d36a; } .fmcols .b2 b { color: #e8a04c; } .fmcols .b1 b { color: #e5584d; }
+  .fmat aside { display: flex; flex-direction: column; gap: 12px; } .fmpitch { width: 100%; } .fmpitch rect, .fmpitch line, .fmpitch circle { fill: none; stroke: rgba(255,255,255,.22); stroke-width: .6; }
+  .fmpitch rect:first-child { fill: rgba(46,204,113,.08); } .fmpitch .me { fill: #7fb3ff; stroke: #fff; stroke-width: .8; }
+  .fmrole b { display: block; font-size: 18px; } .fmrole small, .fmstars small { display: block; opacity: .6; font-size: 12px; }
+  .fmstars .st { display: flex; gap: 3px; margin: 2px 0 6px; } .fmstars i { width: 14px; height: 14px; clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); background: rgba(255,255,255,.14); }
+  .fmstars i.f { background: #f5c451; } .fmstars i.h { background: linear-gradient(90deg, #f5c451 50%, rgba(255,255,255,.14) 50%); } .fmstars .pa i.f { background: rgba(245,196,81,.5); }
+  .fmface { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fmface span { text-align: center; } .fmface small { display: block; opacity: .6; font-size: 11px; } .fmface b { font-family: "Barlow Condensed", system-ui; font-size: 20px; }
+  @media (max-width: 760px) { .fmat { grid-template-columns: 1fr; } .fmcols { grid-template-columns: 1fr; } .fmat aside { display: grid; grid-template-columns: 1fr 1fr; } }
+</style>
 </head>
 <body>
 <canvas id="c" aria-label="Top-down view of a simulated football match"></canvas>
@@ -2117,6 +2132,126 @@ const DM = (() => { const M = Math, PIO2H = 1.5707963267341256, PIO2M = 6.077100
 const SHOUT7 = { encourage: [0, .5, .5, .5, .5], demand: [-.5, 0, .5, .5, .5], calm: [.5, .5, 0, -.5, -.5], focus: [.5, .5, .5, 0, -.5], praise: [1, .5, 0, -.5, -1], getstuck: [-.5, 0, .5, .5, .5] };   // lead 2+, lead 1, level, behind 1, behind 2+
 const DUG7 = { swap: "they have switched their wingers' flanks", gkup: "their keeper is coming up for everything", urgent: "they are going for it: more urgency", long: "they are going longer with their passing", wide: "they are trying to stretch us down the flanks", ease: "they have eased off the press" };
 const SHOUTS = { encourage: "Encourage", demand: "Demand more", calm: "Calm down", focus: "Focus", praise: "Praise", getstuck: "Get stuck in" }, TWEAKS = { urgent: "More urgency", long: "Longer passing", wide: "Exploit the width", ease: "Ease off the press", swap: "Swap wingers' flanks", gkup: "Keeper joins attack" };
+// FM-style player attributes (docs/ratings.md): 1-20 attributes in five groups, CA/PA 1-200, a FIFA-style overall 1-100 and card face stats.
+// Pure and deterministic: the same seed gives the same player on every device and on the server. Engine 13 reads them through FMA.engine().
+const FMA = (() => {
+  const G = { tech: ["cor", "cro", "dri", "fin", "fir", "fre", "hea", "lon", "lth", "mar", "pas", "pen", "tck", "tec"], ment: ["agg", "ant", "bra", "cmp", "cnt", "dec", "det", "fla", "ldr", "otb", "pos", "tea", "vis", "wor"],
+    phys: ["acc", "agi", "bal", "jum", "nat", "pac", "sta", "str"], gk: ["aer", "cmd", "com", "ecc", "han", "kic", "one", "ref", "tro", "pun", "thr"], hid: ["cons", "imp", "inj", "ver", "pro", "amb", "prs", "tem"] };
+  const NAMES = { cor: "Corners", cro: "Crossing", dri: "Dribbling", fin: "Finishing", fir: "First Touch", fre: "Free Kick Taking", hea: "Heading", lon: "Long Shots", lth: "Long Throws", mar: "Marking", pas: "Passing", pen: "Penalty Taking", tck: "Tackling", tec: "Technique",
+    agg: "Aggression", ant: "Anticipation", bra: "Bravery", cmp: "Composure", cnt: "Concentration", dec: "Decisions", det: "Determination", fla: "Flair", ldr: "Leadership", otb: "Off the Ball", pos: "Positioning", tea: "Teamwork", vis: "Vision", wor: "Work Rate",
+    acc: "Acceleration", agi: "Agility", bal: "Balance", jum: "Jumping Reach", nat: "Natural Fitness", pac: "Pace", sta: "Stamina", str: "Strength",
+    aer: "Aerial Reach", cmd: "Command of Area", com: "Communication", ecc: "Eccentricity", han: "Handling", kic: "Kicking", one: "One on Ones", ref: "Reflexes", tro: "Rushing Out", pun: "Punching (Tendency)", thr: "Throwing",
+    cons: "Consistency", imp: "Important Matches", inj: "Injury Proneness", ver: "Versatility", pro: "Professionalism", amb: "Ambition", prs: "Pressure", tem: "Temperament" };
+  const OUT = G.tech.concat(G.ment, G.phys), KEEP = G.gk.concat(["pas", "fir", "dec", "cmp", "cnt", "pos", "ant", "agi", "acc", "jum", "bra"]);
+  // position families, and the game's position codes that belong to each
+  const POS = { GK: "GK", CB: "CB", LB: "FB", RB: "FB", LWB: "FB", RWB: "FB", DM: "DM", CDM: "DM", CM: "CM", AM: "AM", CAM: "AM", LM: "W", RM: "W", LW: "W", RW: "W", ST: "ST", CF: "ST" };
+  const fam = pos => POS[String(pos || "").toUpperCase()] || "CM";
+  // roles: k = key attributes (the player's highest), s = secondary (above his average); weights per family for the overall (sum 1)
+  const ROLES = {
+    GK: [{ n: "Goalkeeper", k: ["ref", "han", "one", "aer", "cmd"], s: ["pos", "cnt", "com", "kic", "agi", "thr"] }, { n: "Sweeper keeper", k: ["ref", "one", "tro", "kic", "ant"], s: ["han", "cmp", "pas", "acc", "com", "thr"] }],
+    CB: [{ n: "Central defender", k: ["mar", "tck", "hea", "pos", "jum"], s: ["str", "bra", "cnt", "ant", "dec"] }, { n: "Ball-playing defender", k: ["pas", "cmp", "mar", "tck", "pos"], s: ["hea", "jum", "vis", "fir", "dec", "cnt"] },
+      { n: "Stopper", k: ["tck", "hea", "str", "bra", "agg"], s: ["mar", "jum", "pos", "ant"] }],
+    FB: [{ n: "Full-back", k: ["tck", "mar", "pos", "sta", "ant"], s: ["cro", "cnt", "pac", "wor", "tea"] }, { n: "Wing-back", k: ["cro", "sta", "acc", "pac", "wor"], s: ["dri", "tck", "otb", "tea", "mar"] },
+      { n: "Inverted wing-back", k: ["pas", "fir", "dec", "tec", "sta"], s: ["tck", "cmp", "vis", "pos", "wor"] }],
+    DM: [{ n: "Anchor", k: ["pos", "tck", "mar", "ant", "cnt"], s: ["dec", "tea", "str", "pas", "cmp"] }, { n: "Deep-lying playmaker", k: ["pas", "vis", "cmp", "dec", "fir"], s: ["tec", "pos", "tea", "ant"] },
+      { n: "Ball-winning midfielder", k: ["tck", "agg", "wor", "sta", "ant"], s: ["bra", "tea", "pos", "str"] }],
+    CM: [{ n: "Box-to-box", k: ["sta", "wor", "pas", "tck", "otb"], s: ["dec", "tea", "nat", "lon", "fir"] }, { n: "Mezzala", k: ["dri", "pas", "tec", "otb", "vis"], s: ["dec", "fir", "acc", "lon", "wor"] },
+      { n: "Central midfielder", k: ["pas", "dec", "fir", "tea", "tec"], s: ["tck", "vis", "cmp", "wor", "sta"] }],
+    AM: [{ n: "Advanced playmaker", k: ["pas", "vis", "tec", "fir", "dec"], s: ["cmp", "otb", "fla", "dri", "agi"] }, { n: "Shadow striker", k: ["fin", "otb", "cmp", "ant", "fir"], s: ["dri", "acc", "dec", "tec", "wor"] },
+      { n: "Attacking midfielder", k: ["fir", "dri", "pas", "lon", "fla"], s: ["tec", "vis", "otb", "dec", "agi"] }],
+    W: [{ n: "Winger", k: ["cro", "dri", "pac", "acc", "tec"], s: ["agi", "fir", "otb", "fla", "wor"] }, { n: "Inside forward", k: ["dri", "fin", "acc", "otb", "cmp"], s: ["fir", "tec", "pac", "agi", "ant"] },
+      { n: "Wide playmaker", k: ["pas", "vis", "fir", "tec", "dri"], s: ["dec", "cmp", "cro", "otb"] }],
+    ST: [{ n: "Poacher", k: ["fin", "otb", "ant", "cmp", "acc"], s: ["fir", "hea", "pac", "dec"] }, { n: "Target man", k: ["hea", "str", "jum", "fin", "bra"], s: ["cmp", "otb", "fir", "bal", "tea"] },
+      { n: "Advanced forward", k: ["fin", "pac", "acc", "otb", "dri"], s: ["fir", "cmp", "tec", "ant", "wor"] }, { n: "Complete forward", k: ["fin", "fir", "tec", "cmp", "hea"], s: ["dri", "pas", "otb", "str", "vis", "dec"] }] };
+  const W = { GK: { ref: .2, han: .14, one: .12, aer: .1, cmd: .1, pos: .08, com: .06, kic: .06, cnt: .05, agi: .05, thr: .04 },
+    CB: { mar: .17, tck: .17, hea: .13, pos: .15, jum: .09, str: .09, ant: .07, cnt: .05, pac: .04, pas: .04 },
+    FB: { tck: .13, mar: .1, pos: .1, pac: .11, acc: .08, sta: .1, cro: .1, wor: .07, ant: .06, dri: .05, pas: .05, tea: .05 },
+    DM: { tck: .15, pos: .14, pas: .13, ant: .1, mar: .09, dec: .09, cnt: .07, sta: .07, fir: .06, str: .05, tea: .05 },
+    CM: { pas: .18, dec: .1, fir: .1, sta: .1, wor: .08, tck: .08, vis: .09, tec: .08, otb: .07, lon: .04, tea: .08 },
+    AM: { pas: .15, vis: .13, fir: .12, tec: .12, dri: .12, dec: .09, otb: .09, fin: .07, lon: .05, agi: .06 },
+    W: { dri: .16, pac: .14, acc: .13, cro: .12, tec: .1, fir: .08, otb: .08, fin: .07, agi: .07, pas: .05 },
+    ST: { fin: .24, otb: .12, cmp: .1, acc: .1, pac: .08, fir: .09, hea: .09, ant: .07, str: .06, dri: .05 } };
+  const FACE = { PAC: { pac: .55, acc: .45 }, SHO: { fin: .45, lon: .2, cmp: .2, tec: .1, pen: .05 }, PAS: { pas: .4, vis: .25, cro: .15, tec: .1, fre: .1 },
+    DRI: { dri: .35, fir: .2, tec: .15, agi: .15, bal: .1, fla: .05 }, DEF: { tck: .3, mar: .3, pos: .2, ant: .1, hea: .1 }, PHY: { str: .35, sta: .3, jum: .15, bra: .1, agg: .1 } };
+  const FACEGK = { DIV: { one: .4, agi: .3, ref: .3 }, HAN: { han: .8, cnt: .2 }, KIC: { kic: .7, thr: .3 }, REF: { ref: 1 }, SPD: { acc: .5, pac: .5 }, POS: { pos: .5, cmd: .3, com: .2 } };
+  // the engine's eight attributes, from the FM ones (engine 13): finishing and composure for shooting, pace and acceleration for speed,
+  // passing, vision and decisions for passing, positioning, anticipation and concentration with tackling and marking for defending
+  const ENG = { pac: { pac: .5, acc: .5 }, sho: { fin: .55, cmp: .3, lon: .15 }, pas: { pas: .45, vis: .3, dec: .25 }, dri: { dri: .45, fir: .2, tec: .2, agi: .15 },
+    tac: { tck: .3, mar: .2, pos: .2, ant: .15, cnt: .15 }, hea: { hea: .5, jum: .3, bra: .2 }, sta: { sta: .7, nat: .3 }, kee: { ref: .3, han: .2, one: .2, aer: .15, cmd: .15 } };
+  const wmean = (a, w) => { let s = 0, n = 0; for (const k in w) { s += w[k] * (a[k] || 0); n += w[k]; } return n ? s / n : 0; };
+  const to99 = v => clamp(Math.round(4.9 * v + 1), 1, 99);          // 20 -> 99, 10 -> 50, 1 -> 6
+  const from99 = v => clamp(Math.round((v - 1) / 4.9), 1, 20);      // the inverse, per attribute (EA FC imports)
+  const keysOf = pos => fam(pos) === "GK" ? KEEP : OUT;              // the attributes shown in the main panel (keepers: their own set)
+  function seedOf(x) { let h = 2166136261; x = String(x); for (let i = 0; i < x.length; i++) h = Math.imul(h ^ x.charCodeAt(i), 16777619); return h >>> 0; }
+  function overall(pos, a) { return to99(wmean(a, W[fam(pos)])); }
+  function face(pos, a) { const F0 = fam(pos) === "GK" ? FACEGK : FACE, o = {}; for (const k in F0) o[k] = to99(wmean(a, F0[k])); return o; }
+  function engine(a, pos) { const o = {}; for (const k in ENG) o[k] = Math.round(clamp(wmean(a, ENG[k]), 1, 20) * 5) / 5; if (fam(pos) !== "GK") o.kee = 3; return o; }   // outfielders keep the 3 the engine always gave them
+  // age curves: pace and acceleration peak at 23-26, strength by 28, mental attributes grow until about 30
+  const PHYQ = { pac: 1, acc: 1, agi: .8, bal: .4, sta: .5, nat: .3, jum: .5, str: 0 }, MENTQ = { ant: 1, cmp: 1, dec: 1, pos: 1, cnt: .8, vis: .7, ldr: 1, tea: .6, otb: .6, mar: .5, cmd: .6, com: .6 };
+  function ageAdj(k, age) { if (k in PHYQ) { const q = PHYQ[k], st = k === "str" ? (age < 27 ? -(27 - age) * 0.35 : 0) : 0; return st + (age < 23 ? -(23 - age) * 0.3 * q : age > 27 ? -(age - 27) * 0.5 * q : 0); }
+    if (k in MENTQ) return age < 30 ? -(30 - age) * 0.22 * MENTQ[k] : 0; return 0; }
+  function roleOf(pos, i) { const R = ROLES[fam(pos)]; return R[((i % R.length) + R.length) % R.length]; }
+  // a new player: seed, position, current ability (1-200), age; optional role index and potential
+  function make(seed, pos, ca, age, ri, pa) {
+    const r = rng(seedOf("fma:" + seed)), f = fam(pos), gk = f === "GK", role = roleOf(pos, ri == null ? Math.floor(r() * ROLES[f].length) : ri);
+    age = age || 24; ca = clamp(Math.round(ca || 100), 1, 200);
+    const target = (ca / 2 - 1) / 4.9, a = {}, K = new Set(role.k), S = new Set(role.s), wt = W[f], n = () => r() + r() - 1;
+    for (const k of OUT.concat(G.gk)) { const isGK = G.gk.includes(k);
+      let off = K.has(k) ? 2.6 + r() * 0.8 : S.has(k) ? 0.8 : wt[k] ? 0 : -2.4;
+      if (isGK && !gk) off = -target + 1 + r() * 2; else if (gk && !isGK && !KEEP.includes(k)) off = -4.5;
+      a[k] = target + off + n() * (K.has(k) ? 0.8 : 1.8) + ageAdj(k, age); }
+    // scale to the ability: shift every attribute until the position-weighted mean hits the target
+    for (let it = 0; it < 3; it++) { const d = target + 0.9 - wmean(a, wt); for (const k in a) if (gk || !G.gk.includes(k)) a[k] += d; }
+    for (const k in a) a[k] = clamp(Math.round(a[k]), 1, 20);
+    coherent(a, pos, role);
+    for (const k of G.hid) a[k] = clamp(Math.round(10 + n() * 7), 1, 20);
+    a.ca = ca; a.pa = clamp(Math.round(pa || ca + (age < 24 ? (24 - age) * (4 + r() * 9) : age < 28 ? r() * 8 : 0)), ca, 200);
+    return { pos, fam: f, role: role.n, age, a, seed: String(seed) }; }
+  // the rule Tiago set: key attributes are the player's highest; each is >= 2 above his average, nothing outside the role beats the best key by more than 1
+  function coherent(a, pos, role) { const vis = keysOf(pos).filter(k => !role.k.includes(k)), K = role.k;
+    for (let pass = 0; pass < 3; pass++) {
+      const avg = keysOf(pos).reduce((s, k) => s + a[k], 0) / keysOf(pos).length;
+      for (const k of K) if (a[k] < avg + 2) a[k] = clamp(Math.ceil(avg + 2), 1, 20);
+      const ks = K.map(k => a[k]).sort((x, y) => y - x), cap = Math.max(1, ks[Math.min(4, ks.length - 1)] - 1);
+      for (const k of vis) if (a[k] > cap) a[k] = cap; } return a; }
+  function bestRole(pos, a) { const R = ROLES[fam(pos)]; let bi = 0, bv = -1e9; R.forEach((ro, i) => { const v = ro.k.reduce((s, k) => s + (a[k] || 0), 0) / ro.k.length; if (v > bv + 1e-9) { bv = v; bi = i; } }); return bi; }
+  // FM attributes for a player who so far only has the engine's eight (every player in the league): the shape comes from his position and the role his
+  // strengths fit, the level from his eight attributes, so FMA.engine() gives his eight back (to rounding). Training moves the eight; this follows.
+  const FEED = (() => { const o = {}; for (const e in ENG) for (const k in ENG[e]) (o[k] = o[k] || []).push(e); return o; })();
+  function ofPlayer(p) { const pos = p.pos || p.role || "CM", f = fam(pos), e = p.a || {}, ovr8 = Sim0overall(pos, e);
+    const fit = {}; for (const k of OUT.concat(G.gk)) { const L = FEED[k]; fit[k] = L ? L.reduce((s, x) => s + (e[x] || 10), 0) / L.length : ovr8; }
+    const R99 = v => clamp(Math.round(10 + v * 5), 1, 99), ri = bestRole(pos, fit), ca = clamp(2 * R99(ovr8), 1, 200);   // CA = 2 x the 1-99 rating, as FM imports read it
+    const P = make(p.id != null ? "p" + p.id : p.name || "x", pos, ca, p.age || 24, ri, p.pot ? clamp(2 * R99(p.pot), ca, 200) : null), a = P.a;
+    for (let it = 0; it < 6; it++) { const cur = engine(a, pos); for (const x in ENG) { if (x === "kee" && f !== "GK") continue; const d = (e[x] == null ? cur[x] : e[x]) - cur[x]; if (Math.abs(d) < 0.05) continue;
+      const sh = k => ENG[x][k] * (G.ment.includes(k) ? 0.3 : 1), sw = Object.keys(ENG[x]).reduce((t, k) => t + ENG[x][k] * sh(k), 0), tw = Object.keys(ENG[x]).reduce((t, k) => t + ENG[x][k], 0);
+      for (const k in ENG[x]) a[k] = clamp(a[k] + d * sh(k) * tw / sw, 1, 20); } }   // mental attributes feed several of the eight, so they move least
+    for (const k of OUT.concat(G.gk)) a[k] = clamp(Math.round(a[k]), 1, 20);
+    const role = roleOf(pos, ri), ks = role.k.map(k => a[k]), best = Math.max(...ks); for (const k of keysOf(pos)) if (!role.k.includes(k) && a[k] > best + 1) a[k] = best + 1;   // the literal rule; finer shape is kept
+    return P; }
+  const Sim0overall = (pos, e) => { const g = pos === "GK" ? "GK" : /B$/.test(pos) ? "DEF" : /M$/.test(pos) ? "MID" : "ATT", w = WEIGHTS[g]; let v = 0; for (const k in w) v += w[k] * (e[k] == null ? 10 : e[k]); return v; };
+  // training on the 1-20 scale: a gain spread over the attributes his sessions work, capped at 20 and at what his PA allows
+  function train(P, focus, pts) { const a = P.a, ks = (ENG[focus] ? Object.keys(ENG[focus]) : ROLES[P.fam].find(r => r.n === P.role).k).filter(k => a[k] < 20);
+    const room = a.pa - a.ca; if (room <= 0 || !ks.length) return P; let left = Math.min(pts, room);
+    for (const k of ks) { if (left <= 0) break; a[k] = Math.min(20, a[k] + 1); left -= 1; } a.ca = Math.min(a.pa, a.ca + Math.min(pts, room)); return P; }
+  // imports: an FM view row keeps its 1-20 values; an EA FC row is turned back into 1-20 per attribute
+  const FMCOL = { cor: ["cor", "corners"], cro: ["cro", "crossing"], dri: ["dri", "dribbling"], fin: ["fin", "finishing"], fir: ["fir", "first touch"], fre: ["fre", "free kick taking"], hea: ["hea", "heading"], lon: ["lon", "long shots"], lth: ["l th", "lth", "long throws"],
+    mar: ["mar", "marking"], pas: ["pas", "passing"], pen: ["pen", "penalty taking"], tck: ["tck", "tackling"], tec: ["tec", "technique"], agg: ["agg", "aggression"], ant: ["ant", "anticipation"], bra: ["bra", "bravery"], cmp: ["cmp", "composure"],
+    cnt: ["cnt", "concentration"], dec: ["dec", "decisions"], det: ["det", "determination"], fla: ["fla", "flair"], ldr: ["ldr", "leadership"], otb: ["otb", "off the ball"], pos: ["pos", "positioning"], tea: ["tea", "teamwork"], vis: ["vis", "vision"],
+    wor: ["wor", "work rate"], acc: ["acc", "acceleration"], agi: ["agi", "agility"], bal: ["bal", "balance"], jum: ["jum", "jumping reach"], nat: ["nat", "natural fitness"], pac: ["pac", "pace"], sta: ["sta", "stamina"], str: ["str", "strength"],
+    aer: ["aer", "aerial reach"], cmd: ["cmd", "command of area"], com: ["com", "communication"], ecc: ["ecc", "eccentricity"], han: ["han", "handling"], kic: ["kic", "kicking"], one: ["1v1", "one on ones"], ref: ["ref", "reflexes"], tro: ["tro", "rushing out", "rushing out (tendency)"],
+    pun: ["pun", "punching (tendency)", "punching"], thr: ["thr", "throwing"], ca: ["ca", "current ability"], pa: ["pa", "potential ability"] };
+  const EACOL = { cor: ["skill_curve"], cro: ["attacking_crossing"], dri: ["skill_dribbling"], fin: ["attacking_finishing"], fir: ["skill_ball_control"], fre: ["skill_fk_accuracy"], hea: ["attacking_heading_accuracy"], lon: ["power_long_shots"],
+    lth: ["power_strength"], mar: ["defending_marking_awareness", "defending_marking"], pas: ["attacking_short_passing"], pen: ["mentality_penalties"], tck: ["defending_standing_tackle"], tec: ["skill_ball_control"], agg: ["mentality_aggression"],
+    ant: ["mentality_interceptions"], bra: ["mentality_aggression"], cmp: ["mentality_composure"], cnt: ["defending_marking_awareness", "defending_marking"], dec: ["mentality_vision"], det: ["mentality_composure"], fla: ["skill_moves", "skill_curve"],
+    ldr: ["mentality_composure"], otb: ["mentality_positioning"], pos: ["mentality_interceptions"], tea: ["attacking_short_passing"], vis: ["mentality_vision"], wor: ["power_stamina"], acc: ["movement_acceleration"], agi: ["movement_agility"],
+    bal: ["movement_balance"], jum: ["power_jumping"], nat: ["power_stamina"], pac: ["movement_sprint_speed"], sta: ["power_stamina"], str: ["power_strength"], aer: ["goalkeeping_diving"], cmd: ["goalkeeping_positioning"], com: ["goalkeeping_positioning"],
+    ecc: ["goalkeeping_speed"], han: ["goalkeeping_handling"], kic: ["goalkeeping_kicking"], one: ["goalkeeping_diving"], ref: ["goalkeeping_reflexes"], tro: ["goalkeeping_speed"], pun: ["goalkeeping_handling"], thr: ["goalkeeping_kicking"] };
+  function fromRow(get, ea) { const a = {}; let n = 0; const T = ea ? EACOL : FMCOL;
+    for (const k in T) { const raw = get(...T[k]); const v = raw == null || raw === "" ? NaN : parseFloat(String(raw).replace(",", ".").replace(/[^\d.\-]/g, "")); if (!Number.isFinite(v)) continue;
+      a[k] = k === "ca" || k === "pa" ? clamp(Math.round(v), 1, 200) : ea ? from99(v) : clamp(Math.round(v), 1, 20); n++; }
+    return n >= 8 ? a : null; }
+  return { G, NAMES, ROLES, W, FACE, FACEGK, ENG, fam, to99, from99, keysOf, overall, face, engine, make, coherent, ofPlayer, train, fromRow, roleOf, seedOf };
+})();
 function createMatch(seed, script, opts) {
   opts = opts || {}; if (opts.engine === 1) return createMatchV1(seed, script, opts);
   const E3 = (opts.engine || 2) >= 3; const E5 = (opts.engine || 2) >= 5, KEE = +(opts.kee5 || 0.015), PASJ = opts.pasj5 != null ? +opts.pasj5 : 0, DRI = +(opts.dri5 || 0.008), HSV = +(opts.hsv5 || 0.86), HQ = +(opts.hq5 || 0.12), DEFH = +(opts.defh5 || 3), ZR = +(opts.zr5 || 6.5), HSP = +(opts.hsp5 || 1.3), DR = +(opts.dr5 || 1.7);   // engine 5: attribute values matched to published measurements of what each is worth
@@ -2124,6 +2259,7 @@ function createMatch(seed, script, opts) {
   const E7 = (opts.engine || 2) >= 7, EFN7 = opts.efn7 != null ? +opts.efn7 : 1.2, CB7 = opts.cb7 != null ? +opts.cb7 : 0.15, SPR7 = opts.spr7 != null ? +opts.spr7 : 0.2, PC7 = opts.pc7 != null ? +opts.pc7 : 0.3, BD7 = opts.bd7 != null ? +opts.bd7 : 0.00003, TC7 = opts.tc7 != null ? +opts.tc7 : 0.5, HSV7 = opts.hsv7 != null ? +opts.hsv7 : 0.66, REC7 = opts.rec7 != null ? +opts.rec7 : 0.000015, DEC7 = opts.dec7 != null ? +opts.dec7 : 0.9972;   // engine 7: shouts, one-tap tweaks, box runs, fatigue from repeated sprints, the dugout, tactical effectiveness
   const E8 = (opts.engine || 2) >= 8, ACC8 = opts.acc8 != null ? +opts.acc8 : 6.5, LOB8 = opts.lob8 != null ? +opts.lob8 : 0.014, SUP8 = opts.sup8 != null ? +opts.sup8 : 1, X8 = opts.x8 != null ? +opts.x8 : 31;
   const E9 = (opts.engine || 2) >= 9, K9 = (k, v) => opts[k] != null ? +opts[k] : v, RT9 = K9("rt9", 0.11), DV9 = K9("dv9", 8.2), RCH9 = K9("rch9", 1.15), LS9 = K9("ls9", 0.5), TH9 = K9("th9", 0.9), PN9 = K9("pn9", 1.15), RK9 = K9("rk9", 0.8), FT9 = K9("ft9", 0.65), TK9 = K9("tk9", 0.75), IC9 = K9("ic9", 1.2), HRT9 = K9("hrt9", 0.1), STB9 = K9("stb9", 0.25), PG9 = K9("pg9", 1.6), DU9 = K9("du9", 0.008), DO9 = K9("do9", 0.12), FO9 = K9("fo9", 1.6), WM9 = K9("wm9", 0.3), SN9 = K9("sn9", 1.2), SA9 = K9("sa9", 1.75), STN9 = K9("stn9", 1), BL9 = K9("bl9", 0.8), GKD9 = K9("gkd9", 3.4);
+  const E13 = (opts.engine || 2) >= 13;   // engine 13: a player who carries FM attributes (fm, 1-20) plays on the eight FMA.engine() derives from them
   const E12 = (opts.engine || 2) >= 12, RL12 = K9("rl12", 0.28), LV12 = K9("lv12", 0.02), TR12 = [K9("tr12a", 0.8), K9("tr12b", 2.5), K9("tr12c", 4.2)], UP12 = [K9("up12a", 1.4), K9("up12b", 2), K9("up12c", 2.8)], SH12 = K9("sh12", 0.35);   // engine 12: Law 11 offside (deflections and saves keep it alive, shots and headers count, a margin for VAR), attackers read the line late, the trap by line height
   const E11 = (opts.engine || 2) >= 11, HOLD11 = K9("hold11", 4.5), WALK11 = K9("walk11", 1.2), JOG11 = K9("jog11", 3.0), XGK11 = K9("xgk11", 1.44);   // shown xG matched to how often this engine scores (40-match calibration: 2.0 raw xG for 2.88 goals)   // engine 11: off-ball players hold, walk and jog like real players instead of jogging all match
   const E10 = (opts.engine || 2) >= 10, X10 = E10 ? K9("x10", 127) : 0, I2 = !!(X10 & 1), I3 = !!(X10 & 2), I4 = !!(X10 & 4), I5 = !!(X10 & 8), I6 = !!(X10 & 16), I7 = !!(X10 & 32), I8 = !!(X10 & 64);
@@ -2149,7 +2285,7 @@ function createMatch(seed, script, opts) {
     p.hgt = src && src.hgt != null ? +src.hgt : Math.round(g + (p.a.hea - 11) * 0.9 + (u1 - 0.5) * 10);
     p.str = src && src.str != null ? +src.str : Math.max(1, Math.min(20, Math.round(11 + (p.role === "CB" ? 2 : p.role === "ST" ? 1 : /^(LW|RW)$/.test(p.role) ? -1 : 0) + (p.hgt - 180) * 0.15 + (u2 - 0.5) * 8))); }
   players.forEach(p => { const g = given(p.team), src = g && g.players[p.id % 11];
-    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.hk = src.hk || ""; p.num = src.num || p.num; }
+    p.a = src ? (E13 && src.fm ? FMA.engine(src.fm, p.role) : Object.assign({}, src.a)) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.hk = src.hk || ""; p.num = src.num || p.num; }
     p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + ((opts.engine || 2) >= 5 ? +(opts.hb5 || 0.35) : 0.35));   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; if (E8) phys8(p, src); });
   // skill effects are relative to the level of this match: two strong sides play the same football as two average ones, only differences between players count
@@ -2158,7 +2294,7 @@ function createMatch(seed, script, opts) {
   const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1, roles: null, takers: null, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
     corner: JSON.parse(JSON.stringify(DEFAULT_CORNER)),
     bench: [["GK", 12], ["CB", 13], ["CM", 14], ["LW", 15], ["ST", 16]].map(([role, num], i) => { const g = given(t), src = g && g.bench && g.bench[i];
-      return src ? { role: src.role || role, num: src.num || num, name: src.name || "", a: Object.assign({}, src.a), used: false } : { role, num, name: "", a: makeAttrs(rand, role, 10.5), used: false }; }) });
+      return src ? { role: src.role || role, num: src.num || num, name: src.name || "", a: E13 && src.fm ? FMA.engine(src.fm, src.role || role) : Object.assign({}, src.a), used: false } : { role, num, name: "", a: makeAttrs(rand, role, 10.5), used: false }; }) });
   const z2 = () => [0, 0];
   const s = { seed, weather: opts.weather || "clear", tick: 0, time: 0, half: 1, phase: "dead", score: [0, 0], players, kicks: 0,
     teams: [cfg(0), cfg(1)], inputs: [], lastTouch: -1, lastTeam: -1, owner: null, restart: null, shot: null, offs: null, pending: null, held: null, stop: [0, 0],
@@ -2906,7 +3042,7 @@ function hash(s) {
   for (const k in s.stats) { add(s.stats[k][0]); add(s.stats[k][1]); }
   return h;
 }
-const Sim = { SHOUTS, TWEAKS, DUG7, setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash, DM };
+const Sim = { SHOUTS, TWEAKS, DUG7, setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash, DM, FMA };
 if (typeof module !== "undefined") module.exports = Sim;
 </script>
 <script src="echarts.min.js" defer></script>
@@ -3353,6 +3489,126 @@ const DM = (() => { const M = Math, PIO2H = 1.5707963267341256, PIO2M = 6.077100
 const SHOUT7 = { encourage: [0, .5, .5, .5, .5], demand: [-.5, 0, .5, .5, .5], calm: [.5, .5, 0, -.5, -.5], focus: [.5, .5, .5, 0, -.5], praise: [1, .5, 0, -.5, -1], getstuck: [-.5, 0, .5, .5, .5] };   // lead 2+, lead 1, level, behind 1, behind 2+
 const DUG7 = { swap: "they have switched their wingers' flanks", gkup: "their keeper is coming up for everything", urgent: "they are going for it: more urgency", long: "they are going longer with their passing", wide: "they are trying to stretch us down the flanks", ease: "they have eased off the press" };
 const SHOUTS = { encourage: "Encourage", demand: "Demand more", calm: "Calm down", focus: "Focus", praise: "Praise", getstuck: "Get stuck in" }, TWEAKS = { urgent: "More urgency", long: "Longer passing", wide: "Exploit the width", ease: "Ease off the press", swap: "Swap wingers' flanks", gkup: "Keeper joins attack" };
+// FM-style player attributes (docs/ratings.md): 1-20 attributes in five groups, CA/PA 1-200, a FIFA-style overall 1-100 and card face stats.
+// Pure and deterministic: the same seed gives the same player on every device and on the server. Engine 13 reads them through FMA.engine().
+const FMA = (() => {
+  const G = { tech: ["cor", "cro", "dri", "fin", "fir", "fre", "hea", "lon", "lth", "mar", "pas", "pen", "tck", "tec"], ment: ["agg", "ant", "bra", "cmp", "cnt", "dec", "det", "fla", "ldr", "otb", "pos", "tea", "vis", "wor"],
+    phys: ["acc", "agi", "bal", "jum", "nat", "pac", "sta", "str"], gk: ["aer", "cmd", "com", "ecc", "han", "kic", "one", "ref", "tro", "pun", "thr"], hid: ["cons", "imp", "inj", "ver", "pro", "amb", "prs", "tem"] };
+  const NAMES = { cor: "Corners", cro: "Crossing", dri: "Dribbling", fin: "Finishing", fir: "First Touch", fre: "Free Kick Taking", hea: "Heading", lon: "Long Shots", lth: "Long Throws", mar: "Marking", pas: "Passing", pen: "Penalty Taking", tck: "Tackling", tec: "Technique",
+    agg: "Aggression", ant: "Anticipation", bra: "Bravery", cmp: "Composure", cnt: "Concentration", dec: "Decisions", det: "Determination", fla: "Flair", ldr: "Leadership", otb: "Off the Ball", pos: "Positioning", tea: "Teamwork", vis: "Vision", wor: "Work Rate",
+    acc: "Acceleration", agi: "Agility", bal: "Balance", jum: "Jumping Reach", nat: "Natural Fitness", pac: "Pace", sta: "Stamina", str: "Strength",
+    aer: "Aerial Reach", cmd: "Command of Area", com: "Communication", ecc: "Eccentricity", han: "Handling", kic: "Kicking", one: "One on Ones", ref: "Reflexes", tro: "Rushing Out", pun: "Punching (Tendency)", thr: "Throwing",
+    cons: "Consistency", imp: "Important Matches", inj: "Injury Proneness", ver: "Versatility", pro: "Professionalism", amb: "Ambition", prs: "Pressure", tem: "Temperament" };
+  const OUT = G.tech.concat(G.ment, G.phys), KEEP = G.gk.concat(["pas", "fir", "dec", "cmp", "cnt", "pos", "ant", "agi", "acc", "jum", "bra"]);
+  // position families, and the game's position codes that belong to each
+  const POS = { GK: "GK", CB: "CB", LB: "FB", RB: "FB", LWB: "FB", RWB: "FB", DM: "DM", CDM: "DM", CM: "CM", AM: "AM", CAM: "AM", LM: "W", RM: "W", LW: "W", RW: "W", ST: "ST", CF: "ST" };
+  const fam = pos => POS[String(pos || "").toUpperCase()] || "CM";
+  // roles: k = key attributes (the player's highest), s = secondary (above his average); weights per family for the overall (sum 1)
+  const ROLES = {
+    GK: [{ n: "Goalkeeper", k: ["ref", "han", "one", "aer", "cmd"], s: ["pos", "cnt", "com", "kic", "agi", "thr"] }, { n: "Sweeper keeper", k: ["ref", "one", "tro", "kic", "ant"], s: ["han", "cmp", "pas", "acc", "com", "thr"] }],
+    CB: [{ n: "Central defender", k: ["mar", "tck", "hea", "pos", "jum"], s: ["str", "bra", "cnt", "ant", "dec"] }, { n: "Ball-playing defender", k: ["pas", "cmp", "mar", "tck", "pos"], s: ["hea", "jum", "vis", "fir", "dec", "cnt"] },
+      { n: "Stopper", k: ["tck", "hea", "str", "bra", "agg"], s: ["mar", "jum", "pos", "ant"] }],
+    FB: [{ n: "Full-back", k: ["tck", "mar", "pos", "sta", "ant"], s: ["cro", "cnt", "pac", "wor", "tea"] }, { n: "Wing-back", k: ["cro", "sta", "acc", "pac", "wor"], s: ["dri", "tck", "otb", "tea", "mar"] },
+      { n: "Inverted wing-back", k: ["pas", "fir", "dec", "tec", "sta"], s: ["tck", "cmp", "vis", "pos", "wor"] }],
+    DM: [{ n: "Anchor", k: ["pos", "tck", "mar", "ant", "cnt"], s: ["dec", "tea", "str", "pas", "cmp"] }, { n: "Deep-lying playmaker", k: ["pas", "vis", "cmp", "dec", "fir"], s: ["tec", "pos", "tea", "ant"] },
+      { n: "Ball-winning midfielder", k: ["tck", "agg", "wor", "sta", "ant"], s: ["bra", "tea", "pos", "str"] }],
+    CM: [{ n: "Box-to-box", k: ["sta", "wor", "pas", "tck", "otb"], s: ["dec", "tea", "nat", "lon", "fir"] }, { n: "Mezzala", k: ["dri", "pas", "tec", "otb", "vis"], s: ["dec", "fir", "acc", "lon", "wor"] },
+      { n: "Central midfielder", k: ["pas", "dec", "fir", "tea", "tec"], s: ["tck", "vis", "cmp", "wor", "sta"] }],
+    AM: [{ n: "Advanced playmaker", k: ["pas", "vis", "tec", "fir", "dec"], s: ["cmp", "otb", "fla", "dri", "agi"] }, { n: "Shadow striker", k: ["fin", "otb", "cmp", "ant", "fir"], s: ["dri", "acc", "dec", "tec", "wor"] },
+      { n: "Attacking midfielder", k: ["fir", "dri", "pas", "lon", "fla"], s: ["tec", "vis", "otb", "dec", "agi"] }],
+    W: [{ n: "Winger", k: ["cro", "dri", "pac", "acc", "tec"], s: ["agi", "fir", "otb", "fla", "wor"] }, { n: "Inside forward", k: ["dri", "fin", "acc", "otb", "cmp"], s: ["fir", "tec", "pac", "agi", "ant"] },
+      { n: "Wide playmaker", k: ["pas", "vis", "fir", "tec", "dri"], s: ["dec", "cmp", "cro", "otb"] }],
+    ST: [{ n: "Poacher", k: ["fin", "otb", "ant", "cmp", "acc"], s: ["fir", "hea", "pac", "dec"] }, { n: "Target man", k: ["hea", "str", "jum", "fin", "bra"], s: ["cmp", "otb", "fir", "bal", "tea"] },
+      { n: "Advanced forward", k: ["fin", "pac", "acc", "otb", "dri"], s: ["fir", "cmp", "tec", "ant", "wor"] }, { n: "Complete forward", k: ["fin", "fir", "tec", "cmp", "hea"], s: ["dri", "pas", "otb", "str", "vis", "dec"] }] };
+  const W = { GK: { ref: .2, han: .14, one: .12, aer: .1, cmd: .1, pos: .08, com: .06, kic: .06, cnt: .05, agi: .05, thr: .04 },
+    CB: { mar: .17, tck: .17, hea: .13, pos: .15, jum: .09, str: .09, ant: .07, cnt: .05, pac: .04, pas: .04 },
+    FB: { tck: .13, mar: .1, pos: .1, pac: .11, acc: .08, sta: .1, cro: .1, wor: .07, ant: .06, dri: .05, pas: .05, tea: .05 },
+    DM: { tck: .15, pos: .14, pas: .13, ant: .1, mar: .09, dec: .09, cnt: .07, sta: .07, fir: .06, str: .05, tea: .05 },
+    CM: { pas: .18, dec: .1, fir: .1, sta: .1, wor: .08, tck: .08, vis: .09, tec: .08, otb: .07, lon: .04, tea: .08 },
+    AM: { pas: .15, vis: .13, fir: .12, tec: .12, dri: .12, dec: .09, otb: .09, fin: .07, lon: .05, agi: .06 },
+    W: { dri: .16, pac: .14, acc: .13, cro: .12, tec: .1, fir: .08, otb: .08, fin: .07, agi: .07, pas: .05 },
+    ST: { fin: .24, otb: .12, cmp: .1, acc: .1, pac: .08, fir: .09, hea: .09, ant: .07, str: .06, dri: .05 } };
+  const FACE = { PAC: { pac: .55, acc: .45 }, SHO: { fin: .45, lon: .2, cmp: .2, tec: .1, pen: .05 }, PAS: { pas: .4, vis: .25, cro: .15, tec: .1, fre: .1 },
+    DRI: { dri: .35, fir: .2, tec: .15, agi: .15, bal: .1, fla: .05 }, DEF: { tck: .3, mar: .3, pos: .2, ant: .1, hea: .1 }, PHY: { str: .35, sta: .3, jum: .15, bra: .1, agg: .1 } };
+  const FACEGK = { DIV: { one: .4, agi: .3, ref: .3 }, HAN: { han: .8, cnt: .2 }, KIC: { kic: .7, thr: .3 }, REF: { ref: 1 }, SPD: { acc: .5, pac: .5 }, POS: { pos: .5, cmd: .3, com: .2 } };
+  // the engine's eight attributes, from the FM ones (engine 13): finishing and composure for shooting, pace and acceleration for speed,
+  // passing, vision and decisions for passing, positioning, anticipation and concentration with tackling and marking for defending
+  const ENG = { pac: { pac: .5, acc: .5 }, sho: { fin: .55, cmp: .3, lon: .15 }, pas: { pas: .45, vis: .3, dec: .25 }, dri: { dri: .45, fir: .2, tec: .2, agi: .15 },
+    tac: { tck: .3, mar: .2, pos: .2, ant: .15, cnt: .15 }, hea: { hea: .5, jum: .3, bra: .2 }, sta: { sta: .7, nat: .3 }, kee: { ref: .3, han: .2, one: .2, aer: .15, cmd: .15 } };
+  const wmean = (a, w) => { let s = 0, n = 0; for (const k in w) { s += w[k] * (a[k] || 0); n += w[k]; } return n ? s / n : 0; };
+  const to99 = v => clamp(Math.round(4.9 * v + 1), 1, 99);          // 20 -> 99, 10 -> 50, 1 -> 6
+  const from99 = v => clamp(Math.round((v - 1) / 4.9), 1, 20);      // the inverse, per attribute (EA FC imports)
+  const keysOf = pos => fam(pos) === "GK" ? KEEP : OUT;              // the attributes shown in the main panel (keepers: their own set)
+  function seedOf(x) { let h = 2166136261; x = String(x); for (let i = 0; i < x.length; i++) h = Math.imul(h ^ x.charCodeAt(i), 16777619); return h >>> 0; }
+  function overall(pos, a) { return to99(wmean(a, W[fam(pos)])); }
+  function face(pos, a) { const F0 = fam(pos) === "GK" ? FACEGK : FACE, o = {}; for (const k in F0) o[k] = to99(wmean(a, F0[k])); return o; }
+  function engine(a, pos) { const o = {}; for (const k in ENG) o[k] = Math.round(clamp(wmean(a, ENG[k]), 1, 20) * 5) / 5; if (fam(pos) !== "GK") o.kee = 3; return o; }   // outfielders keep the 3 the engine always gave them
+  // age curves: pace and acceleration peak at 23-26, strength by 28, mental attributes grow until about 30
+  const PHYQ = { pac: 1, acc: 1, agi: .8, bal: .4, sta: .5, nat: .3, jum: .5, str: 0 }, MENTQ = { ant: 1, cmp: 1, dec: 1, pos: 1, cnt: .8, vis: .7, ldr: 1, tea: .6, otb: .6, mar: .5, cmd: .6, com: .6 };
+  function ageAdj(k, age) { if (k in PHYQ) { const q = PHYQ[k], st = k === "str" ? (age < 27 ? -(27 - age) * 0.35 : 0) : 0; return st + (age < 23 ? -(23 - age) * 0.3 * q : age > 27 ? -(age - 27) * 0.5 * q : 0); }
+    if (k in MENTQ) return age < 30 ? -(30 - age) * 0.22 * MENTQ[k] : 0; return 0; }
+  function roleOf(pos, i) { const R = ROLES[fam(pos)]; return R[((i % R.length) + R.length) % R.length]; }
+  // a new player: seed, position, current ability (1-200), age; optional role index and potential
+  function make(seed, pos, ca, age, ri, pa) {
+    const r = rng(seedOf("fma:" + seed)), f = fam(pos), gk = f === "GK", role = roleOf(pos, ri == null ? Math.floor(r() * ROLES[f].length) : ri);
+    age = age || 24; ca = clamp(Math.round(ca || 100), 1, 200);
+    const target = (ca / 2 - 1) / 4.9, a = {}, K = new Set(role.k), S = new Set(role.s), wt = W[f], n = () => r() + r() - 1;
+    for (const k of OUT.concat(G.gk)) { const isGK = G.gk.includes(k);
+      let off = K.has(k) ? 2.6 + r() * 0.8 : S.has(k) ? 0.8 : wt[k] ? 0 : -2.4;
+      if (isGK && !gk) off = -target + 1 + r() * 2; else if (gk && !isGK && !KEEP.includes(k)) off = -4.5;
+      a[k] = target + off + n() * (K.has(k) ? 0.8 : 1.8) + ageAdj(k, age); }
+    // scale to the ability: shift every attribute until the position-weighted mean hits the target
+    for (let it = 0; it < 3; it++) { const d = target + 0.9 - wmean(a, wt); for (const k in a) if (gk || !G.gk.includes(k)) a[k] += d; }
+    for (const k in a) a[k] = clamp(Math.round(a[k]), 1, 20);
+    coherent(a, pos, role);
+    for (const k of G.hid) a[k] = clamp(Math.round(10 + n() * 7), 1, 20);
+    a.ca = ca; a.pa = clamp(Math.round(pa || ca + (age < 24 ? (24 - age) * (4 + r() * 9) : age < 28 ? r() * 8 : 0)), ca, 200);
+    return { pos, fam: f, role: role.n, age, a, seed: String(seed) }; }
+  // the rule Tiago set: key attributes are the player's highest; each is >= 2 above his average, nothing outside the role beats the best key by more than 1
+  function coherent(a, pos, role) { const vis = keysOf(pos).filter(k => !role.k.includes(k)), K = role.k;
+    for (let pass = 0; pass < 3; pass++) {
+      const avg = keysOf(pos).reduce((s, k) => s + a[k], 0) / keysOf(pos).length;
+      for (const k of K) if (a[k] < avg + 2) a[k] = clamp(Math.ceil(avg + 2), 1, 20);
+      const ks = K.map(k => a[k]).sort((x, y) => y - x), cap = Math.max(1, ks[Math.min(4, ks.length - 1)] - 1);
+      for (const k of vis) if (a[k] > cap) a[k] = cap; } return a; }
+  function bestRole(pos, a) { const R = ROLES[fam(pos)]; let bi = 0, bv = -1e9; R.forEach((ro, i) => { const v = ro.k.reduce((s, k) => s + (a[k] || 0), 0) / ro.k.length; if (v > bv + 1e-9) { bv = v; bi = i; } }); return bi; }
+  // FM attributes for a player who so far only has the engine's eight (every player in the league): the shape comes from his position and the role his
+  // strengths fit, the level from his eight attributes, so FMA.engine() gives his eight back (to rounding). Training moves the eight; this follows.
+  const FEED = (() => { const o = {}; for (const e in ENG) for (const k in ENG[e]) (o[k] = o[k] || []).push(e); return o; })();
+  function ofPlayer(p) { const pos = p.pos || p.role || "CM", f = fam(pos), e = p.a || {}, ovr8 = Sim0overall(pos, e);
+    const fit = {}; for (const k of OUT.concat(G.gk)) { const L = FEED[k]; fit[k] = L ? L.reduce((s, x) => s + (e[x] || 10), 0) / L.length : ovr8; }
+    const R99 = v => clamp(Math.round(10 + v * 5), 1, 99), ri = bestRole(pos, fit), ca = clamp(2 * R99(ovr8), 1, 200);   // CA = 2 x the 1-99 rating, as FM imports read it
+    const P = make(p.id != null ? "p" + p.id : p.name || "x", pos, ca, p.age || 24, ri, p.pot ? clamp(2 * R99(p.pot), ca, 200) : null), a = P.a;
+    for (let it = 0; it < 6; it++) { const cur = engine(a, pos); for (const x in ENG) { if (x === "kee" && f !== "GK") continue; const d = (e[x] == null ? cur[x] : e[x]) - cur[x]; if (Math.abs(d) < 0.05) continue;
+      const sh = k => ENG[x][k] * (G.ment.includes(k) ? 0.3 : 1), sw = Object.keys(ENG[x]).reduce((t, k) => t + ENG[x][k] * sh(k), 0), tw = Object.keys(ENG[x]).reduce((t, k) => t + ENG[x][k], 0);
+      for (const k in ENG[x]) a[k] = clamp(a[k] + d * sh(k) * tw / sw, 1, 20); } }   // mental attributes feed several of the eight, so they move least
+    for (const k of OUT.concat(G.gk)) a[k] = clamp(Math.round(a[k]), 1, 20);
+    const role = roleOf(pos, ri), ks = role.k.map(k => a[k]), best = Math.max(...ks); for (const k of keysOf(pos)) if (!role.k.includes(k) && a[k] > best + 1) a[k] = best + 1;   // the literal rule; finer shape is kept
+    return P; }
+  const Sim0overall = (pos, e) => { const g = pos === "GK" ? "GK" : /B$/.test(pos) ? "DEF" : /M$/.test(pos) ? "MID" : "ATT", w = WEIGHTS[g]; let v = 0; for (const k in w) v += w[k] * (e[k] == null ? 10 : e[k]); return v; };
+  // training on the 1-20 scale: a gain spread over the attributes his sessions work, capped at 20 and at what his PA allows
+  function train(P, focus, pts) { const a = P.a, ks = (ENG[focus] ? Object.keys(ENG[focus]) : ROLES[P.fam].find(r => r.n === P.role).k).filter(k => a[k] < 20);
+    const room = a.pa - a.ca; if (room <= 0 || !ks.length) return P; let left = Math.min(pts, room);
+    for (const k of ks) { if (left <= 0) break; a[k] = Math.min(20, a[k] + 1); left -= 1; } a.ca = Math.min(a.pa, a.ca + Math.min(pts, room)); return P; }
+  // imports: an FM view row keeps its 1-20 values; an EA FC row is turned back into 1-20 per attribute
+  const FMCOL = { cor: ["cor", "corners"], cro: ["cro", "crossing"], dri: ["dri", "dribbling"], fin: ["fin", "finishing"], fir: ["fir", "first touch"], fre: ["fre", "free kick taking"], hea: ["hea", "heading"], lon: ["lon", "long shots"], lth: ["l th", "lth", "long throws"],
+    mar: ["mar", "marking"], pas: ["pas", "passing"], pen: ["pen", "penalty taking"], tck: ["tck", "tackling"], tec: ["tec", "technique"], agg: ["agg", "aggression"], ant: ["ant", "anticipation"], bra: ["bra", "bravery"], cmp: ["cmp", "composure"],
+    cnt: ["cnt", "concentration"], dec: ["dec", "decisions"], det: ["det", "determination"], fla: ["fla", "flair"], ldr: ["ldr", "leadership"], otb: ["otb", "off the ball"], pos: ["pos", "positioning"], tea: ["tea", "teamwork"], vis: ["vis", "vision"],
+    wor: ["wor", "work rate"], acc: ["acc", "acceleration"], agi: ["agi", "agility"], bal: ["bal", "balance"], jum: ["jum", "jumping reach"], nat: ["nat", "natural fitness"], pac: ["pac", "pace"], sta: ["sta", "stamina"], str: ["str", "strength"],
+    aer: ["aer", "aerial reach"], cmd: ["cmd", "command of area"], com: ["com", "communication"], ecc: ["ecc", "eccentricity"], han: ["han", "handling"], kic: ["kic", "kicking"], one: ["1v1", "one on ones"], ref: ["ref", "reflexes"], tro: ["tro", "rushing out", "rushing out (tendency)"],
+    pun: ["pun", "punching (tendency)", "punching"], thr: ["thr", "throwing"], ca: ["ca", "current ability"], pa: ["pa", "potential ability"] };
+  const EACOL = { cor: ["skill_curve"], cro: ["attacking_crossing"], dri: ["skill_dribbling"], fin: ["attacking_finishing"], fir: ["skill_ball_control"], fre: ["skill_fk_accuracy"], hea: ["attacking_heading_accuracy"], lon: ["power_long_shots"],
+    lth: ["power_strength"], mar: ["defending_marking_awareness", "defending_marking"], pas: ["attacking_short_passing"], pen: ["mentality_penalties"], tck: ["defending_standing_tackle"], tec: ["skill_ball_control"], agg: ["mentality_aggression"],
+    ant: ["mentality_interceptions"], bra: ["mentality_aggression"], cmp: ["mentality_composure"], cnt: ["defending_marking_awareness", "defending_marking"], dec: ["mentality_vision"], det: ["mentality_composure"], fla: ["skill_moves", "skill_curve"],
+    ldr: ["mentality_composure"], otb: ["mentality_positioning"], pos: ["mentality_interceptions"], tea: ["attacking_short_passing"], vis: ["mentality_vision"], wor: ["power_stamina"], acc: ["movement_acceleration"], agi: ["movement_agility"],
+    bal: ["movement_balance"], jum: ["power_jumping"], nat: ["power_stamina"], pac: ["movement_sprint_speed"], sta: ["power_stamina"], str: ["power_strength"], aer: ["goalkeeping_diving"], cmd: ["goalkeeping_positioning"], com: ["goalkeeping_positioning"],
+    ecc: ["goalkeeping_speed"], han: ["goalkeeping_handling"], kic: ["goalkeeping_kicking"], one: ["goalkeeping_diving"], ref: ["goalkeeping_reflexes"], tro: ["goalkeeping_speed"], pun: ["goalkeeping_handling"], thr: ["goalkeeping_kicking"] };
+  function fromRow(get, ea) { const a = {}; let n = 0; const T = ea ? EACOL : FMCOL;
+    for (const k in T) { const raw = get(...T[k]); const v = raw == null || raw === "" ? NaN : parseFloat(String(raw).replace(",", ".").replace(/[^\d.\-]/g, "")); if (!Number.isFinite(v)) continue;
+      a[k] = k === "ca" || k === "pa" ? clamp(Math.round(v), 1, 200) : ea ? from99(v) : clamp(Math.round(v), 1, 20); n++; }
+    return n >= 8 ? a : null; }
+  return { G, NAMES, ROLES, W, FACE, FACEGK, ENG, fam, to99, from99, keysOf, overall, face, engine, make, coherent, ofPlayer, train, fromRow, roleOf, seedOf };
+})();
 function createMatch(seed, script, opts) {
   opts = opts || {}; if (opts.engine === 1) return createMatchV1(seed, script, opts);
   const E3 = (opts.engine || 2) >= 3; const E5 = (opts.engine || 2) >= 5, KEE = +(opts.kee5 || 0.015), PASJ = opts.pasj5 != null ? +opts.pasj5 : 0, DRI = +(opts.dri5 || 0.008), HSV = +(opts.hsv5 || 0.86), HQ = +(opts.hq5 || 0.12), DEFH = +(opts.defh5 || 3), ZR = +(opts.zr5 || 6.5), HSP = +(opts.hsp5 || 1.3), DR = +(opts.dr5 || 1.7);   // engine 5: attribute values matched to published measurements of what each is worth
@@ -3360,6 +3616,7 @@ function createMatch(seed, script, opts) {
   const E7 = (opts.engine || 2) >= 7, EFN7 = opts.efn7 != null ? +opts.efn7 : 1.2, CB7 = opts.cb7 != null ? +opts.cb7 : 0.15, SPR7 = opts.spr7 != null ? +opts.spr7 : 0.2, PC7 = opts.pc7 != null ? +opts.pc7 : 0.3, BD7 = opts.bd7 != null ? +opts.bd7 : 0.00003, TC7 = opts.tc7 != null ? +opts.tc7 : 0.5, HSV7 = opts.hsv7 != null ? +opts.hsv7 : 0.66, REC7 = opts.rec7 != null ? +opts.rec7 : 0.000015, DEC7 = opts.dec7 != null ? +opts.dec7 : 0.9972;   // engine 7: shouts, one-tap tweaks, box runs, fatigue from repeated sprints, the dugout, tactical effectiveness
   const E8 = (opts.engine || 2) >= 8, ACC8 = opts.acc8 != null ? +opts.acc8 : 6.5, LOB8 = opts.lob8 != null ? +opts.lob8 : 0.014, SUP8 = opts.sup8 != null ? +opts.sup8 : 1, X8 = opts.x8 != null ? +opts.x8 : 31;
   const E9 = (opts.engine || 2) >= 9, K9 = (k, v) => opts[k] != null ? +opts[k] : v, RT9 = K9("rt9", 0.11), DV9 = K9("dv9", 8.2), RCH9 = K9("rch9", 1.15), LS9 = K9("ls9", 0.5), TH9 = K9("th9", 0.9), PN9 = K9("pn9", 1.15), RK9 = K9("rk9", 0.8), FT9 = K9("ft9", 0.65), TK9 = K9("tk9", 0.75), IC9 = K9("ic9", 1.2), HRT9 = K9("hrt9", 0.1), STB9 = K9("stb9", 0.25), PG9 = K9("pg9", 1.6), DU9 = K9("du9", 0.008), DO9 = K9("do9", 0.12), FO9 = K9("fo9", 1.6), WM9 = K9("wm9", 0.3), SN9 = K9("sn9", 1.2), SA9 = K9("sa9", 1.75), STN9 = K9("stn9", 1), BL9 = K9("bl9", 0.8), GKD9 = K9("gkd9", 3.4);
+  const E13 = (opts.engine || 2) >= 13;   // engine 13: a player who carries FM attributes (fm, 1-20) plays on the eight FMA.engine() derives from them
   const E12 = (opts.engine || 2) >= 12, RL12 = K9("rl12", 0.28), LV12 = K9("lv12", 0.02), TR12 = [K9("tr12a", 0.8), K9("tr12b", 2.5), K9("tr12c", 4.2)], UP12 = [K9("up12a", 1.4), K9("up12b", 2), K9("up12c", 2.8)], SH12 = K9("sh12", 0.35);   // engine 12: Law 11 offside (deflections and saves keep it alive, shots and headers count, a margin for VAR), attackers read the line late, the trap by line height
   const E11 = (opts.engine || 2) >= 11, HOLD11 = K9("hold11", 4.5), WALK11 = K9("walk11", 1.2), JOG11 = K9("jog11", 3.0), XGK11 = K9("xgk11", 1.44);   // shown xG matched to how often this engine scores (40-match calibration: 2.0 raw xG for 2.88 goals)   // engine 11: off-ball players hold, walk and jog like real players instead of jogging all match
   const E10 = (opts.engine || 2) >= 10, X10 = E10 ? K9("x10", 127) : 0, I2 = !!(X10 & 1), I3 = !!(X10 & 2), I4 = !!(X10 & 4), I5 = !!(X10 & 8), I6 = !!(X10 & 16), I7 = !!(X10 & 32), I8 = !!(X10 & 64);
@@ -3385,7 +3642,7 @@ function createMatch(seed, script, opts) {
     p.hgt = src && src.hgt != null ? +src.hgt : Math.round(g + (p.a.hea - 11) * 0.9 + (u1 - 0.5) * 10);
     p.str = src && src.str != null ? +src.str : Math.max(1, Math.min(20, Math.round(11 + (p.role === "CB" ? 2 : p.role === "ST" ? 1 : /^(LW|RW)$/.test(p.role) ? -1 : 0) + (p.hgt - 180) * 0.15 + (u2 - 0.5) * 8))); }
   players.forEach(p => { const g = given(p.team), src = g && g.players[p.id % 11];
-    p.a = src ? Object.assign({}, src.a) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.hk = src.hk || ""; p.num = src.num || p.num; }
+    p.a = src ? (E13 && src.fm ? FMA.engine(src.fm, p.role) : Object.assign({}, src.a)) : makeAttrs(rand, p.role, 11); if (src) { p.name = src.name || ""; p.hk = src.hk || ""; p.num = src.num || p.num; }
     p.e = Object.assign({}, p.a); if (p.team === (opts.home == null ? 0 : opts.home) && !opts.neutral) for (const k in p.e) if (k !== "sta") p.e[k] = Math.min(20, p.e[k] + ((opts.engine || 2) >= 5 ? +(opts.hb5 || 0.35) : 0.35));   if (src) form(p, src);   // attributes on the day: home advantage of about +2 rating points; p.a stays as given
     p.pace0 = 6.3 + p.e.pac * 0.07; p.pace = p.pace0; if (E8) phys8(p, src); });
   // skill effects are relative to the level of this match: two strong sides play the same football as two average ones, only differences between players count
@@ -3394,7 +3651,7 @@ function createMatch(seed, script, opts) {
   const cfg = t => ({ formation: "4-3-3", mentality: 0, press: 1, tempo: 1, width: 1, passing: 1, focus: 0, counter: 0, line: 1, marking: 0, tackling: 1, roles: null, takers: null, ai: opts.ai ? !!opts.ai[t] : t === 1, subsLeft: 5, queue: [],
     corner: JSON.parse(JSON.stringify(DEFAULT_CORNER)),
     bench: [["GK", 12], ["CB", 13], ["CM", 14], ["LW", 15], ["ST", 16]].map(([role, num], i) => { const g = given(t), src = g && g.bench && g.bench[i];
-      return src ? { role: src.role || role, num: src.num || num, name: src.name || "", a: Object.assign({}, src.a), used: false } : { role, num, name: "", a: makeAttrs(rand, role, 10.5), used: false }; }) });
+      return src ? { role: src.role || role, num: src.num || num, name: src.name || "", a: E13 && src.fm ? FMA.engine(src.fm, src.role || role) : Object.assign({}, src.a), used: false } : { role, num, name: "", a: makeAttrs(rand, role, 10.5), used: false }; }) });
   const z2 = () => [0, 0];
   const s = { seed, weather: opts.weather || "clear", tick: 0, time: 0, half: 1, phase: "dead", score: [0, 0], players, kicks: 0,
     teams: [cfg(0), cfg(1)], inputs: [], lastTouch: -1, lastTeam: -1, owner: null, restart: null, shot: null, offs: null, pending: null, held: null, stop: [0, 0],
@@ -4142,7 +4399,7 @@ function hash(s) {
   for (const k in s.stats) { add(s.stats[k][0]); add(s.stats[k][1]); }
   return h;
 }
-const Sim = { SHOUTS, TWEAKS, DUG7, setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash, DM };
+const Sim = { SHOUTS, TWEAKS, DUG7, setProg, setKV, setDbg, TONES, TEMPER, MOODS, temperOf, talkMood, PITCH, DT, HALF, SHAPE, FORMATIONS, DEFAULT_CORNER, ATTRS, ATTR_NAMES, WEIGHTS, group, overall, makeAttrs, rng, rating, createMatch, hash, DM, FMA };
 if (typeof module !== "undefined") module.exports = Sim;
 
 window.Sim = Sim;
@@ -7865,13 +8122,13 @@ window.XRay = XRay;
           const six = gk ? [["DIV", n(g("goalkeeping_diving"))], ["HAN", n(g("goalkeeping_handling"))], ["KIC", n(g("goalkeeping_kicking"))], ["REF", n(g("goalkeeping_reflexes"))], ["SPD", n(g("goalkeeping_speed", "movement_sprint_speed")) ?? n(g("pace"))], ["POS", n(g("goalkeeping_positioning"))]]
             : [["PAC", n(g("pace"))], ["SHO", n(g("shooting"))], ["PAS", n(g("passing"))], ["DRI", n(g("dribbling"))], ["DEF", n(g("defending"))], ["PHY", n(g("physic", "physical"))]];
           if (six.some(x => x[1] == null)) { skipped++; continue; }
-          out.push({ id: String(g("player_id", "sofifa_id", "id") || "").trim(), n: nm, ln: (g("long_name") || "").trim(), ovr: c99(ov), pot: n(g("potential")) ? c99(n(g("potential"))) : null, pos, g: groupOf(pos), six: six.map(([l, v]) => [l, c99(v)]), club: (g("club_name") || "").trim(), age: n(g("age")) || 0, nat: natOf(g("nationality_name", "nationality")) }); }
+          out.push({ fm: Sim.FMA.fromRow(g, true), id: String(g("player_id", "sofifa_id", "id") || "").trim(), n: nm, ln: (g("long_name") || "").trim(), ovr: c99(ov), pot: n(g("potential")) ? c99(n(g("potential"))) : null, pos, g: groupOf(pos), six: six.map(([l, v]) => [l, c99(v)]), club: (g("club_name") || "").trim(), age: n(g("age")) || 0, nat: natOf(g("nationality_name", "nationality")) }); }
         else { const nm = (g("name", "player") || "").trim(); if (!nm) { skipped++; continue; } const A = {}; for (const k in FMK) { const v = n(g(...FMK[k])); A[k] = v == null ? null : v * 5; }
           const pos = fmPos(g("position", "best pos", "pos")), gk = pos === "GK", av = (...v) => { const L = v.filter(x => x != null); return L.length ? L.reduce((s, x) => s + x, 0) / L.length : null; };
           const six = gk ? [["DIV", av(A.one, A.agi)], ["HAN", A.han], ["KIC", A.kic], ["REF", A.ref], ["SPD", av(A.pac, A.acc)], ["POS", A.pos]] : [["PAC", av(A.pac, A.acc)], ["SHO", av(A.fin, A.lon)], ["PAS", A.pas], ["DRI", A.dri], ["DEF", av(A.tck, A.mar)], ["PHY", av(A.str, A.sta, A.hea)]];
           if (six.some(x => x[1] == null)) { skipped++; continue; }
           const ca = n(g("ca", "current ability")), w = gk ? [.25, .2, .05, .3, .05, .15] : groupOf(pos) === "DEF" ? [.15, .05, .15, .1, .35, .2] : groupOf(pos) === "MID" ? [.12, .15, .3, .23, .1, .1] : [.22, .33, .12, .23, 0, .1];
-          out.push({ id: String(g("uid", "unique id", "unique_id", "uniqueid", "fm uid", "fm id", "person uid", "player uid", "unique player id", "id") || "").replace(/\D/g, "") || String(g("id") || "").trim(), n: nm, ln: "", ovr: c99(ca != null ? ca / 2 : six.reduce((s, [, v], i) => s + v * w[i], 0)), pot: null, pos, g: groupOf(pos), six: six.map(([l, v]) => [l, c99(v)]), club: (g("club", "team") || "").trim(), age: n(g("age")) || 0, nat: natOf(g("nat", "nation", "nationality")) }); } }
+          out.push({ fm: Sim.FMA.fromRow(g, false), id: String(g("uid", "unique id", "unique_id", "uniqueid", "fm uid", "fm id", "person uid", "player uid", "unique player id", "id") || "").replace(/\D/g, "") || String(g("id") || "").trim(), n: nm, ln: "", ovr: c99(ca != null ? ca / 2 : six.reduce((s, [, v], i) => s + v * w[i], 0)), pot: null, pos, g: groupOf(pos), six: six.map(([l, v]) => [l, c99(v)]), club: (g("club", "team") || "").trim(), age: n(g("age")) || 0, nat: natOf(g("nat", "nation", "nationality")) }); } }
       return { kind: ea ? "EA FC dataset" : "FM view", rows: out, skipped, file: String(fname || "file").slice(0, 60) }; }
     // match report against the names in use (an installed pack, else the given list)
     // names: [name] or [[name, club]]; fix: { game name: file name ("" = leave unmatched) }
@@ -10911,7 +11168,8 @@ window.XRay = XRay;
     const ENG10 = Date.UTC(2026, 11, 9, 10, 15);   // engine 10 from 10:15 on 9 Dec (owner decision; gate not fully passed)
     const ENG12 = Date.UTC(2026, 11, 17, 18, 0);   // engine 12 (Law 11 offside: saves and deflections keep it alive, shots and headers count, margins for VAR; forwards read the line late; the trap by line height) from 18:00 on 17 Dec
     const ENG11 = Date.UTC(2026, 11, 11, 18, 0);   // engine 11 (off-ball holding and walking) from 18:00 on 11 Dec, before round 2
-    const engOf = M => M.kickoff >= ENG12 ? 12 : M.kickoff >= ENG11 ? 11 : M.kickoff >= ENG10 ? 10 : M.kickoff >= ENG9 ? 9 : M.kickoff >= ENG8 ? 8 : M.kickoff >= ENG7 ? 7 : M.kickoff >= ENG6 ? 6 : M.kickoff >= ENG5 ? 5 : M.kickoff >= ENG4 ? 4 : M.kickoff >= ENG3 ? 3 : M.kickoff >= ENG2 || (M.round < 0 && M.kickoff >= ENG2F) ? 2 : 1;   // engine 2 (Top Eleven-style team play) from 4 Dec; earlier matches replay on engine 1 so their results still verify
+    const ENG13 = Date.UTC(2026, 11, 18, 18, 0);   // engine 13 (players who carry FM 1-20 attributes play on them: docs/ratings.md) from 18:00 on 18 Dec; a squad without fm plays exactly as on 12
+    const engOf = M => M.kickoff >= ENG13 ? 13 : M.kickoff >= ENG12 ? 12 : M.kickoff >= ENG11 ? 11 : M.kickoff >= ENG10 ? 10 : M.kickoff >= ENG9 ? 9 : M.kickoff >= ENG8 ? 8 : M.kickoff >= ENG7 ? 7 : M.kickoff >= ENG6 ? 6 : M.kickoff >= ENG5 ? 5 : M.kickoff >= ENG4 ? 4 : M.kickoff >= ENG3 ? 3 : M.kickoff >= ENG2 || (M.round < 0 && M.kickoff >= ENG2F) ? 2 : 1;   // engine 2 (Top Eleven-style team play) from 4 Dec; earlier matches replay on engine 1 so their results still verify
     const tacOf = (M, t) => (econ(M.kickoff - 2000).skills[t ? M.a : M.h] || {}).tactics || 0, allowed = (M, t, k) => E7K.includes(k) ? engOf(M) >= 7 : engOf(M) === 1 ? !NEWK.includes(k) && (!["press", "tempo", "width", "oop"].includes(k) || tacOf(M, t) >= (k === "oop" ? 2 : 1)) : k !== "oop" || tacOf(M, t) >= 2;
     const optsFor = M => { const Gw = world(), sq = t => (t ? M.a : M.h) < 0 ? FMCt.squad(t ? M.a : M.h) : squadOf(Gw, t ? M.a : M.h, planFor(M, t), M.kickoff - 2000); return { squads: [sq(0), sq(1)], home: 0, ai: [!M.sheets[0], !M.sheets[1]], weather: ["clear", "clear", "rain", "clear", "snow"][M.seed % 5], engine: engOf(M) }; };
     const TK = ["formation", "oop", "mentality", "press", "tempo", "width", "passing", "focus", "counter", "line", "marking", "tackling", "roles", "takers", "corner", "fk", "plays", "eff", "boxruns"];
@@ -11749,6 +12007,22 @@ window.XRay = XRay;
     const POSO = { GK: 0, DR: 1, DC: 2, DL: 3, DM: 4, MC: 5, MR: 6, ML: 7, AMC: 8, AMR: 9, AML: 10, ST: 11, CB: 2, FB: 1, CM: 5, WM: 6, AM: 8, W: 9, LB: 3, RB: 1, LW: 10, RW: 9, CF: 11 };
     const tierOf = r => r >= 80 ? "elite" : r >= 70 ? "good" : r >= 60 ? "ok" : "low";
     const attrCol = v => { const r = CR.R(v); return r >= 80 ? "#2ecc71" : r >= 70 ? "#a3d977" : r >= 60 ? "#e8d36a" : r >= 45 ? "#e8a04c" : "#e5584d"; };
+    // FM-style attribute panel (docs/ratings.md): 1-20 in FM colour bands, the role's key attributes marked, CA/PA stars and the position on a pitch.
+    // Derived from the player's eight engine attributes by Sim.FMA.ofPlayer, so it follows training; scouting fog shows a range.
+    const fmBand = v => v >= 16 ? "b5" : v >= 13 ? "b4" : v >= 10 ? "b3" : v >= 6 ? "b2" : "b1";
+    const FMSPOT = { GK: [8, 50], CB: [24, 50], LB: [28, 14], RB: [28, 86], LWB: [42, 12], RWB: [42, 88], DM: [40, 50], CDM: [40, 50], CM: [52, 50], AM: [66, 50], CAM: [66, 50], LM: [56, 14], RM: [56, 86], LW: [74, 16], RW: [74, 84], ST: [86, 50], CF: [84, 50] };
+    function fmPanel(p, fog) { const FA = Sim.FMA, P = FA.ofPlayer(p), a = P.a, ro = FA.ROLES[P.fam].find(r => r.n === P.role) || { k: [], s: [] }, gk = P.fam === "GK", h = Math.ceil(fog / 2);
+      const val = k => !fog ? a[k] : Math.max(1, a[k] - h + (p.id * 7 + k.length) % (h + 1)) + "–" + Math.min(20, Math.max(1, a[k] - h + (p.id * 7 + k.length) % (h + 1)) + 2 * h);
+      const row = k => `<li class="${fmBand(a[k])}${ro.k.includes(k) ? " key" : ro.s.includes(k) ? " sec" : ""}"><span>${FA.NAMES[k]}</span><b>${val(k)}</b></li>`;
+      const cols = gk ? [["Goalkeeping", FA.G.gk], ["Mental", FA.G.ment], ["Physical", FA.G.phys]] : [["Technical", FA.G.tech], ["Mental", FA.G.ment], ["Physical", FA.G.phys]];
+      const star = v => { const n = Math.round(v / 20) / 2; return Array.from({ length: 5 }, (_, i) => `<i class="${n >= i + 1 ? "f" : n >= i + .5 ? "h" : ""}"></i>`).join(""); };
+      const [sx, sy] = FMSPOT[p.pos] || [52, 50];
+      return `<h3>Attributes <span>›</span><em>1–20 · ${esc(P.role)}${fog ? " · scouted ±" + h : ""}</em></h3><div class="fmat">
+        <div class="fmcols">${cols.map(([t, ks]) => `<div><small class="sub up">${t}</small><ul>${ks.map(row).join("")}</ul></div>`).join("")}</div>
+        <aside><svg viewBox="0 0 100 64" class="fmpitch" role="img" aria-label="${esc(p.pos)}"><rect x="1" y="1" width="98" height="62" rx="2"/><line x1="50" y1="1" x2="50" y2="63"/><circle cx="50" cy="32" r="8"/><rect x="1" y="17" width="14" height="30"/><rect x="85" y="17" width="14" height="30"/><circle class="me" cx="${sx}" cy="${sy * .62 + 1}" r="4"/></svg>
+          <div class="fmrole"><small>Role</small><b>${esc(P.role)}</b><small>${esc((CR.POS_NAME && CR.POS_NAME[p.pos]) || p.pos)}</small></div>
+          <div class="fmstars"><small>Current ability</small><span class="st">${fog ? "" : star(a.ca)}</span><small>Potential</small><span class="st pa">${fog ? "" : star(a.pa)}</span></div>
+          <div class="fmface">${Object.entries(FA.face(p.pos, a)).map(([k, v]) => `<span><small>${k}</small><b>${fog ? "?" : v}</b></span>`).join("")}</div></aside></div>`; }
     // FIFA-style card (FMArt): the game's own rating and attributes (what the match engine uses); mod players add their flag and face spec
     function cardData(p, c) { const A = p.a, R = CR.R, gk = p.pos === "GK", rl = p.real || {};
       const stats = gk ? [["DIV", A.kee], ["HAN", A.kee * 0.9 + A.hea * 0.1], ["KIC", A.pas], ["REF", A.kee * 0.8 + A.pac * 0.2], ["SPD", A.pac], ["POS", A.kee * 0.7 + A.sta * 0.3]] : [["PAC", A.pac], ["SHO", A.sho], ["PAS", A.pas], ["DRI", A.dri], ["DEF", A.tac], ["PHY", (A.sta + A.hea) / 2]];
@@ -11781,7 +12055,8 @@ window.XRay = XRay;
           <div class="fmmgr">${c >= 0 ? crest(c, 40) : ""}<span><small>Club</small><b>${c >= 0 ? esc(Gw.clubs[c].name) : c === -2 ? "Retired" : "Free agent"}</b><small>${own ? "Your player" : c >= 0 && humanOf(c) ? "Managed by " + esc(S.members[humanOf(c)].name) : c >= 0 ? "AI club" : "Available"}</small></span><span class="sep"></span>
           <span><small>Value</small><b>${CR.fmt(CR.value(p))}</b></span><span class="sep"></span><span><small>Wage</small><b>${CR.fmt(ec.wage[pid] || 0)}/day</b></span><span class="sep"></span><span><small>Contract</small><b>${days == null ? "–" : days + " days"}</b></span></div></div>
           <div class="ph-ovr"><small>CURRENT</small><b class="${tierOf(o)}">${fog ? show(CR.ovr(p)) : o}</b>${pot ? `<small>POTENTIAL</small><b class="pot">${fog ? "?" : pot}</b>` : ""}</div><div class="ph-card">${futCard(p, c)}<button class="mcpng" data-o="cardpng" data-pid="${p.id}">Save card as PNG</button></div></section>
-        <div class="pgrid"><section class="glassD p"><h3>Attributes <span>›</span><em>1–99${fog ? " · scouted ±" + fog : ""}</em></h3>${groups.map(([g, ks]) => `<small class="sub up">${g}</small>${ks.map(k => `<div class="attr2"><span>${Sim.ATTR_NAMES[k]}</span><i style="--v:${p.a[k] * 5}%;--c:${attrCol(p.a[k])}"></i><b style="color:${attrCol(p.a[k])}">${show(p.a[k])}</b></div>`).join("")}`).join("")}
+        <section class="glassD p fmatt">${fmPanel(p, fog)}</section>
+        <div class="pgrid"><section class="glassD p"><h3>Match engine <span>›</span><em>1–99${fog ? " · scouted ±" + fog : ""}</em></h3>${groups.map(([g, ks]) => `<small class="sub up">${g}</small>${ks.map(k => `<div class="attr2"><span>${Sim.ATTR_NAMES[k]}</span><i style="--v:${p.a[k] * 5}%;--c:${attrCol(p.a[k])}"></i><b style="color:${attrCol(p.a[k])}">${show(p.a[k])}</b></div>`).join("")}`).join("")}
             ${radar(p)}</section>
           <section class="glassD p"><h3>Analysis <span>›</span></h3>${pizza(p, ec, fog)}</section>${lkFormPanel(p, ec, fog)}
           <section class="glassD p"><h3>This season <span>›</span></h3><div class="kpis">${[["Apps", s1.apps], ["Goals", s1.g], ["Assists", s1.a], ["Av rat", s1.apps ? s1.avg.toFixed(2) : "–"]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join("")}</div>
