@@ -1676,6 +1676,86 @@
   .fmface { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .fmface span { text-align: center; } .fmface small { display: block; opacity: .6; font-size: 11px; } .fmface b { font-family: "Barlow Condensed", system-ui; font-size: 20px; }
   @media (max-width: 760px) { .fmat { grid-template-columns: 1fr; } .fmcols { grid-template-columns: 1fr; } .fmat aside { display: grid; grid-template-columns: 1fr 1fr; } }
 </style>
+<style id="fp-css">/* ===== TOKENS: the one design token set (type, spacing, radii, glass layers, position and band colours). Values live only in this first rule; every rule below uses var(). design_tokens_test.py checks it. ===== */
+  :root, .front.fm { --fs-cap: 11px; --fs-s: 12.5px; --fs-m: 14px; --fs-l: 17px; --fs-xl: 26px; --fs-xxl: 40px;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+    --r-chip: 5px; --r-in: 8px; --r-panel: 12px; --r-page: 16px; --r-rail: 22px; --r-pill: 999px;
+    --glass-1: rgba(255,255,255,.055); --glass-2: rgba(255,255,255,.09); --glass-3: rgba(255,255,255,.14); --glass-blur: blur(28px) saturate(1.8); --hl: inset 0 1px 0 rgba(255,255,255,.14); --hair: rgba(255,255,255,.12); --shade: rgba(4,10,20,.45);
+    --pos-gk: #9c7d46; --pos-def: #3e6286; --pos-wb: #5f8fb8; --pos-mid: #349367; --pos-am: #7b5cc4; --pos-st: #b8457a; --pos-ink-dark: #10151a; --on-pos: #ffffff;
+    --band-1: #c2463a; --band-2: #e0893a; --band-3: #d8c25a; --band-4: #8fcf6a; --band-5: #2fbf71; --ok: #2fbf71; --warn: #e0a33a; --bad: #e0564a;
+    --grass: #2f6b3a; --grass-2: #3a7a45; --stand: #1b2530; --line: rgba(255,255,255,.7); }
+  /* position colours: one scheme for chips, the lineup pitch, the market and the player header */
+  .posb.gGK { background: var(--pos-gk); } .posb.gDEF { background: var(--pos-def); } .posb.gMID { background: var(--pos-mid); } .posb.gATT { background: var(--pos-st); }
+  .front.fm .txc[class*="pk-"] > i { box-shadow: 0 0 0 2px var(--pc), var(--hl); } .txc.pk-gk { --pc: var(--pos-gk); } .txc.pk-def { --pc: var(--pos-def); } .txc.pk-wb { --pc: var(--pos-wb); } .txc.pk-mid { --pc: var(--pos-mid); } .txc.pk-am { --pc: var(--pos-am); } .txc.pk-st, .txc.pk-att { --pc: var(--pos-st); }
+  /* home: three card sizes */
+  #front.fm .mnhome.cust > .hpw.hp-m { grid-column: span 6; } #front.fm .fphc .fpkpis { margin-top: var(--sp-1); }
+  /* section bar: Home / My office / Team / World / Transfers / Club over the rail */
+  .fpsec { display: none; }
+  @media (min-width: 761px) { .front.fm .fpsec { display: grid; gap: var(--sp-1); position: sticky; top: 0; z-index: 4; margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-page); background: var(--glass-1); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--hl); border: 1px solid var(--hair); }
+    .front.fm .fpsecs, .front.fm .fpsubs { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
+    .front.fm .fpsecs button { background: none; border: 0; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-in); color: var(--ink2); font: 700 var(--fs-m)/1.6 Barlow, system-ui; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+    .front.fm .fpsecs button.on { color: var(--ink); background: var(--glass-3); }
+    .front.fm .fpsubs button { background: none; border: 0; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-chip); color: var(--ink3); font: 600 var(--fs-s)/1.5 Barlow, system-ui; cursor: pointer; }
+    .front.fm .fpsubs button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--acc); } .front.fm .fpsubs button:disabled { opacity: .4; }
+    .front.fm .fpsec button { transition: background .15s ease-out, color .15s ease-out; } }
+  /* cards and parts shared by the parity screens */
+  .front.fm .fpcard { min-width: 0; padding: var(--sp-4); border-radius: var(--r-panel); background: var(--lq, var(--glass-1)); border: 1px solid var(--hair); box-shadow: var(--hl); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+  .front.fm .fpcard > h3 { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--hair); font: 700 var(--fs-s)/1.2 Barlow, system-ui; letter-spacing: .085em; text-transform: uppercase; color: var(--ink2); }
+  .front.fm .fpcard > h3 em { margin-left: auto; font: 500 var(--fs-cap)/1 Barlow, system-ui; letter-spacing: .02em; text-transform: none; font-style: normal; color: var(--ink3); }
+  .front.fm .fpcard h4 { margin: var(--sp-3) 0 var(--sp-2); font: 700 var(--fs-s)/1.2 Barlow, system-ui; color: var(--ink2); display: flex; gap: var(--sp-2); align-items: baseline; } .front.fm .fpcard h4 small, .front.fm .fpcard h4 b { margin-left: auto; font-size: var(--fs-s); }
+  .front.fm .fpnote { margin: var(--sp-2) 0 0; font-size: var(--fs-s); color: var(--ink3); }
+  .front.fm .fpkpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--sp-2); }
+  .front.fm .fpkpis > div, .front.fm .fpk { display: grid; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-in); background: var(--glass-2); }
+  .front.fm .fpkpis small, .front.fm .fpk small { font-size: var(--fs-cap); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); } .front.fm .fpkpis b, .front.fm .fpk b { font: 700 var(--fs-l)/1.1 Barlow, system-ui; color: var(--ink); }
+  .front.fm .fpk em { font-style: normal; font-size: var(--fs-cap); color: var(--ink3); } .front.fm .fpk.ok b { color: var(--ok); } .front.fm .fpk.warn b { color: var(--warn); } .front.fm .fpk.bad b { color: var(--bad); }
+  .front.fm .fpkv { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); margin: 0; font-size: var(--fs-s); } .front.fm .fpkv dt { color: var(--ink3); } .front.fm .fpkv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .front.fm .fpsw { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; } .front.fm .fpsw input[type=color] { width: 44px; height: 32px; border: 0; padding: 0; border-radius: var(--r-in); background: none; }
+  .front.fm .fpsw input[type=text], .front.fm .fpsw input[type=number] { min-height: 36px; padding: 0 var(--sp-2); border-radius: var(--r-in); border: 1px solid var(--hair); background: var(--glass-2); color: var(--ink); font-size: var(--fs-m); }
+  .front.fm .fpsw input[type=number] { width: 72px; } .front.fm .fpsw label { display: grid; gap: var(--sp-1); font-size: var(--fs-cap); color: var(--ink3); }
+  .front.fm .fptoggle { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-2); align-items: center; margin-top: var(--sp-3); font-size: var(--fs-m); color: var(--ink); } .front.fm .fptoggle small { grid-column: 2; font-size: var(--fs-s); color: var(--ink3); }
+  .front.fm .fpacts { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
+  .front.fm .fpcard input[type=range] { width: 100%; accent-color: var(--acc); }
+  .front.fm .fptabs { display: flex; gap: var(--sp-1); margin-bottom: var(--sp-2); } .front.fm .fptabs button { flex: 1; min-height: 36px; border: 0; border-radius: var(--r-in); background: var(--glass-1); color: var(--ink2); font: 700 var(--fs-s)/1 Barlow, system-ui; cursor: pointer; } .front.fm .fptabs button[aria-selected=true] { background: var(--glass-3); color: var(--ink); }
+  /* kit and sponsors */
+  .front.fm .fpspons { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-3); } .front.fm .fpspons > .fpkit { grid-column: span 4; } .front.fm .fpspons > .fpport { grid-column: span 8; } .front.fm .fpspons > .fpcard:not(.fpkit):not(.fpport) { grid-column: span 6; }
+  .front.fm .fpkitv { display: flex; gap: var(--sp-4); align-items: center; justify-content: center; } .front.fm .fpback { display: grid; place-items: center; width: 110px; height: 130px; border-radius: var(--r-panel) var(--r-panel) var(--r-in) var(--r-in); background: var(--glass-2); }
+  .front.fm .fpback span { font: 700 var(--fs-cap)/1.2 Barlow, system-ui; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); text-align: center; padding: 0 var(--sp-1); } .front.fm .fpback b { font: 800 var(--fs-xxl)/1 "Barlow Condensed", system-ui; color: var(--ink); }
+  .front.fm .fpchips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: var(--sp-3) 0 0; padding: 0; list-style: none; } .front.fm .fpchips li { padding: var(--sp-1) var(--sp-2); border-radius: var(--r-pill); background: var(--glass-2); font-size: var(--fs-s); color: var(--ink2); }
+  .front.fm .fpprim { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-3); } .front.fm .fpslot { display: grid; gap: var(--sp-1); padding: var(--sp-3); border-radius: var(--r-in); background: var(--glass-1); } .front.fm .fpslot.on { background: var(--glass-2); box-shadow: inset 3px 0 0 var(--ok); }
+  .front.fm .fpslot small { font-size: var(--fs-cap); text-transform: uppercase; letter-spacing: .08em; color: var(--ink3); } .front.fm .fpslot b { font-size: var(--fs-m); color: var(--ink); } .front.fm .fpslot span { font-size: var(--fs-s); color: var(--ink2); }
+  .front.fm .fpoffer { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-3); align-items: center; padding: var(--sp-2) 0; border-top: 1px solid var(--hair); } .front.fm .fpoffer:first-of-type { border-top: 0; }
+  .front.fm .fpoffer > span:nth-child(2) { display: grid; min-width: 0; } .front.fm .fpoffer > span b { font-size: var(--fs-m); color: var(--ink); } .front.fm .fpoffer small { font-size: var(--fs-cap); color: var(--ink3); } .front.fm .fpoffer > b { font-size: var(--fs-m); color: var(--ink); text-align: right; }
+  .front.fm .fpoffer .fpacts { grid-column: 2 / -1; justify-content: flex-end; } .front.fm .fpoffer.gone { opacity: .45; }
+  .front.fm .fplogo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-in); background: hsl(var(--h) 45% 38%); color: var(--on-pos); font: 800 var(--fs-s)/1 Barlow, system-ui; }
+  .front.fm .fpbig { display: block; margin-bottom: var(--sp-2); font: 700 var(--fs-l)/1.2 Barlow, system-ui; color: var(--ink); }
+  /* stadium editor */
+  .front.fm .fpstad { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--sp-3); } .front.fm .fpstadsvg { width: 100%; border-radius: var(--r-in); display: block; }
+  .front.fm .fpstand { fill: var(--stand); } .front.fm .fpgrass { fill: var(--grass); } .front.fm .fpmow { fill: var(--grass-2); } .front.fm .fpring { fill: none; stroke: var(--grass-2); stroke-width: 6; } .front.fm .fpnet { color: var(--line); } .front.fm .fppost { fill: none; stroke: var(--line); stroke-width: 2; }
+  .front.fm .fplet { font: 800 var(--fs-xl) "Barlow Condensed", system-ui; letter-spacing: .12em; stroke: var(--line); stroke-width: .6; paint-order: stroke; }
+  /* finances */
+  .front.fm .fpfin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); } .front.fm .fpstrip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-2); }
+  .front.fm .fpmeter { position: relative; height: 14px; border-radius: var(--r-pill); background: var(--glass-2); overflow: hidden; } .front.fm .fpmeter i { position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: inherit; background: var(--ok); }
+  .front.fm .fpmeter.warn i { background: var(--warn); } .front.fm .fpmeter.bad i { background: var(--bad); } .front.fm .fpmeter b { position: absolute; top: 0; bottom: 0; left: var(--v); width: 2px; background: var(--ink); }
+  .front.fm .fpbar { display: grid; grid-template-columns: 110px 1fr auto; gap: var(--sp-2); align-items: center; font-size: var(--fs-s); color: var(--ink2); padding: var(--sp-1) 0; } .front.fm .fpbar i { height: 8px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--acc) var(--v), var(--glass-2) var(--v)); }
+  /* player profile */
+  .front.fm .fpprof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); } .front.fm .fphead { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--sp-4); align-items: center; }
+  .front.fm .fphead .fpacts { grid-column: 1 / -1; justify-content: flex-end; } .front.fm .fpid h2 { margin: var(--sp-1) 0; font: 800 var(--fs-xl)/1.1 Barlow, system-ui; color: var(--ink); } .front.fm .fpid small { font-size: var(--fs-s); color: var(--ink3); }
+  .front.fm .fprate { display: inline-grid; place-items: center; min-width: 34px; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-in); color: var(--pos-ink-dark); font: 800 var(--fs-m)/1 Barlow, system-ui; } .front.fm .fprate.big { min-width: 64px; padding: var(--sp-3); font-size: var(--fs-xl); }
+  .front.fm .fprate.b1 { background: var(--band-1); } .front.fm .fprate.b2 { background: var(--band-2); } .front.fm .fprate.b3 { background: var(--band-3); } .front.fm .fprate.b4 { background: var(--band-4); } .front.fm .fprate.b5 { background: var(--band-5); }
+  .front.fm .fphex { width: 100%; max-width: 280px; display: block; margin: 0 auto; } .front.fm .fphex .fpring { fill: none; stroke: var(--hair); stroke-width: 1; } .front.fm .fpshape { fill: var(--acc); fill-opacity: .35; stroke: var(--acc); stroke-width: 1.5; } .front.fm .fphl { fill: var(--ink2); font-size: var(--fs-cap); }
+  .front.fm .fpmat, .front.fm .fpatt { display: grid; grid-template-columns: minmax(0, 1fr) 90px 26px; gap: var(--sp-2); align-items: center; padding: 3px 0; font-size: var(--fs-s); color: var(--ink2); }
+  .front.fm .fpmat i, .front.fm .fpatt i { position: relative; height: 6px; border-radius: var(--r-pill); background: var(--glass-2); } .front.fm .fpmat i::before, .front.fm .fpatt i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: inherit; background: var(--bc); }
+  .front.fm .fpmat u { position: absolute; top: -3px; bottom: -3px; left: var(--m); width: 2px; background: var(--ink); }
+  .front.fm .b1 { --bc: var(--band-1); } .front.fm .b2 { --bc: var(--band-2); } .front.fm .b3 { --bc: var(--band-3); } .front.fm .b4 { --bc: var(--band-4); } .front.fm .b5 { --bc: var(--band-5); } .front.fm .fpatt b, .front.fm .fpmat b { color: var(--bc); text-align: right; }
+  .front.fm .fppos { width: 100%; max-width: 240px; display: block; margin: 0 auto; } .front.fm .fpspot circle { fill: var(--glass-1); stroke: var(--hair); } .front.fm .fpspot text { fill: var(--ink2); font-weight: 700; }
+  .front.fm .fpspot.me circle { fill: var(--pc, var(--acc)); } .front.fm .fpspot.me text { fill: var(--on-pos); } .front.fm .fpspot.strong circle { fill: var(--ok); fill-opacity: .55; } .front.fm .fpspot.ok circle { fill: var(--warn); fill-opacity: .45; } .front.fm .fpspot.weak circle { fill: var(--bad); fill-opacity: .25; }
+  .fpspot.pk-gk { --pc: var(--pos-gk); } .fpspot.pk-def { --pc: var(--pos-def); } .fpspot.pk-wb { --pc: var(--pos-wb); } .fpspot.pk-mid { --pc: var(--pos-mid); } .fpspot.pk-am { --pc: var(--pos-am); } .fpspot.pk-st { --pc: var(--pos-st); }
+  .front.fm .fplegend { display: flex; gap: var(--sp-3); justify-content: center; margin-top: var(--sp-2); font-size: var(--fs-cap); color: var(--ink3); } .front.fm .fplegend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border-radius: var(--r-pill); background: var(--ok); }
+  .front.fm .fplegend .ok::before { background: var(--warn); } .front.fm .fplegend .weak::before { background: var(--bad); }
+  .front.fm .fpcfg { margin: var(--sp-3) 0; }
+  @media (max-width: 1100px) { .front.fm .fpspons > .fpcard, .front.fm .fpspons > .fpkit, .front.fm .fpspons > .fpport, .front.fm .fpspons > .fpcard:not(.fpkit):not(.fpport) { grid-column: 1 / -1; } .front.fm .fpstad, .front.fm .fpfin, .front.fm .fpprof { grid-template-columns: minmax(0, 1fr); } .front.fm .fpstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); } #front.fm .mnhome.cust > .hpw.hp-m { grid-column: 1 / -1; } }
+  @media (prefers-reduced-motion: reduce) { .front.fm .fpsec button { transition: none; } }
+</style>
 </head>
 <body>
 <canvas id="c" aria-label="Top-down view of a simulated football match"></canvas>
@@ -8274,6 +8354,8 @@ window.XRay = XRay;
     const shift = (p, d) => { const a = {}; for (const k in p.a) a[k] = k === "kee" && grp(p.pos) !== "GK" ? p.a[k] : Math.max(1, Math.min(20, r5(p.a[k] + d))); return Object.assign({}, p, { a }); };
     function apply(Gw, S0) { if (!on(S0) || !Gw || !Gw.players || Gw.bal) return Gw;
       const players = Object.assign({}, Gw.players), clubs = Gw.clubs.map(C => C && Array.isArray(C.squad) ? Object.assign({}, C, { squad: C.squad.slice() }) : C), G = Object.assign({}, Gw, { players, clubs, bal: true }), ids = clubsOf(G);
+      if (S0.draft) draft(G, ids, ((Gw.seed >>> 0) ^ 0xD4AF7) >>> 0);   // commissioner's fair draft (FMPar): every squad re-dealt by snake draft, position group by group
+      const CAPB = S0.band ? S0.band[1] : CAP, LOB = S0.band ? S0.band[0] : 0;   // commissioner's strength band: nobody above the top or below the floor of the band
       for (const c of ids) { const sq = clubs[c].squad;
         // 1. position cover: the weakest player of a group with spare men moves to the short group
         for (let k = 0; k < 6; k++) { const n = { GK: 0, DEF: 0, MID: 0, ATT: 0 }; sq.forEach(id => n[grp(players[id].pos)]++); const short = ["MID", "DEF", "ATT"].find(x => n[x] < NEED[x]); if (!short) break;
@@ -8281,7 +8363,7 @@ window.XRay = XRay;
           const wide = x => /^(LW|RW|LB|RB|LM|RM)$/.test(players[x].pos) ? 1 : 0, id = sq.filter(x => grp(players[x].pos) === from).sort((a, b) => wide(b) - wide(a) || R(players[a]) - R(players[b]) || a - b)[0]; if (id == null) break;
           players[id] = Object.assign({}, players[id], { pos: { MID: players[id].pos === "LW" || players[id].pos === "RW" ? "AM" : "CM", DEF: "CB", ATT: "ST" }[short] }); }
         // 2. no world-class starters
-        for (const id of sq) { let p = players[id], k = 0; while (R(p) > CAP && k++ < 40) p = shift(p, -0.2); players[id] = p; } }
+        for (const id of sq) { let p = players[id], k = 0; while (R(p) > CAPB && k++ < 60) p = shift(p, -0.2); while (LOB && R(p) < LOB && k++ < 120) p = shift(p, 0.2); players[id] = p; } }
       // 3. equal strength: same-group swaps between the strongest and the weakest club (best XI first, then depth)
       const swapPass = (key, lo, hi) => { for (let it = 0; it < 400; it++) { const M = ids.map(c => measure(G, c)).sort((a, b) => a[key] - b[key] || a.c - b.c), W = M[0], S = M[M.length - 1]; if (S[key] - W[key] <= TOL * .6) return;
           const sq = c => clubs[c].squad.slice().sort((a, b) => R(players[b]) - R(players[a]) || a - b), sS = sq(S.c).slice(lo, hi), sW = sq(W.c); let best = null;
@@ -8298,10 +8380,17 @@ window.XRay = XRay;
         for (let j = 0; j < 60 && Math.abs(R(p) - now0) > 0; j++) p = shift(p, R(p) > now0 ? -0.2 : 0.2);
         p.pot = r5((pot - 10) / 5); p.potR = pot; prod.push(p); }
       G.prodigies = prod; return G; }
+    // fair draft: pool every club's players by position group, strongest first, and deal them in snake order (the club order drawn from the seed)
+    function draft(G, ids, seed) { const rr = Sim.rng(seed), order = ids.slice(); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      const pool = { GK: [], DEF: [], MID: [], ATT: [] }; for (const c of ids) for (const id of G.clubs[c].squad) pool[grp(G.players[id].pos)].push(id);
+      const out = {}; ids.forEach(c => { out[c] = []; }); let turn = 0;
+      for (const g of ["GK", "DEF", "MID", "ATT"]) { const L = pool[g].sort((a, b) => R(G.players[b]) - R(G.players[a]) || a - b);
+        L.forEach(id => { const r = Math.floor(turn / order.length), k = turn % order.length, c = order[r % 2 ? order.length - 1 - k : k]; out[c].push(id); turn++; }); }
+      for (const c of ids) { G.clubs[c].squad = out[c]; for (const id of out[c]) G.players[id] = Object.assign({}, G.players[id], { club: c }); } }
     // release plan: two a week from the day after the league starts (each on its own day at 12:00 UTC), strongest potential spread across the season
     function due(S0, Gw, t) { if (!on(S0) || !Gw || !Gw.prodigies) return []; const t0 = Math.max(S0.t0, BAL_T), base = Math.floor(t0 / DAY) * DAY + DAY + 12 * 3600e3;
       return Gw.prodigies.map((p, k) => ({ p, at: base + Math.floor(k / PER_WEEK) * 7 * DAY + (k % PER_WEEK) * 3 * DAY })).filter(x => x.at <= t); }
-    return { BAL_T, CAP, TOL, NEED, on, apply, report, measure, due };
+    return { BAL_T, CAP, TOL, NEED, on, apply, report, measure, due, draft };
   })();
   window.FMBal = FMBal;
   // ================= Imports: ratings files and facepacks the managers supply themselves (mods/README.md) =================
@@ -9574,7 +9663,7 @@ window.XRay = XRay;
           lastAd[u] = t; out.ads = out.ads.filter(x => !(x.u === u && x.pid === e.pid)); out.ads.push({ id: e.id, u, c, pid: e.pid, price: e.price, instant: !!e.instant, text: typeof e.text === "string" ? e.text.slice(0, 120) : "", at: t }); if (out.ads.length > 40) out.ads.shift(); }
         else if (a === "mod") { if (u !== S.owner || typeof e.mod !== "string" || !/^[a-z0-9-]{0,40}$/.test(e.mod)) continue; out.mod = { id: e.mod, v: typeof e.v === "string" ? e.v.slice(0, 20) : "" }; }
         else if (a === "reveal") { const R1 = out.reveal || (out.reveal = {}); if (!member(u) || R1[u] || club(u, t) < 0) continue; R1[u] = { at: t, club: club(u, t), xi: Math.max(0, Math.min(99, Math.round(+e.xi || 0))) }; }   // "X revealed his squad" (once per manager)
-        else if (a === "pref") { if (!member(u) || !Array.isArray(e.home) || e.home.length > 12) continue; out.pref[u] = { at: t, L: e.home.filter(x => x && typeof x.k === "string" && /^[a-z]{2,8}$/.test(x.k)).map(x => ({ k: x.k, on: x.on !== false, sz: x.sz === "s" ? "s" : "l" })) }; }
+        else if (a === "pref") { if (!member(u) || !Array.isArray(e.home) || e.home.length > 12) continue; out.pref[u] = { at: t, L: e.home.filter(x => x && typeof x.k === "string" && /^[a-z]{2,8}$/.test(x.k)).map(x => ({ k: x.k, on: x.on !== false, sz: ["s", "m"].includes(x.sz) ? x.sz : "l" })) }; }
         else if (a === "unadvert") out.ads = out.ads.filter(x => !(x.id === e.ref && x.u === u));
         else if (a === "chal") { if (c < 0 || !member(e.to) || e.to === u || club(e.to, t) < 0) continue;
           for (const k in out.chal) { const Q = out.chal[k]; if (Q.status === "open" && Q.from === u && Q.to === e.to) Q.status = "replaced"; }
@@ -10951,6 +11040,198 @@ window.XRay = XRay;
     return { GATE, AB, CTRY, SLOTS, STY, econ, init, click, world, sponsors, kitName, names };
   })();
   window.FMBiz = FMBiz;
+  // ================= WLF parity (FMPar): extra sponsor slots, ticket prices, stadium look, finances, player profile, sections =================
+  // Inspired by World League Football's layout (docs/research/wlf-parity.md); our own wording and art. Every euro is replayed in econ() from "par" events,
+  // the daily tick, home matches and the season event, so every browser agrees. Nothing counts before GATE (20 Dec 2026 18:00 UTC), so no older match or ledger changes.
+  const FMPar = (() => {
+    let X = null;
+    const GATE = Date.UTC(2026, 11, 20, 18, 0), DAY = 864e5, WEEK = 7 * DAY;
+    const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    // ---- extra sponsor slots: [label, share of the reputation income rule a day] (the primary kit and stadium slots stay in FMBiz) ----
+    const XS = { back: ["Back of shirt", 0.04], sleeve: ["Shirt sleeve", 0.03], shorts: ["Shorts", 0.02], train: ["Training ground", 0.03], travel: ["Travel partner", 0.02] };
+    const STY = [["Steady", 1, 7, 1], ["Balanced", 0.85, 14, 2], ["Ambitious", 0.7, 28, 4]];   // the FMBiz styles: [style, share of the slot fee, top-4 bonus days, cup bonus days]
+    const ROOT = ["Arvela", "Brumado", "Cintra", "Dornes", "Estrela Azul", "Fontelo", "Granja", "Horta Nova", "Ilhavo", "Jarmelo", "Lagoa", "Mondim"];
+    const TRADE = ["Seguros", "Transportes", "Cafés", "Energia", "Telecom", "Têxteis"];
+    // negotiation: one counter-offer per slot per week. 55% of the time the sponsor adds 12% to the daily fee; otherwise the offer is withdrawn for the week.
+    const NEG = { p: 0.55, up: 0.12 };
+    // ticketing: m (match ticket) and s (season ticket) are multipliers of the base price, 0.5-2.0 in steps of 0.05.
+    // walk-up fill falls 45% per +100% on the price (rises the same below 1); season-ticket holders = 32% + 20% x reputation of the seats, -25% per +100% on the season price.
+    // A season ticket is paid per home match at 60% of the walk-up price times s (the holder's discount).
+    const TIX = { lo: 0.5, hi: 2, step: 0.05, el: 0.45, st0: 0.32, stRep: 0.2, stEl: 0.25, disc: 0.6 };
+    const SEATS = ["solid", "stripes", "checks", "gradient", "letters"], NETS = ["classic", "hex", "box", "diamond"], PITCHES = ["stripes", "checks", "rings", "plain"];
+    const r1k = v => Math.round(v / 1000) * 1000, snap = v => Math.round(Math.min(TIX.hi, Math.max(TIX.lo, +v || 1)) / TIX.step) * TIX.step;
+    const hex = v => /^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v).toLowerCase() : null;
+
+    // ---------------- the reducer: lives inside econ() ----------------
+    // H: { t0, seed, pub, nC, book, human, rep(tt), place(c, tt), season(tt) }
+    function econ(H) {
+      const deals = Array.from({ length: H.nC }, () => ({})), neg = {}, board = {}, tix = Array.from({ length: H.nC }, () => []), look = {}, split = {}, plog = [];
+      const week = tt => Math.max(0, Math.floor((tt - (H.t0 || 0)) / WEEK));
+      const nameOf = (c, slot, w, i) => { const rr = Sim.rng((H.seed ^ Math.imul(c + 7, 0x9E3779B1) ^ Math.imul(w + 3, 0x85EBCA6B) ^ Object.keys(XS).indexOf(slot) * 0x3C1) >>> 0); return ROOT[(Math.floor(rr() * ROOT.length) + i * 5) % ROOT.length] + " " + TRADE[(Math.floor(rr() * 6) + i * 2) % 6]; };
+      function offers(c, slot, tt) { const w = week(tt), rep = (H.rep(tt) || [])[c] || 0, q = H.place(c, tt), base = H.pub ? 85000 + 40000 * rep : 100000 + 200000 * rep, F = Math.round(base * XS[slot][1] * (q == null ? 1 : 0.8 + 0.4 * q) / 100) * 100;
+        return STY.map(([style, sh, b4, bc], i) => { const N = neg[c + ":" + slot + ":" + w + ":" + i], day = Math.round(F * sh * (N && N.ok ? 1 + NEG.up : 1) / 100) * 100;
+          return { i, w, slot, style, name: nameOf(c, slot, w, i), day, top4: day * b4, cup: day * bc, years: 1 + i, rep, q, neg: N ? (N.ok ? "up" : "gone") : "" }; }); }
+      const active = (c, slot) => { const D = deals[c][slot]; return D && !D.end ? D : null; };
+      function sign(c, slot, i, tt, how) { const O = offers(c, slot, tt)[i]; if (!O || O.neg === "gone" || !(O.day > 0)) return false;
+        deals[c][slot] = Object.assign({}, O, { at: tt, n: H.season(tt), paid: 0, bonus: 0, end: 0, how }); plog.push({ t: tt, club: c, kind: "sign", slot, name: O.name, how }); return true; }
+      function take(e, c, tt) { if (tt < GATE || c == null || c < 0 || !H.human(c, tt) || typeof e.act !== "string") return; const w = week(tt);
+        if (e.act === "xsign" || e.act === "xneg") { const slot = e.slot; if (!XS[slot] || active(c, slot) || !Number.isInteger(e.i) || e.i < 0 || e.i >= STY.length || e.w !== w) return;
+          if (e.act === "xsign") { sign(c, slot, e.i, tt, "you"); return; }
+          const k = c + ":" + slot + ":" + w; if (STY.some((_, j) => neg[k + ":" + j])) return;   // one counter per slot per week
+          const rr = Sim.rng((H.seed ^ 0x4E6 ^ Math.imul(c + 1, 0x9E3779B1) ^ Math.imul(w + 1, 0x85EBCA6B) ^ Math.imul(e.i + 1, 0xC2B2AE35) ^ Object.keys(XS).indexOf(slot)) >>> 0);
+          const ok = rr() < NEG.p; neg[k + ":" + e.i] = { ok }; plog.push({ t: tt, club: c, kind: ok ? "negup" : "neggone", slot }); return; }
+        if (e.act === "board") { board[c] = !!e.on; return; }
+        if (e.act === "tix") { const m = snap(e.m), s = snap(e.s); tix[c].push({ at: tt, m, s }); return; }
+        if (e.act === "split") { const v = Math.round(+e.v); if (v >= 0 && v <= 100) split[c] = v; return; }
+        if (e.act === "look") { const L = look[c] = Object.assign({ seat: "solid", c1: null, c2: null, net: "classic", pitch: "stripes", text: "" }, look[c] || {});
+          if (SEATS.includes(e.seat)) L.seat = e.seat; if (NETS.includes(e.net)) L.net = e.net; if (PITCHES.includes(e.pitch)) L.pitch = e.pitch;
+          if (e.c1 !== undefined) L.c1 = hex(e.c1); if (e.c2 !== undefined) L.c2 = hex(e.c2); if (typeof e.text === "string") L.text = e.text.toUpperCase().replace(/[^A-Z0-9 .'-]/g, "").slice(0, 18); } }
+      function day(c, tt) { if (tt < GATE) return;
+        if (board[c] && H.human(c, tt)) for (const slot in XS) if (!active(c, slot)) sign(c, slot, 1, tt, "board");   // the board signs the balanced offer for an empty slot
+        for (const slot in XS) { const D = active(c, slot); if (D) { H.book(c, tt, D.day, XS[slot][0] + " · " + D.name, "sponsor"); D.paid += D.day; } } }
+      function season(nPrev, tt, T) { const any = T.some(x => x.p);
+        for (let c = 0; c < H.nC; c++) for (const slot in XS) { const D = active(c, slot); if (!D) continue; const k = T.findIndex(x => x.i === c);
+          if (any && k >= 0 && k < 4 && H.human(c, tt)) { H.book(c, tt, D.top4, XS[slot][0] + " top-4 bonus · " + D.name, "sponsor"); D.bonus += D.top4; } D.end = tt; } }
+      function result(M, w, tt) { if (!M.cup || M.kickoff < GATE || w < 0 || !H.human(w, tt)) return;
+        for (const slot in XS) { const D = active(w, slot); if (D && D.at <= M.kickoff) { H.book(w, tt, D.cup, "Cup bonus · " + D.name, "sponsor"); D.bonus += D.cup; } } }
+      const tixAt = (c, tt) => { const L = tix[c]; for (let k = L.length - 1; k >= 0; k--) if (L[k].at <= tt) return L[k]; return null; };
+      // the match-day gate with the club's prices: G is the stGate result at kick-off; unchanged before GATE or while no price was ever set
+      function gate(c, tt, G, rp, base) { const T = tt >= GATE ? tixAt(c, tt) : null; return T ? model(G.cap, G.fill, rp, T.m, T.s, base) : G; }
+      return { take, day, season, result, gate, view: t => ({ GATE, XS, STY, week: week(t), offers: (c, slot) => offers(c, slot, t), active: (c, slot) => { const D = active(c, slot); return D ? Object.assign({}, D) : null; },
+        board: c => !!board[c], tix: c => tixAt(c, t) || { m: 1, s: 1 }, look: c => Object.assign({ seat: "solid", c1: null, c2: null, net: "classic", pitch: "stripes", text: "" }, look[c] || {}), split: c => split[c] == null ? 50 : split[c],
+        names: c => Object.keys(XS).map(s => active(c, s)).filter(Boolean).map(D => D.name), log: plog.slice() }) };
+    }
+    // attendance and gate for a price pair: pure, used by the reducer and by the sliders' forecast (base: the flat ticket price, STAD.ticket, halved on public worlds)
+    function model(cap, fill, rp, m, s, base) { const r = rp == null ? 0.5 : rp, st = Math.min(0.6, Math.max(0.05, TIX.st0 + TIX.stRep * r - TIX.stEl * (s - 1))), hold = Math.floor(cap * st),
+        walk = Math.floor((cap - hold) * Math.min(1, Math.max(0.1, fill * (1 - TIX.el * (m - 1))))), att = hold + walk;
+      return { cap, fill: att / Math.max(1, cap), att, hold, walk, gate: r1k(walk * base * m + hold * base * s * TIX.disc) }; }
+
+    // ---------------- screens ----------------
+    const club = () => X.myClub(), E = () => X.econ(X.now()), fmt = v => CR.fmt(v);
+    const sub = (on) => `<div class="fmsub"><span class="fmclub">${{ fpspons: "Kit and sponsors", fpstad: "Stadium", fpfin: "Finances" }[on]}</span><button class="cl" data-o="club">‹ Club</button></div>`;   // the section bar above carries the Club sub-tabs
+    function kitOf(c) { const Gw = X.world(), C = Gw.clubs[c]; return Object.assign(Kit.defaults(c, C.kit.a, C.kit.b, C.kit.pattern), FMSoc.kitsOf(c) || {}).home; }
+    const gated = () => X.now() >= GATE, ro = () => X.RO() || !gated();
+    const gateNote = () => gated() ? "" : `<p class="fpnote">Opens on ${new Date(GATE).toLocaleString([], { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. Until then this is a preview.</p>`;
+
+    function sponsors() { X.setScreen("fpspons"); const c = club(), ec = E(), B = ec.biz, PV = ec.par, kitD = B.active(c, "kit"), stD = B.active(c, "stadium");
+      const prim = [["kit", "Shirt sponsor", kitD], ["stadium", "Stadium sponsor", stD]].map(([k, l, D]) => `<div class="fpslot${D ? " on" : ""}"><small>${l}</small><b>${D ? esc(D.name) : "Open"}</b><span class="tn">${D ? fmt(D.day) + " a day" : ""}</span><button class="cl" data-o="bzspons">${D ? "Details" : "See offers"}</button></div>`).join("");
+      const xs = Object.keys(PV.XS).map(slot => { const D = PV.active(c, slot), L = PV.offers(c, slot), [nm] = PV.XS[slot];
+        if (D) return `<section class="fpcard fpdeal"><h3>${nm}<em>${D.how === "board" ? "signed by the board" : "signed"}</em></h3><b class="fpbig">${esc(D.name)}</b><dl class="fpkv"><dt>A day</dt><dd>${fmt(D.day)}</dd><dt>Paid</dt><dd>${fmt(D.paid)}</dd><dt>Top 4</dt><dd>${fmt(D.top4)}</dd><dt>Cup tie</dt><dd>${fmt(D.cup)}</dd></dl></section>`;
+        return `<section class="fpcard"><h3>${nm}<em>${L.length} offers</em></h3>${L.map(O => `<div class="fpoffer${O.neg === "gone" ? " gone" : ""}"><span class="fplogo" style="--h:${(O.name.charCodeAt(0) * 37) % 360}">${esc(O.name.slice(0, 2).toUpperCase())}</span><span><b>${esc(O.name)}</b><small>${O.style} · ${O.years} yr · top 4 ${fmt(O.top4)} · cup ${fmt(O.cup)}${O.neg === "up" ? " · improved" : ""}</small></span><b class="tn">${fmt(O.day)}<small>/day</small></b>
+          <span class="fpacts"><button data-o="fpneg" data-slot="${slot}" data-i="${O.i}" data-w="${O.w}" ${ro() || O.neg ? "disabled" : ""}>Negotiate</button><button class="go" data-o="fpsign" data-slot="${slot}" data-i="${O.i}" data-w="${O.w}" ${ro() || O.neg === "gone" ? "disabled" : ""}>Accept</button></span></div>`).join("")}</section>`; }).join("");
+      const n = Object.keys(PV.XS).filter(s => PV.active(c, s)).length + (kitD ? 1 : 0) + (stD ? 1 : 0), yr = [kitD, stD].concat(Object.keys(PV.XS).map(s => PV.active(c, s))).filter(Boolean).reduce((a, D) => a + D.day * 365, 0);
+      const extra = PV.names(c), backName = (PV.active(c, "back") || {}).name || "";
+      X.ofront("club", sub("fpspons") + `<div class="fpspons">
+        <section class="fpcard fpkit"><h3>How it looks<em>home shirt</em></h3><div class="fpkitv">${Kit.svg(kitOf(c), 170, "fpk", kitD ? kitD.name : "")}<div class="fpback"><span>${esc(backName || "Back of shirt")}</span><b>10</b></div></div>
+          <ul class="fpchips">${extra.map(nm => `<li>${esc(nm)}</li>`).join("") || "<li>No extra sponsors yet</li>"}</ul></section>
+        <section class="fpcard fpport"><h3>Commercial portfolio</h3><div class="fpkpis"><div><small>Active deals</small><b class="tn">${n}/7</b></div><div><small>A year at this rate</small><b class="tn">${fmt(yr)}</b></div></div>
+          <div class="fpprim">${prim}</div>
+          <label class="fptoggle"><input type="checkbox" data-kf="fpboard" ${PV.board(c) ? "checked" : ""} ${ro() ? "disabled" : ""}><span>Let the board handle it</span><small>Each day the board signs the balanced offer for any empty extra slot.</small></label>${gateNote()}</section>
+        ${xs}</div>`, true); }
+
+    function stadium() { X.setScreen("fpstad"); const c = club(), ec = E(), PV = ec.par, Gw = X.world(), C = Gw.clubs[c], L = PV.look(c), T = PV.tix(c), st = ec.stad(c), rp = (ec.rep || [])[c];
+      const c1 = L.c1 || C.kit.a, c2 = L.c2 || C.kit.b, base = ec.STAD ? ec.STAD.ticket : 8;
+      const G = ec.gateOf ? ec.gateOf(c, rp) : { cap: st.cap, fill: 0.75 }, F = model(G.cap, G.fill, rp, T.m, T.s, base * (X.pub() ? 0.5 : 1));
+      const tab = stadium.tab || "seats", tabs = [["seats", "Seats"], ["net", "Goal net"], ["pitch", "Pitch"], ["tix", "Tickets"], ["expand", "Expand"]];
+      const seatRow = (y, k) => Array.from({ length: 24 }, (_, i) => { const on = L.seat === "stripes" ? k % 2 : L.seat === "checks" ? (i + k) % 2 : L.seat === "gradient" ? i / 24 > k / 6 : 0; return `<rect x="${10 + i * 15}" y="${y}" width="12" height="9" rx="2" fill="${on ? c2 : c1}"/>`; }).join("");
+      const letters = L.text ? `<text x="190" y="${46}" text-anchor="middle" class="fplet" fill="${c2}">${esc(L.text)}</text>` : "";
+      const pitchPat = { stripes: Array.from({ length: 8 }, (_, i) => i % 2 ? `<rect x="${i * 47.5}" y="128" width="47.5" height="62" class="fpmow"/>` : "").join(""), checks: Array.from({ length: 16 }, (_, i) => (i + Math.floor(i / 8)) % 2 ? `<rect x="${(i % 8) * 47.5}" y="${128 + Math.floor(i / 8) * 31}" width="47.5" height="31" class="fpmow"/>` : "").join(""), rings: [70, 50, 30].map(r => `<ellipse cx="190" cy="159" rx="${r * 2}" ry="${r * .45}" class="fpring"/>`).join(""), plain: "" }[L.pitch];
+      const net = { classic: "M0 0h6v6H0z", hex: "M3 0l3 2v3l-3 2-3-2V2z", box: "M0 0h8v8H0z", diamond: "M4 0l4 4-4 4-4-4z" }[L.net];
+      const svg = `<svg class="fpstadsvg" viewBox="0 0 380 190" role="img" aria-label="Your stand, net and pitch"><defs><pattern id="fpnet" width="8" height="8" patternUnits="userSpaceOnUse"><path d="${net}" fill="none" stroke="currentColor" stroke-width=".7"/></pattern></defs>
+        <rect width="380" height="128" class="fpstand"/>${[58, 72, 86, 100, 114].map((y, k) => seatRow(y, k)).join("")}${letters}<rect y="128" width="380" height="62" class="fpgrass"/>${pitchPat}<rect x="160" y="132" width="60" height="24" fill="url(#fpnet)" class="fpnet"/><path d="M160 156V132h60v24" class="fppost"/></svg>`;
+      const sw = (k, v) => `<input type="color" value="${v}" data-kf="fplook" data-k="${k}" aria-label="${k === "c1" ? "Main" : "Second"} seat colour" ${ro() ? "disabled" : ""}>`;
+      const pick = (k, list) => `<div class="pat" role="group">${list.map(v => `<button data-o="fplook" data-k="${k}" data-v="${v}" aria-pressed="${L[k] === v}" ${ro() ? "disabled" : ""}>${v[0].toUpperCase() + v.slice(1)}</button>`).join("")}</div>`;
+      const pane = tab === "seats" ? `<h4>Seat pattern</h4>${pick("seat", SEATS)}<h4>Colours</h4><div class="fpsw">${sw("c1", c1)}${sw("c2", c2)}<button class="cl" data-o="fplook" data-k="swap" ${ro() ? "disabled" : ""}>Swap colours</button><button class="cl" data-o="fplook" data-k="club" ${ro() ? "disabled" : ""}>Club colours</button></div>
+          <h4>Stand lettering <small>${L.text.length}/18</small></h4><div class="fpsw"><input type="text" id="fptext" maxlength="18" value="${esc(L.text)}" placeholder="${esc(C.short || "")}" ${ro() ? "disabled" : ""}><button class="cl" data-o="fplook" data-k="text" ${ro() ? "disabled" : ""}>Apply</button></div>`
+        : tab === "net" ? `<h4>Goal net</h4>${pick("net", NETS)}` : tab === "pitch" ? `<h4>Mowing pattern</h4>${pick("pitch", PITCHES)}<p class="fpnote">Pitch wear and renovation stay on the Grounds screen.</p><button class="cl" data-o="grounds">Grounds</button>`
+        : tab === "tix" ? `<h4>Match ticket <b class="tn" id="fpmv">${fmt(base * T.m)}</b></h4><input type="range" min="${TIX.lo}" max="${TIX.hi}" step="${TIX.step}" value="${T.m}" id="fpm" data-kf="fptix" ${ro() ? "disabled" : ""}>
+          <h4>Season ticket, per match <b class="tn" id="fpsv">${fmt(base * T.s * TIX.disc)}</b></h4><input type="range" min="${TIX.lo}" max="${TIX.hi}" step="${TIX.step}" value="${T.s}" id="fps" data-kf="fptix" ${ro() ? "disabled" : ""}>
+          <div class="fpkpis" id="fpfc" data-cap="${G.cap}" data-fill="${G.fill}" data-rp="${rp == null ? "" : rp}" data-base="${base * (X.pub() ? 0.5 : 1)}">${fcHTML(F)}</div><button class="go" data-o="fptixgo" ${ro() ? "disabled" : ""}>Set prices</button><p class="fpnote">Prices count from the next home match.</p>`
+        : `<h4>Capacity</h4><p class="fpnote">Level ${st.lvl} · ${st.cap.toLocaleString("en")} seats. Building a bigger ground is on the Club overview.</p><button class="cl" data-o="club">Build on the Club overview</button>`;
+      X.ofront("club", sub("fpstad") + `<div class="fpstad"><section class="fpcard fpview"><h3>Preview<em>${esc(C.name)}</em></h3>${svg}</section>
+        <section class="fpcard fped"><div class="fptabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" data-o="fptab" data-k="${k}">${l}</button>`).join("")}</div>${pane}${gateNote()}</section></div>`, true); }
+    const fcHTML = F => `<div><small>Attendance</small><b class="tn">${F.att.toLocaleString("en")}</b></div><div><small>Season tickets</small><b class="tn">${F.hold.toLocaleString("en")}</b></div><div><small>Full</small><b class="tn">${Math.round(F.fill * 100)}%</b></div><div><small>Gate a match</small><b class="tn">${fmt(F.gate)}</b></div>`;
+
+    // finances: one KPI strip from the ledger (last 28 days), the 70% squad-cost rule and the transfer/wage split
+    function finances() { X.setScreen("fpfin"); const c = club(), t = X.now(), ec = E(), PV = ec.par, L = (ec.ledger || []).filter(x => x.club === c && x.t > t - 28 * DAY && x.t <= t);
+      const nonOp = new Set(["transfer", "loan", "loanret", "sellon", "signing", "void"]), rev = L.filter(x => x.amt > 0 && !nonOp.has(x.kind)).reduce((a, x) => a + x.amt, 0), cost = L.filter(x => x.amt < 0 && !nonOp.has(x.kind)).reduce((a, x) => a - x.amt, 0);
+      const wages = Object.keys(ec.owner).filter(id => ec.owner[id] === c).reduce((a, id) => a + (ec.wage[id] || 0), 0) * 28, sq = rev > 0 ? wages / rev : 0, debt = ((ec.loans || [])[c] || []).reduce((a, x) => a + (x.left || 0), 0), cash = ec.cash[c], sp = PV.split(c);
+      const tb = Math.max(0, Math.round(cash * sp / 100 / 1000) * 1000), wb = Math.max(0, Math.round(cash * (100 - sp) / 100 / 365 / 100) * 100), band = sq <= 0.6 ? "ok" : sq <= 0.7 ? "warn" : "bad";
+      const kpi = (l, v, cl, s) => `<div class="fpk ${cl || ""}"><small>${l}</small><b class="tn">${v}</b>${s ? `<em>${s}</em>` : ""}</div>`;
+      const by = {}; L.filter(x => x.amt > 0 && !nonOp.has(x.kind)).forEach(x => { by[x.kind] = (by[x.kind] || 0) + x.amt; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = Math.max(1, ...top.map(x => x[1]));
+      X.ofront("club", sub("fpfin") + `<div class="fpfin"><div class="fpstrip">${kpi("Cash", fmt(cash), cash < 0 ? "bad" : "")}${kpi("Transfer budget", fmt(tb), "", "wages " + fmt(wb) + " a day")}${kpi("Squad cost", Math.round(sq * 100) + "%", band, "rule: 70% of revenue")}${kpi("Net debt", fmt(debt), debt > 0 ? "warn" : "")}${kpi("Operating result, 28 days", fmt(rev - cost), rev - cost < 0 ? "bad" : "ok")}</div>
+        <section class="fpcard"><h3>The 70% rule<em>wages over 28 days against revenue</em></h3><div class="fpmeter ${band}"><i style="--v:${Math.min(100, Math.round(sq * 100))}%"></i><b style="--v:70%"></b></div><p class="fpnote">Wages ${fmt(wages)} against revenue ${fmt(rev)}. Above 70% the board will not approve new wages in a league that turns the rule on.</p></section>
+        <section class="fpcard"><h3>Transfer and wage budget<em>split of the cash</em></h3><input type="range" min="0" max="100" step="5" value="${sp}" id="fpsplit" aria-label="Transfer share of the budget" ${X.RO() ? "disabled" : ""}><div class="fpkpis"><div><small>Transfers</small><b class="tn">${sp}%</b></div><div><small>Wages</small><b class="tn">${100 - sp}%</b></div></div><button class="cl" data-o="fpsplit" ${X.RO() ? "disabled" : ""}>Save split</button></section>
+        <section class="fpcard"><h3>Top revenue, 28 days</h3>${top.length ? top.map(([k, v]) => `<div class="fpbar"><span>${esc(k)}</span><i style="--v:${Math.round(v / mx * 100)}%"></i><b class="tn">${fmt(v)}</b></div>`).join("") : `<p class="fpnote">No income in the last 28 days.</p>`}</section></div>`, true); }
+
+    // ---- player profile (WLF-style layout): header, hexagon, what matters for his position, attributes by group, positions ----
+    const GROUPS = [["Technical", ["dri", "fin", "fir", "lon", "pas", "tec", "cro"]], ["Mental", ["ant", "bra", "cmp", "cnt", "dec", "det", "fla", "ldr", "otb", "pos", "tea", "vis", "wor"]], ["Physical", ["acc", "agi", "bal", "jum", "nat", "pac", "sta", "str"]], ["Set pieces", ["cor", "fre", "pen", "lth"]], ["Defending", ["mar", "tck", "hea", "agg"]]];
+    const GKG = ["Goalkeeping", ["aer", "cmd", "com", "ecc", "han", "kic", "one", "ref", "tro", "pun", "thr"]];
+    const HEX = [["Attack", ["fin", "otb", "lon", "cmp"]], ["Creativity", ["pas", "vis", "fla", "tec"]], ["Defence", ["mar", "tck", "pos", "hea"]], ["Physical", ["pac", "acc", "sta", "str"]], ["Mental", ["dec", "det", "wor", "tea"]], ["Technical", ["fir", "dri", "cro", "tec"]]];
+    const SPOTS = [["GK", 50, 92], ["CB", 50, 76], ["LB", 16, 72], ["RB", 84, 72], ["DM", 50, 62], ["CM", 50, 50], ["AM", 50, 36], ["LW", 18, 28], ["RW", 82, 28], ["ST", 50, 16]];
+    const bandOf = v => v >= 16 ? 5 : v >= 13 ? 4 : v >= 10 ? 3 : v >= 7 ? 2 : 1, R99 = v => v >= 85 ? "b5" : v >= 75 ? "b4" : v >= 65 ? "b3" : v >= 55 ? "b2" : "b1";
+    function profile(pid) { const ec = E(), p = ec.players[pid]; if (!p || ec.owner[pid] !== X.myClub()) return X.player(pid); X.setScreen("fpprof"); const FM = Sim.FMA, A = FM.ofPlayer(p).a, fam = FM.fam(p.pos), W = FM.W[fam] || {}, gk = p.pos === "GK", c = ec.owner[pid], Gw = X.world(), ovr = CR.R(CR.ovr(p)), pot = p.potR || CR.R(p.pot || CR.ovr(p));
+      const mates = c == null || c < 0 ? [] : Object.keys(ec.owner).filter(id => ec.owner[id] === c && +id !== pid && ec.players[id] && FM.fam(ec.players[id].pos) === fam).map(id => FM.ofPlayer(ec.players[id]).a);
+      const hexV = HEX.map(([l, ks]) => [l, ks.reduce((s, k) => s + (A[k] || 0), 0) / ks.length]), pt = (i, r) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [100 + Math.cos(a) * r, 100 + Math.sin(a) * r]; };
+      const poly = hexV.map(([, v], i) => pt(i, v / 20 * 80).map(n => n.toFixed(1)).join(",")).join(" "), ring = f => HEX.map((_, i) => pt(i, 80 * f).map(n => n.toFixed(1)).join(",")).join(" ");
+      const hex = `<svg viewBox="-30 -4 260 208" class="fphex" role="img" aria-label="Profile hexagon">${[1, .75, .5, .25].map(f => `<polygon points="${ring(f)}" class="fpring"/>`).join("")}<polygon points="${poly}" class="fpshape"/>${hexV.map(([l, v], i) => { const [x, y] = pt(i, 96); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" class="fphl">${l} ${v.toFixed(0)}</text>`; }).join("")}</svg>`;
+      const keys = Object.entries(W).sort((a, b) => b[1] - a[1]).slice(0, 6), mateBest = k => mates.length ? Math.max(...mates.map(m => m[k] || 0)) : null;
+      const matters = keys.map(([k]) => { const v = A[k] || 0, mb = mateBest(k); return `<div class="fpmat"><span>${FM.NAMES[k]}</span><i class="b${bandOf(v)}" style="--v:${v / 20 * 100}%">${mb != null ? `<u style="--m:${mb / 20 * 100}%" title="Best teammate ${mb.toFixed(0)}"></u>` : ""}</i><b class="tn">${Math.round(v)}</b></div>`; }).join("");
+      const groups = (gk ? [GKG].concat(GROUPS.slice(1, 3)) : GROUPS).map(([g, ks]) => `<section class="fpcard fpattg"><h3>${g}</h3>${ks.filter(k => A[k] != null).map(k => `<div class="fpatt b${bandOf(A[k])}"><span>${FM.NAMES[k]}</span><i style="--v:${A[k] / 20 * 100}%"></i><b class="tn">${Math.round(A[k])}</b></div>`).join("")}</section>`).join("");
+      const fit = pos => { const v = CR.R(CR.ovrIn(p, pos)); return v >= ovr - 2 ? "strong" : v >= ovr - 7 ? "ok" : "weak"; };
+      const posmap = `<svg viewBox="0 0 100 100" class="fppos" role="img" aria-label="Positions and suitability"><rect x="2" y="2" width="96" height="96" rx="4" class="fpgrass"/>${SPOTS.map(([ps, x, y]) => { const f = ps === p.pos ? "me" : fit(ps); return `<g class="fpspot ${f} pk-${FMArt.POSK(ps)}"><circle cx="${x}" cy="${y}" r="6"/><text x="${x}" y="${y + 1.5}" text-anchor="middle" font-size="4">${ps}</text></g>`; }).join("")}</svg><div class="fplegend"><span class="strong">Strong fit</span><span class="ok">Suitable</span><span class="weak">Weak fit</span></div>`;
+      const st = p.st || {}, ids = c == null || c < 0 ? [pid] : Object.keys(ec.owner).filter(id => ec.owner[id] === c).map(Number).sort((a, b) => CR.ovr(ec.players[b]) - CR.ovr(ec.players[a])), k = ids.indexOf(pid), prev = ids[(k - 1 + ids.length) % ids.length], next = ids[(k + 1) % ids.length];
+      const head = `<section class="fpcard fphead"><span class="fpface">${(() => { try { return X.face(pid, c == null ? -1 : c, 84); } catch (x) { return ""; } })()}</span><div class="fpid"><b class="posb pk-${FMArt.POSK(p.pos)}">${p.pos}</b><h2>${esc(p.name)}</h2><small>${c != null && c >= 0 ? esc(Gw.clubs[c].name) : "Free agent"} · ${p.age} years</small></div>
+        <dl class="fpkv"><dt>Value</dt><dd>${fmt(CR.value(p))}</dd><dt>Wage</dt><dd>${fmt(ec.wage[pid] || CR.wage(p))}</dd><dt>Potential</dt><dd><b class="fprate ${R99(pot)}">${pot}</b></dd></dl><b class="fprate big ${R99(ovr)}">${ovr}</b>
+        <span class="fpacts"><button class="cl" data-o="fpprof" data-pid="${prev}" aria-label="Previous player">Prev</button><button class="cl" data-o="player" data-pid="${pid}">Classic view</button><button class="cl" data-o="fpprof" data-pid="${next}" aria-label="Next player">Next</button></span></section>`;
+      X.ofront("squad", `<div class="fmsub"><span class="fmclub">Player</span><button class="cl" data-o="squad">Squad</button><button class="cl on">Profile</button></div><div class="fpprof">${head}
+        <section class="fpcard fphexc"><h3>Profile</h3>${hex}</section><section class="fpcard"><h3>What matters for a ${esc(fam)}<em>notch: best teammate</em></h3>${matters}</section>
+        <section class="fpcard"><h3>Positions and roles</h3>${posmap}</section><section class="fpcard"><h3>This season</h3><div class="fpkpis"><div><small>Apps</small><b class="tn">${st.apps || 0}</b></div><div><small>Goals</small><b class="tn">${st.g || 0}</b></div><div><small>Assists</small><b class="tn">${st.a || 0}</b></div><div><small>Rating</small><b class="tn">${st.rn ? (st.rs / st.rn).toFixed(1) : "-"}</b></div></div></section>
+        ${groups}</div>`, true); }
+
+    // ---- sections: the WLF-style top level over our rail (every rail screen belongs to exactly one) ----
+    const SECT = [["home", "Home", ["overview", "inbox", "calendar"]], ["office", "My office", ["office", "cpmap", "mkmsg", "fllobby", "pro"]], ["team", "Team", ["squad", "sheet", "training", "skills", "mkacad", "stats"]],
+      ["world", "World", ["lobby", "cup", "ctcup", "world"]], ["transfers", "Transfers", ["market"]], ["club", "Club", ["club"]]];
+    const SUBX = { club: [["fpspons", "Kit and sponsors"], ["fpstad", "Stadium"], ["fpfin", "Finances"], ["bzworld", "Academies abroad"]] };
+    const sectionOf = k => (SECT.find(s => s[2].includes(k)) || SECT[0]);
+    function bar(active, tabs, ok) { const S0 = sectionOf(active), lab = Object.fromEntries(tabs);
+      return `<nav class="fpsec" aria-label="Sections"><div class="fpsecs">${SECT.map(([k, l, keys]) => `<button data-o="${keys[0]}" class="${S0[0] === k ? "on" : ""}" aria-current="${S0[0] === k ? "true" : "false"}">${l}</button>`).join("")}</div>
+        <div class="fpsubs">${S0[2].filter(k => lab[k] || k === "pro").map(k => `<button data-o="${k}" class="${k === active && !/^(fp|bz)/.test(X && X.scr ? X.scr() : "") ? "on" : ""}" ${ok(k) ? "" : "disabled"}>${esc(String(lab[k] || "Pro mode").replace(/ \d+$/, ""))}</button>`).join("")}${(SUBX[S0[0]] || []).map(([k, l]) => `<button data-o="${k}" class="${X && X.scr && X.scr() === k ? "on" : ""}">${l}</button>`).join("")}</div></nav>`; }
+
+    // commissioner: strength band and fair draft (private balanced leagues, mod leagues included, before the start)
+    const cfgHTML = (S0, t) => { const b = S0.band || [60, 80], on = t >= GATE; return `<section class="fpcard fpcfg"><h3>Commissioner<em>before the start</em></h3>
+      <div class="fpsw"><label>Band floor <input type="number" id="fplo" min="50" max="86" value="${b[0]}" ${on ? "" : "disabled"}></label><label>Band top <input type="number" id="fphi" min="54" max="90" value="${b[1]}" ${on ? "" : "disabled"}></label>
+      <label class="fptoggle"><input type="checkbox" id="fpdraft" ${S0.draft ? "checked" : ""} ${on ? "" : "disabled"}><span>Fair draft</span></label><button class="cl" data-o="fpcfg" ${on ? "" : "disabled"}>Apply</button></div>
+      <p class="fpnote">${S0.band ? "Every starting player is rated " + S0.band[0] + " to " + S0.band[1] + "." : "No band: the usual cap of " + FMBal.CAP + "."}${S0.draft ? " Squads are re-dealt by a snake draft." : ""} With a mod, its real players follow the same ranks.${on ? "" : " Opens on 20 December at 18:00."}</p></section>`; };
+    async function click(o, b) { const d = b.dataset;
+      if (o === "fpspons") { sponsors(); return true; } if (o === "fpstad") { stadium(); return true; } if (o === "fpfin") { finances(); return true; }
+      if (o === "fpprof") { profile(+d.pid); return true; }
+      if (o === "fptab") { stadium.tab = d.k; stadium(); return true; }
+      if (X.RO()) return true;
+      if (o === "fpsplit") { const v = +(document.getElementById("fpsplit") || {}).value; await X.emit("par", { act: "split", v }); finances(); return true; }
+      if (!gated()) return true;
+      if (o === "fpcfg") { const v = id => (document.getElementById(id) || {}); await X.emit("pcfg", { lo: +v("fplo").value, hi: +v("fphi").value, draft: !!v("fpdraft").checked }); X.lobby && X.lobby(); return true; }
+      if (o === "fpsign" || o === "fpneg") { b.disabled = true; await X.emit("par", { act: o === "fpsign" ? "xsign" : "xneg", slot: d.slot, i: +d.i, w: +d.w }); sponsors(); return true; }
+      if (o === "fptixgo") { await X.emit("par", { act: "tix", m: +document.getElementById("fpm").value, s: +document.getElementById("fps").value }); stadium(); return true; }
+      if (o === "fplook") { const L = E().par.look(club()), C = X.world().clubs[club()], e = { act: "look" };
+        if (d.k === "swap") { e.c1 = L.c2 || C.kit.b; e.c2 = L.c1 || C.kit.a; } else if (d.k === "club") { e.c1 = null; e.c2 = null; } else if (d.k === "text") e.text = (document.getElementById("fptext") || {}).value || ""; else e[d.k] = d.v;
+        await X.emit("par", e); stadium(); return true; }
+      return false; }
+    // data-kf inputs: the board toggle, colour pickers and the live forecast under the ticket sliders
+    async function input(el, ev) { const k = el.dataset.kf; if (!/^fp/.test(k || "")) return false;
+      if (k === "fptix") { const fc = document.getElementById("fpfc"); if (!fc) return true; const m = +document.getElementById("fpm").value, s = +document.getElementById("fps").value, base = +fc.dataset.base;
+        fc.innerHTML = fcHTML(model(+fc.dataset.cap, +fc.dataset.fill, fc.dataset.rp === "" ? null : +fc.dataset.rp, m, s, base)); document.getElementById("fpmv").textContent = fmt(base * m); document.getElementById("fpsv").textContent = fmt(base * s * TIX.disc); return true; }
+      if (ev !== "change" || X.RO() || !gated()) return true;
+      if (k === "fpboard") { await X.emit("par", { act: "board", on: !!el.checked }); sponsors(); return true; }
+      if (k === "fplook") { await X.emit("par", { act: "look", [el.dataset.k]: el.value }); stadium(); return true; }
+      return true; }
+    function init(x) { X = x;
+      document.addEventListener("input", e => { const el = e.target; if (el && el.dataset && /^fp/.test(el.dataset.kf || "")) input(el, "input"); });
+      document.addEventListener("change", e => { const el = e.target; if (el && el.dataset && /^fp/.test(el.dataset.kf || "")) input(el, "change"); }); }
+    const names = c => { try { return E().par.names(c); } catch (x) { return []; } };
+    return { GATE, XS, STY, NEG, TIX, SECT, cfgHTML, econ, model, init, click, bar, sectionOf, sponsors, stadium, finances, profile, names };
+  })();
+  window.FMPar = FMPar;
   // ================= season moments (FMSeason): end-of-season ceremony, deadline day, derbies, club history =================
   // Everything here is read from the replayed world (econ(), standings, the transfer log); nothing is invented. Money and morale rules for
   // derbies live in Online's econ() (DERBY_T) and are replayed like every other rule. See docs/research/season-moments.md.
@@ -11211,6 +11492,8 @@ window.XRay = XRay;
       else if (e.type === "pick" && !S.started && S.members[e.uid] && e.club >= 0 && e.club < (S.size || 8) && !Object.values(S.members).some(x => x.club === e.club)) S.members[e.uid].club = e.club;
       else if (e.type === "pick" && S.started) { const m = S.members[e.uid];   // late join: a member without a club takes over a computer-run club; the row's server time is kept, and nothing before it changes
         if (m && (m.club < 0 || m.till != null) && e.at >= LATE_T && int(e.club, 0, (S.size || 8) - 1) && !humanOf(e.club)) { ensureFixtures(); if (!busyTill(e.club, e.at)) { if (m.till != null) { (m.past = m.past || []).push({ club: m.club, since: m.since || 0, till: m.till }); delete m.till; } m.club = e.club; m.since = e.at; if (e.uid === uid) W0 = null; } } }
+      else if (e.type === "pcfg") { if (e.uid !== S.owner || S.started || S.pub || !(e.at >= FMPar.GATE) || !FMBal.on(S)) return;   // commissioner (FMPar): strength band and fair draft, only before the league starts
+        const lo = Math.round(+e.lo), hi = Math.round(+e.hi); S.band = lo >= 50 && hi <= 90 && hi - lo >= 4 ? [lo, hi] : null; S.draft = !!e.draft; S.raw.push(e); W0 = null; }
       else if (e.type === "start" && (e.uid === S.owner || (S.pub && S.members[e.uid])) && !S.started && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) { S.started = true; S.kickoffs = e.kickoffs; S.seasons = [{ n: 0, at: e.at, kickoffs: e.kickoffs }]; ensureFixtures(); }
       else if (e.type === "match" && e.mid && e.mid[0] === "F" && !S.matches[e.mid] && int(e.h, 0, 7) && int(e.a, 0, 7) && e.h !== e.a && clubAt(e.uid, e.at) === e.h && Number.isFinite(e.kickoff) && e.kickoff >= e.at + 5000 && e.kickoff <= e.at + 10 * 60000 && Number.isFinite(e.seed)) S.matches[e.mid] = { mid: e.mid, h: e.h, a: e.a, kickoff: e.kickoff, seed: e.seed >>> 0, round: -1, inputs: [], sheets: {}, ready: {}, timeouts: [], result: null };
       else if (e.type === "sheet") { const M = S.matches[e.mid]; if (M && e.at <= M.kickoff - 2000 && clubAt(e.uid, e.at) === (e.side ? M.a : M.h)) M.sheets[e.side] = true; }
@@ -11221,7 +11504,7 @@ window.XRay = XRay;
       else if (e.type === "season" && (e.uid === S.owner || (S.pub && S.members[e.uid])) && S.started && e.n === S.seasons.length && seasonDone(e.n - 1) && Array.isArray(e.kickoffs) && e.kickoffs.length === ((S.size || 8) === 100 ? 38 : 14) && e.kickoffs.every(k => Number.isFinite(k) && k > e.at)) {
         S.seasons.push({ n: e.n, at: e.at, kickoffs: e.kickoffs }); S.raw.push(e); ensureFixtures(); }   // a new season: new fixtures; the economy ages the squads at this moment
       else if (e.type === "chat") { if (!chatOk(S, e)) return; S.chat.push({ u: e.uid, name: (S.members[e.uid] || {}).name || "Guest", text: String(e.text || "").slice(0, 200), at: e.at, rid: e.rid || 0 }); S.chat.sort((x, y) => (x.rid || 0) - (y.rid || 0) || x.at - y.at); if (S.chat.length > 300) S.chat.shift(); }
-      else if (["void", "list", "bid", "buynow", "lock", "renew", "learn", "train", "deal", "academy", "campus", "econ", "medical", "biz", "stadium", "pitch", "press", "staff", "promise", "protest", "sd"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }
+      else if (["void", "list", "bid", "buynow", "lock", "renew", "learn", "train", "deal", "academy", "campus", "econ", "medical", "biz", "stadium", "pitch", "press", "staff", "promise", "protest", "sd", "par"].includes(e.type)) { if (S.members[e.uid]) S.raw.push(e); }
       else if (e.type === "pro") { const m = S.members[e.uid]; if (!m || e.at < PRO_T || typeof e.act !== "string") return;   // Pro mode (the manager's own life): opt-in and resign change membership here; everything with money is checked again in econ()
         if (e.act === "join") { (S.pro = S.pro || {})[e.uid] = S.pro[e.uid] || e.at; }
         else if (e.act === "resign") { if (!S.pro || !S.pro[e.uid] || !S.started || m.club < 0 || m.till != null || !(e.at >= (m.since || 0)) || busyTill(m.club, e.at)) return; m.till = e.at; if (e.uid === uid) W0 = null; }
@@ -11390,7 +11673,9 @@ window.XRay = XRay;
       const CP = FMCampus.econ({ t0, P, squads, sessions, prog, prepLog, injU, medlog, touch, cAt, DRILLS, LV, seed: S.seed, pay: (c, tt, amt, why) => pay(c, tt, amt, why), lvl: (c, k) => skills[c][k] || 0, humanAt: (c, tt) => humanAt(c, tt), matches: () => S.matches, cap: (pid, tt, g) => trainCap(pid, tt, g) });   // weekly training plans (campus.part.js): nothing happens for a club without a plan, and no plan exists before its gate
       const PR = proEcon({ book, touch, squads, repAt: x => repAt(x), P, log, Gw, t0 });   // Pro mode
       const BZ = FMBiz.econ({ t0, seed: S.seed, pub: !!S.pub, nC, Gw, P, owner, wage, cash, book, human, MK, rep: tt => repAt(tt), season: tt => Math.max(0, S.seasons.filter(x => x.at <= tt).length - 1), cupPens: M => cupPens(M),
-        place: (c, tt) => { const n = Math.max(0, S.seasons.filter(x => x.at <= tt).length - 1), T = ladder(n, tt); if (!T.some(x => x.p) || T.length < 2) return null; const r = T.findIndex(x => x.i === c); return r < 0 ? null : 1 - r / (T.length - 1); } });   // academies abroad and sponsor deals (FMBiz)
+        place: (c, tt) => placeOf(c, tt) });   // academies abroad and sponsor deals (FMBiz)
+      function placeOf(c, tt) { const n = Math.max(0, S.seasons.filter(x => x.at <= tt).length - 1), T = ladder(n, tt); if (!T.some(x => x.p) || T.length < 2) return null; const r = T.findIndex(x => x.i === c); return r < 0 ? null : 1 - r / (T.length - 1); }
+      const PAR = FMPar.econ({ t0, seed: S.seed, pub: !!S.pub, nC, book, human, rep: tt => repAt(tt), season: tt => Math.max(0, S.seasons.filter(x => x.at <= tt).length - 1), place: (c, tt) => placeOf(c, tt) });
       const endA = a => a.over != null ? a.over : Math.max(a.base, a.first ? a.first + DAY : 0, a.last ? a.last + MIN5 : 0), openA = pid => Object.values(A).find(a => a.pid === pid && !a.done);
       const incOf = (a, x) => a.kind === "transfer" ? Math.ceil(x * 1.05 / 1000) * 1000 : Math.ceil(x * 1.05 / 100) * 100;
       const minBid = a => { const tb = a.bids[a.bids.length - 1]; return a.kind === "transfer" ? (tb ? Math.ceil(tb.amount * 1.05 / 1000) * 1000 : a.start) : (tb ? Math.ceil(tb.amount * 1.05 / 100) * 100 : CR.wage(P[a.pid])); };
@@ -11451,7 +11736,7 @@ window.XRay = XRay;
         if (w.club !== a.seller) { const fee2 = a.end >= LIVE_T && LV.feeMul(w.club) !== 1 ? Math.round(fee * LV.feeMul(w.club)) : fee, mg = a.end >= MED_T && human(w.club, a.end) ? medGrade(pid, a.end) : null; cash[w.club] -= fee2 + 10 * w.amount; if (a.seller >= 0) cash[a.seller] += fee2; move(pid, a.seller, w.club); addMed(pid, mg, { kind: "wage", buyer: w.club, seller: a.seller, paid: fee2 + 10 * w.amount, fee: fee2, got: a.seller >= 0 ? fee2 : 0, wage: w.amount, at: a.end, aid: a.aid }); log.push({ t: a.end, pid, from: a.seller, to: w.club, price: fee, wage: w.amount, kind: a.kind }); }
         wage[pid] = w.amount; cend[pid] = a.end + 28 * DAY; a.winner = w.club; a.price = w.amount; if (P[pid] && P[pid].prodigy) prodLog.push({ t: a.end, pid, kind: "signed", club: w.club, price: w.amount }); };
       // ---- end of season: prize money, ageing, retirements, youth intake (deterministic from the league seed) ----
-      const newSeason = (e, tt) => { const n = e.n, T = ladder(n - 1), rr = Sim.rng((S.seed ^ (n * 2654435761)) >>> 0), names = Object.values(Gw.players).map(p => p.name.split(" ")); MK.season(e, tt); BZ.season(n - 1, tt, T);
+      const newSeason = (e, tt) => { const n = e.n, T = ladder(n - 1), rr = Sim.rng((S.seed ^ (n * 2654435761)) >>> 0), names = Object.values(Gw.players).map(p => p.name.split(" ")); MK.season(e, tt); BZ.season(n - 1, tt, T); PAR.season(n - 1, tt, T);
         T.forEach((x, k) => { const kk = LEVEL() ? Math.floor(k / 5) * 5 : k; cash[x.i] += Math.round((nC - kk) * 250000 * 8 / nC * (S.pub ? 0.25 : 1)); });   // public worlds: a title is worth about a season's profit, not five   // level worlds: the same place in any group earns the same                                 // prize money: €2m for the champion down to €250k for last
         const step = v => Math.round(v * 5) / 5;
         for (const id of Object.keys(P)) { const p = P[id], q = Object.assign({}, p, { a: Object.assign({}, p.a), age: p.age + 1 }), o = CR.ovr(q);
@@ -11505,7 +11790,7 @@ window.XRay = XRay;
                 for (const pid of squads[c]) { const p = P[pid]; if (!p || (lastPlay[pid] || 0) > it.t - DAY || p.ceil) continue; const cap = p.pot || CR.ovr(p) + 0.5; if (CR.ovr(p) >= cap) continue;
                   const g = g0 * (p.age <= 21 ? 1.5 : p.age <= 25 ? 1.1 : p.age <= 29 ? 0.8 : 0.45), q = Object.assign({}, p, { a: Object.assign({}, p.a) }); let d = 0;
                   for (const k of Sim.ATTRS) { if (k === "kee" && p.pos !== "GK") continue; const b1 = Math.min(20, Math.round((q.a[k] + g) * 1000) / 1000); d += b1 - q.a[k]; q.a[k] = b1; } P[pid] = q; G[pid] = Math.round(((G[pid] || 0) + d) * 1000) / 1000; } } } const away = it.t >= LIVE_T && FMLive.onHoliday(S, humanAt(c, it.t), it.t); lastTick[c] = it.t;
-            MK.day(c, it.t); BZ.day(c, it.t);   // academy growth; academies abroad and sponsor deals
+            MK.day(c, it.t); BZ.day(c, it.t); PAR.day(c, it.t);   // academy growth; academies abroad and sponsor deals
             for (const pid of squads[c].slice()) if (cend[pid] <= it.t) { if (locks[c].has(pid) || P[pid].age <= 19 || MK.loaned(pid) || away) cend[pid] += 28 * DAY;   // away: holiday mode renews instead of an auction
               else if (!openA(pid)) { const aid = "C" + pid + "-" + it.day; A[aid] = { aid, kind: "contract", pid, seller: c, base: it.t + DAY, first: it.t, at: it.t, bids: [{ club: c, amount: wage[pid], at: it.t }] }; if (it.t >= LIVE_T) FMLive.seedProxy(A[aid], c, wage[pid], it.t); cend[pid] = Infinity; } }
             if (cash[c] < 0 && squads[c].length > 11) { const pid = squads[c].filter(id => !openA(id) && !MK.loaned(id)).sort((x, y) => CR.value(P[y]) - CR.value(P[x]))[0]; if (pid != null) { cash[c] += feeOf(P[pid]); move(pid, c, -1); delete cend[pid]; log.push({ t: it.t, pid, from: c, to: -1, price: feeOf(P[pid]), kind: "administration" }); } } }
@@ -11525,10 +11810,10 @@ window.XRay = XRay;
             if (d > 0) { if (Wk.on) { Wk.on = false; Wk.end = it.t; } Wk.lose = 0; } else if (d < 0) { Wk.lose++; if (!Wk.on && (Wk.lose >= WALK.streak || (home && -d >= WALK.big))) { Wk.on = true; Wk.at = it.t; Wk.why = Wk.lose >= WALK.streak ? Wk.lose + " defeats in a row" : "a " + g0 + "-" + g1 + " home defeat"; } } }
           for (const x of proms) if (!x.out && (x.club === M.h || x.club === M.a) && it.t > x.at) { if (owner[x.pid] !== x.club) { x.out = "left"; continue; }
             if (played.has(x.pid)) { x.out = "kept"; x.t = it.t; touch(x.pid, it.t, 0, PROM.kept); } else if (++x.miss >= PROM.miss) { x.out = "broken"; x.t = it.t; touch(x.pid, it.t, 0, PROM.broken); } }   // left out: a little unhappy
-          LV.result(M, g0, g1, it.t); BZ.result(M, g0, g1, it.t);
+          LV.result(M, g0, g1, it.t); BZ.result(M, g0, g1, it.t); if (M.cup) { let pw = g0 > g1 ? M.h : g1 > g0 ? M.a : -1; if (pw < 0) { const pn = cupPens(M); if (pn) pw = pn[0] > pn[1] ? M.h : M.a; } PAR.result(M, pw, it.t); }
           if (M.round >= 0 && M.kickoff >= OBJ_T) for (const [club, gf, ga] of [[M.h, g0, g1], [M.a, g1, g0]]) { if (!human(club, M.kickoff)) continue;   // match objectives: win bonus, clean sheet, and a prepared team
             if (gf > ga) pay(club, it.t, 40000, "Win bonus"); else if (gf === ga) pay(club, it.t, 15000, "Draw bonus"); if (ga === 0) pay(club, it.t, 10000, "Clean sheet"); if (prepAt(club, M.kickoff)) pay(club, it.t, 10000, "Prepared for the match"); }
-          if (M.round >= 0 && M.kickoff >= STAD_T && human(M.h, M.kickoff)) { const G1 = stGate(M.h, M.kickoff, repAt(M.kickoff)[M.h]); const pw = M.kickoff >= PITCH_T ? pitch[M.h] : 0, wk = M.kickoff >= WALK_T && walk[M.h].on, dby = M.kickoff >= FMSeason.GATE && FMSeason.isDerby(Gw, M), gt = Math.round(G1.gate * (dby ? FMSeason.DERBY.gate : 1) * PITCH.cut(pw) * (wk ? WALK.cut : 1) / 1000) * 1000; if (wk) ledger.push({ t: it.t, club: M.h, amt: 0, why: "Fans walked out · gate down 30%", kind: "gate" }); if (gt > 0) book(M.h, it.t, gt, "Gate receipts · " + G1.att.toLocaleString("en") + " fans" + (dby ? " · derby +15%" : "") + (pw ? " · worn pitch" : ""), "gate"); if (M.kickoff >= PITCH_T) pitch[M.h] = Math.min(PITCH.max, pw + PITCH.perMatch); }
+          if (M.round >= 0 && M.kickoff >= STAD_T && human(M.h, M.kickoff)) { const G1 = PAR.gate(M.h, M.kickoff, stGate(M.h, M.kickoff, repAt(M.kickoff)[M.h]), repAt(M.kickoff)[M.h], STAD.ticket * (S.pub ? 0.5 : 1)); const pw = M.kickoff >= PITCH_T ? pitch[M.h] : 0, wk = M.kickoff >= WALK_T && walk[M.h].on, dby = M.kickoff >= FMSeason.GATE && FMSeason.isDerby(Gw, M), gt = Math.round(G1.gate * (dby ? FMSeason.DERBY.gate : 1) * PITCH.cut(pw) * (wk ? WALK.cut : 1) / 1000) * 1000; if (wk) ledger.push({ t: it.t, club: M.h, amt: 0, why: "Fans walked out · gate down 30%", kind: "gate" }); if (gt > 0) book(M.h, it.t, gt, "Gate receipts · " + G1.att.toLocaleString("en") + " fans" + (dby ? " · derby +15%" : "") + (pw ? " · worn pitch" : ""), "gate"); if (M.kickoff >= PITCH_T) pitch[M.h] = Math.min(PITCH.max, pw + PITCH.perMatch); }
           continue; }
         if (it.e.type === "void") { const e = it.e; if (e.at < INTEG_T || e.uid !== S.owner || typeof e.why !== "string") continue;   // the commissioner (league creator) voids a transfer: player back, fee back
           const x = log.find(L => L.pid === e.pid && L.t === e.tat && L.from >= 0 && L.to >= 0 && L.kind !== "void" && !L.voided); if (!x || owner[x.pid] !== x.to || openA(x.pid)) continue;
@@ -11546,6 +11831,7 @@ window.XRay = XRay;
         if (e.type === "live") { LV.take(e, c, it.t); continue; }
         if (e.type === "campus") { CP.take(e, c, it.t); continue; }
         if (e.type === "biz") { BZ.take(e, c, it.t); continue; }
+        if (e.type === "par") { PAR.take(e, c, it.t); continue; }
         if (e.type === "list") { if (e.at >= CR.FAIR_T && P[e.pid]) { const F = CR.fair(P[e.pid]), st = Math.round(e.start) || 0, by = Math.round(e.buy) || 0; if (st < F.lo || st > F.hi || (by && (by < Math.max(st, F.lo) || by > F.hi))) continue; }   // fair-market bands
           if (owner[e.pid] === c && !openA(e.pid) && !medOpen(e.pid, e.at) && squads[c].length > 16 && !MK.loaned(e.pid) && !MK.isYouth(e.pid)) { const aid = "T" + e.pid + "-" + e.at; A[aid] = { aid, kind: "transfer", pid: e.pid, seller: c, base: e.at + DAY, at: e.at, start: Math.max(1000, Math.round(e.start) || 0), buy: Math.round(e.buy) || 0, bids: [] }; if (e.at >= LIVE_T) FMLive.seedProxy(A[aid], -1, 0, e.at); } }
         else if (e.type === "bid") { let a = e.aid ? A[e.aid] : openA(e.pid), fresh2 = false; if (!a && !e.aid && P[e.pid] && owner[e.pid] === -1) { a = { aid: "W" + e.pid + "-" + e.at, kind: "wage", pid: e.pid, seller: -1, base: 0, at: e.at, bids: [] }; fresh2 = true; }
@@ -11617,7 +11903,7 @@ window.XRay = XRay;
           fx: { gain: 12 * F.training, tire: 10 * F.training, grow: 0.006 * F.coaching, recov: Math.round((5 + 1.5 * F.medical) * 10) / 10, injCut: Math.round(GRD.injCut * F.medical * 100), fog, acadQ: Math.round((0.35 + GRD.youthQ) * (A.lvl - 1) * 100) / 100, acadN: [3 + Math.floor((A.lvl - 1) / 2), 5 + Math.floor((A.lvl - 1) / 2)] },
           season: { sessions: ses, gain: Math.round(gain * 100) / 100, grow: Math.round(grow * 100) / 100, injuries: inj.length, daysOut: inj.reduce((a, x) => a + x.days, 0), signed, intake, youth: (mv.youth[c] || []).length },
           loans: loans[c].map(L => Object.assign({}, L)), canLoan: loanOk(c, 0, t), upkeep: FAC_UPKEEP * FAC_KEYS.reduce((a, k) => a + F[k], 0), repay: loans[c].reduce((a, L) => a + (L.left > 0 ? Math.min(L.daily, L.left) : 0), 0) }; };
-      const r = { prodLog: prodLog.slice(), prodigies: (Gw.prodigies || []).map(p => P[p.id] || p), phil: c => PHL.view(c), safe: SAFE, integWhy, pro: PR.view(t), biz: BZ.view(t), STAD, STAD_T, PITCH, pitch: c => pitch[c], SD, sd: c => sdir[c] || null, sdLog, WALK, walk: c => walk[c], STAFF, staffOn: u => { let v = false; for (const e of S.raw) if (e.type === "staff" && e.uid === u && e.at >= STAFF_T && e.at <= t) v = !!e.on; return v; }, PROM, proms, TOUCH, protests: (mid, side) => (protests[mid + ":" + (side ? 1 : 0)] || []).length, morale: pid => cAt(pid, t)[1], PRESS, pressDue: c => pressDue[c] && t - pressDue[c].at <= DAY ? pressDue[c] : null, pressLog, stad: c => ({ lvl: stLv(c, t), base: stBase(c), q: stad[c].q, cap: stCap(c, t) }), gateOf: (c, rp) => stGate(c, t, rp), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, loans, GROUNDS_T, grounds: c => groundsView(c, t), shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
+      const r = { prodLog: prodLog.slice(), prodigies: (Gw.prodigies || []).map(p => P[p.id] || p), phil: c => PHL.view(c), safe: SAFE, integWhy, pro: PR.view(t), biz: BZ.view(t), par: PAR.view(t), STAD, STAD, STAD_T, PITCH, pitch: c => pitch[c], SD, sd: c => sdir[c] || null, sdLog, WALK, walk: c => walk[c], STAFF, staffOn: u => { let v = false; for (const e of S.raw) if (e.type === "staff" && e.uid === u && e.at >= STAFF_T && e.at <= t) v = !!e.on; return v; }, PROM, proms, TOUCH, protests: (mid, side) => (protests[mid + ":" + (side ? 1 : 0)] || []).length, morale: pid => cAt(pid, t)[1], PRESS, pressDue: c => pressDue[c] && t - pressDue[c].at <= DAY ? pressDue[c] : null, pressLog, stad: c => ({ lvl: stLv(c, t), base: stBase(c), q: stad[c].q, cap: stCap(c, t) }), gateOf: (c, rp) => stGate(c, t, rp), meds, medOf, medOpen: pid => medOpen(pid, t), medGrade: (pid, tt) => medGrade(pid, tt == null ? t : tt), MED, MED_T, talk, askOf: (pid, days) => { const p = P[pid], T = talk[pid], d = Math.floor((t - t0) / DAY); return p ? askOf(p, days, T && T.day === d ? T.n : 0, t) : 0; }, talkN: pid => { const T = talk[pid]; return T && T.day === Math.floor((t - t0) / DAY) ? T.n : 0; }, out: pid => injU[pid] > t ? { inj: Math.max(1, Math.ceil((injU[pid] - t) / DAY)) } : ban[pid] > 0 ? { ban: ban[pid] } : null, yc, medlog, bonus, OBJ_T, prep: c => { const n = {}, out = {}; for (const [at, di] of prepLog[c] || []) { if (at <= t - DAY || at > t) continue; n[di] = (n[di] || 0) + 1; if (n[di] > 2) continue; for (const k in DRILLS[di].prep) out[k] = (out[k] || 0) + DRILLS[di].prep[k]; } return out; }, prepN: c => (prepLog[c] || []).filter(([at]) => at > t - DAY && at <= t).length, form: pid => cAt(pid, t), trainedToday: c => sessions[c + ":" + Math.floor((t - (S.t0 || 0)) / DAY)] || 0, prog, cp: CP.view(t), mk: MK.view(t), soc: SOC.view(), lv: LV.view(), lvApi: LV, players: FMMod.dressP(P, Gw), fac, ledger, loans, GROUNDS_T, grounds: c => groundsView(c, t), shopDay, canShop: (c, tt) => ({ drink: SHOP.drink.perDay - shopDay(c, tt, "drink"), recover: 1 - shopDay(c, tt, "recover"), busy: busyNow(c, tt) }), season: seasonsSeen, owner, cash, squads, wage, cend, auctions: A, log, skills, learning, locks, income, bills: Gw.clubs.map((_, c) => bill(c)), rep: repAt(t) };
       ecache = { n: events.length, t: key, code, r }; return r;
     }
     // Bot takeover (from BOT_T): a manager who was absent for his last BOT_N league matches (no dugout check-in and no team sheet saved the day before) has his XI and tactic
@@ -11820,6 +12106,7 @@ window.XRay = XRay;
           if (S.pub && !on && !isOwner) return "";
           return `<section class="glassD p lbmod"><h3>${S.pub ? "League of this world" : "World"}</h3><p class="sub">${on ? esc(nm) + (r.v ? " · version " + esc(r.v) : "") + `. Its clubs are ${esc(GROUPN[0])} of this world, with their real players, faces and crests from Ugandali's mod. Every manager imports the mod on his own device (Mods, on the home screen) to see the same names.` : "The game's own fictional clubs and players."}${isOwner ? "" : " The commissioner chooses this."}</p>${on ? ugCreditLine() : ""}${isOwner && !RO ? `<div class="menu two">${on ? `<button data-o="leaguemod" data-id="">Use the game's own names</button>` : UL.length ? `<label class="fld">League from Ugandali's mod<select id="uglg">${UL.map(x => `<option value="${FMUg.packId(x.id)}">${esc(x.name)} · ${x.clubs.length} clubs</option>`).join("")}</select></label><button data-o="ugleague" data-v="${esc(FMUg.credit().version)}">Play this league with real players<small>Ugandali's mod</small></button>` : `<p class="mini">Import Ugandali's mod (Mods, on the home screen) to play a real league.</p>`}</div>` : ""}</section>`; })()}
         ${balanceHTML()}${createHTML}${S.pub ? "" : takeHTML}${S.started && mine < 0 && S.members[uid] && !RO ? `<section class="glassD p lbtake"><h3>${proOn() ? "Between jobs" : "Pro mode"}</h3><p class="sub">${proOn() ? "Take a TV pundit shift, study for a licence, or look after your wallet." : "Your own career: wallet, licences, brand deals and TV punditry between jobs."}</p><button class="go" data-o="pro">${proOn() ? "Pro desk" : "Open Pro mode"}</button></section>` : ""}${mine < 0 ? "" : inviteHTML}${!S.started && !S.pub ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
+        ${isOwner && !S.started && !S.pub && FMBal.on(S) ? FMPar.cfgHTML(S, now()) : ""}
         ${S.started || mine < 0 ? "" : `<div class="menu">${isOwner ? `<button class="go" data-o="start">Start the league<small>Round 1 at 19:00 Lisbon</small></button>` : ""}${others.map(([u, x]) => `<button data-o="friendly" data-u="${u}">Friendly v ${esc(x.name)}<small>5 minutes to set up, or sooner when both are ready</small></button>`).join("")}<button data-o="friendlyai">Friendly v an AI club<small>Kicks off in 30 seconds</small></button></div>`}
         ${!S.started && !S.pub ? "</section>" : ""}${mine < 0 ? inviteHTML : ""}${S.pub ? worldsHTML() : ""}<div class="lbcols"><div class="lbmain">
         ${(() => { if (!S.started) return "";  if (seasonDone(curSeason())) return preSeason(curSeason(), true);
@@ -11967,7 +12254,7 @@ window.XRay = XRay;
       draft.order = draft.order.filter(id => PP[id] && ec.owner[id] === club);
       const seg = (k, vals, labels, dis) => `<div class="pat" role="group">${vals.map((v, i) => `<button data-o="tac" data-k="${k}" data-v="${v}" ${dis ? "disabled" : ""} aria-pressed="${String(T[k]) === String(v)}">${labels[i]}</button>`).join("")}</div>`;
       const chip = (i, f, act) => { const p = PP[draft.order[i]], sl = f[i], o = p ? CR.R(CR.ovrIn(p, slots[i])) : "", rs = roleSet(slots[i]).find(x => x[0] === T.roles[i]) || roleSet(slots[i])[0], cd = p ? ec.form(p.id)[0] : 1;
-        return `<${act ? "button" : "div"} class="txc${slots[i] === "GK" ? " gk" : ""}${act && roleI === i ? " sel" : ""}" style="left:${(sl[2] * 100).toFixed(1)}%;top:${(91 - (sl[1] - 0.04) / 0.7 * 78).toFixed(1)}%" ${act ? `data-o="rolepick" data-i="${i}" aria-label="Role of ${p ? esc(p.name) : "slot"}"` : ""}><i style="--c:${p && ec.out(p.id) ? "#b4452f" : condCol(cd)}">${p ? p.num : "+"}</i>${act && ["pen", "fk", "cor"].some(k => T.takers[k] === i) ? `<span class="tkb">${["pen", "fk", "cor"].filter(k => T.takers[k] === i).map(k => k[0].toUpperCase()).join("")}</span>` : ""}<b>${p ? esc(p.name.replace(/^\S+\s/, "")) : "Empty"} <u>${o}</u></b><small>${act ? esc(rs[1]) : sl[0]}</small></${act ? "button" : "div"}>`; };
+        return `<${act ? "button" : "div"} class="txc pk-${FMArt.POSK(slots[i])}${slots[i] === "GK" ? " gk" : ""}${act && roleI === i ? " sel" : ""}" style="left:${(sl[2] * 100).toFixed(1)}%;top:${(91 - (sl[1] - 0.04) / 0.7 * 78).toFixed(1)}%" ${act ? `data-o="rolepick" data-i="${i}" aria-label="Role of ${p ? esc(p.name) : "slot"}"` : ""}><i style="--c:${p && ec.out(p.id) ? "#b4452f" : condCol(cd)}">${p ? p.num : "+"}</i>${act && ["pen", "fk", "cor"].some(k => T.takers[k] === i) ? `<span class="tkb">${["pen", "fk", "cor"].filter(k => T.takers[k] === i).map(k => k[0].toUpperCase()).join("")}</span>` : ""}<b>${p ? esc(p.name.replace(/^\S+\s/, "")) : "Empty"} <u>${o}</u></b><small>${act ? esc(rs[1]) : sl[0]}</small></${act ? "button" : "div"}>`; };
       const board = (f, act) => `<div class="txp"><svg viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="66" height="103" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".4"/><path d="M1 52.5H67M13.84 1V17.5H54.16V1M13.84 104V87.5H54.16V104M24.84 1V6.5H43.16V1M24.84 104V98.5H43.16V104" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".4"/><circle cx="34" cy="52.5" r="9.15" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".4"/></svg>${f.map((_, i) => chip(i, f, act)).join("")}</div>`;
       const oopF = T.oop && Sim.FORMATIONS[T.oop] ? Sim.FORMATIONS[T.oop] : F, xiOvr = draft.order.slice(0, 11).reduce((s, id, i) => s + CR.ovrIn(PP[id], slots[i]), 0) / 11;
       const rolePanel = roleI >= 0 && PP[draft.order[roleI]] ? (() => { const p = PP[draft.order[roleI]], set = roleSet(slots[roleI]), curR = set.find(x => x[0] === T.roles[roleI]) || set[0], sl = F[roleI], x0 = sl[2] * 68, y0 = (91 - (sl[1] - 0.04) / 0.7 * 78) / 100 * 105, ax = curR[3][1] * (sl[2] < 0.5 ? 9 : sl[2] > 0.5 ? -9 : 0), ay = -curR[3][0] * 16;
@@ -12042,7 +12329,7 @@ window.XRay = XRay;
       return `<header class="fmtop" role="navigation" data-title="${esc(TT[active] || "")}"><span class="fmlogo">${mine >= 0 ? crest(mine, 34) : ""}</span><nav aria-label="Sections">${tabs.map(([k, l]) => `<button data-o="${k}" class="${active === k ? "on" : ""}" ${navOk(k, mine) ? "" : "disabled"} aria-current="${active === k ? "page" : "false"}" title="${esc(l)}">${ico(k)}<span>${l}</span></button>`).join("")}</nav>
         <span class="fmdate"><b>${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" }).toUpperCase()}</b><small>${nx ? esc(Gw.clubs[nx.h === mine ? nx.a : nx.h].name) + (nx.kickoff - now() < 864e5 ? " today" : " " + when(nx.kickoff)) : "No upcoming fixtures"}</small></span>
         <button class="fmtheme" data-o="theme" aria-label="Switch to the ${themeOf() === "light" ? "blue" : "white"} theme" title="${themeOf() === "light" ? "Blue" : "White"} theme">${themeOf() === "light" ? "☾" : "☀"}<span>${themeOf() === "light" ? "Blue theme" : "White theme"}</span></button>${IMM.sndBtn()}<span class="fmclock">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</span>${nx ? `<button class="fmgo" data-o="enter" data-mid="${nx.mid}">Continue ▸</button>` : `<span></span>`}</header>`
-        + phoneBar(active, tabs, mine); }
+        + phoneBar(active, tabs, mine) + FMPar.bar(active, tabs, k => navOk(k, mine)); }
     const ICO = { office: "M3 19h18v2H3zm2-3V9h14v7h-2v-5H7v5zm5-9V4h4v3zm-1 5h6v4H9z", cpmap: "M9 3 3 5.5v15L9 18l6 3 6-2.5v-15L15 6zm0 2.2 6 3v10.6l-6-3z", fllobby: "M3 4h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H3zm16 5h2v9h-2v3l-4-3H9v-2h10z", mkmsg: "M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 5v2h10V9zm0 4v2h7v-2z", mkacad: "M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 17c0-3.9 3.1-7 7-7s7 3.1 7 7zm12.5-15.5 1-2 1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4z", cup: "M3 5h8v2H3zm0 12h8v2H3zm8-11h2v5h8v2h-8v5h-2z", calendar: "M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5zm2 2v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-8 4v2h2v-2zm4 0v2h2v-2z", world: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.2 1.5 2.1 3.6 2.4 6H9.6c.3-2.4 1.2-4.5 2.4-6zM4.1 13h3.5c.1 1.9.5 3.6 1.2 5a8 8 0 0 1-4.7-5zm0-2a8 8 0 0 1 4.7-5c-.7 1.4-1.1 3.1-1.2 5zm5.5 2h4.8c-.2 2.3-1.1 4.4-2.4 5.9-1.3-1.5-2.2-3.6-2.4-5.9zm6.8 0h3.5a8 8 0 0 1-4.7 5c.7-1.4 1.1-3.1 1.2-5zm0-2c-.1-1.9-.5-3.6-1.2-5a8 8 0 0 1 4.7 5z", overview: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z", squad: "M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 2.7-6 6-6s6 2.7 6 6zm12.5 0c0-1.9-.7-3.6-1.8-4.9A5 5 0 0 1 22 19v1z",
       sheet: "M4 3h16v18H4zM8 7h2v2H8zm6 0h2v2h-2zM8 15h2v2H8zm6 0h2v2h-2zM11 11h2v2h-2z", market: "M10.5 4a6.5 6.5 0 1 0 4 11.6l4.4 4.4 1.4-1.4-4.4-4.4A6.5 6.5 0 0 0 10.5 4zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z",
       lobby: "M7 4h10v3a5 5 0 0 1-4 4.9V15h3v2H8v-2h3v-3.1A5 5 0 0 1 7 7zM4 5h2v2a2 2 0 0 1-2-2zm16 0a2 2 0 0 1-2 2V5zM7 19h10v2H7z", more: "M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
@@ -12180,30 +12467,39 @@ window.XRay = XRay;
       const inbox = `<section class="mnpan mninb"><h3>Inbox <button class="mnlink" ${m.inbox.act}>Open ›</button></h3>${m.inbox.items.length ? m.inbox.items.slice(0, 5).map(x => `<button class="mnmsg ${x.unread ? "un" : ""}" ${x.act}><span><b>${esc(x.title)}</b><small>${esc(x.from)} · ${esc(x.day)}</small></span>${x.task ? '<em>Task</em>' : ""}</button>`).join("") : `<p class="mnnote">${esc(m.inbox.empty)}</p>`}</section>`;
       const tasks = `<section class="mnpan mntask"><h3>Waiting for you <span class="tn mncount">${m.tasks.length}</span></h3>${m.tasks.length ? m.tasks.slice(0, 5).map(x => `<div class="mntk"><span>${x.t}</span><button ${x.act}>${esc(x.btn)}</button></div>`).join("") : `<p class="mnnote">${esc(m.tasksEmpty)}</p>`}</section>`;
       const nw = m.news, news = `<section class="mnpan mnnews"><h3>${esc(nw.title)}</h3>${nw.top ? `<article><b>${esc(nw.top.h)}</b><p>${esc(nw.top.p)}</p><small>${esc(nw.top.src)} · ${esc(nw.top.when)}</small></article>${nw.more.slice(0, 3).map(h => `<div class="mnhl"><b>${esc(h.h)}</b><small>${esc(h.when)}</small></div>`).join("")}` : `<p class="mnnote">${esc(nw.empty)}</p>`}</section>`;
-      const parts = { hero, snap: league, form, task: tasks, inb: inbox, news }, L = homeEdit || homeLayout(), ed = !!homeEdit;
-      const arr = RO ? "" : ed ? `<span class="hpbar" role="group" aria-label="Arrange the home screen"><button class="cl" data-o="hpreset">Default</button><button class="cl" data-o="hpcancel">Cancel</button><button class="cl on" data-o="hpdone">Done</button></span>` : `<button class="cl hparr" data-o="hpedit">Arrange</button>`;
+      const parts = Object.assign({ hero, snap: league, form, task: tasks, inb: inbox, news }, hpMoney(c, me >= 0 ? T[me] : null, T.length)), L = homeEdit || homeLayout(), ed = !!homeEdit;
+      const arr = RO ? "" : ed ? `<span class="hpbar" role="group" aria-label="Arrange the home screen">${Object.keys(HP_PRE).map(k => `<button class="cl" data-o="hppre" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}<button class="cl" data-o="hpreset">Default</button><button class="cl" data-o="hpcancel">Cancel</button><button class="cl on" data-o="hpdone">Done</button></span>` : `<button class="cl hparr" data-o="hpedit">Arrange</button>`;
       const sub2 = sub.replace(/<\/div>$/, arr + "</div>");
       if (!L) return sub2 + `<div class="mnhome">${hero}${league}${form}${tasks}${inbox}${news}</div>` + (m.banner || "");
       const vis = L.filter(x => x.on || ed), name = k => (HP.find(h => h[0] === k) || [, k])[1];
-      const wrap = (x, i) => `<div class="hpw hp-${x.sz}${x.on ? "" : " hp-off"}" data-hp="${x.k}"${ed ? ` draggable="true"` : ""}>${ed ? `<div class="hptool"><span class="hpgrip" aria-hidden="true"></span><b>${esc(name(x.k))}</b><button data-o="hpmv" data-k="${x.k}" data-d="-1" ${i ? "" : "disabled"} aria-label="Move ${esc(name(x.k))} earlier">Up</button><button data-o="hpmv" data-k="${x.k}" data-d="1" ${i < vis.length - 1 ? "" : "disabled"} aria-label="Move ${esc(name(x.k))} later">Down</button><button data-o="hpsz" data-k="${x.k}" aria-pressed="${x.sz === "l"}">${x.sz === "l" ? "Wide" : "Narrow"}</button><button data-o="hpvis" data-k="${x.k}" aria-pressed="${x.on}">${x.on ? "Shown" : "Hidden"}</button></div>` : ""}${parts[x.k]}</div>`;
+      const wrap = (x, i) => `<div class="hpw hp-${x.sz}${x.on ? "" : " hp-off"}" data-hp="${x.k}"${ed ? ` draggable="true"` : ""}>${ed ? `<div class="hptool"><span class="hpgrip" aria-hidden="true"></span><b>${esc(name(x.k))}</b><button data-o="hpmv" data-k="${x.k}" data-d="-1" ${i ? "" : "disabled"} aria-label="Move ${esc(name(x.k))} earlier">Up</button><button data-o="hpmv" data-k="${x.k}" data-d="1" ${i < vis.length - 1 ? "" : "disabled"} aria-label="Move ${esc(name(x.k))} later">Down</button><button data-o="hpsz" data-k="${x.k}" aria-label="Size of ${esc(name(x.k))}">${{ s: "Small", m: "Medium", l: "Large" }[x.sz]}</button><button data-o="hpvis" data-k="${x.k}" aria-pressed="${x.on}">${x.on ? "Shown" : "Hidden"}</button></div>` : ""}${parts[x.k]}</div>`;
       return sub2 + `<div class="mnhome cust${ed ? " hpedit" : ""}">${vis.map(wrap).join("")}</div>` + (m.banner || ""); }
+    // money and standing cards (WLF home): cash and 28-day result, the transfer/wage split, place and reputation
+    function hpMoney(c, row, n) { if (c < 0) return {}; let ec; try { ec = econ(now()); } catch (x) { return {}; } const t = now(), L = (ec.ledger || []).filter(x => x.club === c && x.t > t - 28 * 864e5 && x.t <= t), res = L.reduce((a, x) => a + x.amt, 0), sp = ec.par ? ec.par.split(c) : 50, cash = ec.cash[c], wd = Object.keys(ec.owner).filter(id => ec.owner[id] === c).reduce((a, id) => a + (ec.wage[id] || 0), 0);
+      return { fin: `<section class="mnpan fphc"><h3>Club finances <button class="mnlink" data-o="fpfin">Finances ›</button></h3><div class="fpkpis"><div><small>Cash</small><b class="tn">${CR.fmt(cash)}</b></div><div><small>28 days</small><b class="tn">${CR.fmt(res)}</b></div></div></section>`,
+        bud: `<section class="mnpan fphc"><h3>Budgets</h3><div class="fpkpis"><div><small>Transfers</small><b class="tn">${CR.fmt(Math.max(0, Math.round(cash * sp / 100000) * 1000))}</b></div><div><small>Wages a day</small><b class="tn">${CR.fmt(wd)}</b></div></div></section>`,
+        stand: `<section class="mnpan fphc"><h3>My standing</h3><div class="fpkpis"><div><small>Place</small><b class="tn">${row ? row.pos + " of " + n : "-"}</b></div><div><small>Reputation</small><b class="tn">${Math.round(((ec.rep || [])[c] || 0) * 100)}</b></div></div></section>` }; }
     // ---- custom home: panel order, show or hide, two sizes. Saved per manager in this browser and as a soc "pref" event, so it follows him to other devices ----
-    const HP = [["hero", "Next match"], ["snap", "League"], ["form", "Fixtures and form"], ["task", "Waiting for you"], ["inb", "Inbox"], ["news", "News"]], HP_DEF = ["l", "s", "l", "s", "l", "s"];
+    const HP = [["hero", "Next match"], ["snap", "League"], ["form", "Fixtures and form"], ["task", "Waiting for you"], ["inb", "Inbox"], ["news", "News"], ["fin", "Club finances"], ["bud", "Budgets"], ["stand", "My standing"]], HP_DEF = ["l", "s", "l", "s", "l", "s", "s", "s", "s"];
+    // layout presets (WLF-style): order, sizes and which cards show. Cards not named are hidden.
+    const HP_PRE = { manager: [["hero", "l"], ["task", "s"], ["snap", "m"], ["inb", "m"], ["form", "l"], ["stand", "s"]], matchday: [["hero", "l"], ["form", "s"], ["snap", "l"], ["news", "s"]], money: [["fin", "m"], ["bud", "m"], ["stand", "s"], ["task", "m"], ["snap", "m"]] };
+    const hpPreset = k => { const P = HP_PRE[k] || []; return P.map(([k2, sz]) => ({ k: k2, on: true, sz })).concat(HP.filter(([k2]) => !P.some(x => x[0] === k2)).map(([k2], i) => ({ k: k2, on: false, sz: "s" }))); };
     let homeEdit = null, hpDrag = null;
     const homeKey = () => "fml-home-" + uid;
-    const homeClean = L => { if (!Array.isArray(L)) return null; const seen = new Set(), out = []; for (const x of L) { if (!x || !HP.some(h => h[0] === x.k) || seen.has(x.k)) continue; seen.add(x.k); out.push({ k: x.k, on: x.on !== false, sz: x.sz === "s" ? "s" : "l" }); }
-      HP.forEach(([k], i) => { if (!seen.has(k)) out.push({ k, on: true, sz: HP_DEF[i] }); }); return out; };
+    const homeClean = L => { if (!Array.isArray(L)) return null; const seen = new Set(), out = []; for (const x of L) { if (!x || !HP.some(h => h[0] === x.k) || seen.has(x.k)) continue; seen.add(x.k); out.push({ k: x.k, on: x.on !== false, sz: ["s", "m"].includes(x.sz) ? x.sz : "l" }); }
+      HP.forEach(([k], i) => { if (!seen.has(k)) out.push({ k, on: i < 6, sz: HP_DEF[i] }); }); return out; };
     function homeLayout() { let loc = null; try { loc = JSON.parse(localStorage.getItem(homeKey()) || "null"); } catch (x) { loc = null; }
       const soc = FMSoc.pref ? FMSoc.pref(uid) : null, pick = soc && (!loc || !(loc.at >= soc.at)) ? soc : loc; return pick && Array.isArray(pick.L) ? homeClean(pick.L) : null; }
     const homeRedraw = () => { const y = frontEl.scrollTop; overview(); frontEl.scrollTop = y; };
     function homeMove(k, to) { const L = homeEdit, i = L.findIndex(x => x.k === k); if (i < 0 || to < 0 || to >= L.length || to === i) return; const [x] = L.splice(i, 1); L.splice(to, 0, x); }
     async function homeClick(o, b) { const k = b.dataset.k;
-      if (o === "hpedit") { homeEdit = homeLayout() || HP.map(([k2], i) => ({ k: k2, on: true, sz: HP_DEF[i] })); return homeRedraw(); }
+      if (o === "hpedit") { homeEdit = homeLayout() || HP.map(([k2], i) => ({ k: k2, on: i < 6, sz: HP_DEF[i] })); return homeRedraw(); }
       if (!homeEdit) return homeRedraw();
       if (o === "hpcancel") { homeEdit = null; return homeRedraw(); }
-      if (o === "hpreset") { homeEdit = HP.map(([k2], i) => ({ k: k2, on: true, sz: HP_DEF[i] })); return homeRedraw(); }
+      if (o === "hpreset") { homeEdit = HP.map(([k2], i) => ({ k: k2, on: i < 6, sz: HP_DEF[i] })); return homeRedraw(); }
       if (o === "hpmv") { const vis = homeEdit, i = vis.findIndex(x => x.k === k); homeMove(k, i + (+b.dataset.d)); return homeRedraw(); }
-      if (o === "hpsz") { const x = homeEdit.find(y => y.k === k); if (x) x.sz = x.sz === "l" ? "s" : "l"; return homeRedraw(); }
+      if (o === "hpsz") { const x = homeEdit.find(y => y.k === k); if (x) x.sz = { s: "m", m: "l", l: "s" }[x.sz] || "l"; return homeRedraw(); }
+      if (o === "hppre") { homeEdit = hpPreset(b.dataset.k); return homeRedraw(); }
       if (o === "hpvis") { const x = homeEdit.find(y => y.k === k); if (x) x.on = !x.on; return homeRedraw(); }
       if (o === "hpdone") { const L = homeEdit.map(x => ({ k: x.k, on: x.on, sz: x.sz })), at = now(); homeEdit = null;
         try { localStorage.setItem(homeKey(), JSON.stringify({ at, L })); } catch (x) {}
@@ -12579,7 +12875,7 @@ window.XRay = XRay;
       const role = Sim.group ? Sim.group(p.pos) : p.pos, pot = p.pot ? CR.R(p.pot) : null, o = CR.R(CR.ovr(p)), temper = Sim.TEMPER[Sim.temperOf(p.gname || p.name)];
       lastPid = pid; const acts = FMMk.isYouth(pid) ? FMMk.youthActs(pid) : c >= 0 && !own && humanOf(c) && mine >= 0 ? FMMk.profileActs(pid) : (own ? FMMk.ownActs(pid) : "") + (own ? (() => { const pr = ec.proms.filter(x => x.pid === pid).slice(-1)[0]; return pr && !pr.out ? `<span class="promst" data-st="open">Promised a start</span>` : `<button data-o="promise" data-pid="${pid}">Promise a start</button>` + (pr ? `<span class="promst" data-st="${pr.out}">Last promise ${pr.out}</span>` : ""); })() : "") + (own ? `<button data-o="lock" data-pid="${pid}" data-on="${ec.locks[mine].has(pid) ? 0 : 1}">${ec.locks[mine].has(pid) ? "Unlock contract" : "Lock contract"}</button><button data-o="sell" data-pid="${pid}" ${ec.squads[mine].length <= 16 || auc ? "disabled" : ""}>Transfer-list</button>`
         : c === -1 && !auc ? `<button class="go" data-o="bid" data-pid="${pid}" data-amt="${ec.wage[pid]}" ${ec.cash[mine] >= feeOf(p) + 10 * ec.wage[pid] ? "" : "disabled"}>Start wage auction</button>` : auc ? `<button data-o="market">See auction ›</button>` : `<span class="sub">Not for sale until ${esc(Gw.clubs[c] ? Gw.clubs[c].name : "his club")} lists him or his contract runs out${days != null ? ` (${days} days)` : ""}.</span>`);
-      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(p.name)}</span><button class="cl" data-o="squad">‹ Squad</button><span class="fill"></span>${FMMk.quickActs(pid)}<button class="cl" data-o="short" data-pid="${pid}" aria-pressed="${shortlist.has(pid)}">${shortlist.has(pid) ? "★ Shortlisted" : "☆ Shortlist"}</button></div>
+      ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(p.name)}</span><button class="cl" data-o="squad">‹ Squad</button>${own ? `<button class="cl" data-o="fpprof" data-pid="${pid}">Profile</button>` : ""}<span class="fill"></span>${FMMk.quickActs(pid)}<button class="cl" data-o="short" data-pid="${pid}" aria-pressed="${shortlist.has(pid)}">${shortlist.has(pid) ? "★ Shortlisted" : "☆ Shortlist"}</button></div>
         <section class="fmhead glassD phead"><div class="ph-face">${face(pid, c, 132)}</div><div class="fmid"><h1>${esc(p.name)}</h1><p>${esc(CR.POS_NAME && CR.POS_NAME[p.pos] || p.pos)} · ${p.age} years old · #${p.num || "–"}${fog ? "" : " · " + esc(temper) + " temperament"}</p>${FMMg.fitChip(p)}${FMMk.chip(pid)}${FMLive.chip(pid)}
           <div class="fmmgr">${c >= 0 ? crest(c, 40) : ""}<span><small>Club</small><b>${c >= 0 ? esc(Gw.clubs[c].name) : c === -2 ? "Retired" : "Free agent"}</b><small>${own ? "Your player" : c >= 0 && humanOf(c) ? "Managed by " + esc(S.members[humanOf(c)].name) : c >= 0 ? "AI club" : "Available"}</small></span><span class="sep"></span>
           <span><small>Value</small><b>${CR.fmt(CR.value(p))}</b></span><span class="sep"></span><span><small>Wage</small><b>${CR.fmt(ec.wage[pid] || 0)}/day</b></span><span class="sep"></span><span><small>Contract</small><b>${days == null ? "–" : days + " days"}</b></span></div></div>
@@ -13530,8 +13826,9 @@ window.XRay = XRay;
         if (o.startsWith("fl") && await FMSoc.click(o, b)) return;
         if (o.startsWith("cp") && await FMCampus.click(o, b)) return;   // club campus map and weekly training plans (campus.part.js)
         if (o.startsWith("bz") && await FMBiz.click(o, b)) return;
+        if (o.startsWith("fp") && await FMPar.click(o, b)) return;   // WLF parity: kit and sponsors, stadium editor, finances, player profile
         if (o.startsWith("sn") && await FMSeason.click(o, b)) return;   // season moments: ceremony, club history
-        if (/^hp(edit|done|cancel|reset|mv|sz|vis)$/.test(o)) { homeDnD(); return homeClick(o, b); }   // custom home   // academies abroad and sponsors (FMBiz)
+        if (/^hp(edit|done|cancel|reset|mv|sz|vis|pre)$/.test(o)) { homeDnD(); return homeClick(o, b); }   // custom home   // academies abroad and sponsors (FMBiz)
         if (o.startsWith("lv") && await FMLive.click(o, b)) return;   // proxy bids, traits, associations, votes, holiday, contacts, discipline (live.part.js)   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
         if (o === "open") return home();
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
@@ -13736,6 +14033,7 @@ window.XRay = XRay;
     FMLive.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, crest, ofront, emit, phaseOf, compOf, fmtT, curSeason, PACE, market: () => market(), online: () => online, RO: () => !!RO,
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });
     FMBiz.init({ now, world, econ, myClub, ofront, emit, RO: () => !!RO, setScreen: x => { screen = x; clearInterval(timer); }, frontEl: () => frontEl });
+    FMPar.init({ now, world, econ, myClub, ofront, emit, face, player, lobby, scr: () => screen, RO: () => !!RO, pub: () => !!(S && S.pub), setScreen: x => { screen = x; clearInterval(timer); }, frontEl: () => frontEl });
     FMSeason.init({ S: () => S, code: () => code, now, world, econ, myClub, ofront, crest, humanOf, ladder, standings, seasonDone, seasonStats, BIG, LEVEL, divisionsOf, divOf, divN, leagueName, compOf, honours, RO: () => !!RO, setScreen: x => { screen = x; clearInterval(timer); }, frontEl: () => frontEl });
     FMCampus.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, crest, ofront, emit, phaseOf, fmtT, curSeason, seasonDone, standings, online: () => online, trackWorld: () => trackWorld(), inMatch: () => !!cur, RO: () => !!RO,
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });
@@ -13796,7 +14094,7 @@ window.XRay = XRay;
     if (homeShort) loadStadium(homeShort, stadiumLevel || 2);
     try { let idx, crest = "", big = (stadiumLevel || 2) >= 3; const O = window.__online, Wd = O && O.on && O._world && O._world();   // the 3D stadium: club index for the spec, crest for the tifo
       if (Wd) { const i = Wd.clubs.findIndex(c => c.short === homeShort); if (i >= 0) { idx = i; const C = Wd.clubs[i], sd = (O.state && O.state.seed) || 0; crest = Badge.svg(Object.assign({ name: C.name, a: home.a, b: home.b, year: 1890 + (sd + i * 17) % 70, seed: sd, idx: i }, (window.FMSoc && FMSoc.crestSpec(i)) || {}), 128); } big = big || !!(O.ctx && O.ctx.cup); }
-      try { if (window.Broadcast && Broadcast.setSponsors(idx != null && window.FMBiz ? FMBiz.names(idx) : []) && Stadium.on) Stadium.unmount(); } catch (e) {}   // signed sponsors on the LED boards
+      try { if (window.Broadcast && Broadcast.setSponsors(idx != null && window.FMBiz ? FMBiz.names(idx).concat(window.FMPar ? FMPar.names(idx) : []) : []) && Stadium.on) Stadium.unmount(); } catch (e) {}   // signed sponsors on the LED boards
       Stadium.setLook({ idx, short: homeShort || "", level: stadiumLevel || 2, stad: stad ? stad.lvl : 0, bld: !!(stad && stad.q), home, away, wx, crest, big }); } catch (e) { console.warn("stadium3d look", e); }
   }
 
