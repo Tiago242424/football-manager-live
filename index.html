@@ -8044,18 +8044,31 @@ window.XRay = XRay;
       if (nwidth(t, fs) > NW) { while (t.length > 2 && nwidth(t + "…", fs) > NW) t = t.slice(0, -1).trimEnd(); t += "…"; }
       return { t, fs }; }
     // a photo cut-out sits by its face box: head width 92 units, crown at y 40, centred at x 150. Boxes are measured once per photo (fitPhoto) and cached.
-    const FBOX = new Map(), FSRC = new Map(), fkey = u => { let h = 0; for (let i = 0; i < u.length; i += Math.max(1, u.length >> 9)) h = (h * 31 + u.charCodeAt(i)) | 0; return "f" + (h >>> 0).toString(36) + u.length; };
+    const FBOX = new Map(), FSRC = new Map(), FMETA = new Map(), fkey = u => { let h = 0; for (let i = 0; i < u.length; i += Math.max(1, u.length >> 9)) h = (h * 31 + u.charCodeAt(i)) | 0; return "f" + (h >>> 0).toString(36) + u.length; };
     function photoBox(u) { const b = FBOX.get(fkey(u)); if (!b) { fitPhoto(u); return [76, 24, 128, 160]; } return b; }
     function fitPhoto(u) { const k = fkey(u); if (FBOX.has(k) || typeof Image === "undefined") return Promise.resolve(FBOX.get(k)); FBOX.set(k, [86, 34, 128, 160]);
       return new Promise(ok => { const im = new Image(); im.onload = () => { try { const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const ID = g.getImageData(0, 0, W, H), D = ID.data;
-          const wht = i => D[i + 3] > 200 && D[i] > 222 && D[i + 1] > 222 && D[i + 2] > 222; let src = u;
-          if (wht(0) && wht((W - 1) * 4)) { const seen = new Uint8Array(W * H), q = []; for (let x = 0; x < W; x++) q.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) q.push(y * W, y * W + W - 1);
-            while (q.length) { const p = q.pop(); if (seen[p]) continue; seen[p] = 1; if (!wht(p * 4)) continue; D[p * 4 + 3] = 0; const x = p % W; if (x > 0) q.push(p - 1); if (x < W - 1) q.push(p + 1); if (p >= W) q.push(p - W); if (p < W * (H - 1)) q.push(p + W); }
-            g.putImageData(ID, 0, 0); src = cv.toDataURL("image/png"); FSRC.set(k, src); }
-          const on = (x, y) => { const i = (y * W + x) * 4; return D[i + 3] > 40 && !(D[i] > 236 && D[i + 1] > 236 && D[i + 2] > 236); };
-          let top = -1; for (let y = 0; y < H && top < 0; y++) for (let x = 0; x < W; x++) if (on(x, y)) { top = y; break; }
-          if (top < 0) top = 0; const hy = Math.min(H - 1, top + Math.round(H * .3)); let l = W, r = -1; for (let y = top; y <= hy; y++) for (let x = 0; x < W; x++) if (on(x, y)) { if (x < l) l = x; if (x > r) r = x; }
-          const hw = r > l ? r - l : W * .6, s = 92 / hw, w = W * s, h = H * s, box = [+(140 - (l + hw / 2) * s).toFixed(1), +(30 - top * s).toFixed(1), +w.toFixed(1), +h.toFixed(1)];
+          const wht = i => D[i + 3] > 200 && D[i] > 214 && D[i + 1] > 214 && D[i + 2] > 214; let src = u, keyed = false;
+          // 1. white studio background keyed out from the edges inward
+          if (wht(0) || wht((W - 1) * 4)) { const seen = new Uint8Array(W * H), q = []; for (let x = 0; x < W; x++) q.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) q.push(y * W, y * W + W - 1);
+            while (q.length) { const p = q.pop(); if (seen[p]) continue; seen[p] = 1; if (!wht(p * 4)) continue; D[p * 4 + 3] = 0; const x = p % W; if (x > 0) q.push(p - 1); if (x < W - 1) q.push(p + 1); if (p >= W) q.push(p - W); if (p < W * (H - 1)) q.push(p + W); } keyed = true; }
+          // 2. defringe: erode the alpha edge by 1px, then pull the colour of the remaining edge pixels from their solid neighbours (no white halo)
+          const A0 = new Uint8Array(W * H); for (let p = 0; p < W * H; p++) A0[p] = D[p * 4 + 3];
+          const edge = p => { const x = p % W, y = (p / W) | 0; return (x > 0 && A0[p - 1] < 40) || (x < W - 1 && A0[p + 1] < 40) || (y > 0 && A0[p - W] < 40) || (y < H - 1 && A0[p + W] < 40); };
+          const ring = []; for (let p = 0; p < W * H; p++) if (A0[p] >= 40 && edge(p)) ring.push(p); for (const p of ring) D[p * 4 + 3] = 0;
+          const A1 = new Uint8Array(W * H); for (let p = 0; p < W * H; p++) A1[p] = D[p * 4 + 3];
+          for (let p = 0; p < W * H; p++) { if (A1[p] < 40) continue; const x = p % W, y = (p / W) | 0, nb = [x > 0 && p - 1, x < W - 1 && p + 1, y > 0 && p - W, y < H - 1 && p + W].filter(v => v !== false);
+            if (!nb.some(n => A1[n] < 40)) continue; const in_ = nb.filter(n => A1[n] >= 40 && !(D[n * 4] > 225 && D[n * 4 + 1] > 225 && D[n * 4 + 2] > 225)); if (in_.length) for (let c = 0; c < 3; c++) D[p * 4 + c] = Math.round(in_.reduce((t, n) => t + D[n * 4 + c], 0) / in_.length); D[p * 4 + 3] = Math.min(D[p * 4 + 3], 200); }
+          g.putImageData(ID, 0, 0); src = cv.toDataURL("image/png"); FSRC.set(k, src);
+          // 3. face box: crown (first solid row), neck (narrowest row between 45% and 85% of the figure), head centre from the rows between them
+          const on = (x, y) => D[(y * W + x) * 4 + 3] > 60, rowW = y => { let l = -1, r = -1; for (let x = 0; x < W; x++) if (on(x, y)) { if (l < 0) l = x; r = x; } return l < 0 ? [0, -1, -1] : [r - l + 1, l, r]; };
+          let top = 0; while (top < H - 1 && rowW(top)[0] < 3) top++; let bot = H - 1; while (bot > top && rowW(bot)[0] < 3) bot--;
+          let neck = Math.round(top + (bot - top) * .7), nw = 1e9; for (let y = Math.round(top + (bot - top) * .45); y <= Math.round(top + (bot - top) * .85); y++) { const w0 = rowW(y)[0]; if (w0 > 0 && w0 < nw) { nw = w0; neck = y; } }
+          const ws = []; for (let y = Math.round(top + (bot - top) * .12); y <= Math.round(top + (bot - top) * .38); y++) { const w0 = rowW(y)[0]; if (w0 > 0) ws.push(w0); } ws.sort((x, y) => x - y);
+          const hwid = ws.length ? ws[ws.length >> 1] : W * .5, byW = hwid * 1.32, byN = neck - top, hh = Math.max(8, byW);   // crown to neck, from the head width (the neck row is unreliable on tight crops)
+          const mid = Math.round(top + hh * .55), R0 = rowW(Math.min(H - 1, mid)), cx = R0[0] ? (R0[1] + R0[2]) / 2 : W / 2;
+          // every head lands the same: crown at y 34, neck at y 150 (116 units), centred at x 140 (card units, 240 x 340)
+          const s = 116 / hh, w = W * s, h = H * s, box = [+(140 - cx * s).toFixed(1), +(34 - top * s).toFixed(1), +w.toFixed(1), +h.toFixed(1)]; FMETA.set(k, { top, neck, cx, hh, hwid, byN, W, H, keyed });
           FBOX.set(k, box); if (typeof document !== "undefined") for (const el of document.querySelectorAll(`image.mc-ph[data-fk="${k}"]`)) { if (src !== u) el.setAttribute("href", src); el.setAttribute("x", box[0]); el.setAttribute("y", box[1]); el.setAttribute("width", box[2]); el.setAttribute("height", box[3]); } ok(box); } catch (x) { ok(null); } }; im.onerror = () => ok(null); im.src = u; }); }
     function cardHTML(d, opts) { opts = opts || {}; return `<div class="mcard ${tierOf(d.r, d.legend, d.special)}${opts.size ? " sz-" + opts.size : opts.big ? " sz-l" : ""}"${opts.attr ? " " + opts.attr : ""}><div class="mc3d">${card(d)}<i class="mfx" aria-hidden="true"><b class="mfoil"></b><b class="mglare"></b></i></div></div>`; }
     // live light: the card under the pointer tilts toward it, the holographic foil and the glare slide with it, the cut-out shifts a little further (transform and opacity only)
@@ -8078,7 +8091,7 @@ window.XRay = XRay;
       g.drawImage(img, 0, 0, W, H); await new Promise(r => setTimeout(r, 60)); g.clearRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H);            // the second pass is for browsers that decode the embedded font late
       return new Promise(ok => c.toBlob(ok, "image/png")); }
     function png(svgEl, name) { return pngBlob(svgEl).then(b => { if (!b) return false; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (name || "card").replace(/[^\w.-]+/g, "-") + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); return true; }, () => false); }
-    return { photoSrc: u => FSRC.get(fkey(u)) || u, POSK, PCOL, face, flag, flagCode, FLAGS: Object.keys(FLAGS), card, cardHTML, nameFit, fitPhoto, TIERS: Object.keys(TIERS), png, pngBlob, fontStyle, specOf, tierOf, SHAPE };
+    return { photoSrc: u => FSRC.get(fkey(u)) || u, photoMeta: u => FMETA.get(fkey(u)), photoBox: u => FBOX.get(fkey(u)), POSK, PCOL, face, flag, flagCode, FLAGS: Object.keys(FLAGS), card, cardHTML, nameFit, fitPhoto, TIERS: Object.keys(TIERS), png, pngBlob, fontStyle, specOf, tierOf, SHAPE };
   })();
   window.FMArt = FMArt;
   // ================= manager-to-manager market, direct messages, youth academy, wonderkids, milestones =================
