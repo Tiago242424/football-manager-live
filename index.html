@@ -3259,6 +3259,7 @@ if (typeof module !== "undefined") module.exports = Sim;
 <script>
 const SAFE_T = Date.UTC(2026, 11, 17, 0, 0);
 const ECO2_T = Date.UTC(2026, 11, 21, 18, 0);
+const ST6_T = Date.UTC(2026, 11, 18, 0, 0);   // results from 18 Dec 2026 00:00 UTC keep player rows with a 6th field (cards/injury flags from statsOf); before, one booked player dropped the whole sheet (docs/audit/feature-audit.md)
 const DEALLED_T = Date.UTC(2026, 11, 17, 0, 0);   // chat deals write finance ledger lines (fee, sell-on, levy) for both clubs   // economy balance 2: money sinks, wage cap, sealed-bid wage windows, onboarding (docs/research/economy-balance.md)   // economy safety levels and market integrity start here (docs/economy.md)
 // Deterministic match simulation core (M2). No DOM, no Date, no Math.random.
 // Same seed + same number of ticks => identical match.
@@ -11820,7 +11821,7 @@ window.XRay = XRay;
       else if (e.type === "dm") { if (chatOk(S, e) && S.members[e.uid] && typeof e.to === "string" && S.members[e.to] && e.to !== e.uid && typeof e.text === "string" && e.text.trim()) (S.dms = S.dms || []).push({ id: e.id, from: e.uid, to: e.to, text: e.text.slice(0, 500), at: e.at, rid: e.rid || 0 }); }
       else if (e.type === "plan") { if (clubAt(e.uid, e.at) === e.club && Array.isArray(e.order)) { const P = S.plans[e.club] = S.plans[e.club] || []; P.push({ at: e.at, rid: e.rid || 0, order: e.order.slice(0, 30), tactic: e.tactic || {} }); P.sort((x, y) => x.at - y.at || (x.rid || 0) - (y.rid || 0)); } }
       else if (e.type === "result") { const M = S.matches[e.mid]; if (!M || !Array.isArray(e.score) || e.score.length !== 2 || !e.score.every(x => int(x, 0, 30)) || !Number.isFinite(e.hash) || e.at < M.kickoff + 90 * 60 / PACE * 1000) return;   // a match cannot be over sooner than its 90 minutes take to play
-        const st = Array.isArray(e.st) && e.st.length <= 40 && e.st.every(x => Array.isArray(x) && x.length === 5 && int(x[0], 0, 1e6) && int(x[1], 0, 1) && int(x[2], 0, 15) && int(x[3], 0, 15) && int(x[4], 10, 100)) ? e.st : [];
+        const st = Array.isArray(e.st) && e.st.length <= 40 && e.st.every(x => Array.isArray(x) && (x.length === 5 || (x.length === 6 && e.at >= ST6_T && int(x[5], 1, 63))) && int(x[0], 0, 1e6) && int(x[1], 0, 1) && int(x[2], 0, 15) && int(x[3], 0, 15) && int(x[4], 10, 100)) ? e.st : [];
         const first = !M.result || (e.rid && M.result.rid && e.rid < M.result.rid);   // two devices can record the same match: the earliest row in the server log wins on every device
         if (first) { const swapped = !!M.result; if (M.result) { const o = M.result.ev; S.raw = S.raw.filter(x => x !== o); } M.result = { score: e.score.slice(), hash: e.hash, by: e.uid, st, rid: e.rid || 0, ev: e }; S.raw.push(e);
           if (M.cup) { if (swapped && !rb && !RO) rb = setTimeout(rebuild, 0); ensureCup(); }

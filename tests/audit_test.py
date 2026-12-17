@@ -20,7 +20,7 @@ def rec(feat, okk, note=""):
     if not okk and note: r["notes"].append(str(note)[:300])
     print(("PASS " if okk else "FAIL ") + feat, str(note)[:200], flush=True)
 def save():
-    json.dump({"info": INFO, "res": RES}, open(f"/tmp/audit/run-{K}" + ("-tm" if "--tm" in sys.argv else "") + ".json", "w"), indent=1)
+    json.dump({"info": INFO, "res": RES}, open(f"/tmp/audit/run-{K}" + ("-tm" if "--tm" in sys.argv else "-ys" if "--ys" in sys.argv else "") + ".json", "w"), indent=1)
 def free_port():
     for p in range(9960, 9990):
         s = socket.socket()

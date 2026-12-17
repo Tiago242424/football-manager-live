@@ -1,5 +1,6 @@
 # Body of tests/audit_test.py (exec'd there): matches, youth auction, transfers and the feature sweep. Helpers come from audit_test.py.
 DAY = 864e5
+YS2 = '--ys' in sys.argv
 CL = "const O=window.__online,E=O.econ(Date.now()),W=O._world(),N=W.clubs.map(x=>x.name),T=N.indexOf('Atlético Ribeira'),M=N.indexOf('Sporting Douro'),C=window.Career;"
 
 async def body(PT, PM, ctx, b, url, errs, shot, adv, ev, go):
@@ -100,26 +101,32 @@ async def body(PT, PM, ctx, b, url, errs, shot, adv, ev, go):
             a1 = await ev(PT, f"c=>{{{CL} return [E.cash[c], (E.ledger||[]).filter(x=>x.club===c).length]}}", c); a2 = await ev(PM, f"c=>{{{CL} return [E.cash[c], (E.ledger||[]).filter(x=>x.club===c).length]}}", c)
             rec("finances: cash and ledger agree on both devices", a1 == a2, f"{who} T{a1} M{a2}")
         except Exception as x: rec('harness error: finances: both devices agree on cash; le', False, str(x)[:200])
-        try:
+        if YS2 and k > 0: pass
+        else:
+          try:
             # facilities / academy / staff / recovery
             r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('econ',{{act:'build',fac:['medical','training','coaching','scouting','youth'][{k}%5]}}); return [c0, O.econ(Date.now()+1000).cash[c]]}}", c)
             rec("facilities: build", r[0] != r[1], f"{who} {r}")
-        except Exception as x: rec('harness error: facilities / academy / staff / recovery', False, str(x)[:200])
-        try:
+          except Exception as x: rec('harness error: facilities / academy / staff / recovery', False, str(x)[:200])
+        if YS2 and k > 0: pass
+        else:
+          try:
             # stadium: next level
             r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('stadium',{{lvl:(E.stLv?E.stLv(c,Date.now()):1)+1}}); const E2=O.econ(Date.now()); return [c0, E2.cash[c], (E2.ledger||[]).filter(x=>x.club===c&&/tadium/.test(x.why)).length, typeof E.stLv]}}", c)
             if r[0] >= 400000 or r[0] != r[1]: rec("stadium: upgrade", r[0] != r[1] or r[2] > 0, f"{who} {r}")
             else: print("  stadium skipped: cash", r[0])
             r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('econ',{{act:'recover'}}); return [c0, O.econ(Date.now()).cash[c]]}}", c)
             rec("recovery session", r[0] != r[1], f"{who} {r}")
-        except Exception as x: rec('harness error: stadium: next level', False, str(x)[:200])
+          except Exception as x: rec('harness error: stadium: next level', False, str(x)[:200])
         save()
     # ---------------- timeline ----------------
     t0 = await now(); S0 = await ev(PT, "()=>{const S=window.__online._S(); return [S.t0, Object.values(S.matches).filter(M=>M.round>=0).map(M=>M.kickoff).sort((a,b)=>a-b)[0]]}")
     INFO["t0"] = S0[0]; ko0 = S0[1]
     # --- transfers before the gate (20 Dec) ---
-    try: await transfers_pre(PT, PM, cT, cM, uT, uM, ev, go, shot, errs)
-    except Exception as x: rec("harness error: transfers_pre", False, str(x)[:300])
+    YS = '--ys' in sys.argv
+    if not YS:
+      try: await transfers_pre(PT, PM, cT, cM, uT, uM, ev, go, shot, errs)
+      except Exception as x: rec("harness error: transfers_pre", False, str(x)[:300])
     if '--dbg2' in sys.argv:
         for step in range(6):
             t=time.time(); await at(await now()+4*3600e3); print('at', round(time.time()-t,1), flush=True)
@@ -135,9 +142,10 @@ async def body(PT, PM, ctx, b, url, errs, shot, adv, ev, go):
     INFO["youth_release"] = rel[:6]
     gate = 1797876000000   # 21 Dec 2026 18:00 UTC
     md = 0; ya = 0; tr_post = False
-    plan = sorted(([] if TM else [(rel[j][1] + 300000, "youth", j) for j in range(min(5, len(rel)))]) + [(ko0 + d * DAY, "match", d) for d in range(5)] + [(gate + 3600e3 * 2, "trpost", 0)])
+    plan = sorted(([] if TM else [(rel[j][1] + DAY + 300000, "youth", j) for j in range(min(5, len(rel)))]) + ([(ko0 + d * DAY, "sweep", d) for d in (0, 1, 3, 4)] if YS else [(ko0 + d * DAY, "match", d) for d in range(5)] + [(gate + 3600e3 * 2, "trpost", 0)]))
     for t, kind, j in plan:
         try:
+            if kind == "sweep": await at(t + 3600e3); await sweep(); continue
             if kind == "match": await matchday(PT, PM, cT, cM, j, t, at, ev, shot, errs)
             elif kind == "youth": await at(t); await youth(PT, PM, cT, cM, j, rel[j][0], at, ev, go, shot, errs)
             else: await at(t); await transfers_post(PT, PM, cT, cM, uT, uM, ev, go, shot, errs, at)
@@ -193,10 +201,14 @@ async def matchday(PT, PM, cT, cM, d, ko, at, ev, shot, errs):
     rec("league table updates after the round", okk, f"md{d} played {tb}"); await shot(PT, "table", okk)
 
 async def youth(PT, PM, cT, cM, j, pid, at, ev, go, shot, errs):
+    print('youth', j, pid, flush=True)
+    for pg in (PT, PM): pg.set_default_timeout(20000)
     # j even: Tiago bids first through the UI, Miguel outbids and wins; j odd: the reverse (Tiago wins)
     first, second = (PT, PM) if j % 2 == 0 else (PM, PT); cF, cS = (cT, cM) if j % 2 == 0 else (cM, cT)
-    st = await ev(first, f"p=>{{{CL} const p0=E.players[p]; return p0?[E.owner[p], p0.name, E.wage[p], C.R(C.ovr(p0)), p0.potR, E.cash[T], E.cash[M], Date.now()>=1797876000000]:null}}", pid)
+    st = await ev(first, f"p=>{{{CL} const p0=E.players[p]; return p0?[E.owner[p], p0.name, E.wage[p], C.R(C.ovr(p0)), p0.potR, E.cash[T], E.cash[M], Date.now()>=1797876000000, C.fair(p0).fee]:null}}", pid)
     if not st: rec("youth auction: prodigy released as free agent", False, f"#{j} pid {pid} not in econ"); return
+    late = await ev(first, "a=>{const O=window.__online,E=O.econ(a[1]+300000); return !!E.players[a[0]]}", [pid, [r for r in INFO['youth_release'] if r[0]==pid][0][1] if any(r[0]==pid for r in INFO['youth_release']) else 0])
+    rec("youth auction: available at the announced release time", late, f"#{j} not in econ 5 min after the announced 12:00 release (only at the next daily tick)")
     rec("youth auction: prodigy released as free agent", st[0] == -1, f"#{j} owner {st[0]}")
     sealed = st[7]
     # UI: market > Youth auction > bid button
@@ -206,7 +218,7 @@ async def youth(PT, PM, cT, cM, j, pid, at, ev, go, shot, errs):
         await shot(first, "youth-list", n == 1)
         if n:
             dis = await first.eval_on_selector(f"[data-o=bid][data-pid='{pid}']", "b=>b.disabled")
-            if dis: rec("youth auction: first bid placed", False, f"#{j} bid button disabled (cash {st[5] if first is PT else st[6]}, wage {st[2]})")
+            if dis: rec("youth auction: first bid placed", False, f"#{j} bid button disabled (cash {st[5] if first is PT else st[6]}, fee ~{st[8]}, wage {st[2]})")
             else:
                 await first.click(f"[data-o=bid][data-pid='{pid}']"); await first.wait_for_timeout(900)
                 if await first.locator(".mxsheet").count():
@@ -362,11 +374,13 @@ async def extras(PT, PM, ctx, url, cT, cM, ev, go, shot, errs, at):
         nm = await ev(PT, "()=>{const W=window.__online._world(); return Object.values(W.players).filter(p=>p.real).length}")
         rec("mods: real players present in the league", nm > 100, f"{nm}")
     # commissioner: private league with a strength band and the fair draft (a third page)
-    PC = await ctx.new_page(); PC.set_default_timeout(120000); n0 = len(errs); PC.on("pageerror", lambda e: errs.append("C: " + str(e)))
+    ctx2 = await ctx.browser.new_context(viewport={"width": 1470, "height": 900})
+    for sc in (MOCK, PIN, SHIFT): await ctx2.add_init_script(sc)
+    PC = await ctx2.new_page(); PC.set_default_timeout(120000); n0 = len(errs); PC.on("pageerror", lambda e: errs.append("C: " + str(e)))
     try:
         await PC.goto(url); await PC.click("[data-o=open] >> visible=true"); await PC.fill("#oname", "Ana"); await PC.click("[data-o=create] >> visible=true"); await PC.wait_for_timeout(2500)
         r = await ev(PC, "async()=>{const O=window.__online,S=O._S(); const b=JSON.stringify([S.owner===sessionStorage.getItem('fml-uid'), S.pub, S.started, FMBal.on(S)]); await O._emit('pcfg',{lo:70,hi:78,draft:true,r70:false}); const S2=O._S(); const W=O._world(), R=FMBal.report(W), C=window.Career; const tops=R.clubs.map(m=>Math.max(...W.clubs[m.c].squad.map(i=>C.R(C.ovr(W.players[i])))));  return [b, JSON.stringify(S2.band||null), !!S2.draft, Math.max(...tops), R.spread]}")
         okk = r[1] != "null" and r[2] and r[3] <= 78
         rec("commissioner: strength band + fair draft", okk, f"{r}"); await shot(PC, "commissioner", okk)
     except Exception as x: rec("commissioner: strength band + fair draft", False, str(x)[:200])
-    await PC.close()
+    await ctx2.close()
