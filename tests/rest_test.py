@@ -52,7 +52,7 @@ async def main():
             r = await A.evaluate("""()=>{localStorage.removeItem('fml-modsets'); const R={leagues:[1,2,3].map(i=>({id:'lg'+i,name:'League '+i,clubs:10*i,players:100*i,faces:50*i,noface:50*i}))};
               const host=document.createElement('div'); host.id='fpmhost'; document.body.appendChild(host); const draw=()=>{host.innerHTML=FMModSets.html(R,null)}; draw();
               const btn=id=>({dataset:{id}}); const names=()=>[...host.querySelectorAll('.fpmrow .fpmname')].map(x=>x.firstChild.textContent);
-              const a=names(); FMModSets.act('fpmdn',btn('lg3'),R); draw(); const b=names(); FMModSets.act('fpmtog',btn('lg2'),R); draw(); const top=host.querySelector('.fpmrow.top .fpmname').firstChild.textContent;
+              const a=names(); FMModSets.act('fpmdn',btn('lg3'),R); draw(); const b=names(); FMModSets.act('fpmtog',btn('lg2'),R); draw(); const top=host.querySelector('.fpmrow.fptop .fpmname').firstChild.textContent;
               host.querySelector('#fpmname').value='Night mix!'; FMModSets.act('fpmsave',btn(),R); FMModSets.act('fpmup',btn('lg1'),R); FMModSets.act('fpmup',btn('lg1'),R); draw(); const c=names();
               const ap=FMModSets.act('fpmset',{dataset:{name:'Night mix'}},R); draw(); const d=names(); const st=JSON.parse(localStorage.getItem('fml-modsets'));
               return [a,b,top,c,d,ap&&ap.apply,Object.keys(st.sets),st.off]}""")

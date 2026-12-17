@@ -280,6 +280,10 @@
   .fm .plink { background: none; border: 0; padding: 0; min-height: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 3px; }
   .fm .plink:hover { color: #9cc4ff; }
   .phead { grid-template-columns: auto minmax(300px, 1fr) auto auto; } .ph-face svg { border-radius: 6px; border: 3px solid #efe9dc; box-shadow: 0 8px 18px rgba(0,0,0,.4); display: block; }
+  .front.fm .phead .fmid h1.phname { font-size: var(--phfs, 40px); line-height: 1.02; overflow-wrap: normal; word-break: keep-all; hyphens: none; letter-spacing: .005em; display: flex; flex-direction: column; min-width: 0; }
+  .phname .phf { font-size: .5em; font-weight: 600; letter-spacing: .04em; opacity: .78; white-space: nowrap; } .phname .phs { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .phead .fmid { min-width: 0; } .ph-card .ugline { position: static; max-width: 220px; margin: 0; font-size: 10.5px; line-height: 1.35; text-align: center; opacity: .7; white-space: normal; }
+  @media (max-width: 760px) { .front.fm .phead .fmid h1.phname { font-size: min(var(--phfs, 40px), 32px); } }
   .ph-ovr { display: grid; justify-items: center; gap: 2px; padding: 10px 18px; background: rgba(0,0,0,.25); border-radius: 8px; } .ph-ovr small { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; opacity: .75; }
   .ph-ovr b { font-family: "Barlow Condensed", system-ui; font-size: 56px; line-height: 1; } .ph-ovr b.pot { font-size: 32px; color: #f0d38a; }
   .elite { color: #2ecc71; } .good { color: #a3d977; } .ok { color: #e8d36a; } .low { color: #e8a04c; }
@@ -1782,18 +1786,18 @@
   .front.fm .fpftabs { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
   .front.fm .fpfc { width: 100%; height: auto; display: block; } .front.fm .fpzero { stroke: var(--hair); stroke-width: 1; } .front.fm .fprun, .front.fm .fpfloor { fill: none; stroke-width: 2; stroke-linejoin: round; } .front.fm .fprun { stroke: var(--acc); } .front.fm .fpfloor { stroke: var(--ink3); stroke-dasharray: 5 4; }
   /* mods: load order and sets */
-  .front.fm .fpmods { margin: var(--sp-3) 0; } .front.fm .fpmgrid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(200px, 1fr); gap: var(--sp-4); }
-  .front.fm .fpmlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
-  .front.fm .fpmrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto auto; gap: var(--sp-2); align-items: center; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-in); background: var(--glass-1); box-shadow: var(--hl); }
-  .front.fm .fpmrow.on { background: var(--glass-3); } .front.fm .fpmrow.top .fpmn { color: var(--ok); } .front.fm .fpmrow.off .fpmname { opacity: .5; }
-  .front.fm .fpmname { text-align: left; background: none; border: 0; color: var(--ink); font-size: var(--fs-m); min-height: 40px; display: grid; } .front.fm .fpmname small { color: var(--ink3); font-size: var(--fs-cap); }
-  .front.fm .fpmb { min-height: 40px; min-width: 44px; border-radius: var(--r-in); border: 1px solid var(--hair); background: var(--glass-2); color: var(--ink); font-size: var(--fs-s); }
-  .front.fm .fpmb:disabled { opacity: .35; } .front.fm .fpmt[aria-checked="true"] { background: color-mix(in srgb, var(--ok) 30%, transparent); }
-  .front.fm .fpmcard { padding: var(--sp-3); border-radius: var(--r-panel); background: var(--glass-1); box-shadow: var(--hl); align-self: start; }
-  .front.fm .fpmdl { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); margin: 0; } .front.fm .fpmdl dd { margin: 0; text-align: right; }
-  .front.fm .fpmsets { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); } .front.fm .fpmsets input { min-height: 40px; padding: 0 var(--sp-3); border-radius: var(--r-in); border: 1px solid var(--hair); background: var(--glass-1); color: var(--ink); font-size: var(--fs-m); }
-  .front.fm .fpmset { display: inline-flex; gap: var(--sp-1); }
-  @media (max-width: 760px) { .front.fm .fpmgrid { grid-template-columns: 1fr; } }
+  .fpmods { margin: var(--sp-3) 0; } .fpmgrid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(200px, 1fr); gap: var(--sp-4); }
+  .fpmlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+  .fpmrow { position: relative; inset: auto; width: auto; z-index: auto; transform: none; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto auto; gap: var(--sp-2); align-items: center; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-in); background: var(--glass-1); box-shadow: var(--hl); }
+  .fpmrow.on { background: var(--glass-3); } .fpmrow.fptop .fpmn { color: var(--ok); } .fpmrow.off .fpmname { opacity: .5; }
+  .fpmname { text-align: left; background: none; border: 0; color: var(--ink); font-size: var(--fs-m); min-height: 40px; display: grid; } .fpmname small { color: var(--ink3); font-size: var(--fs-cap); }
+  .fpmb { min-height: 40px; min-width: 44px; border-radius: var(--r-in); border: 1px solid var(--hair); background: var(--glass-2); color: var(--ink); font-size: var(--fs-s); }
+  .fpmb:disabled { opacity: .35; } .fpmt[aria-checked="true"] { background: color-mix(in srgb, var(--ok) 30%, transparent); }
+  .fpmcard { padding: var(--sp-3); border-radius: var(--r-panel); background: var(--glass-1); box-shadow: var(--hl); align-self: start; }
+  .fpmdl { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); margin: 0; } .fpmdl dd { margin: 0; text-align: right; }
+  .fpmsets { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); } .fpmsets input { min-height: 40px; padding: 0 var(--sp-3); border-radius: var(--r-in); border: 1px solid var(--hair); background: var(--glass-1); color: var(--ink); font-size: var(--fs-m); }
+  .fpmset { display: inline-flex; gap: var(--sp-1); }
+  @media (max-width: 760px) { .fpmgrid { grid-template-columns: 1fr; } }
   /* DEPTH (16 Dec): the layered look of 15-16 Dec on top of the tokens: lit top-level glass, raised inner tiles, real panel titles, a compact section bar */
   @media (min-width: 761px) {
     #front.front.fm :is(.glassD, .fdash, .panel, .ocard, .fdc, .fpcard, .mnpan) { background: var(--dp-sheen), var(--lq), var(--dp-panel) !important; box-shadow: var(--dp-shadow) !important; }
@@ -11543,7 +11547,7 @@ window.XRay = XRay;
       else if (o === "fpmdel") { delete st.sets[b.dataset.name]; }
       save(st); if (o === "fpmapply" || o === "fpmset") { const V2 = view(R); return V2.top ? { apply: V2.top, name: (V2.by[V2.top] || {}).name } : null; } return null; }
     function html(R, cur) { if (!R || !R.leagues || !R.leagues.length) return ""; const V = view(R), sel = V.by[V.st.pick] ? V.st.pick : V.top || V.ord[0], d = V.by[sel], playing = cur && cur.id && V.ord.find(x => FMUg.packId(x) === cur.id);
-      const row = (id, k) => { const x = V.by[id], off = V.st.off.includes(id); return `<li class="fpmrow${off ? " off" : ""}${id === sel ? " on" : ""}${id === V.top ? " top" : ""}"><span class="fpmn tn">${k + 1}</span><button class="fpmname" data-o="fpmpick" data-id="${esc(id)}" aria-pressed="${id === sel}">${esc(x.name)}<small>${x.clubs} clubs · ${x.players.toLocaleString()} players</small></button>
+      const row = (id, k) => { const x = V.by[id], off = V.st.off.includes(id); return `<li class="fpmrow${off ? " off" : ""}${id === sel ? " on" : ""}${id === V.top ? " fptop" : ""}"><span class="fpmn tn">${k + 1}</span><button class="fpmname" data-o="fpmpick" data-id="${esc(id)}" aria-pressed="${id === sel}">${esc(x.name)}<small>${x.clubs} clubs · ${x.players.toLocaleString()} players</small></button>
         <button class="fpmb" data-o="fpmup" data-id="${esc(id)}" aria-label="Move ${esc(x.name)} up" ${k ? "" : "disabled"}>Up</button><button class="fpmb" data-o="fpmdn" data-id="${esc(id)}" aria-label="Move ${esc(x.name)} down" ${k < V.ord.length - 1 ? "" : "disabled"}>Down</button><button class="fpmb fpmt" data-o="fpmtog" data-id="${esc(id)}" role="switch" aria-checked="${!off}">${off ? "Off" : "On"}</button></li>`; };
       const sets = Object.keys(V.st.sets);
       return `<div class="fpmods"><div class="lghead"><b>Load order</b><small>${V.top ? "Plays: " + esc(V.by[V.top].name) + (playing === V.top ? " (on now)" : "") : "Nothing enabled"}</small></div>
@@ -13323,7 +13327,7 @@ window.XRay = XRay;
         : c === -1 && !auc ? `<button class="go" data-o="bid" data-pid="${pid}" data-amt="${ec.wage[pid]}" ${ec.cash[mine] >= feeOf(p) + 10 * ec.wage[pid] ? "" : "disabled"}>Start wage auction</button>` : auc ? `<button data-o="market">See auction ›</button>` : `<span class="sub">Not for sale until ${esc(Gw.clubs[c] ? Gw.clubs[c].name : "his club")} lists him or his contract runs out${days != null ? ` (${days} days)` : ""}.</span>`);
       const acts2 = acts + (c >= 0 && !own && mine >= 0 ? mxClauseBtn(ec, mine, pid, now()) : "");
       ofront("squad", `<div class="fmsub"><span class="fmclub">${esc(p.name)}</span><button class="cl" data-o="squad">‹ Squad</button>${own ? `<button class="cl" data-o="fpprof" data-pid="${pid}">Profile</button>` : ""}<span class="fill"></span>${FMMk.quickActs(pid)}<button class="cl" data-o="short" data-pid="${pid}" aria-pressed="${shortlist.has(pid)}">${shortlist.has(pid) ? "★ Shortlisted" : "☆ Shortlist"}</button></div>
-        <section class="fmhead glassD phead"><div class="ph-face">${face(pid, c, 132)}</div><div class="fmid"><h1>${esc(p.name)}</h1><p>${esc(CR.POS_NAME && CR.POS_NAME[p.pos] || p.pos)} · ${p.age} years old · #${p.num || "–"}${fog ? "" : " · " + esc(temper) + " temperament"}</p>${FMMg.fitChip(p)}${FMMk.chip(pid)}${FMLive.chip(pid)}
+        <section class="fmhead glassD phead"><div class="ph-face">${face(pid, c, 132)}</div><div class="fmid">${(() => { const w = String(p.name).trim().split(/\s+/), sur = w.length > 1 ? w.pop() : w[0], fst = w.length && w[0] !== sur ? w.join(" ") : "", n = String(p.name).length, fs = n <= 12 ? 44 : n <= 18 ? 38 : n <= 24 ? 32 : 26; return `<h1 class="phname" style="--phfs:${fs}px">${fst ? `<span class="phf">${esc(fst)}</span>` : ""}<span class="phs">${esc(sur)}</span></h1>`; })()}<p>${esc(CR.POS_NAME && CR.POS_NAME[p.pos] || p.pos)} · ${p.age} years old · #${p.num || "–"}${fog ? "" : " · " + esc(temper) + " temperament"}</p>${FMMg.fitChip(p)}${FMMk.chip(pid)}${FMLive.chip(pid)}
           <div class="fmmgr">${c >= 0 ? crest(c, 40) : ""}<span><small>Club</small><b>${c >= 0 ? esc(Gw.clubs[c].name) : c === -2 ? "Retired" : "Free agent"}</b><small>${own ? "Your player" : c >= 0 && humanOf(c) ? "Managed by " + esc(S.members[humanOf(c)].name) : c >= 0 ? "AI club" : "Available"}</small></span><span class="sep"></span>
           <span><small>Value</small><b>${CR.fmt(CR.value(p))}</b></span><span class="sep"></span><span><small>Wage</small><b>${CR.fmt(ec.wage[pid] || 0)}/day</b></span><span class="sep"></span><span><small>Contract</small><b>${days == null ? "–" : days + " days"}</b></span></div></div>
           <div class="ph-ovr"><small>CURRENT</small><b class="${tierOf(o)}">${fog ? show(CR.ovr(p) + (o - CR.R(CR.ovr(p))) / 5) : o}</b>${pot ? `<small>POTENTIAL</small><b class="pot">${fog ? "?" : pot}</b>` : ""}</div><div class="ph-card">${futCard(p, c)}${p.real && FMUg.row(p.real.id) ? ugCreditLine() : ""}<button class="mcpng" data-o="cardpng" data-pid="${p.id}">Save card as PNG</button></div></section>
