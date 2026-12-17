@@ -1,0 +1,7 @@
+# ENG15 progress (agent/eng15, worktree /home/claude/agents/r23/eng)
+- Harness: tools/eng15_batch.js (FM squads, AI both sides; RAW=1 shards, tools/eng15_merge.js). ~17 s/match on this box.
+- Pilot (engine 14, 20 matches): goals 2.80, shots 28.9, onT 41.7%, xG 3.66 (goals/xG 0.77), 18-25 m conv 1.2%, 25 m+ conv 0% (7 shots/g), save% 18-25 77.5.
+  Diagnosis: long shots ~23 m/s whatever the striker; keeper dives laterally at 8.2 m/s with no limit, so any shot with flight time is reached; long-shot tries scale with `sho` only (15 outside-box shots/g).
+- Engine 15 code (gated E15, opts.engine>=15): sh15() profile from FM fin/lon/tec/cmp; long-shot tries ∝ ((lon-3)/11)^1.6 * LS15; power/accuracy from fin↔lon blend by distance + tec, composure under pressure; keeper dive cap DC15 + shuffle SF15*(flight-0.45 s); screen +SC15 s reaction per body in line; xG multiplier XGK15; x15 stats (bigCh, keyP, km).
+- E14 hash unchanged with the new code (seed 5 check).
+- TODO: 300-match baseline E14 (running /tmp/e15/base14_*.json), tune E15, ENG15 gate in index.html + sync_sim, tests, docs/research/eng15-results.md.
