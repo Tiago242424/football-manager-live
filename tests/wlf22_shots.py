@@ -7,7 +7,7 @@ SHIFT = "(()=>{const d=Date.now,b=d(),T=Date.UTC(2026,11,12,13,0); window.__adv=
 from playwright.async_api import async_playwright
 TAG = sys.argv[1]; port = sys.argv[2] if len(sys.argv) > 2 else "9771"; W = int(sys.argv[3]) if len(sys.argv) > 3 else 1470
 OUT = os.path.join(ROOT, "shots", "wlf22", "raw"); os.makedirs(OUT, exist_ok=True)
-SCREENS = ["home","office","squad","player","sheet","training","mkacad","stats","world","calendar","market","chat","club","finances","bzspons","kits","grounds","fpfac","mods","settings"]
+SCREENS = ["home","office","squad","player","sheet","training","mkacad","stats","world","calendar","cup","market","mkmsg","inbox","fllobby","club","fpfin","fpspons","kits","fpstad","cpmap","bzworld"]
 async def main():
     srv = subprocess.Popen(["python3", "-m", "http.server", port, "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:
@@ -30,6 +30,12 @@ async def main():
                     await A.wait_for_timeout(1300); await A.mouse.move(2,2)
                     await A.screenshot(path=f"{OUT}/{TAG}-{W}-{s}.png"); print("shot", s)
                 except Exception as e: print("ERR", s, str(e)[:100])
+            try:
+                await A.evaluate("()=>{window.__adv=(6*3600+90)*1000}"); await A.wait_for_timeout(3000)
+                await A.evaluate("s=>{const f=document.getElementById('front')||document.body,t=document.createElement('button'); t.dataset.o=s; f.prepend(t); t.click(); t.remove()}", "overview"); await A.wait_for_timeout(1500)
+                await A.locator("[data-o=enter] >> visible=true").first.click(timeout=5000); await A.wait_for_timeout(6000)
+                await A.screenshot(path=f"{OUT}/{TAG}-{W}-match.png"); print("shot match")
+            except Exception as e: print("ERR match", str(e)[:120])
             await b.close()
     finally: srv.kill()
 asyncio.run(main())
