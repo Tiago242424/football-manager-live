@@ -20,7 +20,7 @@ def rec(feat, okk, note=""):
     if not okk and note: r["notes"].append(str(note)[:300])
     print(("PASS " if okk else "FAIL ") + feat, str(note)[:200], flush=True)
 def save():
-    json.dump({"info": INFO, "res": RES}, open(f"/tmp/audit/run-{K}.json", "w"), indent=1)
+    json.dump({"info": INFO, "res": RES}, open(f"/tmp/audit/run-{K}" + ("-tm" if "--tm" in sys.argv else "") + ".json", "w"), indent=1)
 def free_port():
     for p in range(9960, 9990):
         s = socket.socket()
@@ -49,7 +49,9 @@ async def main():
             await PT.goto(url); await PT.click("[data-o=open] >> visible=true"); await PT.fill("#oname", "Tiago")
             if LG:
                 t = time.time(); await PT.set_input_files("#ougd", MODDIR); await PT.wait_for_function("()=>window.FMUg&&FMUg.info()&&document.querySelector('.ugrep')", timeout=900000)
-                INFO["import_s"] = round(time.time() - t); await PT.click(f"[data-o=ugon][data-id={LG}]"); await PT.wait_for_timeout(2000)
+                INFO["import_s"] = round(time.time() - t); INFO["ug_ids"] = await ev(PT, "()=>[...document.querySelectorAll('[data-o=ugon]')].map(b=>b.dataset.id)"); json.dump(INFO["ug_ids"], open("/tmp/audit/ugids.json", "w"))
+                if not await PT.locator(f"[data-o=ugon][data-id={LG}]").count() and await PT.locator("[data-o=ugall]").count(): await PT.click("[data-o=ugall] >> nth=0"); await PT.wait_for_timeout(1500)
+                await PT.click(f"[data-o=ugon][data-id={LG}]"); await PT.wait_for_timeout(2000)
                 rec("mods: import + league on", await ev(PT, "()=>!!FMUg.info()"), "")
             await PT.click("[data-o=play] >> visible=true"); await PT.wait_for_timeout(3000)
             await PT.fill("#lbcname", "Atlético Ribeira"); await PT.click("[data-o=mkclub]"); await PT.wait_for_function("()=>window.__online._world().clubs.some(x=>x.name==='Atlético Ribeira')", timeout=60000)

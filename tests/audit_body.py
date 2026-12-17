@@ -34,79 +34,120 @@ async def body(PT, PM, ctx, b, url, errs, shot, adv, ev, go):
     sweep_n = [0]
     async def sweep():
         k = sweep_n[0]; sweep_n[0] += 1; who = "T" if k % 2 == 0 else "M"; pg = PG[who]; other = PM if pg is PT else PT; c = cT if who == "T" else cM
-        for o in SCREENS:
-            okk, note = await open_screen(pg, o); rec("screen: " + o, okk, f"{who} {note}"); await shot(pg, "screen-" + o, okk)
-        # inbox has items
-        r = await ev(pg, "()=>{const O=window.__online;try{const I=O._ib? null:null; return document.getElementById('front').innerText.length}catch(x){return -1}}")
-        await open_screen(pg, "inbox"); n = await pg.locator("#front .ibrow, #front [data-o=icat], #front .ib li, #front .inb").count()
-        rec("inbox: items listed", n > 0, f"{who} rows {n}")
-        # lobby chat: say + the other device sees it + react
-        n0 = len(errs); txt = f"audit msg {k} from {who}"
-        await ev(pg, "t=>window.__online._emit('say',{room:'market',text:t})", txt); await other.wait_for_timeout(1800)
-        seen = await ev(other, "t=>(window.__online.state.soc.say||[]).some(m=>m.text===t)", txt)
-        rec("chat lobby: message reaches the other manager", seen and not newerr(n0), f"{who} seen={seen}")
-        r = await ev(other, "async t=>{const O=window.__online,m=O.state.soc.say.find(m=>m.text===t); if(!m) return 'no msg'; await O._emit('react',{msg:m.u+':'+m.at,e:'👍'}); return JSON.stringify(O.state.soc.react?Object.keys(O.state.soc.react).length:Object.keys(O.state.soc).join(','))}", txt)
-        rec("chat lobby: reaction", r != "no msg", str(r)[:120])
-        # DM both ways
-        to = uM if who == "T" else uT; dtxt = f"dm {k} {who}"
-        await ev(pg, "a=>window.__online._emit('dm',{to:a[0],text:a[1]})", [to, dtxt]); await other.wait_for_timeout(1800)
-        seen = await ev(other, "t=>{const O=window.__online,E=O.econ(Date.now()); return JSON.stringify(E.mk).includes(t)||JSON.stringify(O.state.soc).includes(t)||O._events.some(e=>e.text===t)}", dtxt)
-        rec("DM: message reaches the other manager", seen, who)
-        # training: one drill, cash/form recorded on both devices
-        r = await ev(pg, f"async c=>{{{CL} const n=(E.log||[]).length, f0=E.squads[c].reduce((s,i)=>s+E.form(i)[0],0); await O._emit('train',{{drill:{k % 3}}}); const E2=O.econ(Date.now()); return [f0, E2.squads[c].reduce((s,i)=>s+E2.form(i)[0],0)]}}", c)
-        rec("training: drill changes form", r[0] != r[1], f"{who} form {r}")
-        # tactics: team sheet formation saved and seen by the other device
-        fm = ["4-4-2", "4-3-3", "3-5-2", "4-2-3-1", "5-3-2"][k % 5]
-        r = await ev(pg, f"async a=>{{{CL} const c=a[0]; const p=O.scan.planFor({{h:c,a:-9,kickoff:Date.now()+DAY0}},0)||{{}}; await O._emit('plan',{{club:c,order:(p.order||E.squads[c]).slice(),tactic:Object.assign({{}},p.tactic||{{}},{{formation:a[1],mentality:1}})}}); return 1}}".replace("DAY0", "864e5"), [c, fm])
-        await other.wait_for_timeout(1500)
-        got = await ev(other, "a=>{const p=window.__online.scan.planFor({h:a[0],a:-9,kickoff:Date.now()+864e5},0); return p&&p.tactic&&p.tactic.formation}", [c, fm])
-        rec("tactics: team sheet saved, other device sees it", got == fm, f"{who} want {fm} got {got}")
-        # skills
-        r = await ev(pg, f"async c=>{{{CL} const s0=JSON.stringify(E.skills[c]||{{}}); await O._emit('learn',{{skill:['tactics','fitness','scouting','youth','finance'][{k}%5]}}); return [s0, JSON.stringify(O.econ(Date.now()).skills[c]||{{}})]}}", c)
-        rec("skills: learn", r[0] != r[1], f"{who} {r}")
-        # contracts: renew the soonest-expiring player at his ask
-        r = await ev(pg, f"async c=>{{{CL} const id=E.squads[c].slice().sort((a,b)=>E.cend[a]-E.cend[b])[k_]; const ask=E.askOf(id,42), e1=E.cend[id]; await O._emit('renew',{{pid:id,wage:ask,days:42}}); const E2=O.econ(Date.now()); return [id, Math.round((E2.cend[id]-e1)/864e5), E2.wage[id]===ask]}}".replace("k_", str(k)), c)
-        rec("contracts: renewal at the asking wage", r[1] > 0 and r[2], f"{who} {r}")
-        # sponsors: sign the best offer of one slot
-        slot = ["kit", "stadium", "sleeve", "training", "kit"][k % 5]
-        r = await ev(pg, f"async a=>{{{CL} const c=a[0]; let L=[]; try{{L=E.biz.offers(c,a[1])}}catch(x){{return 'offers err '+x.message}} if(!L||!L.length) return 'no offers for '+a[1]; await O._emit('biz',{{act:'sign',slot:a[1],i:0,w:L[0].w}}); const D=O.econ(Date.now()).biz.active(c,a[1]); return D?'ok':'not active'}}", [c, slot])
-        rec("sponsors: sign a deal", r == "ok", f"{who} {slot}: {r}")
-        # finances: both devices agree on cash; ledger has lines
-        a1 = await ev(PT, f"c=>{{{CL} return [E.cash[c], (E.ledger||[]).filter(x=>x.club===c).length]}}", c); a2 = await ev(PM, f"c=>{{{CL} return [E.cash[c], (E.ledger||[]).filter(x=>x.club===c).length]}}", c)
-        rec("finances: cash and ledger agree on both devices", a1 == a2, f"{who} T{a1} M{a2}")
-        # facilities / academy / staff / recovery
-        r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('econ',{{act:'build',fac:['medical','training','coaching','scouting','youth'][{k}%5]}}); return [c0, O.econ(Date.now()+1000).cash[c]]}}", c)
-        rec("facilities: build", r[0] != r[1], f"{who} {r}")
-        # stadium: next level
-        r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('stadium',{{lvl:(E.stLv?E.stLv(c,Date.now()):1)+1}}); const E2=O.econ(Date.now()); return [c0, E2.cash[c], (E2.ledger||[]).filter(x=>x.club===c&&/tadium/.test(x.why)).length, typeof E.stLv]}}", c)
-        rec("stadium: upgrade", r[0] != r[1] or r[2] > 0, f"{who} {r}")
-        r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('econ',{{act:'recover'}}); return [c0, O.econ(Date.now()).cash[c]]}}", c)
-        rec("recovery session", r[0] != r[1], f"{who} {r}")
-        # notifications: unread badge reflects new events
-        r = await ev(pg, "()=>[...document.querySelectorAll('[data-o=inbox],[data-o=mkmsg]')].map(b=>b.textContent.trim()).join(' | ')")
-        rec("notifications: unread count on Inbox/Messages", any(ch.isdigit() for ch in r), f"{who} '{r[:80]}'")
+        try:
+            # notifications: unread badge reflects new events
+            r = await ev(pg, "()=>[...document.querySelectorAll('[data-o=inbox],[data-o=mkmsg]')].map(b=>b.textContent.trim()).join(' | ')")
+            rec("notifications: unread count on Inbox/Messages", any(ch.isdigit() for ch in r), f"{who} '{r[:80]}'")
+        except Exception as x: rec('harness error: notifications', False, str(x)[:200])
+        try:
+            for o in SCREENS:
+                okk, note = await open_screen(pg, o); rec("screen: " + o, okk, f"{who} {note}"); await shot(pg, "screen-" + o, okk)
+        except Exception as x: rec('harness error: screens', False, str(x)[:200])
+        try:
+            # inbox has items
+            r = await ev(pg, "()=>{const O=window.__online;try{const I=O._ib? null:null; return document.getElementById('front').innerText.length}catch(x){return -1}}")
+            await open_screen(pg, "inbox"); n = await pg.locator("#front .ibrow, #front [data-o=icat], #front .ib li, #front .inb").count()
+            rec("inbox: items listed", n > 0, f"{who} rows {n}")
+        except Exception as x: rec('harness error: inbox has items', False, str(x)[:200])
+        try:
+            # lobby chat: say + the other device sees it + react
+            n0 = len(errs); txt = f"audit msg {k} from {who}"
+            await ev(pg, "t=>window.__online._emit('say',{room:'market',text:t})", txt); await other.wait_for_timeout(1800)
+            seen = await ev(other, "t=>(window.__online.state.soc.say||[]).some(m=>m.text===t)", txt)
+            rec("chat lobby: message reaches the other manager", seen and not newerr(n0), f"{who} seen={seen}")
+            r = await ev(other, "async t=>{const O=window.__online,m=O.state.soc.say.find(m=>m.text===t); if(!m) return 'no msg'; await O._emit('react',{msg:m.u+':'+m.at,e:'👍'}); return JSON.stringify(O.state.soc.react?Object.keys(O.state.soc.react).length:Object.keys(O.state.soc).join(','))}", txt)
+            rec("chat lobby: reaction", r != "no msg", str(r)[:120])
+        except Exception as x: rec('harness error: lobby chat: say + the other device sees ', False, str(x)[:200])
+        try:
+            # DM both ways
+            to = uM if who == "T" else uT; dtxt = f"dm {k} {who}"
+            await ev(pg, "a=>window.__online._emit('dm',{to:a[0],text:a[1]})", [to, dtxt]); await other.wait_for_timeout(1800)
+            seen = await ev(other, "t=>{const O=window.__online,E=O.econ(Date.now()); return JSON.stringify(E.mk).includes(t)||JSON.stringify(O.state.soc).includes(t)||O._events().some(e=>e.text===t)}", dtxt)
+            rec("DM: message reaches the other manager", seen, who)
+        except Exception as x: rec('harness error: DM both ways', False, str(x)[:200])
+        try:
+            # training: one drill, cash/form recorded on both devices
+            r = await ev(pg, f"async c=>{{{CL} const n=(E.log||[]).length, f0=E.squads[c].reduce((s,i)=>s+E.form(i)[0],0); await O._emit('train',{{drill:{k % 3}}}); const E2=O.econ(Date.now()); return [f0, E2.squads[c].reduce((s,i)=>s+E2.form(i)[0],0)]}}", c)
+            rec("training: drill changes form", r[0] != r[1], f"{who} form {r}")
+        except Exception as x: rec('harness error: training: one drill, cash/form recorded ', False, str(x)[:200])
+        try:
+            # tactics: team sheet formation saved and seen by the other device
+            fm = ["4-4-2", "4-3-3", "3-5-2", "4-2-3-1", "5-3-2"][k % 5]
+            r = await ev(pg, f"async a=>{{{CL} const c=a[0]; const p=O.scan.planFor({{h:c,a:-9,kickoff:Date.now()+DAY0}},0)||{{}}; await O._emit('plan',{{club:c,order:(p.order||E.squads[c]).slice(),tactic:Object.assign({{}},p.tactic||{{}},{{formation:a[1],mentality:1}})}}); return 1}}".replace("DAY0", "864e5"), [c, fm])
+            await other.wait_for_timeout(1500)
+            got = await ev(other, "a=>{const p=window.__online.scan.planFor({h:a[0],a:-9,kickoff:Date.now()+864e5},0); return p&&p.tactic&&p.tactic.formation}", [c, fm])
+            rec("tactics: team sheet saved, other device sees it", got == fm, f"{who} want {fm} got {got}")
+        except Exception as x: rec('harness error: tactics: team sheet formation saved and ', False, str(x)[:200])
+        try:
+            # skills
+            r = await ev(pg, f"async c=>{{{CL} const s0=JSON.stringify(E.skills[c]||{{}}); await O._emit('learn',{{skill:['tactics','fitness','scouting','youth','finance'][{k}%5]}}); return [s0, JSON.stringify(O.econ(Date.now()).skills[c]||{{}})]}}", c)
+            rec("skills: learn", r[0] != r[1], f"{who} {r}")
+        except Exception as x: rec('harness error: skills', False, str(x)[:200])
+        try:
+            # contracts: renew the soonest-expiring player at his ask
+            r = await ev(pg, f"async c=>{{{CL} const id=E.squads[c].slice().sort((a,b)=>E.cend[a]-E.cend[b])[0]; if(E.cend[id]-Date.now()>7*864e5) return [id,'not due',Math.round((E.cend[id]-Date.now())/864e5)]; const ask=E.askOf(id,42), e1=E.cend[id]; await O._emit('renew',{{pid:id,wage:ask,days:42}}); const E2=O.econ(Date.now()); return [id, Math.round((E2.cend[id]-e1)/864e5), E2.wage[id]===ask]}}".replace("k_", str(k)), c)
+            if r[1] != 'not due': rec("contracts: renewal at the asking wage", r[1] > 0 and r[2], f"{who} {r} (cash {await ev(pg, f'c=>{{{CL} return E.cash[c]}}', c)})")
+            else: print("  renewal not due", r)
+        except Exception as x: rec('harness error: contracts: renew the soonest-expiring pl', False, str(x)[:200])
+        try:
+            # sponsors: sign the best offer of one slot
+            slot = ["kit", "stadium", "sleeve", "training", "kit"][k % 5]
+            r = await ev(pg, f"async a=>{{{CL} const c=a[0]; let L=[]; try{{L=E.biz.offers(c,a[1])}}catch(x){{return 'offers err '+x.message}} if(!L||!L.length) return 'no offers for '+a[1]; await O._emit('biz',{{act:'sign',slot:a[1],i:0,w:L[0].w}}); const D=O.econ(Date.now()).biz.active(c,a[1]); return D?'ok':'not active'}}", [c, slot])
+            rec("sponsors: sign a deal", r == "ok", f"{who} {slot}: {r}")
+        except Exception as x: rec('harness error: sponsors: sign the best offer of one slo', False, str(x)[:200])
+        try:
+            # finances: both devices agree on cash; ledger has lines
+            a1 = await ev(PT, f"c=>{{{CL} return [E.cash[c], (E.ledger||[]).filter(x=>x.club===c).length]}}", c); a2 = await ev(PM, f"c=>{{{CL} return [E.cash[c], (E.ledger||[]).filter(x=>x.club===c).length]}}", c)
+            rec("finances: cash and ledger agree on both devices", a1 == a2, f"{who} T{a1} M{a2}")
+        except Exception as x: rec('harness error: finances: both devices agree on cash; le', False, str(x)[:200])
+        try:
+            # facilities / academy / staff / recovery
+            r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('econ',{{act:'build',fac:['medical','training','coaching','scouting','youth'][{k}%5]}}); return [c0, O.econ(Date.now()+1000).cash[c]]}}", c)
+            rec("facilities: build", r[0] != r[1], f"{who} {r}")
+        except Exception as x: rec('harness error: facilities / academy / staff / recovery', False, str(x)[:200])
+        try:
+            # stadium: next level
+            r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('stadium',{{lvl:(E.stLv?E.stLv(c,Date.now()):1)+1}}); const E2=O.econ(Date.now()); return [c0, E2.cash[c], (E2.ledger||[]).filter(x=>x.club===c&&/tadium/.test(x.why)).length, typeof E.stLv]}}", c)
+            if r[0] >= 400000 or r[0] != r[1]: rec("stadium: upgrade", r[0] != r[1] or r[2] > 0, f"{who} {r}")
+            else: print("  stadium skipped: cash", r[0])
+            r = await ev(pg, f"async c=>{{{CL} const c0=E.cash[c]; await O._emit('econ',{{act:'recover'}}); return [c0, O.econ(Date.now()).cash[c]]}}", c)
+            rec("recovery session", r[0] != r[1], f"{who} {r}")
+        except Exception as x: rec('harness error: stadium: next level', False, str(x)[:200])
         save()
     # ---------------- timeline ----------------
     t0 = await now(); S0 = await ev(PT, "()=>{const S=window.__online._S(); return [S.t0, Object.values(S.matches).filter(M=>M.round>=0).map(M=>M.kickoff).sort((a,b)=>a-b)[0]]}")
     INFO["t0"] = S0[0]; ko0 = S0[1]
     # --- transfers before the gate (20 Dec) ---
-    await transfers_pre(PT, PM, cT, cM, uT, uM, ev, go, shot, errs)
+    try: await transfers_pre(PT, PM, cT, cM, uT, uM, ev, go, shot, errs)
+    except Exception as x: rec("harness error: transfers_pre", False, str(x)[:300])
+    if '--dbg2' in sys.argv:
+        for step in range(6):
+            t=time.time(); await at(await now()+4*3600e3); print('at', round(time.time()-t,1), flush=True)
+            t=time.time(); r=await ev(PT,"()=>{const t=performance.now(); window.__online.econ(Date.now()); return performance.now()-t}"); print('econ ms', r, round(time.time()-t,1), flush=True)
+            r=await ev(PT,"()=>{const S=window.__online._S(); const L=Object.values(S.matches); return [L.length, L.filter(M=>M.err).length, L.filter(M=>M.result).length, new Date(Date.now()).toISOString()]}"); print(r, flush=True)
+            await PT.wait_for_timeout(5000)
+        return
     if '--dbg' in sys.argv: return
-    await sweep()
+    TM = '--tm' in sys.argv
+    if not TM: await sweep()
     # --- youth auction schedule ---
     rel = await ev(PT, "()=>{const O=window.__online,S=O._S(),W=O._world(); return FMBal.due(S,W,1e15).map(x=>[x.p.id,x.at])}")
     INFO["youth_release"] = rel[:6]
     gate = 1797876000000   # 21 Dec 2026 18:00 UTC
     md = 0; ya = 0; tr_post = False
-    plan = sorted([(rel[j][1] + 300000, "youth", j) for j in range(min(5, len(rel)))] + [(ko0 + d * DAY, "match", d) for d in range(5)] + [(gate + 3600e3 * 2, "trpost", 0)])
+    plan = sorted(([] if TM else [(rel[j][1] + 300000, "youth", j) for j in range(min(5, len(rel)))]) + [(ko0 + d * DAY, "match", d) for d in range(5)] + [(gate + 3600e3 * 2, "trpost", 0)])
     for t, kind, j in plan:
-        if kind == "match": await matchday(PT, PM, cT, cM, j, t, at, ev, shot, errs)
-        elif kind == "youth": await at(t); await youth(PT, PM, cT, cM, j, rel[j][0], at, ev, go, shot, errs)
-        else: await at(t); await transfers_post(PT, PM, cT, cM, uT, uM, ev, go, shot, errs, at)
-        if kind == "match" and j in (0, 1, 3, 4): await sweep()
+        try:
+            if kind == "match": await matchday(PT, PM, cT, cM, j, t, at, ev, shot, errs)
+            elif kind == "youth": await at(t); await youth(PT, PM, cT, cM, j, rel[j][0], at, ev, go, shot, errs)
+            else: await at(t); await transfers_post(PT, PM, cT, cM, uT, uM, ev, go, shot, errs, at)
+        except Exception as x: rec("harness error: " + kind, False, str(x)[:300])
+        if kind == "match" and j in (0, 1, 3, 4) and not TM: await sweep()
         save()
     # commissioner band / draft and bot takeover, mods
-    await extras(PT, PM, ctx, url, cT, cM, ev, go, shot, errs, at)
+    if TM: save(); return
+    try: await extras(PT, PM, ctx, url, cT, cM, ev, go, shot, errs, at)
+    except Exception as x: rec("harness error: extras", False, str(x)[:300])
     rec("no page errors in the whole run", not newerr(0), str(newerr(0)[:3]))
     INFO["errors"] = newerr(0)[:20]; save()
 
@@ -114,8 +155,10 @@ async def matchday(PT, PM, cT, cM, d, ko, at, ev, shot, errs):
     rd = await ev(PT, "a=>{const S=window.__online._S(); const L=Object.values(S.matches).filter(M=>M.round>=0&&M.kickoff===a[0]); return L.filter(M=>[M.h,M.a].some(c=>c===a[1]||c===a[2])).map(M=>M.mid).concat(L.filter(M=>![M.h,M.a].some(c=>c===a[1]||c===a[2])).slice(0,1).map(M=>M.mid))}", [ko, cT, cM])
     fr = None
     if d in (0, 2, 4):   # friendly between the two managers, played before the league round
-        fr = f"audit-fr-{K}-{d}"; await at(ko - 3 * 3600e3)
-        await ev(PT, "a=>window.__online._emit('match',{mid:a[0],h:a[1],a:a[2],kickoff:Date.now()+30000,seed:a[3]})", [fr, cT, cM, 1000 + K * 10 + d]); rd = rd + [fr]
+        fr = f"Faudit{K}{d}"; await at(ko - 3 * 3600e3)
+        await ev(PT, "a=>window.__online._emit('match',{mid:a[0],h:a[1],a:a[2],kickoff:Date.now()+30000,seed:a[3]})", [fr, cT, cM, 1000 + K * 10 + d]); await PT.wait_for_timeout(1500)
+        if await ev(PT, "m=>!!window.__online._S().matches[m]", fr): rd = rd + [fr]
+        else: rec("friendly T v M: played and recorded", False, f"md{d}: match event refused (friendlies need both clubs in 0-7: T={cT} M={cM})"); fr = None
     for pg in (PT, PM): await ev(pg, "k=>{window.__keep=new Set([...window.__keep,...k]); const S=window.__online._S(); for (const M of Object.values(S.matches)) if(k.includes(M.mid)&&M.err==='audit-skip') delete M.err;}", rd)
     jobs = await ev(PT, "k=>{const O=window.__online,S=O._S(); return k.map(mid=>{const M=S.matches[mid]; if(!M) return null; return {mid, seed:M.seed, script:O._sim.scriptFor(M), opts:O._sim.optsFor(M), h:M.h, a:M.a}}).filter(Boolean)}", rd)
     json.dump(jobs, open(f"/tmp/audit/jobs-{K}-{d}.json", "w"))
@@ -126,6 +169,7 @@ async def matchday(PT, PM, cT, cM, d, ko, at, ev, shot, errs):
         await PT.wait_for_timeout(5000)
         got = await ev(PT, "k=>{const S=window.__online._S(); return k.map(m=>S.matches[m]&&S.matches[m].result?S.matches[m].result.score:null)}", rd)
         if all(g is not None for g in got): break
+        if int(time.time()-t) % 30 < 5: print("  wait", round(time.time()-t), got, await ev(PT, "k=>{const S=window.__online._S(); return k.map(m=>{const M=S.matches[m]; return M?[M.err||'',M.kickoff-Date.now()]:'none'})}", rd), flush=True)
     if fr: await at(ko + 1100e3)   # league round after the friendly
     while fr and time.time() - t < 900:
         await PT.wait_for_timeout(5000)
@@ -134,12 +178,13 @@ async def matchday(PT, PM, cT, cM, d, ko, at, ev, shot, errs):
     gotM = await ev(PM, "k=>{const S=window.__online._S(); return k.map(m=>S.matches[m]&&S.matches[m].result?S.matches[m].result.score:null)}", rd)
     INFO.setdefault("matchdays", []).append({"d": d, "mids": rd, "scores": got, "secs": round(time.time() - t)})
     for mid, g, g2 in zip(rd, got, gotM):
-        rec("matches: result recorded, same on both devices" if not mid.startswith("audit-fr") else "friendly T v M: played and recorded", g is not None and g == g2, f"md{d} {mid} {g} {g2}")
+        rec("matches: result recorded, same on both devices" if not mid.startswith("Faudit") else "friendly T v M: played and recorded", g is not None and g == g2, f"md{d} {mid} {g} {g2}")
     # scorers and ratings from the recorded result
     r = await ev(PT, "k=>{const S=window.__online._S(); return k.map(m=>{const R=S.matches[m]&&S.matches[m].result; if(!R||!R.st) return null; const g=[0,1].map(t=>R.st.filter(x=>x[1]===t).reduce((s,x)=>s+x[2],0)); return {score:R.score, g, rat:R.st.map(x=>x[4]/10)}}).filter(Boolean)}", rd)
+    INFO.setdefault("st_dbg", []).append(await ev(PT, "k=>{const S=window.__online._S(); return k.map(m=>{const R=S.matches[m]&&S.matches[m].result; return R?[Object.keys(R).join(','), R.st?R.st.length:'no st', JSON.stringify(R.st&&R.st[0])]:null})}", rd))
     for x in r:
-        okk = x["g"][0] <= x["score"][0] and x["g"][1] <= x["score"][1] and sum(x["g"]) >= sum(x["score"]) - 1 and all(3 <= v <= 10 for v in x["rat"])
-        rec("scorers + ratings consistent with the score", okk, f"md{d} score {x['score']} scorer goals {x['g']} ratings {min(x['rat']) if x['rat'] else '-'}..{max(x['rat']) if x['rat'] else '-'}")
+        okk = len(x["rat"]) >= 22 and x["g"][0] <= x["score"][0] and x["g"][1] <= x["score"][1] and sum(x["g"]) >= sum(x["score"]) - 1 and all(3 <= v <= 10 for v in x["rat"])
+        rec("scorers + ratings consistent with the score", okk, f"md{d} score {x['score']} player rows {len(x['rat'])} scorer goals {x['g']} ratings {min(x['rat']) if x['rat'] else '-'}..{max(x['rat']) if x['rat'] else '-'}")
     # table: both managers' clubs show the right played count
     tb = await ev(PT, "a=>{const S=window.__online._S(); const p=c=>Object.values(S.matches).filter(M=>M.round>=0&&M.result&&(M.h===c||M.a===c)).length; return [p(a[0]),p(a[1])]}", [cT, cM])
     await PT.click("[data-o=overview] >> visible=true") if await PT.locator("[data-o=overview] >> visible=true").count() else None
@@ -287,14 +332,14 @@ async def transfers_post(PT, PM, cT, cM, uT, uM, ev, go, shot, errs, at):
     rec("transfer: sell-on clause stored on the player", so not in ("null", None), f"{nm} sellon store {so}")
     # release clause: Miguel pays Tiago's player's clause
     pid, nm, F, lo, mn = await pick_player(PM, cT, 4)
-    r = await ev(PM, "async p=>{const O=window.__online,E=O.econ(Date.now()),c=E.cash; const pr=E.eco2&&E.eco2.clauseOf?E.eco2.clauseOf(p):null; await O._emit('clause',{pid:p}); const E2=O.econ(Date.now()); return [pr, E2.owner[p]]}", pid)
+    r = await ev(PM, "async p=>{const O=window.__online,E=O.econ(Date.now()),c=E.cash; const pr=E.eco2&&E.eco2.clauseOf?E.eco2.clauseOf(p):null; await O._emit('clause',{pid:p}); const E2=O.econ(Date.now()); return [pr, E2.owner[p], JSON.stringify(Object.values(E2.mk.notes||{}).slice(-1)), E2.eco2&&E2.eco2.clauseOf?E2.eco2.clauseOf(p):'n/a']}", pid)
     rec("release clause: paid, player moves at once", r[1] == cM, f"{nm} clause {r[0]} owner {r[1]}")
     pid2 = (await pick_player(PM, cT, 4))[0]
     r2 = await ev(PM, "async p=>{const O=window.__online; await O._emit('clause',{pid:p}); return O.econ(Date.now()).owner[p]}", pid2)
     rec("release clause: second one in a week refused", r2 == cT, f"owner {r2}")
     # AI clubs: buy from a computer-run club at its asking price
     for pg, c in ((PT, cT), (PM, cM)):
-        r = await ev(pg, f"async c=>{{{CL} const ai=W.clubs.findIndex((x,i)=>i!==T&&i!==M&&x&&!x.foreign&&E.squads[i]&&E.squads[i].length>16); const id=E.squads[ai].slice().sort((a,b)=>C.ovr(E.players[a])-C.ovr(E.players[b]))[0]; const c0=E.cash[c]; await O._emit('deal',{{act:'aibuy',pid:id}}); const E2=O.econ(Date.now()); return [id, E2.owner[id]===c, c0-E2.cash[c]]}}", c)
+        r = await ev(pg, f"async c=>{{{CL} const ai=W.clubs.findIndex((x,i)=>i!==T&&i!==M&&x&&!x.foreign&&E.squads[i]&&E.squads[i].length>16); const id=E.squads[ai].slice().sort((a,b)=>C.ovr(E.players[a])-C.ovr(E.players[b]))[0]; const c0=E.cash[c]; await O._emit('deal',{{act:'aibuy',pid:id}}); const E2=O.econ(Date.now()); return [id, E2.owner[id]===c, c0-E2.cash[c], c0, JSON.stringify(Object.values(E2.mk.notes||{{}}).slice(-1))]}}", c)
         rec("AI club: buy at asking price", r[1], f"{r}")
     # listing after the gate
     await listing(PT, PM, cT, cM, 1, ev)
