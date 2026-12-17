@@ -8422,7 +8422,7 @@ window.XRay = XRay;
     const MKEY = "fml-modmap", UGSTAT_T = Date.UTC(2026, 11, 19, 0, 0);
     function mapRead(seed, id) { try { const all = JSON.parse(localStorage.getItem(MKEY) || "{}"), m = all[seed + "|" + id]; return m && m.v === 1 ? m : null; } catch (x) { return null; } }
     function mapWrite(seed, id, m) { try { const all = JSON.parse(localStorage.getItem(MKEY) || "{}"); all[seed + "|" + id] = m; const ks = Object.keys(all); while (ks.length > 12) delete all[ks.shift()]; localStorage.setItem(MKEY, JSON.stringify(all)); } catch (x) {} }
-    function portTable(Gw, k) { const seed = ((Gw.seed >>> 0) || 0) + "x" + Gw.clubs.length + (Gw.bal ? "b" : ""), old = mapRead(seed, k.id); if (old) return old;
+    function portTable(Gw, k) { const hum = Gw.bal ? [] : Gw.clubs.map((C, i) => C && C.custom && !C.foreign && i >= 0 && k.clubs[i] ? i : -1).filter(i => i >= 0), seed = ((Gw.seed >>> 0) || 0) + "x" + Gw.clubs.length + (Gw.bal ? "b" : "") + (hum.length ? "h" + hum.join(".") : ""), old = mapRead(seed, k.id); if (old) return old;
       const T = { v: 1, pack: k.id, clubs: {}, players: {} }, P = Gw.players;
       if (Gw.bal) { const key = r => r.id || r.club + ":" + r.n, mc = new Set(); Gw.clubs.forEach((C, i) => { const MC = k.clubs[i]; if (!C || C.foreign || C.custom || !MC || i < 0) return; T.clubs[i] = MC.s; mc.add(MC.s); });
         const pool = k.players.filter(r => mc.has(r.club)).sort((a, b) => b.r - a.r || (key(a) < key(b) ? -1 : 1)), stars = pool.filter(r => r.r >= 85), rest = pool.filter(r => r.r < 85), mine = Object.keys(P).map(Number).filter(id => id < 500000 && P[id].club >= 0 && T.clubs[P[id].club] != null);
@@ -8434,6 +8434,15 @@ window.XRay = XRay;
         for (const g of GROUPS) { const L = mine.filter(id => grp(P[id].pos) === g).sort((a, b) => CR.ovr(P[b]) - CR.ovr(P[a]) || a - b), R = real.filter(p => p.g === g);
           L.forEach((id, x) => { const r = R[x]; if (r) { T.players[id] = key(r); taken.add(r); } else left.push(id); }); }
         const rest = real.filter(r => !taken.has(r)); left.sort((a, b) => CR.ovr(P[b]) - CR.ovr(P[a]) || a - b).forEach((id, x) => { const r = rest[x]; if (r) T.players[id] = key(r); }); });
+      // a manager's own club (a renamed pack slot) never inherits that slot's real stars: it gets the FMBal treatment instead. Its players take
+      // the league's unused real players rated below 85, each the one nearest his own game strength (so the squad stays as balanced as the game
+      // made it, with no world-best names); the slot's 85+ stars are left out, like the youth-auction stars of a balanced league.
+      if (hum.length) { const used = new Set(Object.values(T.players)), key = r => r.id || r.club + ":" + r.n, mc = new Set(k.clubs.map(c => c.s));
+        const pool = k.players.filter(r => mc.has(r.club) && r.r < 85 && r.r <= FMBal.CAP && !used.has(key(r))).sort((a, b) => b.r - a.r || (key(a) < key(b) ? -1 : 1));
+        for (const i of hum) { const mine = Object.keys(P).map(Number).filter(id => id < 500000 && P[id].club === i).sort((a, b) => CR.ovr(P[b]) - CR.ovr(P[a]) || a - b);
+          for (const id of mine) { const want = CR.R(CR.ovr(P[id])), g = grp(P[id].pos); let best = -1, bd = 1e9;
+            pool.forEach((r, x) => { if (!r || r.g !== g) return; const d = Math.abs(r.r - want); if (d < bd) { bd = d; best = x; } });
+            if (best >= 0) { T.players[id] = key(pool[best]); pool[best] = null; } } } }
       mapWrite(seed, k.id, T); return T; }
     // mod stats as engine attributes: only in a league that plays the pack (every browser has it), and only from UGSTAT_T, so older matches replay identically
     function statsAt(P, t) { if (!(t >= UGSTAT_T) || !leaguePack() || !P) return P; const out = Object.assign({}, P);
@@ -8455,7 +8464,7 @@ window.XRay = XRay;
   })();
   window.FMMod = FMMod;
   // one overall per player on every screen: a mod player shows the mod's own overall (card, profile, squad, lineup); engine ids and attributes stay the game's
-  const OVR = p => { if (!p) return 0; const u = !p.prodigy && !p.legend && p.real && !p.real.legend && !p.real.prodigy && window.FMUg && FMUg.row(p.real.id); return u && u.ovr ? u.ovr : OVR(p); }; window.fmOVR = OVR;
+  const OVR = p => { if (!p) return 0; const u = !p.prodigy && !p.legend && p.real && !p.real.legend && !p.real.prodigy && window.FMUg && FMUg.row(p.real.id); return u && u.ovr ? u.ovr : CR.R(CR.ovr(p)); }; window.fmOVR = OVR;
   // ================= balanced starting squads and the youth auction (online leagues created from BAL_T; docs in tests/balance_test.py) =================
   // A pure function of (world, league): every device and the server build the same squads. Each club gets at least 2 GK, 6 DEF, 6 MID and 4 ATT,
   // nobody starts above 84, and same-group swaps bring the best-XI averages within 1.5 and the 12th-18th depth within 1.5 of each other.
