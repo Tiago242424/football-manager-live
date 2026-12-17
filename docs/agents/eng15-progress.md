@@ -8,3 +8,4 @@
 - Pilots (16 matches each): dc15 1.9/ls15 .75 → 2.50 goals, 20.4 shots, goals/xG 1.09, outside-box goal share 10%; dc15 2.1 → 2.88 goals. Defaults now ls15 1, dc15 1.9, xgk15 1.3, hx15 .9 (header xG). ENG15 gate in index.html (19 Dec 18:00), synced. 300-match E15 run queued after baseline (/tmp/e15/after15_*.json).
 - BASELINE engine 14, 300 matches (docs/research/eng15-baseline-e14.json): goals 2.23, shots 25.7, onT 41%, xG 2.99 (goals/xG 0.75), 18-25 m conv 1.4% (8.0 sh/g), 25 m+ 0.3% (6.2 sh/g), outside-box goal share 5.7%, headers 14.6%, set pieces 26.2%, H/D/A 39.7/28.7/31.7.
 - Tests so far green: scan_engine, offside_rules (28), attrs, legends_replay, parity 18/18, fair 24/24, integrity 7/7, eng15_test.
+- 13:40 300-match engine-15 run started (/tmp/e15/after15_{0,1}.json, sim copy /tmp/e15/sim_c.js = commit b06a15c defaults). Merge: node tools/eng15_merge.js /tmp/e15/after15_*.json
