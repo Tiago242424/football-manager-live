@@ -12041,7 +12041,7 @@ window.XRay = XRay;
         regen: 6, regenPer: 3, regenMax: 40,   // free agents each season: 6 + 3 per active manager (at most 40)
         prize0: 400000, prize1: 800000, giant: 75000, giantRep: 0.35, cupWin: 50000,   // prize: €400k + €800k x share of the table (was €250k-€2m); giant-killing and cup-tie bonuses
         aiCap: 600000, aiInc: 1000,   // computer-run clubs earn €1k a day (was €3k) and nothing above €600k, prize money included, so idle money does not pile up
-        prizeDays: 168, prizeQ: [], aiPrize: 0.5,   // league prize money is paid in daily instalments over 168 days (24 weeks, so seasons overlap and there is no season-end lump); computer-run clubs get half the prize, and each instalment is clipped at the €600k cap when paid (idle computer cash was the main inflation source)
+        prizeDays: 112, prizeQ: [], aiPrize: 1,   // league prize money is paid in daily instalments over 112 days (16 weeks, so seasons overlap and there is no season-end lump); computer-run clubs get half the prize, and each instalment is clipped at the €600k cap when paid (idle computer cash was the main inflation source)
         win: [12, 19], winLead: { wage: 2 * 3600e3, contract: 6 * 3600e3 },   // sealed-bid wage windows clear at 12:00 and 19:00 Lisbon; an auction joins the first window at least 2 h (6 h for expiring contracts) away
         inc: {}, amort: Gw.clubs.map(() => []), seen: {}, clauses: [], gk: [], burned: 0, medDay: -1, med: 0, repDay: -1, rep: [] };
       const lisOff = tt => { const y = new Date(tt).getUTCFullYear(), last = m => { const d = new Date(Date.UTC(y, m + 1, 0)); return Date.UTC(y, m, d.getUTCDate() - d.getUTCDay(), 1); }; return tt >= last(2) && tt < last(9) ? 3600e3 : 0; };
