@@ -61,7 +61,7 @@ async def main():
             mc = [w for w in W if not w["custom"]]
             ok("pack clubs take the mod's club names and players", mc and all(w["n"] in names for w in mc) and all(w["real"] >= 18 for w in mc), str(mc[:3]))
             pid = await A.evaluate("()=>{const W=window.__online._world(); const p=Object.values(W.players).find(p=>p.real&&FMUg.hasFace(p.real.id)&&p.club<20&&!W.clubs[p.club].custom); return p&&p.id}")
-            await A.evaluate("id=>document.querySelector('#front').insertAdjacentHTML('afterbegin','<button id=tp data-o=player data-pid='+id+'>p</button>')", pid)
+            await A.evaluate("id=>document.querySelector('#front').insertAdjacentHTML('afterbegin','<button id=tp data-o=player data-tab=stats data-pid='+id+'>p</button>')", pid)
             await A.click("#tp"); await A.wait_for_timeout(1500)
             ok("player card shows the mod's face", await A.evaluate("()=>!!document.querySelector('.ph-card .mcard-svg image[href^=\"data:image\"]')"))
             ok("player card shows the mod's ratings", await A.evaluate("id=>{const p=window.__online._world().players[id], r=FMUg.row(p.real.id); return !!r && document.querySelector('.ph-card').textContent.includes(String(r.ovr))}", pid))

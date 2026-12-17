@@ -21,7 +21,7 @@ async def main():
             # give one player a run of recorded results (render check only; state is the test's own)
             pid = await A.evaluate("""()=>{const O=window.__online,E=O.econ(Date.now()),c=O._world().clubs.map(x=>x.name).indexOf('Atlético Ribeira'),id=E.squads[c][8];
               const ms=Object.values(O.state.matches).filter(M=>M.h===c||M.a===c).slice(0,6); ms.forEach((M,i)=>{M.result={score:[i%3,1],st:[[id,M.h===c?0:1,i%2,i%3===0?1:0,58+i*5]]}}); return id}""")
-            await A.evaluate("id=>{const f=document.getElementById('front'),t=document.createElement('button'); t.dataset.o='player'; t.dataset.pid=id; f.prepend(t); t.click()}", pid); await A.wait_for_timeout(1200)
+            await A.evaluate("id=>{const f=document.getElementById('front'),t=document.createElement('button'); t.dataset.o='player'; t.dataset.tab='stats'; t.dataset.pid=id; f.prepend(t); t.click()}", pid); await A.wait_for_timeout(1200)
             ok("form strip shows one bar per recorded match", await A.locator(".lkform i").count() == 6, await A.locator(".lkform i").count())
             ok("strengths and weaknesses listed", await A.locator(".lkpc li").count() >= 2)
             h = await A.evaluate("()=>{const h=document.querySelector('.front.fm .glassD.p > h3'); const s=getComputedStyle(h); return [s.textTransform, s.borderBottomWidth]}")
