@@ -50,7 +50,7 @@ async def main():
             # ---- release clause ----
             cl = await PA.evaluate(f"()=>{{{E} const e2=E.eco2; const L=Object.keys(E.players).map(Number).filter(id=>E.owner[id]>=0&&E.owner[id]!==A&&e2.clauseOf(id)>0&&e2.clauseOf(id)<E.cash[A]&&E.players[id].age<22).sort((x,y)=>e2.clauseOf(x)-e2.clauseOf(y)); return L.length?[L[0],e2.clauseOf(L[0]),E.owner[L[0]]]:null}}")
             ok("an eligible clause player exists", cl is not None, str(cl))
-            await click({"o": "player", "pid": str(cl[0])}); await PA.wait_for_timeout(500)
+            await click({"o": "player", "pid": str(cl[0])}); await PA.wait_for_timeout(500); await PA.click(".wpact > summary")   # the WLF player page keeps the actions in its Actions menu
             ok("player profile shows Trigger release clause with the price", await PA.locator("[data-o=mxclause]").count() == 1 and "Trigger release clause" in await PA.locator("[data-o=mxclause]").inner_text())
             await PA.click("[data-o=mxclause]"); await PA.wait_for_timeout(300); txt = await PA.locator(".mxsheet").inner_text()
             ok("clause sheet shows fee, levy and wages", "Release clause" in txt and "levy" in txt and "/day" in txt, txt[:120])
@@ -59,7 +59,7 @@ async def main():
             r = await PA.evaluate(f"()=>{{{E} return [E.owner[{cl[0]}]===A, E.ledger.some(x=>x.club==={cl[2]}&&x.kind==='levy'&&x.levy>0)]}}")
             ok("clause paid: he is ours and the seller's ledger has the levy line", r[0] and r[1], str(r))
             cl2 = await PA.evaluate(f"()=>{{{E} const e2=E.eco2; return Object.keys(E.players).map(Number).find(id=>E.owner[id]>=0&&E.owner[id]!==A&&e2.clauseOf(id)>0)}}")
-            await click({"o": "player", "pid": str(cl2)}); await PA.wait_for_timeout(400)
+            await click({"o": "player", "pid": str(cl2)}); await PA.wait_for_timeout(400); await PA.click(".wpact > summary")
             ok("a second clause in the week shows a clear refusal", "One release clause a week" in await PA.locator("body").inner_text())
             # ---- transfer auction row Bid opens the chat picker ----
             PB = await ctx.new_page(); PB.set_default_timeout(60000); await PB.goto(f"http://localhost:{port}/index.html"); await PB.click("[data-o=open] >> visible=true"); await PB.fill("#oname", "Rui"); await PB.click("[data-o=play] >> visible=true"); await PB.wait_for_timeout(2500)
