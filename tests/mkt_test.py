@@ -70,6 +70,19 @@ async def main():
             ok("transfer auction row has a Bid button for the chat deal", await PA.locator(".mklist [data-o=mkbid]").count() >= 1)
             await PA.click(".mklist [data-o=mkbid] >> nth=0"); await PA.wait_for_timeout(500)
             ok("Bid opens the chat picker with the player selected", await PA.locator(".mkpick").count() == 1 and await PA.locator(".mkpc.on").count() == 1)
+            # ---- picker: minimum fee inline, draft kept on re-render, typing ignores match hotkeys ----
+            await PA.fill("#mkpkfee", "1000"); await PA.wait_for_timeout(200)
+            ok("a below-minimum fee disables the proposal and shows the minimum", await PA.locator(".mkmin").count() == 1 and await PA.locator("[data-o=mkpksend]").is_disabled())
+            await PA.fill("#mkpkfee", "987000"); await PA.evaluate("()=>window.FMMk.click('mkpkpos',{dataset:{k:'ALL'},disabled:false})"); await PA.wait_for_timeout(300)
+            ok("an unsent fee survives a re-render", await PA.input_value("#mkpkfee") == "987000", await PA.input_value("#mkpkfee"))
+            ok("the picker has a sell-on % field", await PA.locator("#mkpkso").count() == 1)
+            r = await PA.evaluate("()=>{const i=document.getElementById('mkpkfee'); i.focus(); const e=new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}); i.dispatchEvent(e); return e.defaultPrevented}")
+            ok("space typed in an input is not swallowed by the match hotkeys", r is False)
+            # ---- chat deal writes ledger lines for both clubs ----
+            r = await PA.evaluate(f"""async()=>{{{E} const B=W.indexOf('Sporting Douro'), id=E.squads[B].find(x=>!Object.values(E.auctions).some(a=>a.pid===x&&!a.done)); const fee=Math.round(Math.max(E.eco2.minFee(id), window.Career.fair(E.players[id]).fee)*1.05); const e=await O._emit('deal',{{act:'offer',chat:1,pid:id,fee,wage:E.wage[id],sellon:10}}); return [e.id,id,B]}}""")
+            await PB.evaluate("a=>{window.__adv=a}", await PA.evaluate("()=>window.__adv")); await PB.wait_for_function("ref=>!!window.__online.econ(Date.now()).mk.deals[ref]", arg=r[0], timeout=20000); await PB.evaluate("async ref=>{await window.__online._emit('deal',{act:'accept',ref})}", r[0]); await PA.wait_for_timeout(2000)
+            led = await PA.evaluate(f"()=>{{{E} return [E.owner[{r[1]}]===A, E.ledger.some(x=>x.club===A&&/Signed \\(deal\\)/.test(x.why)&&x.amt<0), E.ledger.some(x=>x.club==={r[2]}&&/Sold \\(deal\\)/.test(x.why)&&x.amt>0), E.ledger.some(x=>x.club==={r[2]}&&x.kind==='levy')]}}")
+            ok("an accepted chat deal books fee lines for buyer and seller, and the levy line", all(led), str(led))
             # ---- finances ----
             await click({"o": "finances"}); await PA.wait_for_timeout(600); txt = await PA.locator("body").inner_text()
             ok("finances: where the money goes (luxury tax, levy, agent, wage cap)", all(k.lower() in txt.lower() for k in ("Where the money goes", "Luxury tax", "Transfer levy", "Agent commissions", "Wage cap")), txt[:300].replace("\n"," | "))
