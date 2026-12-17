@@ -671,6 +671,7 @@
   .mcgrid.sz-s { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .mcgrid.sz-m { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); } .mcdeck h3 { margin: 0 0 8px; }
   .mcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; justify-items: center; padding: 6px 2px 10px; } .mcgrid .mcard { width: 100%; max-width: 170px; }
   .ph-card .mcard { width: 190px; } .ph-card { display: grid; justify-items: center; gap: 8px; } .mcpng { min-height: 36px; padding: 0 14px; border-radius: 12px; border: 0; background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+  @media (prefers-reduced-transparency: reduce) { .mcard .mfx { display: none; } .mcard { filter: none; } }
   @media (prefers-reduced-motion: reduce) { .mc3d, .mcard .mfoil, .mcard .mglare, .mcard .mc-cut { transition: none; } .mcard:hover .mc3d, .mcard:active .mc3d { transform: none; } }
   .pcwrap { display: grid; place-items: center; margin: 4px 0 14px; } button.pcard.big { width: 230px; } .pcard.big .pc-ovr { font-size: var(--fs-xxl); } .pcard.big .pc-stats span { font-size: var(--fs-m); }
   .officep { padding: 0; overflow: hidden; background: #0d0f11; } .office { display: block; width: 100%; height: auto; } .offwrap { position: relative; }
@@ -8160,43 +8161,51 @@ window.XRay = XRay;
     const PCOL = { gk: ["#9c7d46", "#10151a"], def: ["#3e6286", "#ffffff"], wb: ["#5f8fb8", "#10151a"], mid: ["#349367", "#10151a"], am: ["#7b5cc4", "#ffffff"], st: ["#b8457a", "#ffffff"] };
     const POSC = p => PCOL[POSK(p)][0], POSC0 = p => p === "GK" ? "#e8a23a" : /^(CB|LB|RB|DC|DL|DR|FB|WB|LWB|RWB)$/.test(p) ? "#3b82f6" : /^(DM|CM|AM|MC|ML|MR|AMC|AML|AMR|WM|CDM|CAM|LM|RM)$/.test(p) ? "#22a35a" : "#e0483e";
     const tierOf = (r, legend, special) => special === "inform" || special === "hero" ? special : legend ? "icon" : r >= 84 ? "rare" : r >= 75 ? "gold" : r >= 65 ? "silver" : "bronze";
-    const CF = "'Barlow Condensed','Oswald','Roboto Condensed','Arial Narrow','Helvetica Neue',sans-serif";
+    const CF = "'Barlow Condensed','Oswald','Roboto Condensed','Arial Narrow','Helvetica Neue',sans-serif", SF = "'Inter','SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
     // the silhouette on a 240 x 340 board. Its top edge sits at y 32, so the player's head can break out above the frame.
-    const SHAPE = "M10 0H230Q240 0 240 10V330Q240 340 230 340H10Q0 340 0 330V10Q0 0 10 0Z", SHAPE0 = "M120 32 Q156 32 190 42 Q205 46 213 40 Q222 45 222 59 L222 258 Q222 283 199 294 L132 327 Q120 333 108 327 L41 294 Q18 283 18 258 L18 59 Q18 45 27 40 Q35 46 50 42 Q84 32 120 32Z";
+    const SHAPE = "M16 0H224Q240 0 240 16V324Q240 340 224 340H16Q0 340 0 324V16Q0 0 16 0Z", SHAPE0 = "M120 32 Q156 32 190 42 Q205 46 213 40 Q222 45 222 59 L222 258 Q222 283 199 294 L132 327 Q120 333 108 327 L41 294 Q18 283 18 258 L18 59 Q18 45 27 40 Q35 46 50 42 Q84 32 120 32Z";
     // rectangle card (round 14b): matte foil stock, a 1px inner border, a soft studio panel behind the cut-out, a solid name band, two stat columns. No glows.
     const RT = { bronze: ["#ecc8a6", "#bd8656", "#7e4d28", "#2a160a", "#5c3418"], silver: ["#f6f8fa", "#cfd5db", "#8e98a2", "#1b2128", "#38424c"], gold: ["#fbf0c6", "#e3c269", "#a97f26", "#2d2008", "#634509"],
       rare: ["#fff4c8", "#ebbd40", "#906314", "#1c1303", "#16130d"], icon: ["#fcf9f1", "#ece2c8", "#c3a566", "#33260a", "#7d5f22"], inform: ["#33333a", "#1a1a1f", "#08080a", "#f1d27a", "#000000"], hero: ["#43308a", "#211a5c", "#0b0926", "#f2eeff", "#08061a"] };
     // painted card bases from ComfyUI (art/cards/card-<tier>.webp, 768x1072, no text): used once they exist, else the drawn foil
     const CART = {}, artOf = t => ({ rare: "rare", gold: "gold", silver: "silver", bronze: "bronze" })[t] || "special";
     if (typeof Image !== "undefined") for (const k of ["bronze", "silver", "gold", "rare", "special"]) { const im = new Image(); im.onload = () => { CART[k] = 1; }; im.src = "art/cards/card-" + k + ".webp"; }
-    function card(d) { const t = tierOf(d.r, d.legend, d.special), C = RT[t] || RT.gold, u = "c" + String(d.uid).replace(/[^A-Za-z0-9]/g, ""), ink = C[3], dark = t === "inform" || t === "hero", X = s => String(s == null ? "" : s).replace(/[<>&"]/g, "");
-      const PC = PCOL[POSK(d.pos)], NM = nameFit(d.name), sur = X(NM.t), inner = s => String(s || "").replace(/^<svg[^>]*?viewBox="([^"]+)"[^>]*>/, (m, vb) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet"${(m.match(/ (?:class|data-[a-z]+)="[^"<>]*"/g) || []).join("")} WH>`);
+    // Liquid Glass card (round 21): a frosted, position-tinted glass slab with a soft top sheen, a 0.5px hairline and an inner highlight; rarity shows
+    // as the strength of an inner glow, never as a flat gold fill. Left column: overall, position chip, flag, then the club crest under the flag,
+    // all clear of the face panel. No face photo means an empty pane (no generated faces). Six 1-20 attributes in two columns, colour on the number only.
+    const GLOW = { bronze: ["#d39a66", .22], silver: ["#dfe6ee", .3], gold: ["#f0cd6a", .48], rare: ["#ffd24a", .72], icon: ["#fff1c8", .8], inform: ["#f3d27a", .7], hero: ["#8feaff", .8] };
+    const nameFitG = n => { const o = nameFit(n); let fs = Math.min(21, o.fs); const t = o.t; while (fs > 12 && nwidth(t, fs) * .96 > 168) fs -= .5; return { t, fs }; };
+    function card(d) { const t = tierOf(d.r, d.legend, d.special), G = GLOW[t] || GLOW.gold, u = "c" + String(d.uid).replace(/[^A-Za-z0-9]/g, ""), X = s => String(s == null ? "" : s).replace(/[<>&"]/g, "");
+      const PC = PCOL[POSK(d.pos)], NM = nameFitG(d.name), sur = X(NM.t), inner = s => String(s || "").replace(/^<svg[^>]*?viewBox="([^"]+)"[^>]*>/, (m, vb) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet"${(m.match(/ (?:class|data-[a-z]+)="[^"<>]*"/g) || []).join("")} WH>`);
       const place = (s, x, y, w, hh) => inner(s).replace("WH", `x="${x}" y="${y}" width="${w}" height="${hh}"`);
       const photo = typeof d.photo === "string" && /^data:image\/(png|jpe?g|webp);base64,/.test(d.photo) ? d.photo : "", fb = photo ? photoBox(photo) : null;
-      const cut = photo ? `<image class="mc-ph" data-fk="${fkey(photo)}" href="${FSRC.get(fkey(photo)) || photo}" x="${fb[0]}" y="${fb[1]}" width="${fb[2]}" height="${fb[3]}" preserveAspectRatio="xMidYMid meet"/>` : place(d.face, 56, 6, 196, 196);
+      const cut = photo ? `<image class="mc-ph" data-fk="${fkey(photo)}" href="${FSRC.get(fkey(photo)) || photo}" x="${fb[0]}" y="${fb[1]}" width="${fb[2]}" height="${fb[3]}" preserveAspectRatio="xMidYMid meet"/>` : "";
       const A20 = d.attrs || (d.stats || []).map(([l, v]) => [l, Math.max(1, Math.min(20, Math.round((v - 10) / 5)))]);   // six 1-20 attributes for the role (FM bands); old 1-99 stats are converted
-      const band = v => v >= 16 ? "#2fa35a" : v >= 11 ? "#86b83a" : v >= 6 ? "#d9a43b" : "#c9553f";
-      const st = A20.slice(0, 6).map(([l, v], i) => { const c = i < 3 ? 0 : 1, y = 254 + (i % 3) * 22, x0 = c ? 128 : 18, n = Math.max(1, Math.min(20, Math.round(v)));
-        return `<text class="mc-sl" x="${x0}" y="${y + 5}" font-size="14" font-weight="600" fill="${ink}" opacity=".82" letter-spacing=".3">${X(String(l).slice(0, 11))}</text><rect x="${x0 + 70}" y="${y - 9}" width="24" height="18" rx="3" fill="${band(n)}"/><text class="mc-sv" x="${x0 + 82}" y="${y + 5}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle" style="font-variant-numeric:tabular-nums">${n}</text>`; }).join("");
-      const fl = d.nat ? flag(d.nat, 30) : "", icons = (fl ? `<g class="mc-flag">${place(fl, 21, 104, 30, 20)}</g>` : "") + (d.crest ? `<g class="mc-crest">${place(d.crest, 22, fl ? 132 : 104, 28, 28)}</g>` : "");
+      const band = v => v >= 16 ? "#8be3a8" : v >= 11 ? "#d3e48a" : v >= 6 ? "#f2c879" : "#f2958a";
+      const st = A20.slice(0, 6).map(([l, v], i) => { const c = i < 3 ? 0 : 1, y = 262 + (i % 3) * 21, x0 = c ? 130 : 20, n = Math.max(1, Math.min(20, Math.round(v)));
+        return `<text class="mc-sl" x="${x0}" y="${y}" font-family="${SF}" font-size="11.5" font-weight="500" fill="#fff" fill-opacity=".66">${X(String(l).slice(0, 13))}</text><text class="mc-sv" x="${x0 + 90}" y="${y}" font-family="${SF}" font-size="13" font-weight="700" fill="${band(n)}" text-anchor="end" style="font-variant-numeric:tabular-nums">${n}</text>`; }).join("");
+      const fl = d.nat ? flag(d.nat, 30) : "", icons = (fl ? `<g class="mc-flag">${place(fl, 23, 100, 24, 16)}<rect x="23" y="100" width="24" height="16" rx="2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/></g>` : "") + (d.crest ? `<g class="mc-crest" opacity=".95">${place(d.crest, 24, fl ? 124 : 100, 22, 22)}</g>` : "");
       const lab = { rare: "RARE", icon: "ICON", inform: "IN FORM", hero: "HERO" }[t] || "";
-      return `<svg viewBox="0 0 240 340" class="mcard-svg" role="img" aria-label="${X(d.name)}, ${X(d.pos)}, rating ${d.r}" xmlns="http://www.w3.org/2000/svg" font-family="${CF}">
-        <defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient>
-        <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2=".6"><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity="${dark ? .07 : .22}"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <radialGradient id="${u}st" cx="140" cy="96" r="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="${dark ? .16 : .62}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <pattern id="${u}p" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height=".6" fill="${dark ? "#fff" : "#000"}" opacity="${dark ? .05 : .05}"/></pattern>
-        <linearGradient id="${u}fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${u}m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="196"><rect width="240" height="196" fill="url(#${u}fd)"/></mask>
-        <clipPath id="${u}k"><rect x="8" y="8" width="224" height="188" rx="5"/></clipPath><clipPath id="${u}c"><path d="${SHAPE}"/></clipPath></defs>
-        <path d="${SHAPE}" fill="url(#${u}g)"/><g clip-path="url(#${u}c)"><rect width="240" height="340" fill="url(#${u}p)"/></g>${CART[artOf(t)] ? `<image href="art/cards/card-${artOf(t)}.webp" width="240" height="340" preserveAspectRatio="none" clip-path="url(#${u}c)"/>` : ""}
-        <g clip-path="url(#${u}k)"><rect x="8" y="8" width="224" height="188" fill="url(#${u}st)"/><g class="mc-cut"><g mask="url(#${u}m)">${cut}</g></g></g>
-        <rect x="4.5" y="4.5" width="231" height="331" rx="7" fill="none" stroke="${dark ? C[3] : "#fff"}" stroke-opacity="${dark ? .5 : .75}" stroke-width="1"/>
-        <rect x=".5" y=".5" width="239" height="339" rx="9.5" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/>
-        <text x="36" y="62" font-size="46" font-weight="800" fill="${ink}" text-anchor="middle" style="font-variant-numeric:tabular-nums">${d.r}</text>
-        <rect class="mc-pos" x="16" y="71" width="40" height="20" rx="4" fill="${PC[0]}"/><text x="36" y="86" font-size="${String(d.pos).length > 3 ? 13 : 16}" font-weight="700" fill="${PC[1]}" text-anchor="middle" letter-spacing="1">${X(d.pos)}</text>${icons}
-        <rect x="8" y="196" width="224" height="34" fill="${C[4]}"/><rect class="mc-acc" x="8" y="196" width="224" height="3" fill="${PC[0]}"/>${lab ? `<text x="224" y="190" font-size="10" font-weight="700" fill="${dark ? C[3] : C[4]}" text-anchor="end" letter-spacing="2" opacity=".8">${lab}</text>` : ""}
-        <text class="mc-name" x="120" y="${221 - (28 - NM.fs) * .35}" font-size="${NM.fs}" font-weight="800" fill="${dark ? C[3] : "#fff"}" text-anchor="middle" letter-spacing=".8">${sur}</text>
-        ${st}<rect x="119.5" y="243" width="1" height="64" fill="${ink}" opacity=".2"/><rect x="40" y="318" width="160" height="1" fill="${ink}" opacity=".18"/>
-        <text x="120" y="331" font-size="9.5" font-weight="600" fill="${ink}" opacity=".55" text-anchor="middle" letter-spacing="1.6">${X(String(d.club || "").toUpperCase().slice(0, 30))}</text></svg>`; }
+      return `<svg viewBox="0 0 240 340" class="mcard-svg glass" role="img" aria-label="${X(d.name)}, ${X(d.pos)}, rating ${d.r}" xmlns="http://www.w3.org/2000/svg" font-family="${CF}">
+        <defs><linearGradient id="${u}g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#2a3442"/><stop offset=".55" stop-color="#151b24"/><stop offset="1" stop-color="#0c1016"/></linearGradient>
+        <radialGradient id="${u}t" cx="200" cy="40" r="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${PC[0]}" stop-opacity=".55"/><stop offset=".6" stop-color="${PC[0]}" stop-opacity=".12"/><stop offset="1" stop-color="${PC[0]}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".28" stop-color="#fff" stop-opacity=".05"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
+        <linearGradient id="${u}pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+        <linearGradient id="${u}fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${u}m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="200"><rect width="240" height="200" fill="url(#${u}fd)"/></mask>
+        <filter id="${u}gl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>
+        <clipPath id="${u}c"><path d="${SHAPE}"/></clipPath><clipPath id="${u}k"><rect x="62" y="12" width="166" height="186" rx="12"/></clipPath></defs>
+        <path d="${SHAPE}" fill="url(#${u}g)"/><g clip-path="url(#${u}c)"><rect width="240" height="340" fill="url(#${u}t)"/>
+          <path d="${SHAPE}" fill="none" stroke="${G[0]}" stroke-opacity="${G[1]}" stroke-width="10" filter="url(#${u}gl)"/><rect width="240" height="340" fill="url(#${u}s)"/></g>
+        <rect class="mc-pane" x="62" y="12" width="166" height="186" rx="12" fill="url(#${u}pf)" stroke="#fff" stroke-opacity=".14" stroke-width=".5"/>
+        <g clip-path="url(#${u}k)"><g class="mc-cut"><g mask="url(#${u}m)">${cut}</g></g></g>
+        <path d="${SHAPE}" fill="none" stroke="url(#${u}h)" stroke-width=".9" transform="translate(.6 .6) scale(.995)"/><path d="${SHAPE}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width=".5"/>
+        <text x="35" y="52" font-size="38" font-weight="700" fill="#fff" text-anchor="middle" style="font-variant-numeric:tabular-nums">${d.r}</text>
+        <rect class="mc-pos" x="17" y="64" width="36" height="18" rx="9" fill="${PC[0]}" fill-opacity=".85" stroke="#fff" stroke-opacity=".3" stroke-width=".5"/><text x="35" y="77.5" font-family="${SF}" font-size="${String(d.pos).length > 3 ? 8.5 : 10}" font-weight="700" fill="${PC[1]}" text-anchor="middle" letter-spacing=".6">${X(d.pos)}</text>${icons}
+        ${lab ? `<text x="35" y="${d.crest ? 166 : 140}" font-family="${SF}" font-size="7.5" font-weight="700" fill="${G[0]}" text-anchor="middle" letter-spacing="1.2">${lab}</text>` : ""}
+        <text class="mc-name" x="120" y="226" font-size="${NM.fs}" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing=".5">${sur}</text>
+        <rect x="20" y="240" width="200" height=".5" fill="#fff" opacity=".18"/>${st}<rect x="119.75" y="250" width=".5" height="56" fill="#fff" opacity=".14"/>
+        <text x="120" y="326" font-family="${SF}" font-size="8" font-weight="500" fill="#fff" fill-opacity=".45" text-anchor="middle" letter-spacing="1.4">${X(String(d.club || "").toUpperCase().slice(0, 30))}</text></svg>`; }
     const INSET = 'transform="translate(120 182) scale(.93 .95) translate(-120 -182)"';
     const rays = (cx, cy, n, R) => { let d = ""; for (let i = 0; i < n; i++) { const a = (i * 360 / n - 90) * Math.PI / 180, w = Math.PI / n * .46, p = t => (cx + R * Math.cos(t)).toFixed(1) + " " + (cy + R * Math.sin(t)).toFixed(1); d += `M${cx} ${cy}L${p(a - w)}L${p(a + w)}Z`; } return d; };
     // d: { uid, name, pos, r, legend, special, stats [[label, value] x6], face (svg), photo (data URL, user-imported), crest (svg), nat, club }
