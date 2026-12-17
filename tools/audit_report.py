@@ -2,7 +2,13 @@
 # Severity is set by hand in SEV below (feature name prefix -> severity); anything not listed with failures is "medium".
 import json, glob, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-runs = [json.load(open(f)) for f in sorted(glob.glob("/tmp/audit/run-[0-9].json"))]
+parts = [json.load(open(f)) for f in sorted(glob.glob("/tmp/audit/run-[0-9]-tm.json") + glob.glob("/tmp/audit/run-[0-9]-ys.json"))]
+byrun = {}
+for P in parts:
+    R = byrun.setdefault(P["info"]["run"], {"info": {}, "res": {}}); R["info"] = {**P["info"], **R["info"]} if "matchdays" in R["info"] else {**R["info"], **P["info"]}
+    for k, v in P["res"].items():
+        a = R["res"].setdefault(k, {"pass": 0, "fail": 0, "notes": []}); a["pass"] += v["pass"]; a["fail"] += v["fail"]; a["notes"] += v["notes"]
+runs = [byrun[k] for k in sorted(byrun)]
 SEV = json.load(open("/tmp/audit/sev.json")) if os.path.exists("/tmp/audit/sev.json") else {}
 agg = {}
 for R in runs:

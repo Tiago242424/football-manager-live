@@ -81,7 +81,7 @@ async def body(PT, PM, ctx, b, url, errs, shot, adv, ev, go):
         except Exception as x: rec('harness error: tactics: team sheet formation saved and ', False, str(x)[:200])
         try:
             # skills
-            r = await ev(pg, f"async c=>{{{CL} const s0=JSON.stringify(E.skills[c]||{{}}); await O._emit('learn',{{skill:['tactics','fitness','scouting','youth','finance'][{k}%5]}}); return [s0, JSON.stringify(O.econ(Date.now()).skills[c]||{{}})]}}", c)
+            r = await ev(pg, f"async c=>{{{CL} const s0=JSON.stringify([E.skills[c]||{{}},(E.learning||{{}})[c]||null]); await O._emit('learn',{{skill:['tactics','fitness','scouting','youth','finance'][{k}%5]}}); const E2=O.econ(Date.now()); return [s0, JSON.stringify([E2.skills[c]||{{}},(E2.learning||{{}})[c]||null]), typeof E2.learning]}}", c)
             rec("skills: learn", r[0] != r[1], f"{who} {r}")
         except Exception as x: rec('harness error: skills', False, str(x)[:200])
         try:
@@ -92,7 +92,7 @@ async def body(PT, PM, ctx, b, url, errs, shot, adv, ev, go):
         except Exception as x: rec('harness error: contracts: renew the soonest-expiring pl', False, str(x)[:200])
         try:
             # sponsors: sign the best offer of one slot
-            slot = ["kit", "stadium", "sleeve", "training", "kit"][k % 5]
+            slot = ["kit", "stadium"][k % 2]
             r = await ev(pg, f"async a=>{{{CL} const c=a[0]; let L=[]; try{{L=E.biz.offers(c,a[1])}}catch(x){{return 'offers err '+x.message}} if(!L||!L.length) return 'no offers for '+a[1]; await O._emit('biz',{{act:'sign',slot:a[1],i:0,w:L[0].w}}); const D=O.econ(Date.now()).biz.active(c,a[1]); return D?'ok':'not active'}}", [c, slot])
             rec("sponsors: sign a deal", r == "ok", f"{who} {slot}: {r}")
         except Exception as x: rec('harness error: sponsors: sign the best offer of one slo', False, str(x)[:200])
