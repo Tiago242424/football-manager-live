@@ -5,3 +5,4 @@
 - Engine 15 code (gated E15, opts.engine>=15): sh15() profile from FM fin/lon/tec/cmp; long-shot tries ∝ ((lon-3)/11)^1.6 * LS15; power/accuracy from fin↔lon blend by distance + tec, composure under pressure; keeper dive cap DC15 + shuffle SF15*(flight-0.45 s); screen +SC15 s reaction per body in line; xG multiplier XGK15; x15 stats (bigCh, keyP, km).
 - E14 hash unchanged with the new code (seed 5 check).
 - TODO: 300-match baseline E14 (running /tmp/e15/base14_*.json), tune E15, ENG15 gate in index.html + sync_sim, tests, docs/research/eng15-results.md.
+- Pilots (16 matches each): dc15 1.9/ls15 .75 → 2.50 goals, 20.4 shots, goals/xG 1.09, outside-box goal share 10%; dc15 2.1 → 2.88 goals. Defaults now ls15 1, dc15 1.9, xgk15 1.3, hx15 .9 (header xG). ENG15 gate in index.html (19 Dec 18:00), synced. 300-match E15 run queued after baseline (/tmp/e15/after15_*.json).

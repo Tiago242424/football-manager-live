@@ -15,7 +15,7 @@ const T = { g: 0, sh: 0, ot: 0, xg: 0, head: 0, sp: 0, pen: 0, hw: 0, dr: 0, aw:
 const I0 = +process.argv[5] || 0;
 for (let i = I0; i < I0 + N; i++) {
   const r = S.rng(77000 + i), caH = 110 + r() * 50, caA = 110 + r() * 50;
-  const m = S.createMatch(31000 + i * 13, [], { engine: E, ai: [true, true], home: 0, squads: [squad(r, caH, "H" + i), squad(r, caA, "A" + i)] });
+  const m = S.createMatch(31000 + i * 13, [], { engine: E, ai: [true, true], home: 0, squads: [squad(r, caH, "H" + i), squad(r, caA, "A" + i)], ...JSON.parse(process.env.OPTS || "{}") });
   let n = 0, ne = 0, lastShot = [null, null], xg0 = [0, 0], lastRs = null, rsT = -99, open = [];
   while (m.phase !== "full" && n++ < 400000) {
     if (m.phase === "dead" && m.restart) { lastRs = m.restart.type; rsT = m.time; }
