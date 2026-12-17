@@ -11,7 +11,7 @@ PIN = open(os.path.join(HERE, 'fair_test.py')).read().split('PIN = "')[1].split(
 RUNS = [("ugandali-nat-esp", "La Liga"), ("ugandali-nat-eng", "Premier League"), ("ugandali-nat-ita", "Serie A"), ("ugandali-nat-ger", "Bundesliga"), (None, "No mod")]
 K = int(sys.argv[1]); MODDIR = sys.argv[sys.argv.index("--mod") + 1] if "--mod" in sys.argv else None
 LG, LNAME = RUNS[K] if MODDIR else (None, "No mod")
-SHIFT = "(()=>{const d=Date.now,b=d(),T=Date.UTC(2026,11,20,13,0)+%d*3600e3; window.__adv=window.__adv||0; Date.now=()=>T+(d()-b)+window.__adv;})();" % (K * 7)
+SHIFT = "(()=>{const d=Date.now,k=%d-%d; window.__adv=window.__adv||0; Date.now=()=>d()+k+window.__adv;})();" % (1797771600000 + K * 600000, int(time.time() * 1000))   # 20 Dec 2026 13:00 UTC (+10 min per run), one fixed offset so both pages share one clock
 SHOTS = os.path.join(ROOT, "shots", "audit"); os.makedirs(SHOTS, exist_ok=True); os.makedirs("/tmp/audit", exist_ok=True)
 from playwright.async_api import async_playwright
 RES = {}; INFO = {"run": K, "league": LNAME}
@@ -80,12 +80,8 @@ async def main():
               return {spread:R.spread,depth:R.depthSpread,nClubs:W.clubs.length,clubs,prod:(W.prodigies||[]).length,on:FMBal.on(O._S())}}""")
             INFO["balance"] = bal; save()
             print("balance spread", bal["spread"], "clubs", bal["nClubs"], "prodigies", bal["prod"], "on", bal["on"], flush=True)
-            if "--probe" in sys.argv:
-                print(await ev(PT,"()=>{const S=window.__online._S(),M=Object.values(S.matches);return [M.length, M.filter(x=>x.round>=0).slice(0,3).map(x=>[x.kickoff,new Date(x.kickoff).toISOString(),x.h,x.a,x.round]), S.t0]}"))
-                t=time.time(); r=await ev(PT,"()=>{const S=window.__online._S(),M=Object.values(S.matches).find(x=>x.round>=0); const t=performance.now(); const r=window.__online.simulate(M); return [performance.now()-t, r.score]}"); print("sim ms", r)
-                await adv(30*3600e3); t=time.time()
-                for i in range(40):
-                    await PT.wait_for_timeout(5000); n=await ev(PT,"()=>{const S=window.__online._S();return Object.values(S.matches).filter(x=>x.result).length}"); print(round(time.time()-t), n, flush=True)
+            await body(PT, PM, ctx, b, url, errs, shot, adv, ev, go)
             await b.close()
     finally: srv.kill(); save()
+exec(open(os.path.join(HERE, 'audit_body.py')).read())
 asyncio.run(main())
