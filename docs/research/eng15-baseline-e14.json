@@ -1,0 +1,117 @@
+{
+ "engine": 14,
+ "n": 300,
+ "goals": 2.23,
+ "shots": 25.7,
+ "onTpct": 41,
+ "xg": 2.99,
+ "xgRatio": 0.75,
+ "farTries": 16.2,
+ "headerShare": 14.6,
+ "setPieceShare": 26.2,
+ "penShare": 3,
+ "ownGoals": 14,
+ "homeW": 39.7,
+ "draw": 28.7,
+ "awayW": 31.7,
+ "bands": {
+  "box<12": {
+   "shots": 3.05,
+   "conv": 25.2,
+   "onT": 59.1,
+   "savePct": 50.8,
+   "goals": 231,
+   "xgPerShot": 0.342,
+   "gOverXg": 0.74
+  },
+  "12-18": {
+   "shots": 6.17,
+   "conv": 11.2,
+   "onT": 52,
+   "savePct": 66.5,
+   "goals": 207,
+   "xgPerShot": 0.145,
+   "gOverXg": 0.77
+  },
+  "18-25": {
+   "shots": 7.97,
+   "conv": 1.4,
+   "onT": 44.5,
+   "savePct": 72,
+   "goals": 33,
+   "xgPerShot": 0.071,
+   "gOverXg": 0.19
+  },
+  "25+": {
+   "shots": 6.21,
+   "conv": 0.3,
+   "onT": 34.9,
+   "savePct": 61.6,
+   "goals": 5,
+   "xgPerShot": 0.035,
+   "gOverXg": 0.08
+  },
+  "head": {
+   "shots": 2.24,
+   "conv": 14.6,
+   "onT": 59.7,
+   "savePct": 65.8,
+   "goals": 98,
+   "xgPerShot": 0.091,
+   "gOverXg": 1.6
+  },
+  "pen": {
+   "shots": 0.09,
+   "conv": 76.9,
+   "onT": 96.2,
+   "savePct": 20,
+   "goals": 20,
+   "xgPerShot": 0.735,
+   "gOverXg": 1.05
+  },
+  "other": {
+   "shots": 0,
+   "conv": 6100,
+   "onT": 0,
+   "savePct": 0,
+   "goals": 61,
+   "xgPerShot": 0,
+   "gOverXg": 6100
+  }
+ },
+ "outsideBoxGoalShare": 5.7,
+ "longScorers": [
+  [
+   "A2059",
+   2
+  ],
+  [
+   "A29",
+   1
+  ],
+  [
+   "A27",
+   1
+  ],
+  [
+   "H2010",
+   1
+  ],
+  [
+   "H2113",
+   1
+  ],
+  [
+   "H239",
+   1
+  ],
+  [
+   "A368",
+   1
+  ],
+  [
+   "H527",
+   1
+  ]
+ ]
+}
