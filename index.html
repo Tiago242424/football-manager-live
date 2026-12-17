@@ -1694,7 +1694,10 @@
     --mx-in: rgba(255,255,255,.08); --mx-line: rgba(255,255,255,.18); --mx-why-bg: rgba(255,120,100,.14); --mx-why: #ffc2b6; --mx-go: linear-gradient(180deg, #3fae6a, #23864c); --mx-neg: #ff9c8a;
     --dp-sheen: radial-gradient(130% 70% at 0% 0%, rgba(255,255,255,.11), rgba(255,255,255,0) 55%); --dp-panel: rgba(14,19,28,.5); --dp-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.22), 0 22px 56px rgba(0,0,0,.42);
     --dp-nest: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.035)); --dp-nest-sh: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.22); --dp-nest-line: rgba(255,255,255,.09); --dp-title: #f4f7fb; --dp-row-hi: rgba(255,255,255,.04);
-    --ink-light: #1c2733; --hair-light: rgba(15,39,64,.15); --zebra-light: rgba(15,39,64,.04); }
+    --ink-light: #1c2733; --hair-light: rgba(15,39,64,.15); --zebra-light: rgba(15,39,64,.04);
+    --wl-bg: #121518; --wl-top: #0e1113; --wl-panel: #1b1f23; --wl-panel-2: #22272c; --wl-row: #1f2428; --wl-row-hi: #262c31; --wl-line: rgba(255,255,255,.07); --wl-line-2: rgba(255,255,255,.13);
+    --wl-ink: #eef1f3; --wl-ink-2: #a9b1b8; --wl-ink-3: #727c85; --wl-acc: #2fd673; --wl-acc-2: #22b45d; --wl-acc-ink: #07140c; --wl-acc-dim: rgba(47,214,115,.13); --wl-acc-line: rgba(47,214,115,.45);
+    --wl-cta: #f4f6f7; --wl-cta-ink: #0e1113; --wl-font: Inter, "SF Pro Text", "Segoe UI", system-ui, sans-serif; --fs-wl-cap: 10.5px; --fs-wl-tab: 13px; --fs-wl-title: 22px; --r-wl: 10px; --r-wl-in: 6px; }
   /* position colours: one scheme for chips, the lineup pitch, the market and the player header */
   .posb.gGK { background: var(--pos-gk); } .posb.gDEF { background: var(--pos-def); } .posb.gMID { background: var(--pos-mid); } .posb.gATT { background: var(--pos-st); }
   .front.fm .txc[class*="pk-"] > i { box-shadow: 0 0 0 2px var(--pc), var(--hl); } .txc.pk-gk { --pc: var(--pos-gk); } .txc.pk-def { --pc: var(--pos-def); } .txc.pk-wb { --pc: var(--pos-wb); } .txc.pk-mid { --pc: var(--pos-mid); } .txc.pk-am { --pc: var(--pos-am); } .txc.pk-st, .txc.pk-att { --pc: var(--pos-st); }
@@ -1824,6 +1827,61 @@
   .mxseal small, .mxwon small { display: block; font-weight: 500; opacity: .75; } .mxcd { font-variant-numeric: tabular-nums; }
   @keyframes mxf { from { opacity: 0; } } @keyframes mxs { from { transform: translateY(40px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .mxback, .mxsheet { animation: none; } }
+  /* ===== WLF22: the World League Football look, one layer over every manager screen (dark theme). Flat charcoal page, flat panels with hairlines,
+     small caps panel labels, green accent for the active tab and the main actions, white CTA, dense tables, sentence-case titles. Tokens: --wl-*. ===== */
+  html #front.front.fm:not(.light) { --ink: var(--wl-ink); --ink2: var(--wl-ink-2); --ink3: var(--wl-ink-3); --acc: var(--wl-acc); --hot: var(--wl-acc); --glass: var(--wl-panel); --glass-1: var(--wl-panel-2); --glass-2: var(--wl-row-hi); --glass-3: var(--wl-acc-dim); --hair: var(--wl-line-2); --hl: none; --glass-panel: var(--wl-panel); --dp-panel: var(--wl-panel); --dp-title: var(--wl-ink); --lq: none;
+    background: var(--wl-bg) !important; color: var(--wl-ink); font-family: var(--wl-font); }
+  html #front.front.fm:not(.light) .fmscene:not(.room), html #front.front.fm:not(.light) .fmfx { display: none !important; }
+  html body:has(#front.front.fm.on:not(.light)) { background: var(--wl-bg); }
+  /* panels: flat, one hairline, 10px corners, no blur or sheen */
+  html #front.front.fm:not(.light) :is(.glassD, .fdash > div, .fdc, .fdnews, .fdtask, .fdstrip, .box, .panel, .ocard, .tile, .mkcard, .trhero, .mnmain > section, .mnside > section) { background: var(--wl-panel) !important; border: 1px solid var(--wl-line) !important; border-radius: var(--r-wl) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html #front.front.fm:not(.light) :is(.glassD, .mnmain > section, .mnside > section) :is(.glassD, .box, .tile, .fdit, .fdday, .mnfxc, .mnkpi, .fpk) { background: var(--wl-panel-2) !important; border: 1px solid var(--wl-line) !important; border-radius: var(--r-wl-in) !important; box-shadow: none !important; backdrop-filter: none !important; }
+  /* panel labels: small caps, bold, quiet (WLF "NEXT MATCH", "FIXTURES") */
+  html #front.front.fm:not(.light) :is(.glassD, .mnmain > section, .mnside > section, .fdc) > :is(h2, h3, header > h3, .mnh, .fdh) { font: 700 var(--fs-wl-cap)/1.4 var(--wl-font) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--wl-ink-2) !important; border-bottom: 1px solid var(--wl-line) !important; padding-bottom: var(--sp-2); margin-bottom: var(--sp-2); }
+  html #front.front.fm:not(.light) :is(.glassD, .mnmain > section, .mnside > section) > :is(h2, h3) a, html #front.front.fm:not(.light) :is(.glassD, .mnmain > section, .mnside > section) > :is(h2, h3) :is(button, .mnlink) { color: var(--wl-acc) !important; text-transform: none; letter-spacing: 0; font-size: var(--fs-s); }
+  /* left rail: flat, quiet, green marker on the open section */
+  html #front.front.fm:not(.light) .fmtop { background: var(--wl-top) !important; border: 1px solid var(--wl-line) !important; border-radius: var(--r-wl) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html #front.front.fm:not(.light) .fmtop nav button { border-radius: var(--r-wl-in) !important; color: var(--wl-ink-3); }
+  html #front.front.fm:not(.light) .fmtop nav button.on { background: var(--wl-acc-dim) !important; color: var(--wl-acc) !important; box-shadow: inset 2px 0 0 var(--wl-acc) !important; }
+  html #front.front.fm:not(.light) .fmtop :is(.fmtheme, .fmsnd) { background: var(--wl-panel-2) !important; border-radius: var(--r-wl-in) !important; }
+  html #front.front.fm:not(.light) .fmtop .fmgo { background: var(--wl-cta) !important; color: var(--wl-cta-ink) !important; border-radius: var(--r-wl-in) !important; box-shadow: none !important; }
+  /* the section bar: Home · My office · Team · World · Transfers · Club, then the sub-tab row with the green underline */
+  @media (min-width: 761px) {
+    html #front.front.fm:not(.light) .fpsec { grid-template-columns: 1fr; gap: 0; padding: 0 var(--sp-3); border-radius: var(--r-wl); background: var(--wl-top) !important; border: 1px solid var(--wl-line); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    html #front.front.fm:not(.light) .fpsecs { gap: var(--sp-1); padding: var(--sp-2) 0; }
+    html #front.front.fm:not(.light) .fpsecs button { font: 600 var(--fs-m)/1 var(--wl-font); letter-spacing: 0; text-transform: none; color: var(--wl-ink-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-wl-in); }
+    html #front.front.fm:not(.light) .fpsecs button:hover { color: var(--wl-ink); background: var(--wl-panel-2); }
+    html #front.front.fm:not(.light) .fpsecs button.on { color: var(--wl-acc); background: var(--wl-acc-dim); box-shadow: inset 0 -2px 0 var(--wl-acc); }
+    html #front.front.fm:not(.light) .fpsubs { border-top: 1px solid var(--wl-line); gap: var(--sp-2); }
+    html #front.front.fm:not(.light) .fpsubs:empty { display: none; }
+    html #front.front.fm:not(.light) .fpsubs button { font: 500 var(--fs-wl-tab)/1 var(--wl-font); color: var(--wl-ink-2); padding: var(--sp-3) var(--sp-2); border-radius: 0; }
+    html #front.front.fm:not(.light) .fpsubs button.on { color: var(--wl-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--wl-acc); } }
+  /* context strip (club, date, kick-off, next match, bank) */
+  html #front.front.fm:not(.light) .mnctx { background: var(--wl-panel) !important; border: 1px solid var(--wl-line) !important; border-radius: var(--r-wl) !important; box-shadow: none !important; backdrop-filter: none !important; }
+  html #front.front.fm:not(.light) .mnctx .mnk { border-color: var(--wl-line) !important; }
+  html #front.front.fm:not(.light) .mnctx :is(.mnk small, .mnk > span:first-child) { font-size: var(--fs-wl-cap); letter-spacing: .08em; text-transform: uppercase; color: var(--wl-ink-3); }
+  /* page title + tabs: "Squad" in sentence case, sub tabs with a green underline */
+  html #front.front.fm:not(.light) .fmsub { background: none !important; border: 0 !important; border-bottom: 1px solid var(--wl-line) !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html #front.front.fm:not(.light) .fmsub .fmclub { font: 700 var(--fs-wl-title)/1.1 var(--wl-font) !important; letter-spacing: -.01em !important; text-transform: none !important; color: var(--wl-ink); border: 0 !important; }
+  html #front.front.fm:not(.light) .fmsub .cl { font: 500 var(--fs-wl-tab)/1 var(--wl-font) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--wl-ink-2); opacity: 1 !important; }
+  html #front.front.fm:not(.light) .fmsub .cl.on, html #front.front.fm:not(.light) .fmsub b.cl { color: var(--wl-ink) !important; font-weight: 600 !important; }
+  html #front.front.fm:not(.light) .fmsub .cl.on::after, html #front.front.fm:not(.light) .fmsub b.cl.on::after { background: var(--wl-acc) !important; height: 2px !important; border-radius: 0 !important; }
+  html #front.front.fm:not(.light) .fmsub span.cl { color: var(--wl-ink-3); font-size: var(--fs-s) !important; }
+  /* buttons: 6px corners, outline secondary, green primary, white CTA */
+  html #front.front.fm:not(.light) :is(.mnmain, .mnside, .fdash, .mnctx, .mnpage) :is(button, .btn):not(.cl):not(.fmsub *):not([class*="pk-"]):not(.txc):not(.mnfxc):not(.mnmsg):not(.posb):not(.mnnext):not(.lkform *) { border-radius: var(--r-wl-in) !important; }
+  html #front.front.fm:not(.light) :is(.mnmain, .mnside, .fdash) :is(.mnlink, .pill, .chip) { border-radius: var(--r-wl-in) !important; border: 1px solid var(--wl-line-2) !important; background: transparent !important; color: var(--wl-ink) !important; box-shadow: none !important; }
+  html #front.front.fm:not(.light) :is(.btn.pri, button.pri, .pri.btn, .mngo, .fdgo, .go:not(#go)) { background: var(--wl-acc) !important; color: var(--wl-acc-ink) !important; border: 0 !important; box-shadow: none !important; font-weight: 700; }
+  html #front.front.fm:not(.light) .mnfxc.nx { background: var(--wl-acc-dim) !important; border-color: var(--wl-acc-line) !important; }
+  /* tables: dense rows, small caps header, hairline separators, quiet hover */
+  html #front.front.fm:not(.light) table :is(th) { font: 700 var(--fs-wl-cap)/1.3 var(--wl-font) !important; letter-spacing: .07em; text-transform: uppercase; color: var(--wl-ink-3) !important; background: transparent !important; border-bottom: 1px solid var(--wl-line-2) !important; }
+  html #front.front.fm:not(.light) table :is(td) { border-bottom: 1px solid var(--wl-line) !important; font-size: var(--fs-wl-tab); }
+  html #front.front.fm:not(.light) table tbody tr { background: transparent !important; box-shadow: none !important; }
+  html #front.front.fm:not(.light) table tbody tr:hover { background: var(--wl-row-hi) !important; }
+  html #front.front.fm:not(.light) table.tbl { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+  /* news ticker and lobby dock */
+  html #front.front.fm:not(.light) .fmticker { background: var(--wl-top) !important; border-top: 1px solid var(--wl-line) !important; backdrop-filter: none !important; }
+  html #front.front.fm:not(.light) .fmticker b, html #front.front.fm:not(.light) .fmticker strong { color: var(--wl-acc) !important; }
+  html #front.front.fm:not(.light) .fldock { background: var(--wl-panel) !important; border: 1px solid var(--wl-line-2) !important; border-radius: var(--r-wl) !important; box-shadow: none !important; backdrop-filter: none !important; }
 </style>
 </head>
 <body>
