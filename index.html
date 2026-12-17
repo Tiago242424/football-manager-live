@@ -281,8 +281,8 @@
   .fm .plink:hover { color: #9cc4ff; }
   .phead { grid-template-columns: auto minmax(300px, 1fr) auto auto; } .ph-face svg { border-radius: 6px; border: 3px solid #efe9dc; box-shadow: 0 8px 18px rgba(0,0,0,.4); display: block; }
   .front.fm .phead .fmid h1.phname { font-size: var(--phfs, 40px); line-height: 1.02; overflow-wrap: normal; word-break: keep-all; hyphens: none; letter-spacing: .005em; display: flex; flex-direction: column; min-width: 0; }
-  .phname .phf { font-size: .5em; font-weight: 600; letter-spacing: .04em; opacity: .78; white-space: nowrap; } .phname .phs { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .phead .fmid { min-width: 0; } .ph-card .ugline { position: static; max-width: 220px; margin: 0; font-size: 10.5px; line-height: 1.35; text-align: center; opacity: .7; white-space: normal; }
+  .phname .phf { font-size: var(--fs-l); font-weight: 600; letter-spacing: .04em; opacity: .78; white-space: nowrap; } .phname .phs { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .phead .fmid { min-width: 0; } .ph-card .ugline { position: static; max-width: 220px; margin: 0; font-size: var(--fs-cap); line-height: 1.35; text-align: center; opacity: .7; white-space: normal; }
   @media (max-width: 760px) { .front.fm .phead .fmid h1.phname { font-size: min(var(--phfs, 40px), 32px); } }
   .ph-ovr { display: grid; justify-items: center; gap: 2px; padding: 10px 18px; background: rgba(0,0,0,.25); border-radius: 8px; } .ph-ovr small { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; opacity: .75; }
   .ph-ovr b { font-family: "Barlow Condensed", system-ui; font-size: 56px; line-height: 1; } .ph-ovr b.pot { font-size: 32px; color: #f0d38a; }
@@ -1788,6 +1788,7 @@
   /* mods: load order and sets */
   .fpmods { margin: var(--sp-3) 0; } .fpmgrid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(200px, 1fr); gap: var(--sp-4); }
   .fpmlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+  @media (max-width: 700px) { .fpmgrid { grid-template-columns: 1fr !important; } .fpmrow { grid-template-columns: 28px repeat(3, minmax(0, 1fr)) !important; } .fpmrow .fpmname { grid-column: 2 / -1; } .fpmrow .fpmb { grid-row: 2; min-width: 0; } .fpmrow .fpmb:nth-of-type(2) { grid-column: 2; } .fpmrow .fpmb:nth-of-type(3) { grid-column: 3; } .fpmrow .fpmb:nth-of-type(4) { grid-column: 4; } .fpmods, .fpmgrid, .fpmlist { min-width: 0; max-width: calc(100vw - 24px); box-sizing: border-box; } }
   .fpmrow { position: relative; inset: auto; width: auto; z-index: auto; transform: none; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto auto; gap: var(--sp-2); align-items: center; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-in); background: var(--glass-1); box-shadow: var(--hl); }
   .fpmrow.on { background: var(--glass-3); } .fpmrow.fptop .fpmn { color: var(--ok); } .fpmrow.off .fpmname { opacity: .5; }
   .fpmname { text-align: left; background: none; border: 0; color: var(--ink); font-size: var(--fs-m); min-height: 40px; display: grid; } .fpmname small { color: var(--ink3); font-size: var(--fs-cap); }
@@ -8196,7 +8197,7 @@ window.XRay = XRay;
         <linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".28" stop-color="#fff" stop-opacity=".05"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
         <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
         <linearGradient id="${u}pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
-        <linearGradient id="${u}fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${u}m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="200"><rect width="240" height="200" fill="url(#${u}fd)"/></mask>
+        <linearGradient id="${u}fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#fff"/><stop offset=".8" stop-color="#000"/></linearGradient><mask id="${u}m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="200"><rect width="240" height="200" fill="url(#${u}fd)"/></mask>
         <filter id="${u}gl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>
         <clipPath id="${u}c"><path d="${SHAPE}"/></clipPath><clipPath id="${u}k"><rect x="62" y="12" width="166" height="186" rx="12"/></clipPath></defs>
         <path d="${SHAPE}" fill="url(#${u}g)"/><g clip-path="url(#${u}c)"><rect width="240" height="340" fill="url(#${u}t)"/>
@@ -13300,7 +13301,8 @@ window.XRay = XRay;
       const C = c >= 0 ? world().clubs[c] : null;
       const imp = p.prodigy ? null : FMImp.find(p.name, rl.id, C ? C.name : ""), form = p.st && p.st.rn >= 3 ? p.st.rs / p.st.rn : 0, legend = !!(p.legend || rl.legend);   // an imported ratings file shows its own numbers exactly
       let attrs = null; try { const F = Sim.FMA.ofPlayer(p).a, fam = gk ? "GK" : /^(CB|LB|RB|DC|DL|DR|WB|LWB|RWB)$/.test(p.pos) ? "DEF" : /^(DM|CM|MC|ML|MR|LM|RM|AM|AMC|CAM|CDM)$/.test(p.pos) ? "MID" : "ATT";
-        attrs = CARD_KEYS[fam].map(k => [CARD_LAB[k], F[k]]); } catch (x) {}
+        const fm = rl.fm && !legend ? rl.fm : null, dv = imp && !legend ? (imp.ovr - R(CR.ovr(p))) / 5 : 0;   // a mod player's six card numbers follow the mod (its own 1-20 values, else the game's shifted by the gap to the mod overall); display only, engine attributes untouched
+        attrs = CARD_KEYS[fam].map(k => [CARD_LAB[k], fm && fm[k] != null ? fm[k] : Math.max(1, Math.min(20, Math.round(F[k] + dv)))]); } catch (x) {}
       return { uid: p.id, attrs, name: p.name, pos: imp ? imp.pos : p.pos, r: imp ? imp.ovr : R(CR.ovr(p)), legend, special: legend ? "" : form >= 7.3 ? "inform" : p.wk ? "hero" : "", stats: imp ? imp.six : stats.map(([l, v]) => [l, R(v)]), nat: (imp && imp.nat) || rl.nat || p.nat || "", club: C ? C.name : "Free agent",
         face: FMArt.face(rl.face || null, C ? C.kit : null, 100, "card" + p.id), photo: FMImp.photo(p.name, imp && !imp.ea ? imp.id : null, rl.id, imp && imp.dob), crest: C && c >= 0 ? crest(c, 40) : "" }; }
     // a deck of cards (squad, market, lineup): one component, fixed sizes, each card opens the profile
