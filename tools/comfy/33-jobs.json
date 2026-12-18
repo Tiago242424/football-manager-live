@@ -1,0 +1,414 @@
+{
+ "jobs": [
+  {
+   "id": "feel-calendar",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3200,
+   "prompt": "A wall-mounted wooden fixture planner board with a blank grid, coloured pins and fine string, beside a brass desk lamp, dark walnut panelling. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/feel-calendar.webp"
+  },
+  {
+   "id": "feel-cup",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3201,
+   "prompt": "A polished silver cup trophy on a dark stone plinth under a single spotlight in a quiet trophy room, glass cabinets blurred behind. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/feel-cup.webp"
+  },
+  {
+   "id": "feel-continental",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3202,
+   "prompt": "A large floodlit stadium on a misty night seen from the pitch edge, empty seats, tall floodlight masts, cool blue haze. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/feel-continental.webp"
+  },
+  {
+   "id": "feel-stats",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3203,
+   "prompt": "A dark analysis room with a wall of monitors showing blank abstract bar and line charts in grey light, a long desk with a closed laptop and a notebook. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/feel-stats.webp"
+  },
+  {
+   "id": "feel-messages",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3204,
+   "prompt": "A leather desk blotter with a smartphone face down, a fountain pen and a stack of cream envelopes, warm lamp light, walnut wall behind. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/feel-messages.webp"
+  },
+  {
+   "id": "feel-lounge",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3205,
+   "prompt": "A members' lounge in a football club with deep leather armchairs, a low wooden table, framed blank pictures on a dark wall, warm pendant lights. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/feel-lounge.webp"
+  },
+  {
+   "id": "cl-board",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3206,
+   "prompt": "A whiteboard with a hand-drawn blank pitch diagram and magnetic markers, close view, marker pens on the ledge. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-board.webp"
+  },
+  {
+   "id": "cl-physio",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3207,
+   "prompt": "A physiotherapy treatment room shelf with folded white towels, tape rolls and a foam roller, clinical soft light. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-physio.webp"
+  },
+  {
+   "id": "cl-bench",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3208,
+   "prompt": "A wooden changing-room bench with a row of empty numbered-less football boots and a folded plain training top, low angle. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-bench.webp"
+  },
+  {
+   "id": "cl-ledger",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3209,
+   "prompt": "An open accounts ledger with blank ruled pages, a brass calculator and a fountain pen on dark leather. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-ledger.webp"
+  },
+  {
+   "id": "cl-chart",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3210,
+   "prompt": "A pinned paper chart with a plain rising line graph drawn in pencil, grid paper, drawing pins, soft side light. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-chart.webp"
+  },
+  {
+   "id": "cl-scout",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3211,
+   "prompt": "A scouting desk with binoculars, a clipboard of blank forms and a small radio on a green baize surface. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-scout.webp"
+  },
+  {
+   "id": "cl-files",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3212,
+   "prompt": "Rows of manila folders in an open steel filing drawer, blank tabs, close view, cool overhead light. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-files.webp"
+  },
+  {
+   "id": "cl-youth",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3213,
+   "prompt": "A small floodlit youth training pitch at dusk with mini goals and stacked cones, empty, shallow focus. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-youth.webp"
+  },
+  {
+   "id": "cl-clubhouse",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3214,
+   "prompt": "The wooden porch of a small football clubhouse with a bench and a row of coat hooks, evening light. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-clubhouse.webp"
+  },
+  {
+   "id": "cl-fixtures",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3215,
+   "prompt": "A desk diary open to a blank double page next to a matchday programme with a plain cover, pencil beside it. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-fixtures.webp"
+  },
+  {
+   "id": "cl-window",
+   "size": [
+    1024,
+    384
+   ],
+   "seed": 3216,
+   "prompt": "A tall office window looking out over an empty floodlit stadium at dusk, rain on the glass, dark room. Photographic interior still, desaturated muted palette, soft studio key light with gentle falloff, shallow depth of field, matte surfaces, large calm dark areas left free for interface panels, no people, no faces, no text, no letters, no logos, no crests, no brands",
+   "out": "art/cl-window.webp"
+  },
+  {
+   "id": "camp-home",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3400,
+   "prompt": "A modern football training complex at dawn, pristine pitches with mist, low glass buildings, cones and mannequins neatly lined, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/camp-home.webp"
+  },
+  {
+   "id": "camp-domestic",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3401,
+   "prompt": "A coastal Portuguese football training centre at golden hour, palm trees, ocean behind the pitch, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/camp-domestic.webp"
+  },
+  {
+   "id": "camp-alpine",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3402,
+   "prompt": "A football pitch in an alpine valley in summer, snow-capped mountains, crisp air, wooden lodge, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/camp-alpine.webp"
+  },
+  {
+   "id": "camp-abroad",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3403,
+   "prompt": "A football training camp hotel in a Mediterranean city, rooftop view over a training pitch at sunset, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/camp-abroad.webp"
+  },
+  {
+   "id": "camp-tour",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3404,
+   "prompt": "An Asian megacity stadium at night for a pre-season tour, neon skyline behind, bright floodlights, empty stands, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/camp-tour.webp"
+  },
+  {
+   "id": "camp-gym",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3405,
+   "prompt": "A high-performance gym in a football academy, rows of equipment, rubber floor, large windows onto pitches, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/camp-gym.webp"
+  },
+  {
+   "id": "plan-boardroom",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3406,
+   "prompt": "A football club boardroom, long dark table, leather chairs, a large screen with a blank squad formation diagram, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/plan-boardroom.webp"
+  },
+  {
+   "id": "friendly-offers",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3407,
+   "prompt": "A desk with three sealed envelopes and a fixture calendar, warm lamp light, football programmes stacked, close view, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/friendly-offers.webp"
+  },
+  {
+   "id": "prematch-tunnel",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3408,
+   "prompt": "A stadium players' tunnel seen from inside towards the bright pitch, painted concrete walls, floodlight glare, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/prematch-tunnel.webp"
+  },
+  {
+   "id": "halftime-dressing",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3409,
+   "prompt": "A modern football dressing room at half-time, shirts hanging on pegs, tactics board, water bottles, towels, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/halftime-dressing.webp"
+  },
+  {
+   "id": "fulltime-pitch",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3410,
+   "prompt": "A football pitch right after the final whistle at night, confetti on the grass, floodlights, empty stadium, haze, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/fulltime-pitch.webp"
+  },
+  {
+   "id": "press-room",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3411,
+   "prompt": "A football press conference room, sponsor-board wall left blank, microphones on a table, empty chairs, studio light, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/press-room.webp"
+  },
+  {
+   "id": "office-inbox",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3412,
+   "prompt": "A football manager's office at night, laptop glowing, tactics books, window overlooking a lit stadium, empty chair, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/office-inbox.webp"
+  },
+  {
+   "id": "deadline-day",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3413,
+   "prompt": "A transfer deadline day war room, wall clock near midnight, phones and laptops on a table, coffee cups, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/deadline-day.webp"
+  },
+  {
+   "id": "youth-auction",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3414,
+   "prompt": "An academy showcase pitch with small floodlights at dusk, empty benches, cones and a scouting clipboard on a bench, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/youth-auction.webp"
+  },
+  {
+   "id": "stadium-l1",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3415,
+   "prompt": "A small local football ground, single covered wooden stand, grass banks, low fence, overcast afternoon, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/stadium-l1.webp"
+  },
+  {
+   "id": "stadium-l2",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3416,
+   "prompt": "A compact lower-league football stadium, two steel stands, modest floodlights, evening, empty seats, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/stadium-l2.webp"
+  },
+  {
+   "id": "stadium-l3",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3417,
+   "prompt": "A mid-size modern football stadium, four connected stands, roof, bright floodlights at night, empty seats, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/stadium-l3.webp"
+  },
+  {
+   "id": "stadium-l4",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3418,
+   "prompt": "A large modern football stadium with a sweeping roof and glass facade, night, floodlights, empty seats, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/stadium-l4.webp"
+  },
+  {
+   "id": "stadium-l5",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3419,
+   "prompt": "A huge iconic-style football arena with a translucent illuminated roof and steep tiers, night, empty seats, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/stadium-l5.webp"
+  },
+  {
+   "id": "training-ground",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3420,
+   "prompt": "An elite football training ground aerial view, multiple pristine pitches, indoor dome, landscaped paths, morning, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/training-ground.webp"
+  },
+  {
+   "id": "medical-centre",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3421,
+   "prompt": "A sports medicine centre in a football club, treatment beds, cryotherapy chamber, clean white light, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/medical-centre.webp"
+  },
+  {
+   "id": "scouting-hq",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3422,
+   "prompt": "A football scouting department, wall of screens with blank pitch heatmaps, world map on the wall, dim light, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/scouting-hq.webp"
+  },
+  {
+   "id": "trophy-room",
+   "size": [
+    1280,
+    720
+   ],
+   "seed": 3423,
+   "prompt": "A football club trophy cabinet room, polished silver cups on glass shelves, warm spotlights, dark wood, empty, photographic, cinematic lighting, shallow depth of field, rich but natural colour, high detail, no text, no logos, no people's faces, no watermark",
+   "out": "art/trophy-room.webp"
+  }
+ ]
+}
