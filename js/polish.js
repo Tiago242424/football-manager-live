@@ -143,11 +143,13 @@
   }, { passive: true });
 
   /* ---------- Screen change: fade-through for the main content (shared-axis feel) ---------- */
+  // Motion leaves inline transform/scale/opacity; a lingering transform makes position:fixed children (the ticker) lay out against the screen, so clear it
+  const clr = el => { el.style.transform = ""; el.style.scale = ""; el.style.translate = ""; el.style.opacity = ""; };
   let lastScreen = "";
   function screenIn(root) {
     const f = root.matches && root.matches(".front") ? root : root.querySelector && root.querySelector(".front"); if (!f || calm() || !window.MotionMini) return;
     const key = (f.className || "") + (f.firstElementChild && f.firstElementChild.className); if (key === lastScreen) return; lastScreen = key;
-    MotionMini.animate(f, { opacity: [0, 1], scale: [.985, 1] }, { duration: .26, ease: [.23, 1, .32, 1] });
+    MotionMini.animate(f, { opacity: [0, 1], scale: [.985, 1] }, { duration: .26, ease: [.23, 1, .32, 1] }).then(() => clr(f));
   }
 
 
@@ -183,7 +185,7 @@
       MotionMini.animate(ind, { x: [prev.x, r.left], scaleX: [prev.w / 100, r.width / 100] }, { type: MotionMini.spring, stiffness: 520, damping: 40 }).then(() =>
         MotionMini.animate(ind, { opacity: 0 }, { duration: .15 }).then(() => ind.remove()));
       const main = document.querySelector(".mnmain, .mnbody, #hub"); const dir = Math.sign(idx - prev.idx) || 1;
-      if (main && k === "fmsub") MotionMini.animate(main, { opacity: [0, 1], x: [dir * 18, 0] }, { duration: .26, ease: [.23, 1, .32, 1] });
+      if (main && k === "fmsub") MotionMini.animate(main, { opacity: [0, 1], x: [dir * 18, 0] }, { duration: .26, ease: [.23, 1, .32, 1] }).then(() => clr(main));
     });
   }
 
@@ -194,8 +196,8 @@
     const ds = [...(root.matches && root.matches("[role=dialog], .sheet") ? [root] : []), ...root.querySelectorAll("[role=dialog], .sheet")];
     ds.forEach(d => {
       if (sprung.has(d) || d.offsetParent === null) return; sprung.add(d);
-      MotionMini.animate(d, { opacity: [0, 1], y: [22, 0], scale: [.97, 1] }, { type: MotionMini.spring, stiffness: 380, damping: 30 });
-      if (/full time/i.test(d.getAttribute("aria-label") || "") && window.anime) anime({ targets: d.querySelectorAll("h2, h3, .num, .score, p, li, tr"), opacity: [0, 1], translateY: [10, 0], delay: anime.stagger(40, { start: 160 }), duration: 380, easing: "easeOutCubic" });
+      MotionMini.animate(d, { opacity: [0, 1], y: [22, 0], scale: [.97, 1] }, { type: MotionMini.spring, stiffness: 380, damping: 30 }).then(() => clr(d));
+      if (/full time/i.test(d.getAttribute("aria-label") || "") && window.anime) anime({ targets: d.querySelectorAll("h2, h3, .num, .score, p, li, tr"), opacity: [0, 1], translateY: [10, 0], delay: anime.stagger(40, { start: 160 }), duration: 380, easing: "easeOutCubic", complete: a => a.animatables.forEach(x => x.target.style.transform = "") });
     });
   }
 
@@ -216,7 +218,7 @@
       rows.forEach((r, i) => { r.style.setProperty("--pl-i", i); r.classList.add("pl-in"); r.addEventListener("animationend", () => r.classList.remove("pl-in"), { once: true }); });
     });
     const cards = [...root.querySelectorAll(".fpcard, .card")].filter(c => !seen.has(c)); cards.forEach(c => seen.add(c));
-    if (cards.length) anime({ targets: cards.slice(0, 12), rotateY: [-70, 0], opacity: [0, 1], duration: 520, delay: anime.stagger(45), easing: () => backOut });
+    if (cards.length) anime({ targets: cards.slice(0, 12), rotateY: [-70, 0], opacity: [0, 1], duration: 520, delay: anime.stagger(45), easing: () => backOut, complete: () => cards.forEach(c => { c.style.transform = ""; c.style.opacity = ""; }) });
     const bars = [...root.querySelectorAll(".fill, .lkform i")].filter(b => !seen.has(b) && b.style.width); bars.forEach(b => seen.add(b));
     if (bars.length) anime({ targets: bars.slice(0, 40), scaleX: [0, 1], duration: 560, delay: anime.stagger(18), easing: "easeOutExpo", begin: () => bars.forEach(b => b.style.transformOrigin = "left center") });
     root.querySelectorAll(COUNT_SEL).forEach(watchNumbers);

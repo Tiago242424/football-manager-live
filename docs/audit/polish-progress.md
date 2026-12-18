@@ -11,3 +11,5 @@
 - Shots: shots/polish/*.png, menus.webm (menu navigation clip).
 - Round 3 (transitions first): View Transitions on section bar / sub tabs / rail / player+match rows (click re-dispatched inside startViewTransition; shared `pl-hero` element row -> page header), sliding spring indicator between tabs (.fpsecs, .fmsub), directional cross-slide of tab content, dialogs/sheets spring in, Full-time stagger reveal. Clip: shots/polish/transitions.mp4.
 - Pending: per-screen checklist pass (home, squad, player, tactics, transfers, chat, finances, club, lobby, match); lume blocked (see CREDITS).
+- Fix (post-merge): Motion/anime left inline transform/scale on .front, making the fixed ticker lay out against the screen and cover 'Create club' (mkt_test). Inline styles now cleared after each animation.
+- Verified real Tactics screen after merge: no .mnpitch/.fmpitch/#board rendered there, so two.js lanes / Konva cones stay dormant (shot real_Tactics.png). Need a hook on the new pitch selector.
