@@ -201,11 +201,44 @@
     });
   }
 
+
+  /* ---------- Feature art (tools/comfy/33-jobs.json): wired by selector or panel heading; used only once the file loads ---------- */
+  const artOk = {};
+  function artLoad(id, cb) {
+    const st = artOk[id]; if (st === true) return cb(); if (st) return st.push(cb);
+    artOk[id] = [cb]; const im = new Image();
+    im.onload = () => { const q = artOk[id]; artOk[id] = true; q.forEach(f => f()); }; im.onerror = () => { artOk[id] = false; };
+    im.src = "art/" + id + ".webp";
+  }
+  function artBg(el, id) { if (!el || el.dataset.plArt === id) return; el.dataset.plArt = id; artLoad(id, () => { el.style.setProperty("--pl-art", `url("${new URL("art/" + id + ".webp", document.baseURI).href}")`); el.classList.add("pl-artbg"); }); }
+  function artHero(sec, id) {
+    if (!sec || sec.dataset.plArt === id) return; sec.dataset.plArt = id;
+    artLoad(id, () => { if (sec.querySelector(":scope > .pl-heroimg")) return; const d = document.createElement("div"); d.className = "pl-heroimg"; d.setAttribute("aria-hidden", "true"); d.style.setProperty("--pl-art", `url("${new URL("art/" + id + ".webp", document.baseURI).href}")`);
+      const h = sec.querySelector(":scope > h3, :scope > h2"); h ? h.insertAdjacentElement("afterend", d) : sec.prepend(d); });
+  }
+  const CAMP = { home: "camp-home", algarve: "camp-domestic", alps: "camp-alpine", usa: "camp-abroad", asia: "camp-tour" };
+  const HEADS = [[/youth auction/i, "youth-auction"], [/trophy (cabinet|room)/i, "trophy-room"], [/deadline day/i, "deadline-day"], [/friendl/i, "friendly-offers"],
+    [/press (conference|room)/i, "press-room"], [/medical/i, "medical-centre"], [/scouting|scout network/i, "scouting-hq"], [/training (ground|week|schedule)/i, "training-ground"],
+    [/^(inbox|meetings)/i, "office-inbox"], [/(season|pre-season) plan|board (objectives|plan)/i, "plan-boardroom"], [/(camp )?(focus|intensity)/i, "camp-gym"]];
+  function art(root) {
+    if (!root.querySelectorAll) return;
+    root.querySelectorAll(".wscc[data-v]").forEach(b => CAMP[b.dataset.v] && artBg(b, CAMP[b.dataset.v]));
+    root.querySelectorAll(".front section.glassD, .front .mnpan, .front section.panel").forEach(sec => {
+      const h = sec.querySelector(":scope > h3, :scope > h2"); if (!h) return; const t = h.textContent.trim(); const m = HEADS.find(([re]) => re.test(t)); if (m) artHero(sec, m[1]);
+    });
+    root.querySelectorAll(".fpstad").forEach(st => { const m = /level\s*(\d)/i.exec(st.textContent); if (m) artHero(st.closest("section") || st, "stadium-l" + Math.min(5, Math.max(1, +m[1]))); });
+  }
+  // match overlays: full time, and the team talk before kick-off (tunnel) or at the break (dressing room)
+  function artMatch() {
+    const ft = document.getElementById("ft"); if (ft && ft.offsetParent !== null) artBg(ft, "fulltime-pitch");
+    const tk = document.getElementById("talk"); if (tk && tk.offsetParent !== null) { const half = /half/i.test(tk.textContent); tk.dataset.plArt = ""; tk.classList.remove("pl-artbg"); artBg(tk, half ? "halftime-dressing" : "prematch-tunnel"); }
+  }
+
   function extras(root) {
     if (!root.querySelectorAll) return;
     root.querySelectorAll(".front .fmpitch, .front .mnpitch, .front .txp").forEach(runLanes);
     (root.matches && root.matches("#board, .spbd") ? [root] : [...root.querySelectorAll("canvas#board, .spbd")]).forEach(chalk);
-    screenIn(root); slideInd(document); sheets(root);
+    screenIn(root); slideInd(document); sheets(root); art(root); artMatch();
   }
 
   /* ---------- Enter motion for freshly rendered content (anime.js) ---------- */

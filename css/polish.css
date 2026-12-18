@@ -102,3 +102,10 @@
 @keyframes pl-vt-in { from { opacity: 0; transform: scale(1.01); } }
 .pl-ind { position: fixed; z-index: 2147481000; height: 2px; border-radius: 2px; background: var(--pl-acc); transform-origin: 0 50%; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .pl-ind { display: none; } }
+
+/* ---- Feature art: hero strip inside a panel, or a graded backdrop on a card (camp cards, match overlays). Charcoal grade keeps text legible ---- */
+.pl-heroimg { height: 120px; margin: 0 0 var(--sp-3, 12px); border-radius: var(--r-in, 8px); background: linear-gradient(180deg, rgba(18,21,24,0) 40%, rgba(18,21,24,.75)), var(--pl-art) center / cover no-repeat; animation: pl-fadein 320ms var(--pl-out) both; }
+.pl-artbg { background-image: linear-gradient(180deg, rgba(18,21,24,.6), rgba(18,21,24,.92)), var(--pl-art) !important; background-size: cover !important; background-position: center !important; }
+@keyframes pl-fadein { from { opacity: 0; } }
+@media (max-width: 599px) { .pl-heroimg { height: 88px; } }
+@media (prefers-reduced-motion: reduce) { .pl-heroimg { animation: none; } }
