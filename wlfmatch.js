@@ -61,7 +61,7 @@
   .wlmc .tb { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #e3e7eb; } .wlmc .tb button { border: 0; background: none; height: 34px; font: 800 10.5px var(--wl-font, system-ui); letter-spacing: .07em; color: #5b6672; }
   .wlmc .tb button.on { background: #0f1722; color: #fff; } .wlmc .bd { overflow-y: auto; padding: 8px 10px 12px; flex: 1; }
   .wlmc .sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; } .wlmc .sub button { border: 1px solid #d5dbe1; background: #fff; border-radius: 4px; height: 26px; font: 800 10px var(--wl-font, system-ui); letter-spacing: .05em; color: #3a4450; } .wlmc .sub button.on { background: #0f1722; color: #fff; border-color: #0f1722; }
-  .wlst { display: grid; grid-template-columns: 54px 1fr 54px; align-items: center; row-gap: 1px; } .wlst > b { font: 700 12.5px var(--wl-font, system-ui); } .wlst > b:nth-child(3n) { text-align: right; }
+  .wlst { display: grid; grid-template-columns: 54px 1fr 54px; align-items: center; row-gap: 1px; } .wlst > b { font: 700 12.5px var(--wl-font, system-ui); } .wlst > b.r { text-align: right; }
   .wlst > span { text-align: center; font: 600 12px var(--wl-font, system-ui); color: #3a4450; padding: 5px 0 1px; } .wlst .br { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; height: 3px; margin-bottom: 5px; }
   .wlst .br i { background: #e3e7eb; border-radius: 2px; position: relative; overflow: hidden; } .wlst .br i u { position: absolute; top: 0; bottom: 0; border-radius: 2px; } .wlst .br i:first-child u { right: 0; } .wlst .br i:last-child u { left: 0; }
   .wlst.dk > span { color: #c7d0da; } .wlst.dk .br i { background: rgba(255,255,255,.1); }
@@ -281,7 +281,7 @@
       ["Key passes", x ? x.keyP : null], ["Corners", s.corners], ["Crosses", s.crosses], ["Fouls", s.fouls], ["Offsides", s.offsides], ["Yellow cards", s.yellow], ["Red cards", s.red], ["Saves", s.saves],
       ["Distance (km)", x ? x.km : null, v => v.toFixed(1)], ["Avg. rating", [avg(0), avg(1)], v => v.toFixed(1)]].filter(r => r[1]).map(r => [r[0], [r[1][h], r[1][a]], r[2]]); }
   function statsHTML(m, dark, only) { const f = F(), c = f.colors || {}, h = H(), kc = [h ? c.away : c.home, h ? c.home : c.away];
-    return `<div class="wlst${dark ? " dk" : ""}">${statRows(m).filter(r => !only || only.includes(r[0])).map(([l, v, fm]) => { const tot = (+v[0] || 0) + (+v[1] || 0) || 1, w = i => Math.max(0, Math.min(100, (+v[i] || 0) / tot * 100)); return `<b>${fm ? fm(v[0]) : v[0]}</b><span>${l}</span><b>${fm ? fm(v[1]) : v[1]}</b><div class="br"><i><u style="width:${w(0)}%;background:${kc[0]}"></u></i><i><u style="width:${w(1)}%;background:${kc[1]}"></u></i></div>`; }).join("")}</div>`; }
+    return `<div class="wlst${dark ? " dk" : ""}">${statRows(m).filter(r => !only || only.includes(r[0])).map(([l, v, fm]) => { const tot = (+v[0] || 0) + (+v[1] || 0) || 1, w = i => Math.max(0, Math.min(100, (+v[i] || 0) / tot * 100)); return `<b>${fm ? fm(v[0]) : v[0]}</b><span>${l}</span><b class="r">${fm ? fm(v[1]) : v[1]}</b><div class="br"><i><u style="width:${w(0)}%;background:${kc[0]}"></u></i><i><u style="width:${w(1)}%;background:${kc[1]}"></u></i></div>`; }).join("")}</div>`; }
   function teamsHead(m) { const f = F(), h = H(), a = 1 - h; return `<div class="wlteams"><b>${esc(short(f.NAMES[h]))}</b><small>${m.phase === "full" ? "FT" : MIN(m.time) + "'"}</small><b>${esc(short(f.NAMES[a]))}</b></div>`; }
   const rc = r => r >= 8 ? "gg" : r >= 7 ? "g" : r >= 6.3 ? "" : r >= 5.8 ? "o" : "b";
   function playersHTML(m) { const f = F(), h = H(), ev = {}; for (const e of m.events) { if (!/^(goal|yellow|red)$/.test(e.type)) continue; const k2 = e.name || e.team + "#" + e.num; (ev[k2] || (ev[k2] = [])).push(e.type === "goal" ? "⚽" : e.type === "yellow" ? "🟨" : "🟥"); }
@@ -314,7 +314,7 @@
       <h6>Attacking lanes <small>L · C · R</small></h6>${lanesHTML(m)}</div>`;
     if (xrSub === 1) return sub + `<div class="wlx"><h6>Average positions</h6>${pitchHTML(m, false)}<h6>Shots <small>size = xG</small></h6>${shotPitch(m)}</div>`;
     const x = m.x15, km = t => x ? x.km[t].toFixed(1) + " km" : "–", st = t => { const ps = m.players.filter(p => p.team === t && !p.off); return Math.round(ps.reduce((u, p) => u + (p.stam != null ? p.stam : 1), 0) / (ps.length || 1) * 100); };
-    return sub + `<div class="wlx"><h6>Distance covered</h6>${statsHTML(m, false, ["Distance (km)"]) || ""}<h6>Average stamina</h6><div class="wlst"><b>${st(h)}%</b><span>Team stamina</span><b>${st(1 - h)}%</b></div>
+    return sub + `<div class="wlx"><h6>Distance covered</h6>${statsHTML(m, false, ["Distance (km)"]) || ""}<h6>Average stamina</h6><div class="wlst"><b>${st(h)}%</b><span>Team stamina</span><b class="r">${st(1 - h)}%</b></div>
       <h6>Lowest stamina (${esc(short(f.NAMES[Math.max(0, f.ME)]))})</h6>${squadPulse(m, false)}</div>`; }
   function shotPitch(m) { const f = F(), c = f.colors || {}, h = H(); return `<svg viewBox="0 0 105 68" style="background:#1f6b3a;border-radius:4px"><path d="M52.5 0V68M0 13.84H16.5V54.16H0M105 13.84H88.5V54.16H105" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".4"/>${T.shots.map(s => { const left = s.team === h ? false : true, x = left ? 6 + (s.t * 7) % 14 : 99 - (s.t * 7) % 14, y = 34 + ((s.t * 13) % 24) - 12; return `<circle cx="${x}" cy="${y}" r="${(1 + Math.sqrt(s.xg) * 5).toFixed(1)}" fill="${s.goal ? "#fff" : s.team ? c.away : c.home}" fill-opacity="${s.onT || s.goal ? 0.95 : 0.35}" stroke="#fff" stroke-width=".3"><title>${esc(s.name)} ${MIN(s.t)}' xG ${s.xg.toFixed(2)}</title></circle>`; }).join("")}</svg>`; }
   function feedHTML() { return `<ul class="wlfd">${T.feed.slice().reverse().map(L => `<li class="${L.v ? "c" : ""}"><b>${MIN(L.t)}'</b><i>${L.ic || (L.v ? "💬" : "·")}</i><span>${esc(L.text)}</span></li>`).join("")}</ul>`; }
@@ -374,7 +374,8 @@
   function showPre(m) { const f = F(), el = $("wlpre"), h = H(), a = 1 - h, c = f.colors || {}; T.pre = true; T.preOpen = true; if (!ON() && !f.paused) { f.setPaused(true); T.prePaused = true; }
     const vp = t => { const ps = m.players.filter(p => p.team === t && !p.off), kc = t ? c.away : c.home;
       return `<div class="vp"><svg viewBox="0 0 68 72" preserveAspectRatio="none"><g fill="none" stroke="rgba(255,255,255,.18)" stroke-width=".4"><rect x="1" y="1" width="66" height="70"/><path d="M14 71V55H54V71M25 71V66H43V71M1 1H67"/><path d="M24 1a10 10 0 0 0 20 0"/></g></svg>${ps.map(p => {
-        const depth = t === 0 ? (m.half === 2 ? 105 - p.x : p.x) : (m.half === 2 ? p.x : 105 - p.x), lat = t === 0 ? p.y : 68 - p.y, top = 92 - Math.min(1, depth / 52.5) * 84, left = 8 + lat / 68 * 84;
+        const FM = window.Sim && Sim.FORMATIONS && Sim.FORMATIONS[m.teams[t].formation], slot = FM && FM[p.id % 11];   // the formation's own slots, as WLF draws the shape
+        const depth = slot ? slot[1] / 0.78 : Math.min(1, (t === 0 ? p.x : 105 - p.x) / 52.5), lat = slot ? slot[2] : (t === 0 ? p.y : 68 - p.y) / 68, top = 93 - Math.min(1, depth) * 84, left = 8 + lat * 84;
         return `<div class="pp${p.role === "GK" ? " gk" : ""}" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%"><i style="background:${kc}">${p.num}</i><span>${esc(sur(p.name) || "")}</span><br><em>${p.role}</em></div>`; }).join("")}</div>`; };
     const venue = (() => { try { const g = f.G; return g && g.stadium && !f.flip ? g.stadium.name : f.NAMES[h] + " ground"; } catch (x) { return ""; } })();
     el.innerHTML = `<div class="wlpre"><div class="hdr"><div><i class="cr" style="background:${h ? c.away : c.home}">${esc(short(f.NAMES[h]))}</i><h2>${esc(f.NAMES[h])}</h2><small>${esc(m.teams[h].formation || "")}</small></div>
@@ -468,6 +469,6 @@
     if (T.ovK === "ht" && T.htOpen && (m.tick % 25 === 0)) { /* keep content steady while open */ }
     const ft = $("ft"); if (ft && ft.classList.contains("on") && m.phase === "full" && !T.ftOpen) { T.ft = true; showFT(m); } else if (T.ftOpen && ft && !ft.classList.contains("on")) closeFT();
   }
-  window.WLFM = { get T() { return T; }, showPre: () => F() && F().m && showPre(F().m), showHT: () => { if (T) { T.ht = false; showHT(F().m); } }, pulse: () => showPulse(), mc: (t, sub) => { if (sub != null) xrSub = sub; mcOpen(true, t); }, suggest: ask => { const m = F().m; const s = suggest(m, ask); asShow(s, true); return s; }, statRows: () => statRows(F().m) };
+  window.WLFM = { get T() { return T; }, showPre: () => F() && F().m && showPre(F().m), showHT: () => { if (T) { T.ht = false; showHT(F().m); } }, pulse: () => showPulse(), mc: (t, sub) => { if (sub != null) xrSub = sub; mcOpen(true, t); }, suggest: ask => { const m = F().m; const s = suggest(m, ask); asShow(s, true); return s; }, statRows: mm => statRows(mm || F().m), tip: s2 => asShow(s2) };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(loop)); else requestAnimationFrame(loop);
 })();

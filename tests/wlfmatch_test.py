@@ -51,16 +51,25 @@ async def run(p, port, W, Hh, tag, lib):
         await js(f"()=>WLFM.mc({i})"); await A.wait_for_timeout(500); await shot(f"03-mc-{n}")
     r = await js("()=>{const m=window.__fm.m, rows=WLFM.statRows(), g=l=>(rows.find(x=>x[0]===l)||[])[1]; return [g('Shots'), [m.stats.shots[0],m.stats.shots[1]], g('Shots on target'), [m.stats.onTarget[0],m.stats.onTarget[1]], rows.map(r=>r[0]), !!m.x15]}")
     ok("match centre stats come from the Sim's own counters (shots, on target)", r[0] == r[1] and r[2] == r[3], r)
-    ok("stats include big chances, key passes and distance (engine 15)", all(x in r[4] for x in ("Big chances", "Key passes", "Distance (km)")) if r[5] else "Big chances" in r[4], r[4])
     await js("()=>WLFM.mc(2)"); await A.wait_for_timeout(300)
     r = await js("()=>[!!document.querySelector('#wlmc .wlz'), document.querySelectorAll('#wlmc svg.ch').length, !!document.querySelector('#wlmc .wllanes')]")
     ok("X-ray: momentum, xG flow, 3x3 zones and attacking lanes", r[0] and r[1] >= 2 and r[2], r)
     await js("()=>document.querySelector('#wlmc [data-w=mcx]').click()")
-    # assistant suggestion goes through the input path: Apply sends a press/mentality command
-    r = await js("""()=>{const f=window.__fm; const s=WLFM.suggest(true); const box=document.getElementById('wlas'); return [box.classList.contains('on'), s&&s.title]}""")
+    # assistant suggestion goes through the input path: Apply sends the command; the shown match then carries it (online: at a future tick, for both managers)
+    me = await js("()=>Math.max(0,window.__fm.ME)")
+    p0 = await js(f"()=>window.__fm.m.teams[{me}].press")
+    want = 0 if p0 == 2 else 2
+    await js("v=>WLFM.tip({id:'t',cat:'Pressing',title:'Pressing: '+(v===2?'High':'Low'),text:'They are on top: 65% of the ball and 1 shot in the last 15 minutes.',act:[['press',v]]})", want)
     await A.wait_for_timeout(300); await shot("04-assistant")
-    sent = await js("""()=>{const f=window.__fm, O=window.Online; let got=[]; const o=O&&O.send; if(O&&O.on){O.send=(k,v)=>{got.push([k,v]);}} const b=document.querySelector('#wlas [data-w=asy]')||document.querySelector('#wlas [data-w=asx]'); b.click(); if(O&&O.on) O.send=o; return got}""")
-    ok("assistant pop-up with Apply / Dismiss; Apply goes through the online input path", r[0] and (r[1] is None or len(sent) >= 1), [r, sent])
+    await js("()=>document.querySelector('#wlas [data-w=asy]').click()")
+    got = None
+    for i in range(30):
+        await A.wait_for_timeout(1000); got = await js(f"()=>window.__fm.m.teams[{me}].press")
+        if got == want: break
+    ok("assistant pop-up with Apply / Dismiss; Apply reaches the match through the deterministic input path", got == want, [p0, want, got])
+    fake = await js("()=>{const m=window.__fm.m, o=Object.assign(Object.create(Object.getPrototypeOf(m)), m, {x15:{bigCh:[2,1],keyP:[7,4],km:[51.2,50.4]}}); return WLFM.statRows(o).map(r=>[r[0],r[1]])}")
+    names = [x[0] for x in fake]
+    ok("engine 15 counters (big chances, key passes, km) feed the stats when present", all(x in names for x in ("Big chances", "Key passes", "Distance (km)")), fake)
     await js("()=>document.querySelector('#wlbar [data-w=speed]').click()"); await A.wait_for_timeout(300); await shot("05-speed-viewing")
     await js("()=>document.querySelector('#wlbar [data-w=ment]').click()"); await A.wait_for_timeout(300); await shot("06-mentality")
     await js("()=>document.querySelector('#wlbar [data-w=shout]').click()"); await A.wait_for_timeout(300); await shot("06b-touchline")
