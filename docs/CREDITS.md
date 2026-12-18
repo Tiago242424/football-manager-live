@@ -23,3 +23,9 @@ Not used at runtime, and why:
 - lume (MIT): lume 0.3.0-alpha.46 does not bundle (its @lume/element imports `__isPropSetAtLeastOnce`, which no published classy-solid exports; tried 0.4.4-0.5.2). three.js is already in the app for 3D.
 - manim, remotion, motion-canvas: offline video renderers (Python/LaTeX, headless Chrome + ffmpeg pipelines); not rendered in this pass. Candidate: a 3 s goal sting video.
 - flohoeller/affectui is React/TSX; only its MIT CSS keyframe/ease was adapted.
+
+## UI27 pass (css/ui27.css, js/ui27.js) - snippets from the game-ui-polish skill
+- Magic UI (magicuidesign/magicui, MIT): border-beam (next match card), shimmer-button (primary match CTA), blur-fade (section stagger), magic-card spotlight (KPI tiles, market cards), ripple-button (touch), animated-list (chat/inbox lines).
+- shadcn/ui (MIT): Command (cmdk) pattern for the Ctrl/Cmd+K and "/" Go to palette (screens + visible players).
+- sonner (Emil Kowalski, MIT): stacked toasts that fan out on hover (over the existing polish toasts).
+- Uiverse.io galaxy (MIT, authors credited): SujitAdroja/nice-otter-97 switch, guilhermeyohan/white-cheetah-13 checkbox tick, cbolson/ugly-yak-75 radio, satyamchaudharydev/fresh-frog-39 dot loader, Bodyhc/plastic-dodo-97 input focus line, akshat-patel28/cold-chicken-82 tooltip.

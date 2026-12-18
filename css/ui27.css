@@ -1,0 +1,105 @@
+/* ui27.css: second polish pass, snippets from the game-ui-polish skill (/home/claude/skills/game-ui-polish), recoloured to --wl-* tokens.
+   Credits (all MIT): Magic UI (border-beam, shimmer-button, blur-fade, magic-card spotlight, ripple-button, animated-list);
+   shadcn/ui (Command palette / cmdk); sonner, Emil Kowalski (toast stack expand on hover);
+   Uiverse.io galaxy: SujitAdroja/nice-otter-97 (switch), guilhermeyohan/white-cheetah-13 (checkbox draw), cbolson/ugly-yak-75 (radio),
+   satyamchaudharydev/fresh-frog-39 (three-dot loader), Bodyhc/plastic-dodo-97 (input focus line), akshat-patel28/cold-chicken-82 (tooltip).
+   Layered only: no engine, economy or replay change. Everything still is under prefers-reduced-motion. */
+:root { --u27-out: cubic-bezier(.23,1,.32,1); --u27-io: cubic-bezier(.77,0,.175,1); }
+
+/* 1. Border beam (Magic UI) on the one card that matters most on the hub: the next match */
+@property --u27-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+#front.fm :is(.mnnext, .fdnext) { position: relative; isolation: isolate; }
+#front.fm :is(.mnnext, .fdnext)::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--u27-a), transparent 0 78%, var(--wl-acc-line, rgba(47,214,115,.45)) 88%, var(--wl-acc, #2fd673) 93%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: u27-beam 7s linear infinite; }
+@keyframes u27-beam { to { --u27-a: 360deg; } }
+
+/* 2. Shimmer (Magic UI shimmer-button) on the single primary match CTA (JS marks one per screen) */
+.u27-shim { position: relative; overflow: hidden; }
+.u27-shim::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.32) 50%, transparent 62%);
+  transform: translateX(-100%); animation: u27-shim 3.6s var(--u27-io) infinite 1.2s; }
+@keyframes u27-shim { 50%, 100% { transform: translateX(100%); } }
+
+/* 3. Blur-fade (Magic UI) stagger for hub/screen sections on screen entry (JS sets --u27-d once per element) */
+.u27-bf { animation: u27-bf .46s var(--u27-out) var(--u27-d, 0ms) both; }
+@keyframes u27-bf { from { opacity: 0; filter: blur(5px); translate: 0 6px; } }
+
+/* 4. Spotlight (Magic UI magic-card): pointer-following highlight on KPI tiles and market cards */
+@media (hover: hover) and (pointer: fine) {
+  #front.fm :is(.mnk, .mkcard) { background-image: radial-gradient(240px circle at var(--u27-mx, -999px) var(--u27-my, -999px), rgba(47,214,115,.07), transparent 70%) !important; }
+}
+
+/* 5. Animated list (Magic UI) for new chat / negotiation / inbox lines */
+.u27-new { animation: u27-in .42s var(--u27-out) both; transform-origin: top; }
+@keyframes u27-in { from { opacity: 0; translate: 0 -6px; scale: .97; } }
+
+/* 6. Switch (Uiverse SujitAdroja/nice-otter-97) for settings-style checkboxes */
+#front.fm input[type="checkbox"]:is(#fladinst, #flcopen, #fpdraft, [data-kf]) { appearance: none; -webkit-appearance: none; flex: none; width: 34px; height: 20px; margin: 0 6px 0 0; border-radius: 20px;
+  background: var(--wl-row-hi, #262c31); box-shadow: inset 0 0 0 1px var(--wl-line-2, rgba(255,255,255,.13)); position: relative; vertical-align: middle; cursor: pointer; transition: background-color .2s var(--u27-out); }
+#front.fm input[type="checkbox"]:is(#fladinst, #flcopen, #fpdraft, [data-kf])::before { content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; border-radius: 50%;
+  background: var(--wl-ink, #eef1f3); transition: translate .25s var(--u27-out); }
+#front.fm input[type="checkbox"]:is(#fladinst, #flcopen, #fpdraft, [data-kf]):checked { background: var(--wl-acc, #2fd673); box-shadow: none; }
+#front.fm input[type="checkbox"]:is(#fladinst, #flcopen, #fpdraft, [data-kf]):checked::before { translate: 14px 0; background: var(--wl-acc-ink, #07140c); }
+
+/* 7. Checkbox with drawn tick (Uiverse guilhermeyohan/white-cheetah-13) for every other checkbox in WLF screens */
+#front.fm input[type="checkbox"]:not(#fladinst, #flcopen, #fpdraft, [data-kf]) { appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0 6px 0 0; border-radius: 5px; vertical-align: middle; cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--wl-ink-3, #727c85); background: transparent center / 12px no-repeat; transition: background-color .18s var(--u27-out), box-shadow .18s var(--u27-out); }
+#front.fm input[type="checkbox"]:not(#fladinst, #flcopen, #fpdraft, [data-kf]):checked { background-color: var(--wl-acc, #2fd673); box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpolyline points='2.2 6.3 4.9 9 9.9 3.2' fill='none' stroke='%2307140c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' stroke-dasharray='12' stroke-dashoffset='0'%3E%3Canimate attributeName='stroke-dashoffset' from='12' to='0' dur='.22s'/%3E%3C/polyline%3E%3C/svg%3E"); }
+#front.fm input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
+
+/* 8. Radio (Uiverse cbolson/ugly-yak-75): ring + scaling dot */
+#front.fm input[type="radio"] { appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0 6px 0 0; border-radius: 50%; vertical-align: middle; cursor: pointer; position: relative;
+  box-shadow: inset 0 0 0 1.5px var(--wl-ink-3, #727c85); transition: box-shadow .15s var(--u27-out); }
+#front.fm input[type="radio"]::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--wl-acc, #2fd673); scale: 0; opacity: 0; transition: scale .18s var(--u27-out), opacity .15s; }
+#front.fm input[type="radio"]:checked { box-shadow: inset 0 0 0 1.5px var(--wl-acc, #2fd673); }
+#front.fm input[type="radio"]:checked::after { scale: 1; opacity: 1; }
+
+/* 9. Input focus line (Uiverse Bodyhc/plastic-dodo-97): accent underline grows on focus, no glow */
+#front.fm :is(input[type="text"], input[type="search"], input[type="number"], input:not([type]), textarea) { transition: box-shadow .2s var(--u27-out), border-color .2s var(--u27-out); }
+#front.fm :is(input[type="text"], input[type="search"], input[type="number"], input:not([type]), textarea):focus { box-shadow: inset 0 -2px 0 var(--wl-acc, #2fd673) !important; }
+
+/* 10. Three-dot loader (Uiverse satyamchaudharydev/fresh-frog-39), used by JS for "Loading…" states */
+.u27-dots { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 8px; }
+.u27-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--wl-acc, #2fd673); animation: u27-dot 1s ease-in-out infinite; }
+.u27-dots i:nth-child(2) { animation-delay: .33s; } .u27-dots i:nth-child(3) { animation-delay: .66s; }
+@keyframes u27-dot { 0%, 100% { opacity: 1; } 60% { opacity: .15; } }
+
+/* 11. Tooltip (Uiverse akshat-patel28/cold-chicken-82, Vercel delay rule) on icon-only buttons with an aria-label */
+.u27-tip { position: fixed; z-index: 2147483001; pointer-events: none; padding: 6px 9px; border-radius: 6px; background: var(--wl-panel-2, #22272c); color: var(--wl-ink, #eef1f3);
+  border: 1px solid var(--wl-line-2, rgba(255,255,255,.13)); font: 600 11px/1.2 var(--wl-font, system-ui); white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  opacity: 0; translate: 0 4px; transition: opacity .12s var(--u27-out), translate .12s var(--u27-out); }
+.u27-tip.on { opacity: 1; translate: 0 0; } .u27-tip.peer { transition: none; }
+
+/* 12. Ripple (Magic UI ripple-button) on touch presses */
+.u27-rip { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; scale: 0; pointer-events: none; animation: u27-rip .55s var(--u27-out) forwards; }
+@keyframes u27-rip { to { scale: 1; opacity: 0; } }
+
+/* 13. Toast stack (sonner): older toasts tuck behind the newest and fan out on hover */
+#pl-toasts:not(:hover) .pl-toast:nth-last-child(n+2) { margin-top: -46px; scale: .95; opacity: .7; }
+#pl-toasts:not(:hover) .pl-toast:nth-last-child(n+3) { scale: .9; opacity: .4; }
+#pl-toasts:not(:hover) .pl-toast:nth-last-child(n+4) { opacity: 0; }
+#pl-toasts .pl-toast { transition: margin .3s var(--u27-out), scale .3s var(--u27-out), opacity .3s var(--u27-out), translate .3s var(--u27-out); }
+
+/* 14. Command palette (shadcn Command / cmdk) */
+.u27-cmd[hidden] { display: none; }
+.u27-cmd { position: fixed; inset: 0; z-index: 2147482000; background: rgba(6,8,10,.6); display: grid; place-items: start center; padding-top: 14vh; }
+.u27-cbox { width: min(560px, 92vw); background: var(--wl-panel, #1b1f23); border: 1px solid var(--wl-line-2, rgba(255,255,255,.13)); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.55); animation: u27-cmd .2s var(--u27-out); }
+@keyframes u27-cmd { from { opacity: 0; scale: .96; } }
+.u27-cin { width: 100%; box-sizing: border-box; background: transparent; border: 0; border-bottom: 1px solid var(--wl-line, rgba(255,255,255,.07)); padding: 16px 18px; color: var(--wl-ink, #eef1f3); font: 16px var(--wl-font, system-ui); outline: none; }
+.u27-clist { list-style: none; margin: 0; padding: 6px; max-height: 340px; overflow: auto; overscroll-behavior: contain; }
+.u27-clist li { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 7px; color: var(--wl-ink-2, #a9b1b8); cursor: pointer; font: 500 14px var(--wl-font, system-ui); }
+.u27-clist li[aria-selected="true"] { background: var(--wl-row-hi, #262c31); color: var(--wl-ink, #eef1f3); box-shadow: inset 2px 0 var(--wl-acc, #2fd673); }
+.u27-clist li small { color: var(--wl-ink-3, #727c85); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.u27-cfoot { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--wl-line, rgba(255,255,255,.07)); color: var(--wl-ink-3, #727c85); font: 11px var(--wl-font, system-ui); }
+.u27-cmd kbd { background: var(--wl-row, #1f2428); border: 1px solid var(--wl-line-2, rgba(255,255,255,.13)); border-radius: 4px; padding: 1px 5px; font: 11px ui-monospace, monospace; color: var(--wl-ink-2, #a9b1b8); }
+.u27-khint { position: fixed; left: 16px; bottom: calc(52px + env(safe-area-inset-bottom, 0px)); z-index: 50; display: inline-flex; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 8px;
+  background: var(--wl-panel, #1b1f23); border: 1px solid var(--wl-line-2, rgba(255,255,255,.13)); color: var(--wl-ink-3, #727c85); font: 600 11px var(--wl-font, system-ui); cursor: pointer; transition: color .15s var(--u27-out); }
+.u27-khint:hover { color: var(--wl-ink, #eef1f3); }
+@media (pointer: coarse), (max-width: 699px) { .u27-khint { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #front.fm :is(.mnnext, .fdnext)::after, .u27-shim::before, .u27-bf, .u27-new, .u27-dots i, .u27-cbox, .u27-rip { animation: none !important; }
+  #front.fm :is(.mnnext, .fdnext)::after { opacity: .5; }
+}
