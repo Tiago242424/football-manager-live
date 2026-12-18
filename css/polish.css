@@ -121,3 +121,20 @@
 .front.fm .empty { display: flex; align-items: center; gap: var(--sp-3, 12px); color: var(--wl-ink-2, #a9b1b8); }
 .front.fm .empty::before { content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed var(--wl-line-2, rgba(255,255,255,.13)); }
 @media (max-width: 599px) { #front.fm .mnctx .mnid { min-width: 128px; max-width: 150px; } #front.fm .mnctx .mnid > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+
+/* ---- WLF match day: press feel on the live bar and match centre; scorebug goal pulse ---- */
+:where(.wlbar button, .wlmc button, .wlpop button, #wlpre button, #wlft button) { transition: scale var(--pl-press) var(--pl-out), background-color 150ms var(--pl-out); }
+:where(.wlbar button, .wlmc button, .wlpop button, #wlpre button, #wlft button):not(:disabled):active { scale: .96; }
+.wlsb.pl-goal .sc { animation: pl-pulse 900ms var(--pl-out); }
+.wlsb .sc, .wlsb .ck { font-variant-numeric: tabular-nums; }
+.wlmc .tb button { position: relative; } .wlmc .tb button::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: 0; height: 2px; background: var(--pl-acc); scale: 0 1; transition: scale 220ms var(--pl-out); }
+.wlmc .tb button.on::after { scale: 1 1; }
+
+/* ---- Open items from the per-screen pass ---- */
+.front.fm :is(.flempty, .mkempty) { display: flex; align-items: center; gap: var(--sp-3, 12px); color: var(--wl-ink-2, #a9b1b8); }
+.front.fm :is(.flempty, .mkempty)::before { content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed var(--wl-line-2, rgba(255,255,255,.13)); }
+@media (max-width: 760px) {
+  #front.fm .mnpage { padding-bottom: 76px; }                     /* the floating Lobby button no longer covers the last row */
+  .front.fm svg.plot.fin { overflow: visible; } .front.fm svg.plot.fin text { font-size: 18px; }                 /* finance chart axis labels were ~6px after viewBox scaling */
+}
+@media (prefers-reduced-motion: reduce) { .wlsb.pl-goal .sc { animation: none; } .wlmc .tb button::after { transition: none; } }

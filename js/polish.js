@@ -234,11 +234,44 @@
     const tk = document.getElementById("talk"); if (tk && tk.offsetParent !== null) { const half = /half/i.test(tk.textContent); tk.dataset.plArt = ""; tk.classList.remove("pl-artbg"); artBg(tk, half ? "halftime-dressing" : "prematch-tunnel"); }
   }
 
+
+  /* ---------- WLF match day (wlfmatch.js): goal choreography on the scorebug, overlays spring in, full-time reveal ---------- */
+  let wlPrev = null, wlT = 0;
+  function wlGoal() {
+    const sb = document.getElementById("wlsb"); if (!sb) return; const sc = sb.querySelector(".sc"); if (!sc) return;
+    const v = sc.textContent, tot = (v.match(/\d+/g) || []).reduce((a, b) => a + +b, 0);
+    if (wlPrev != null && tot > wlPrev && !calm()) {
+      window.__plGoals = (window.__plGoals || 0) + 1; sc.classList.add("pl-roll"); sb.classList.add("pl-goal");
+      if (window.anime) anime({ targets: sb, scale: [1, 1.08, 1], duration: 560, easing: "easeOutElastic(1, .55)", complete: () => { sb.style.transform = ""; } });
+      burst(sc); setTimeout(() => sb.classList.remove("pl-goal"), 900);
+      clearTimeout(wlT); wlT = setTimeout(() => { const fr = FR.slice(); if (fr.length > 8) toast("Goal · " + v, { action: "Share goal", onAction: () => shareGoal(fr) }); }, 1600);
+    }
+    wlPrev = tot;
+  }
+  const wlSeen = new WeakMap();
+  function wlOverlay(el, kind) {
+    const vis = el.offsetParent !== null && getComputedStyle(el).display !== "none" && (el.classList.contains("on") || el.childElementCount > 0);
+    const was = wlSeen.get(el); wlSeen.set(el, vis); if (!vis || was || calm() || !window.MotionMini) return;
+    if (kind === "sheet") MotionMini.animate(el, { opacity: [0, 1], y: [24, 0] }, { type: MotionMini.spring, stiffness: 420, damping: 34 }).then(() => clr(el));
+    else if (kind === "pop") MotionMini.animate(el, { opacity: [0, 1], scale: [.96, 1] }, { duration: .18, ease: [.23, 1, .32, 1] }).then(() => clr(el));
+    else { MotionMini.animate(el, { opacity: [0, 1] }, { duration: .24 }).then(() => clr(el));
+      if (window.anime) anime({ targets: [...el.querySelectorAll("h1, h2, h3, .sum, .t, .r, li, tr, .go, .btn, button")].slice(0, 24), opacity: [0, 1], translateY: [12, 0], delay: anime.stagger(35, { start: 120 }), duration: 380, easing: "easeOutCubic", complete: a => a.animatables.forEach(x => x.target.style.transform = "") });
+      if (kind === "ft") { const sc = el.querySelector(".sc, b, .score"); if (sc) setTimeout(() => burst(sc), 300); } }
+  }
+  function wlWatch() {
+    const sb = document.getElementById("wlsb"); if (!sb || sb.dataset.plw) return; sb.dataset.plw = 1; startCap();
+    new MutationObserver(wlGoal).observe(sb, { childList: true, subtree: true, characterData: true });
+    [["wlmc", "sheet"], ["wlpop", "pop"], ["wlpre", "full"], ["wlov", "full"], ["wlft", "ft"], ["wltalk", "sheet"]].forEach(([id, k]) => {
+      const el = document.getElementById(id); if (!el) return; const f = () => wlOverlay(el, k);
+      new MutationObserver(f).observe(el, { attributes: true, attributeFilter: ["class", "style"], childList: true }); f();
+    });
+  }
+
   function extras(root) {
     if (!root.querySelectorAll) return;
     root.querySelectorAll(".front .fmpitch, .front .mnpitch, .front .txp").forEach(runLanes);
     (root.matches && root.matches("#board, .spbd") ? [root] : [...root.querySelectorAll("canvas#board, .spbd")]).forEach(chalk);
-    screenIn(root); slideInd(document); sheets(root); art(root); artMatch();
+    screenIn(root); slideInd(document); sheets(root); art(root); artMatch(); wlWatch();
   }
 
   /* ---------- Enter motion for freshly rendered content (anime.js) ---------- */

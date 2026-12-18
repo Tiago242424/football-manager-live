@@ -20,3 +20,5 @@
   - Phone, every screen: club context card (.mnctx) took ~235px of an 844px screen; now one swipeable 64px row. Continue button no longer wraps.
   - Empty states (.empty): left-aligned with a dashed icon instead of a bare sentence.
   - Open: Lobby floating pill overlaps content bottom-right on phone (not ours); chat empty state uses another class; finance chart axis labels tiny on phone.
+- Match day (wlfmatch.js, hooked from js/polish.js only): scorebug goal choreography (roll, pulse, elastic bounce, lottie burst, Share goal toast; window.__plGoals counts it, fired 1x in the wlfmatch_test run), match centre/popover/team talk spring in, pre-match/pulse/full-time overlays fade + stagger reveal (full time adds a burst), press feel on live bar, match-centre tab underline. Clip shots/polish/match.mp4.
+- Open items fixed: floating Lobby button no longer covers the last row on phone (page bottom padding), chat/lobby empty states (.mkempty/.flempty) styled, finance chart labels 18px on phone with visible overflow.
