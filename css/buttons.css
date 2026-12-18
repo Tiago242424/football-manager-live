@@ -1,0 +1,70 @@
+/* buttons.css: button accuracy + Brim / Liquid Glass glow over the WLF flat-charcoal look.
+   Rules (demograf-apple-design §5–8, game-ui-polish): hairline .5px, inset top highlight, concentric radii,
+   glow halo in the accent (or the button's own position tint), press .97 at 120 ms ease-out, glow animates with
+   opacity + scale only, disabled dims with no glow. Classes are set by js/buttons.js:
+   .bt-glow  (has a free ::before → halo)   .bt-fill (filled surface → highlight + hairline)   .bt-cta (primary)
+   .bt-slop  (invisible hit-area child for targets under 40 px desktop / 44 px touch)   .bt-pos (made position: relative) */
+:root {
+  --pl-press: 120ms;
+  --bt-out: cubic-bezier(.23, 1, .32, 1);
+  --bt-acc: var(--wl-acc, #2fd673);
+  --bt-hi: rgba(255,255,255,.10); --bt-hair: rgba(255,255,255,.14);
+  --bt-rest: 0; --bt-hover: .42; --bt-focus: .6; --bt-cta-rest: .26; --bt-cta-hover: .62;
+}
+#front.fm.light { --bt-hi: rgba(255,255,255,.65); --bt-hair: rgba(15,39,64,.14); --bt-hover: .34; --bt-focus: .5; --bt-cta-rest: .2; --bt-cta-hover: .5; }
+
+.bt-pos { position: relative; }
+.bt-slop { position: absolute; inset: var(--bt-st, 0) var(--bt-sr, 0) var(--bt-sb, 0) var(--bt-sl, 0); background: transparent; border-radius: inherit; }
+
+/* Surface: 0.5 px hairline + inset top highlight; layered, not a second border */
+#front.fm .bt-fill { box-shadow: inset 0 1px 0 var(--bt-hi), inset 0 0 0 .5px var(--bt-hair); }
+#front.fm .bt-fill.bt-cta { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 .5px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.25); }
+
+/* Halo: blurred ::before behind the button (isolation keeps it inside the button's stacking context).
+   Concentric radius: halo radius = button radius + its 3 px outset. */
+#front.fm .bt-glow { isolation: isolate; }
+#front.fm .bt-glow::before {
+  content: ""; position: absolute; inset: -3px; z-index: -1; pointer-events: none;
+  border-radius: calc(var(--bt-r, 8px) + 3px); background: var(--bt-g, var(--bt-acc));
+  filter: blur(9px); opacity: var(--bt-rest); scale: .9;
+  transition: opacity 240ms var(--bt-out), scale 240ms var(--bt-out);
+}
+#front.fm .bt-glow.bt-cta::before { opacity: var(--bt-cta-rest); scale: .96; animation: bt-breathe 3.2s ease-in-out infinite alternate; }
+@keyframes bt-breathe { from { opacity: calc(var(--bt-cta-rest) * .7); } to { opacity: var(--bt-cta-rest); } }
+@media (hover: hover) {
+  #front.fm .bt-glow:not(:disabled):hover::before { opacity: var(--bt-hover); scale: 1; }
+  #front.fm .bt-glow.bt-cta:not(:disabled):hover::before { opacity: var(--bt-cta-hover); scale: 1.02; animation: none; }
+}
+#front.fm .bt-glow:focus-visible::before { opacity: var(--bt-focus); scale: 1.02; animation: none; }
+#front.fm .bt-glow:focus-visible { outline: 2px solid var(--bt-g, var(--bt-acc)); outline-offset: 2px; }
+/* pressed: quick .97 (polish.css sets scale; this sets timing) and the halo tightens */
+#front.fm :is(button, [data-o]):not(:disabled):active { transition-duration: var(--pl-press); }
+#front.fm .bt-glow:not(:disabled):active::before { scale: .94; opacity: calc(var(--bt-hover) * .8); transition-duration: 100ms; }
+
+/* disabled: dim, no glow, no lift */
+#front.fm :is(button:disabled, [aria-disabled="true"]).bt-glow::before { opacity: 0 !important; animation: none; }
+#front.fm .bt-fill:disabled { box-shadow: inset 0 0 0 .5px var(--bt-hair); filter: saturate(.4); }
+
+/* room hotspots: the gold dot gets a soft pulse ring; the hover lifts the ring (transform/opacity only) */
+.ofcspot i::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid rgba(255,210,122,.75); opacity: 0; scale: .6; pointer-events: none; animation: bt-ring 2.4s var(--bt-out) infinite; }
+@keyframes bt-ring { 0% { opacity: .9; scale: .6; } 100% { opacity: 0; scale: 1.7; } }
+.ofcspot:is(:hover, :focus-visible) i { scale: 1.15; transition: scale 200ms var(--bt-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  #front.fm .bt-glow::before { transition: opacity 120ms linear; scale: 1 !important; animation: none !important; }
+  .ofcspot i::after { animation: none; opacity: .6; scale: 1.2; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #front.fm .bt-glow::before { filter: none; inset: -2px; }
+}
+@media (prefers-contrast: more) {
+  #front.fm .bt-fill { box-shadow: inset 0 0 0 1px var(--wl-ink-2, #a9b1b8); }
+}
+
+/* phone: the top nav row scrolls (overflow clips a slop child) and the theme/sound buttons clip their own overflow,
+   so grow their hit box with a transparent border clipped out of the painted background: same look, 44 px target */
+@media (max-width: 700px) {
+  #front.fm nav:not(.tabbar) > button, #front.fm :is(.fmtheme, .fmsnd) { border-block: 6.5px solid transparent !important; background-clip: padding-box !important; margin-block: -6.5px; box-sizing: content-box; }
+  #front.fm :is(.fmtheme, .fmsnd) { border-block-width: 4.5px !important; margin-block: -4.5px; }
+  #front.fm nav:not(.tabbar) { padding-block: 6.5px; }
+}
