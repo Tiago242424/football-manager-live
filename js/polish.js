@@ -93,7 +93,7 @@
       if (!stage) {
         try { await load("vendor/konva.min.js"); } catch (x) { return; }
         const host = board.parentElement; if (getComputedStyle(host).position === "static") host.style.position = "relative";
-        box = document.createElement("div"); box.className = "pl-chalk"; Object.assign(box.style, { left: board.offsetLeft + "px", top: board.offsetTop + "px", width: board.offsetWidth + "px", height: board.offsetHeight + "px" }); host.appendChild(box);
+        box = document.createElement("div"); box.className = "pl-chalk"; Object.assign(box.style, { left: (board.getBoundingClientRect().left - host.getBoundingClientRect().left) + "px", top: (board.getBoundingClientRect().top - host.getBoundingClientRect().top) + "px", width: board.offsetWidth + "px", height: board.offsetHeight + "px" }); host.appendChild(box);
         stage = new Konva.Stage({ container: box, width: board.offsetWidth, height: board.offsetHeight }); const L = new Konva.Layer(); stage.add(L);
         [.3, .5, .7].forEach((f, i) => {
           const g = new Konva.Group({ x: board.offsetWidth * f, y: board.offsetHeight * .55, draggable: true });
@@ -203,8 +203,8 @@
 
   function extras(root) {
     if (!root.querySelectorAll) return;
-    root.querySelectorAll(".front .fmpitch, .front .mnpitch").forEach(runLanes);
-    const b = root.id === "board" ? root : root.querySelector("#board"); if (b && b.tagName === "CANVAS") chalk(b);
+    root.querySelectorAll(".front .fmpitch, .front .mnpitch, .front .txp").forEach(runLanes);
+    (root.matches && root.matches("#board, .spbd") ? [root] : [...root.querySelectorAll("canvas#board, .spbd")]).forEach(chalk);
     screenIn(root); slideInd(document); sheets(root);
   }
 
