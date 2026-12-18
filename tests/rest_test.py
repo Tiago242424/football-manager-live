@@ -29,7 +29,7 @@ async def main():
             ok("IMPORTANT: contracts under 24h, injuries, outbid; not routine news", r == [True, False, True, True, False, False, True], str(r))
             await go("inbox"); await A.wait_for_timeout(900)
             r = await A.evaluate("()=>[...document.querySelectorAll('.fmsub .cl')].map(b=>b.dataset.k)")
-            ok("inbox chips: All, Important, Unread, Match, Squad, Board, Transfers, Finance", r == ["All", "Important", "Unread", "Match", "Squad", "Board", "Transfers", "Finance"], str(r))
+            ok("inbox chips: All, Important, Tasks, Unread, Match, Squad, Board, Transfers, Finance", r == ["All", "Important", "Tasks", "Unread", "Match", "Squad", "Board", "Transfers", "Finance"], str(r))
             await A.click(".fmsub .cl[data-k=Important]"); await A.wait_for_timeout(500)
             r = await A.evaluate("()=>[document.querySelector('.fmsub .cl.on').dataset.k, [...document.querySelectorAll('.mninbox tbody tr[data-o=isel]')].every(t=>t.querySelector('.mntag.imp'))]")
             ok("Important filter keeps only tagged rows", r == ["Important", True], str(r))
