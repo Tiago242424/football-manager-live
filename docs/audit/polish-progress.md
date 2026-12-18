@@ -1,0 +1,11 @@
+# Polish progress (agent/polish)
+- Added css/polish.css, js/polish.js, vendor/* (see docs/CREDITS.md); index.html gets 2 lines before </body>.
+- Vercel checklist: focus-visible rings, pointer/not-allowed cursors, touch-action, 44px coarse hit areas, tabular nums, text-wrap balance, reduced motion, Esc closes top dialog via its Close button.
+- Emil motion: ease-out curves, 160ms press with scale .97 (independent `scale` so translate centring survives), stagger enter, sonner-style toasts with Motion spring.
+- Counters: shifty (money) and ola (ratings) on .tnum/[data-money]/.fpkpis b/.kv b when text changes.
+- Goal: affectUI roll on #sc, score bug pulse + anime bounce, lottie ring burst, toast with "Share goal" -> gifenc GIF of the last ~4s of #c.
+- Anti-slop: one control radius in WLF screens, no heading glow; uiverse dot loader (.pl-dots) and seg tab underline.
+- Not touched: engine, economy, replay.
+- Round 2 (PS5 feel): arrow-key spatial navigation between tiles/buttons, focus lift+glow, pointer tilt + sheen on .fpcard/.crest.big, fade-through on screen change (Motion), `polish:press` CustomEvent for sound + 6 ms haptic on touch, two.js run lanes on tactics pitch, Konva chalk cones on corner board.
+- Fix: anime custom easing must be a factory (`() => backOut`); it threw "n.split is not a function" in parity/rest.
+- Shots: shots/polish/*.png, menus.webm (menu navigation clip).
