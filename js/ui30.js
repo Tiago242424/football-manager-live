@@ -95,12 +95,14 @@ function gpScramble(el,text,ms=700){if(matchMedia('(prefers-reduced-motion: redu
   function econ() { try { const O = window.__online; if (!O || !O.scan) return null; const c = O.scan.myClub(); if (c == null || c < 0) return null; return { c, E: O.scan.econ(O.scan.now()) }; } catch (e) { return null; } }
   const FAC = { training: "Training centre", coaching: "Coaching staff", medical: "Medical centre", scouting: "Scouting network" };
   function snapOf(x) { const { c, E } = x, F = (E.fac && E.fac[c]) || {}; return { c, feed: ((E.mk && E.mk.feed) || []).length, prod: (E.prodLog || []).length, fac: Object.fromEntries(Object.keys(FAC).map(k => [k, F[k] | 0])), acad: E.acad && E.acad[c] ? E.acad[c].lvl | 0 : null }; }
+  function rw(o) { const close = gpReward(o); setTimeout(() => document.contains(document.querySelector('.gp-rw')) && close(), 6000); }   // auto-dismiss after 6 s
   function poll() {
+    if (navigator.webdriver && !window.ui30Live) return;   // automated test browsers: no surprise modals unless a test opts in
     const now = performance.now(); if (now - lastPoll < 2500) return; lastPoll = now; const x = econ(); if (!x) return; const s = snapOf(x);
     if (!base || base.c !== s.c) { base = s; return; }
     const { c, E } = x, P = E.players || {}, money = v => (window.__fm && window.__fm.CR && window.__fm.CR.fmt) ? window.__fm.CR.fmt(v) : "€" + Math.round(v / 1000) + "k";
-    (E.mk.feed || []).slice(base.feed).filter(t => t.to === c).slice(-1).forEach(t => { const p = P[t.pid] || {}; gpReward({ kicker: "Done deal", title: p.name || "New signing", sub: [p.pos, p.age && p.age + " yrs"].filter(Boolean).join(" · "), stat: t.price || t.fee ? money(t.price || t.fee) : "" }); });
-    (E.prodLog || []).slice(base.prod).filter(t => t.kind === "signed" && t.club === c).slice(-1).forEach(t => { const p = P[t.pid] || {}; gpReward({ kicker: "Youth auction won", title: p.name || "Prodigy", sub: [p.pos, p.age && p.age + " yrs", p.potR && "potential " + p.potR].filter(Boolean).join(" · "), stat: "" }); });
+    (E.mk.feed || []).slice(base.feed).filter(t => t.to === c).slice(-1).forEach(t => { const p = P[t.pid] || {}; rw({ kicker: "Done deal", title: p.name || "New signing", sub: [p.pos, p.age && p.age + " yrs"].filter(Boolean).join(" · "), stat: t.price || t.fee ? money(t.price || t.fee) : "" }); });
+    (E.prodLog || []).slice(base.prod).filter(t => t.kind === "signed" && t.club === c).slice(-1).forEach(t => { const p = P[t.pid] || {}; rw({ kicker: "Youth auction won", title: p.name || "Prodigy", sub: [p.pos, p.age && p.age + " yrs", p.potR && "potential " + p.potR].filter(Boolean).join(" · "), stat: "" }); });
     Object.keys(FAC).forEach(k => { if (s.fac[k] > base.fac[k]) gpAchieve("Level up", `${FAC[k]} reached level ${s.fac[k]}`); });
     if (s.acad != null && base.acad != null && s.acad > base.acad) gpAchieve("Level up", `Youth academy reached level ${s.acad}`);
     base = s;

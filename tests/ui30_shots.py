@@ -54,7 +54,7 @@ async def main():
             ok("Esc closes the reward", await A.locator(".gp-rw").count() == 0)
             await A.evaluate("()=>gpAchieve('Level up','Training centre reached level 2')"); await A.wait_for_timeout(500)
             await A.screenshot(path=f"{SH}/10-achievement.png")
-            ok("economy watcher runs without errors", await A.evaluate("()=>{try{ui30.poll();return true}catch(e){return String(e)}}") is True)
+            ok("economy watcher runs without errors", await A.evaluate("()=>{try{window.ui30Live=1;ui30.poll();return true}catch(e){return String(e)}}") is True)
             await A.emulate_media(reduced_motion="reduce"); await A.evaluate(GO, "overview"); await A.wait_for_timeout(1500)
             ok("reduced motion: bars do not animate", await A.evaluate("()=>{const b=document.querySelector('#front table.mnt .mnbar');return !b||getComputedStyle(b).animationName==='none'}"))
             P = await ctx.new_page(); await P.set_viewport_size({"width": 390, "height": 844}); await P.goto(f"http://localhost:{port}/index.html"); await P.wait_for_timeout(2500)
