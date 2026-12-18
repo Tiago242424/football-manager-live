@@ -29,3 +29,11 @@ Not used at runtime, and why:
 - shadcn/ui (MIT): Command (cmdk) pattern for the Ctrl/Cmd+K and "/" Go to palette (screens + visible players).
 - sonner (Emil Kowalski, MIT): stacked toasts that fan out on hover (over the existing polish toasts).
 - Uiverse.io galaxy (MIT, authors credited): SujitAdroja/nice-otter-97 switch, guilhermeyohan/white-cheetah-13 checkbox tick, cbolson/ugly-yak-75 radio, satyamchaudharydev/fresh-frog-39 dot loader, Bodyhc/plastic-dodo-97 input focus line, akshat-patel28/cold-chicken-82 tooltip.
+
+## UI pass 30 (css/ui30.css, js/ui30.js)
+Ported to vanilla HTML/CSS/JS via the game-ui-polish skill's game kit (no framework at runtime):
+- daisyUI (MIT, Pouya Saadeghi): progress/XP bars, radial countdown ring, steps, toast, table, skeleton patterns.
+- Motion Primitives (MIT, ibelick): reward reveal (morphing-dialog), segmented thumb (animated-background), text-scramble.
+- HyperUI (MIT, Mark Mead): leaderboard table, button groups, badges, empty state.
+- Flowbite (MIT, Themesberg): coach-mark popover positioning.
+- NES.css (MIT, B.C.Rikko): segmented stock pips.

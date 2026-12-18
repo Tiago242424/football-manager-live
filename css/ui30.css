@@ -1,0 +1,111 @@
+/* ui30.css: third polish pass. Game-kit snippets from the game-ui-polish skill (/home/claude/skills/game-ui-polish/assets/snippets/game),
+   ported from daisyUI (MIT), Motion Primitives (MIT), HyperUI (MIT), Flowbite (MIT), NES.css (MIT). Credits in docs/CREDITS.md.
+   Hooks: js/ui30.js. Colours only from --wl-* tokens; no engine/economy changes; all motion off under prefers-reduced-motion. */
+:root { --u30-out: cubic-bezier(.23,1,.32,1); --u30-back: cubic-bezier(.34,1.56,.64,1); --u30-gold: #f5c542; --u30-silver: #c9d1d9; --u30-bronze: #d08b4f; }
+
+/* 1. Leaderboard (HyperUI tables + daisyUI table): medal ranks, own-club stripe, zone edges, hover lift */
+#front.fm table.mnt tbody tr:nth-child(1) td.r.tn:first-child { color: var(--u30-gold); }
+#front.fm table.mnt tbody tr:nth-child(2) td.r.tn:first-child { color: var(--u30-silver); }
+#front.fm table.mnt tbody tr:nth-child(3) td.r.tn:first-child { color: var(--u30-bronze); }
+#front.fm table.mnt tbody tr:is(:nth-child(1),:nth-child(2),:nth-child(3)) td.r.tn:first-child { font-weight: 800; }
+#front.fm table.mnt tbody tr.me td { background: color-mix(in srgb, var(--wl-acc, #2fd673) 11%, transparent); }
+#front.fm table.mnt tbody tr.me td:first-child { box-shadow: inset 3px 0 var(--wl-acc, #2fd673); }
+#front.fm table.mnt tbody td .mnbar { transform-origin: left; animation: u30-grow .7s var(--u30-out) both; animation-delay: calc(var(--u30-i, 0) * 30ms); }
+@keyframes u30-grow { from { transform: scaleX(0); } }
+@media (hover: hover) { #front.fm table.mnt tbody tr[data-o]:hover td { background: var(--wl-row-hi, #262c31); } }
+
+/* 2. Segmented control (Motion Primitives animated-background + HyperUI button groups) on market filter chips */
+#front.fm .mnchips.u30-seg { position: relative; display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--wl-panel-2, #22272c); box-shadow: inset 0 0 0 1px var(--wl-line, rgba(255,255,255,.07)); }
+#front.fm .mnchips.u30-seg { display: flex; }
+#front.fm .mnchips.u30-seg > .mnchip { flex: 1 1 auto; margin: 0 !important; position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; border-color: transparent !important; color: var(--wl-ink-2, #a9b1b8) !important; }
+#front.fm .mnchips.u30-seg > .mnchip[aria-pressed="true"] { color: var(--wl-acc-ink, #07140c) !important; font-weight: 700; }
+#front.fm .mnchips.u30-seg::before { content: ""; position: absolute; z-index: 0; left: var(--u30-x, 3px); top: var(--u30-y, 3px); width: var(--u30-w, 0); height: var(--u30-h, 0); border-radius: 7px; background: var(--wl-acc, #2fd673);
+  transition: left .28s var(--u30-out), top .28s var(--u30-out), width .28s var(--u30-out), height .28s var(--u30-out); }
+#front.fm .mnchips.u30-seg.u30-none::before { opacity: 0; }
+
+/* 3. Kick-off countdown ring (daisyUI radial-progress) + urgent/live states */
+#front.fm .mnkick { position: relative; }
+.u30-ring { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; rotate: -90deg; }
+.u30-ring circle { fill: none; stroke-width: 4; }
+.u30-ring .t { stroke: var(--wl-line-2, rgba(255,255,255,.13)); }
+.u30-ring .v { stroke: var(--wl-acc, #2fd673); stroke-linecap: round; stroke-dasharray: var(--u30-f, 100) 100; transition: stroke-dasharray 1s linear; }
+#front.fm .mnkick.u30-soon .u30-ring .v { stroke: #f5a524; }
+#front.fm .mnkick.u30-soon b { animation: u30-beat 2s ease-in-out infinite; }
+@keyframes u30-beat { 50% { opacity: .72; } }
+
+/* 4. XP-style level bars (daisyUI progress) on academy level + development bars */
+#front.fm .mklbar, #front.fm .mkprog { position: relative; overflow: hidden; }
+#front.fm .mklbar::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), var(--wl-panel, #1b1f23) calc(20% - 2px) 20%); }
+#front.fm :is(.mklbar, .mkprog) > i { transform-origin: left; background: linear-gradient(90deg, var(--wl-acc-2, #22b45d), var(--wl-acc, #2fd673)) !important; transition: transform .8s var(--u30-out); animation: u30-grow .9s var(--u30-out) both; position: relative; }
+#front.fm :is(.mklbar, .mkprog) > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent); transform: translateX(-100%); animation: u30-sheen 2.6s 1s ease-in-out infinite; }
+@keyframes u30-sheen { to { transform: translateX(100%); } }
+
+/* 5. Facility level pips (HyperUI progress + daisyUI steps): filled pips glow once, the one being built pulses */
+#front.fm :is(.grpips, .pips) i { transition: background-color .3s var(--u30-out); }
+#front.fm :is(.grpips, .pips) i.on { background: var(--wl-acc, #2fd673) !important; box-shadow: 0 0 6px color-mix(in srgb, var(--wl-acc, #2fd673) 45%, transparent); }
+#front.fm :is(.grpips, .pips) i.build { animation: u30-build 1.4s ease-in-out infinite; background: color-mix(in srgb, var(--wl-acc, #2fd673) 45%, transparent) !important; }
+@keyframes u30-build { 50% { opacity: .45; } }
+
+/* 6. Training sessions stepper (daisyUI steps) under the training hero heading */
+.u30-steps { display: flex; gap: 6px; margin: 8px 0 4px; list-style: none; padding: 0; }
+.u30-steps li { width: 26px; height: 6px; border-radius: 3px; background: var(--wl-line-2, rgba(255,255,255,.13)); }
+.u30-steps li.on { background: var(--wl-acc, #2fd673); }
+.u30-steps li.on:last-of-type { animation: u30-pop .5s var(--u30-back); }
+@keyframes u30-pop { from { scale: .6; } }
+
+/* 7. Empty state (shadcn Empty + HyperUI) for empty academy lists */
+#front.fm .mkempty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 22px 16px; border: 1px dashed var(--wl-line-2, rgba(255,255,255,.13)); border-radius: 12px; }
+#front.fm .mkempty::before { content: ""; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--wl-ink-3, #727c85);
+  background: radial-gradient(circle at 50% 42%, var(--wl-ink-3, #727c85) 0 5px, transparent 6px), radial-gradient(ellipse 11px 7px at 50% 100%, var(--wl-ink-3, #727c85) 0 98%, transparent); }
+
+/* 8. Wonderkid badge: ribbon sheen (HyperUI badges) */
+#front.fm .mkwkb { position: relative; overflow: hidden; }
+#front.fm .mkwkb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-120%); animation: u30-sheen2 3.2s 1.2s ease-in-out infinite; }
+@keyframes u30-sheen2 { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+/* 9. Energy-drink bottles: stock pips (NES.css segmented progress) next to the counter */
+.u30-stock { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.u30-stock i { width: 7px; height: 12px; border-radius: 2px; background: var(--wl-line-2, rgba(255,255,255,.13)); }
+.u30-stock i.on { background: var(--wl-acc, #2fd673); }
+
+@media (prefers-reduced-motion: reduce) {
+  #front.fm table.mnt tbody td .mnbar, #front.fm :is(.mklbar, .mkprog) > i, #front.fm :is(.mklbar, .mkprog) > i::after, #front.fm .mkwkb::after,
+  #front.fm :is(.grpips, .pips) i.build, #front.fm .mnkick.u30-soon b, .u30-steps li.on:last-of-type { animation: none; }
+  #front.fm .mnchips.u30-seg::before, .u30-ring .v { transition: none; }
+}
+
+/* gp:reward-reveal */
+/*
+ * game-ui-polish snippet: reward-reveal
+ * Pattern source: ibelick/motion-primitives components/core/morphing-dialog.tsx + text-scramble.tsx
+ * Licence: MIT (c) 2024 ibelick (ibelick/motion-primitives)
+ * Vanilla HTML/CSS/JS rewrite (no framework at runtime), recoloured to --wl-* tokens. Honours prefers-reduced-motion.
+ */
+.gp-rw{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(6,8,10,.72);animation:gp-rw-bg .25s ease-out}.gp-rw-c{position:relative;width:min(340px,88vw);padding:28px 24px 20px;border-radius:16px;background:var(--wl-panel,#1b1f23);border:1px solid var(--wl-line-2,rgba(255,255,255,.13));text-align:center;color:var(--wl-ink,#eef1f3);font:14px var(--wl-font,system-ui);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:gp-rw-in .55s cubic-bezier(.34,1.56,.64,1)}.gp-rw-c::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--gp-a,0deg),transparent 70%,var(--wl-acc,#2fd673));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gp-rw-spin 3s linear infinite}@property --gp-a{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes gp-rw-spin{to{--gp-a:360deg}}.gp-rw-k{font:700 10px var(--wl-font,system-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--wl-acc,#2fd673)}.gp-rw-t{font:800 26px/1.15 var(--wl-font,system-ui);margin:8px 0 4px}.gp-rw-s{color:var(--wl-ink-2,#a9b1b8);font-size:13px}.gp-rw-v{font:800 20px var(--wl-font,system-ui);margin-top:14px;font-variant-numeric:tabular-nums}.gp-rw-c button{margin-top:18px;min-height:40px;padding:0 22px;border:0;border-radius:8px;background:var(--wl-acc,#2fd673);color:var(--wl-acc-ink,#07140c);font:700 14px var(--wl-font,system-ui);cursor:pointer}.gp-rw-burst{position:absolute;left:50%;top:38px;width:0;height:0}.gp-rw-burst i{position:absolute;width:6px;height:6px;border-radius:2px;background:var(--wl-acc,#2fd673);animation:gp-rw-p .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes gp-rw-p{from{transform:rotate(var(--r)) translateY(0);opacity:1}to{transform:rotate(var(--r)) translateY(-90px);opacity:0}}@keyframes gp-rw-in{from{opacity:0;scale:.85;translate:0 16px}}@keyframes gp-rw-bg{from{opacity:0}}.gp-rw.out{animation:gp-rw-bg .18s ease-in reverse forwards}@media (prefers-reduced-motion:reduce){.gp-rw,.gp-rw-c,.gp-rw-c::before,.gp-rw-burst i{animation:none}}
+
+/* gp:achievement-toast */
+/*
+ * game-ui-polish snippet: achievement-toast
+ * Pattern source: saadeghi/daisyui toast.css + alert.css
+ * Licence: MIT (c) 2020 Pouya Saadeghi (saadeghi/daisyui)
+ * Vanilla HTML/CSS/JS rewrite (no framework at runtime), recoloured to --wl-* tokens. Honours prefers-reduced-motion.
+ */
+.gp-ach{position:fixed;top:16px;left:50%;translate:-50% 0;z-index:2147483001;display:flex;gap:12px;align-items:center;padding:10px 16px 10px 10px;border-radius:12px;background:var(--wl-panel,#1b1f23);border:1px solid var(--wl-line-2,rgba(255,255,255,.13));color:var(--wl-ink,#eef1f3);font:13px var(--wl-font,system-ui);box-shadow:0 14px 40px rgba(0,0,0,.5);animation:gp-ach-in .45s cubic-bezier(.23,1,.32,1)}.gp-ach i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--wl-acc,#2fd673);color:var(--wl-acc-ink,#07140c);font:800 16px var(--wl-font,system-ui);font-style:normal}.gp-ach b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--wl-acc,#2fd673)}.gp-ach.out{animation:gp-ach-in .25s ease-in reverse forwards}@keyframes gp-ach-in{from{opacity:0;translate:-50% -24px}}@media (prefers-reduced-motion:reduce){.gp-ach{animation:none}}
+
+/* gp:coach-marks */
+/*
+ * game-ui-polish snippet: coach-marks
+ * Pattern source: themesberg/flowbite popover + tooltip (positioning pattern)
+ * Licence: MIT (c) 2019 Hidenao Miyamoto / Themesberg (themesberg/flowbite)
+ * Vanilla HTML/CSS/JS rewrite (no framework at runtime), recoloured to --wl-* tokens. Honours prefers-reduced-motion.
+ */
+.gp-cm-ring{position:fixed;z-index:2147482995;border-radius:10px;box-shadow:0 0 0 2px var(--wl-acc,#2fd673),0 0 0 9999px rgba(6,8,10,.55);pointer-events:none;transition:all .35s cubic-bezier(.23,1,.32,1)}.gp-cm{position:fixed;z-index:2147482996;width:260px;padding:14px;border-radius:12px;background:var(--wl-panel,#1b1f23);border:1px solid var(--wl-line-2,rgba(255,255,255,.13));color:var(--wl-ink,#eef1f3);font:13px/1.4 var(--wl-font,system-ui);box-shadow:0 18px 50px rgba(0,0,0,.55);animation:gp-cm-in .25s cubic-bezier(.23,1,.32,1)}.gp-cm b{display:block;font-size:14px;margin-bottom:4px}.gp-cm p{margin:0 0 12px;color:var(--wl-ink-2,#a9b1b8)}.gp-cm footer{display:flex;align-items:center;gap:8px}.gp-cm footer small{flex:1;color:var(--wl-ink-3,#727c85)}.gp-cm button{min-height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--wl-line-2,rgba(255,255,255,.13));background:var(--wl-panel-2,#22272c);color:var(--wl-ink,#eef1f3);font:600 12px var(--wl-font,system-ui);cursor:pointer}.gp-cm button.n{background:var(--wl-acc,#2fd673);border-color:transparent;color:var(--wl-acc-ink,#07140c)}@keyframes gp-cm-in{from{opacity:0;translate:0 6px}}@media (prefers-reduced-motion:reduce){.gp-cm,.gp-cm-ring{animation:none;transition:none}}
+
+/* gp:text-scramble */
+/*
+ * game-ui-polish snippet: text-scramble
+ * Pattern source: ibelick/motion-primitives components/core/text-scramble.tsx
+ * Licence: MIT (c) 2024 ibelick (ibelick/motion-primitives)
+ * Vanilla HTML/CSS/JS rewrite (no framework at runtime), recoloured to --wl-* tokens. Honours prefers-reduced-motion.
+ */
+.gp-scr{font-variant-numeric:tabular-nums}
