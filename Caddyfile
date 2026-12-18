@@ -15,7 +15,7 @@
 	}
 	@static path /art/* /fonts/* /stadium/* /echarts.min.js /icon-*.png /apple-touch-icon.png
 	header @static Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
-	@page path / /index.html /config.js /launch.js /manifest.webmanifest
+	@page path / /index.html /config.js /launch.js /wlfmatch.js /manifest.webmanifest
 	header @page Cache-Control "no-cache"
 	@hidden path /.git/* /.env*
 	respond @hidden 404

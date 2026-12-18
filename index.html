@@ -15247,7 +15247,9 @@ window.XRay = XRay;
     const r = advAnswer(advView), ql = QS.find(x => x[0] === advView)[1]; advEl._act = r.act || null; advEl.innerHTML = `<header><b>GET ADVICE</b><button data-a="x" aria-label="Close">✕</button></header><small>${ql}</small><p>${esc(r.text)}</p><div class="aa">${r.label ? `<button class="go" data-a="do">${r.label}</button>` : ""}<button data-a="back">Other questions</button></div>`; }
   advB.onclick = () => { const on = !advEl.classList.contains("on"); advView = null; if (on) { advRender(); coachEl.classList.remove("on"); } advEl.classList.toggle("on", on); };
   advEl.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a; if (a === "x") return advEl.classList.remove("on"); if (a === "back") { advView = null; return advRender(); } if (a === "do") { if (advEl._act) advEl._act(); return advEl.classList.remove("on"); } advView = a; advRender(); });
-  window.__fm = { setLook, get wxShift() { return wxShift; }, get wx() { return wx; }, get cam3d() { return cam3d; }, get frame2d() { return lastF; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get VS() { return VS; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click() };
+  window.__fm = { setLook, get wxShift() { return wxShift; }, get wx() { return wx; }, get cam3d() { return cam3d; }, get frame2d() { return lastF; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get VS() { return VS; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click(),
+    /* WLF match day (wlfmatch.js): read-only views of the shown match plus the one input path (cmd = the same deterministic input/script path the dock uses) */
+    get ME() { return ME; }, cmd: (k, v) => cmd(k, v), get NAMES() { return NAMES; }, get flip() { return flip; }, get paused() { return paused; }, get speed() { return speed; }, say: t => say(t), get colors() { return col; } };
 })();
 </script>
 <script>(() => { const d = document.querySelector(".dock"); if (!d) return; const f = () => d.classList.toggle("end", d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); d.addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); setTimeout(f, 500); })();   /* phone: fade the bar's edge only while more buttons are off to the right */</script>
@@ -15259,5 +15261,6 @@ window.XRay = XRay;
   document.addEventListener("pointermove", e => { if (!el || !el.classList.contains("on")) return; const w = el.offsetWidth; el.style.left = Math.min(innerWidth - w - 8, e.clientX + 12) + "px"; el.style.top = (e.clientY - el.offsetHeight - 12) + "px"; }, true);
   document.addEventListener("pointerout", e => { if (el && get(e.target)) el.classList.remove("on"); }, true); })();
 </script>
+<script src="wlfmatch.js"></script>
 </body>
 </html>
