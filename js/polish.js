@@ -150,11 +150,60 @@
     MotionMini.animate(f, { opacity: [0, 1], scale: [.985, 1] }, { duration: .26, ease: [.23, 1, .32, 1] });
   }
 
+
+  /* ---------- Transitions: View Transitions API for navigation, with shared element (row -> page header) ---------- */
+  const VT_SEL = ".fpsecs button, .fmsub button, .rail button, .nav button, [data-o=player], [data-o=match], [data-o=prematch]";
+  let vtBusy = false;
+  document.addEventListener("click", e => {
+    if (!document.startViewTransition || calm() || vtBusy || e.__pl) return;
+    const b = e.target.closest && e.target.closest(VT_SEL); if (!b || b.disabled || b.closest("[role=dialog]")) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const shared = b.matches("[data-o=player], [data-o=match], [data-o=prematch]") ? (b.querySelector(".tn, .name, b, strong") || b) : null;
+    if (shared) shared.style.viewTransitionName = "pl-hero";
+    vtBusy = true;
+    const vt = document.startViewTransition(() => {
+      if (shared) shared.style.viewTransitionName = "";
+      const ev = new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY }); ev.__pl = 1;
+      b.dispatchEvent(ev);
+      if (shared) { const h = document.querySelector(".front h1, .front h2, .front .fpname, [role=dialog] h2"); if (h) h.style.viewTransitionName = "pl-hero"; }
+    });
+    vt.finished.finally(() => { vtBusy = false; document.querySelectorAll("[style*=view-transition-name]").forEach(x => x.style.viewTransitionName = ""); });
+  }, true);
+
+  /* ---------- Section bar + sub-tab indicator that slides from the old tab to the new one ---------- */
+  const lastTab = {};
+  function slideInd(root) {
+    if (calm() || !window.MotionMini) return;
+    root.querySelectorAll(".fpsecs, .fmsub").forEach(bar => {
+      const k = bar.className.split(" ")[0], on = bar.querySelector('button[aria-current="true"], button[aria-current="page"], button.on'); if (!on) return;
+      const r = on.getBoundingClientRect(), prev = lastTab[k], kids = [...bar.querySelectorAll("button")], idx = kids.indexOf(on);
+      lastTab[k] = { x: r.left, y: r.bottom, w: r.width, idx };
+      if (!prev || Math.abs(prev.x - r.left) < 2 || Math.abs(prev.y - r.bottom) > 40) return;
+      const ind = document.createElement("i"); ind.className = "pl-ind"; ind.style.left = "0px"; ind.style.top = (r.bottom - 2) + "px"; ind.style.width = "100px"; document.body.appendChild(ind);
+      MotionMini.animate(ind, { x: [prev.x, r.left], scaleX: [prev.w / 100, r.width / 100] }, { type: MotionMini.spring, stiffness: 520, damping: 40 }).then(() =>
+        MotionMini.animate(ind, { opacity: 0 }, { duration: .15 }).then(() => ind.remove()));
+      const main = document.querySelector(".mnmain, .mnbody, #hub"); const dir = Math.sign(idx - prev.idx) || 1;
+      if (main && k === "fmsub") MotionMini.animate(main, { opacity: [0, 1], x: [dir * 18, 0] }, { duration: .26, ease: [.23, 1, .32, 1] });
+    });
+  }
+
+  /* ---------- Sheets and dialogs spring in; full time gets a choreographed reveal ---------- */
+  const sprung = new WeakSet();
+  function sheets(root) {
+    if (calm() || !window.MotionMini) return;
+    const ds = [...(root.matches && root.matches("[role=dialog], .sheet") ? [root] : []), ...root.querySelectorAll("[role=dialog], .sheet")];
+    ds.forEach(d => {
+      if (sprung.has(d) || d.offsetParent === null) return; sprung.add(d);
+      MotionMini.animate(d, { opacity: [0, 1], y: [22, 0], scale: [.97, 1] }, { type: MotionMini.spring, stiffness: 380, damping: 30 });
+      if (/full time/i.test(d.getAttribute("aria-label") || "") && window.anime) anime({ targets: d.querySelectorAll("h2, h3, .num, .score, p, li, tr"), opacity: [0, 1], translateY: [10, 0], delay: anime.stagger(40, { start: 160 }), duration: 380, easing: "easeOutCubic" });
+    });
+  }
+
   function extras(root) {
     if (!root.querySelectorAll) return;
     root.querySelectorAll(".front .fmpitch, .front .mnpitch").forEach(runLanes);
     const b = root.id === "board" ? root : root.querySelector("#board"); if (b && b.tagName === "CANVAS") chalk(b);
-    screenIn(root);
+    screenIn(root); slideInd(document); sheets(root);
   }
 
   /* ---------- Enter motion for freshly rendered content (anime.js) ---------- */

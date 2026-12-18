@@ -9,3 +9,5 @@
 - Round 2 (PS5 feel): arrow-key spatial navigation between tiles/buttons, focus lift+glow, pointer tilt + sheen on .fpcard/.crest.big, fade-through on screen change (Motion), `polish:press` CustomEvent for sound + 6 ms haptic on touch, two.js run lanes on tactics pitch, Konva chalk cones on corner board.
 - Fix: anime custom easing must be a factory (`() => backOut`); it threw "n.split is not a function" in parity/rest.
 - Shots: shots/polish/*.png, menus.webm (menu navigation clip).
+- Round 3 (transitions first): View Transitions on section bar / sub tabs / rail / player+match rows (click re-dispatched inside startViewTransition; shared `pl-hero` element row -> page header), sliding spring indicator between tabs (.fpsecs, .fmsub), directional cross-slide of tab content, dialogs/sheets spring in, Full-time stagger reveal. Clip: shots/polish/transitions.mp4.
+- Pending: per-screen checklist pass (home, squad, player, tactics, transfers, chat, finances, club, lobby, match); lume blocked (see CREDITS).

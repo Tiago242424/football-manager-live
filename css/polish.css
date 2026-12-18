@@ -93,3 +93,12 @@
 .pl-chalkbtn { margin-top: var(--sp-2, 8px); padding: 8px 12px; min-height: 36px; border-radius: var(--r-in, 8px); border: 1px solid var(--pl-line); background: transparent; color: inherit; font-weight: 600; }
 .pl-chalkbtn[aria-pressed="true"] { background: var(--pl-acc); color: var(--wl-acc-ink, #07140c); border-color: transparent; }
 @media (prefers-reduced-motion: reduce) { .pl-tilting { transform: none !important; } .front :where(.fpcard, .go, .cgo, .card, .orow, .tn):focus-visible { scale: none; } }
+
+/* ---- View Transitions: root cross-fade with a slight push; shared hero element morphs (ease-out, 260 ms) ---- */
+::view-transition-old(root) { animation: 160ms var(--pl-out) both pl-vt-out; }
+::view-transition-new(root) { animation: 260ms var(--pl-out) both pl-vt-in; }
+::view-transition-group(pl-hero) { animation-duration: 320ms; animation-timing-function: var(--pl-out); }
+@keyframes pl-vt-out { to { opacity: 0; transform: scale(.99); } }
+@keyframes pl-vt-in { from { opacity: 0; transform: scale(1.01); } }
+.pl-ind { position: fixed; z-index: 2147481000; height: 2px; border-radius: 2px; background: var(--pl-acc); transform-origin: 0 50%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .pl-ind { display: none; } }
