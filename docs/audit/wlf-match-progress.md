@@ -14,5 +14,11 @@ References: docs/research/wlf-play/17..28 + matches-log.md (untracked in main ch
 - Prematch, scorebug, two commentators (Rui pbp / Marta colour) from events, event pop-ups projected with Stadium.project, bottom bar + popovers (mentality/pressing, touchline shouts, speed 1x/2x/4x/Sim + Key moments/Highlights/Extended -> Online.setLevel), match centre (Stats/Players/X-ray/Feed), assistant suggestions (Apply -> cmd), pulse overlay, half-time, full-time.
 - tests/wlfmatch_test.py (desktop; `--phone` for 390 px). Screens in shots/wlfmatch/.
 
-## Next / open
-- side-by-sides with each reference (shots/wlfmatch/sbs-*.png), 390 px pass, regression tests.
+## Tests (18 Dec)
+- wlfmatch_test 10/10 desktop and 390 px; offside_rules 28; eng15 pass; parity 18/18; look 5/5; mkt 20/20; chat_deal 32/32 (flaky on main too); gameplay N=8 + Law 11 pass; playthrough --only=match 12/12.
+- playthrough_test: the Stadium/classic click now goes through the WLF bar settings popover (old dock hidden in match).
+- Side-by-sides: shots/wlfmatch/sbs-*.jpg (one per reference).
+
+## Open
+- Solo prematch is hooked at tick 0 (pauses); only the online friendly was walked in tests.
+- Engine 15 stats rows (big chances from s.x15, key passes, km) appear once engine 15 is live (19 Dec 18:00 gate).

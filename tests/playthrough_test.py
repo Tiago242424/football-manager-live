@@ -206,7 +206,7 @@ async def run(c):
         ok("match: X-Ray panel opens", await js("()=>document.getElementById('xray').classList.contains('on')"))
         await js("()=>XRay.toggle(false)"); await A.wait_for_timeout(400)
         await adv(0.002)   # ~3 minutes of real time pass: the live match replays forward
-        await click("#st3b", 1500); await scan()
+        await click("#wlbar [data-w=set]", 400); await click("#wlpop [data-v=st3b]", 1500); await scan()   # WLF match bar: settings > Stadium / classic (the old dock is hidden in the match)
         ok("match: classic 2D view", await js("()=>document.getElementById('st3b').textContent")== "Classic 2D")
         await A.wait_for_timeout(1500); await shot("match-2d")
         for i in range(30):
