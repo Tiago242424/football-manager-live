@@ -1,0 +1,22 @@
+# WLF matches observed (17 Dec 2026, Sporting CP save)
+
+## M1 Friendly: Sporting CP 0-0 Casa Pia (4 Jul 2026, home)
+- xG 0.5-1.2, poss 40-60, shots 9-9, on target 1-1, big chances 0-1, pass acc 86-89%, key passes 9-5,
+  corners 7-1, crosses 24-10, fouls 15-6, yellows 2-0, distance 112.5-106.9 km, avg rating 7.2-6.9.
+- Events: Casa Pia penalty saved by Rui Silva (38'), offsides, free kicks over the bar, header blocked, 5 subs each side.
+- Takeaway: WLF also produces low-scoring games; shots per side ~9 (18 total), low on-target %.
+
+## Match UI features seen
+- Pre-match: two line-up pitches with big shirt numbers, buttons Kit / Squad and tactics / Opponent analysis / Opposition instructions / Team talk / Opponent, Confirm, Quick sim.
+- In match: 2D dots on a 3D stadium pitch; top-left scorebug; two commentators (play-by-play + colour) as chat bubbles; name label over ball carrier; event pop-ups ("X pushed his man").
+- Bottom bar: Tactics (formation), mentality (Balanced), Touchline shouts, list, speed (1x/2x/4x + viewing Key moments / Highlights / Extended), Match centre, layers, camera, settings; "Assistant Coach" button.
+- Match centre panel: Stats / Players / X-ray (Overview, Pitch, Physical, Player: live momentum bars/line, xG as the match went, pitch-zone pressure 3x3 full or last 15') / Feed (minute-by-minute text).
+- Assistant coach pop-up suggestions with Apply / Dismiss (e.g. "Pressing: High", "Attacking - Pressing: Medium").
+- Overlay "Match pulse" with line-ups & shape (pitch/list with ratings), live momentum, attacking lanes L-C-R %, timeline, squad pulse.
+- Half-time: assistant summary text, dressing room tone (Keep discipline / Push harder / Stay sharp), Go to tactics, Match data, Start second half.
+- Full time: player of the match, ratings on pitch, came on list, xG flow chart, momentum, timeline, Match data / Dressing room.
+
+## Pre-season features seen
+- Friendly offers (pick from offers with opponent rating), pre-season camp (map, locations with cost/climate/elevation, commercial tour with income and jet lag, focus Fitness/Tactics/Team spirit, intensity with injury-risk estimate, invite academy prospects 0/3).
+- Season planning: squad draft pitch, sell/loan-out toggles per player, transfer requests, cash/budget/wage bill/window closes, send plan to board.
+- Inbox categories (Important/Tasks/Unread), board messages (kit design window, sponsor offers, target), home dashboard with calendar strip, next match card, fixtures, table, budget, finances, board confidence.
