@@ -20,7 +20,7 @@ async def main():
                 pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); return pg
             A = await page(); B = await page(); url = f"http://localhost:{port}/index.html"
             await A.goto(url); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname", "Tiago")
-            ok("no invite or code on the home screen", await A.locator("#ocode").count() == 0 and await A.locator("[data-o=create]").count() == 0)
+            ok("no invite or code shown on the home screen (private leagues sit in a closed panel)", not await A.locator("#ocode").is_visible() and not await A.locator("[data-o=create]").is_visible())
             if "--shots" in sys.argv: await A.set_viewport_size({"width": 390, "height": 844}); await A.wait_for_timeout(600); await A.screenshot(path="/tmp/home390.png"); await A.set_viewport_size({"width": 1470, "height": 900})
             await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(2500)
             if "--shots" in sys.argv: await A.screenshot(path="/tmp/lobby.png", full_page=True)
