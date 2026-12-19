@@ -50,3 +50,4 @@ html #front.fm .fmtop .fmtheme span { display: none; }
 #front.fm[data-scr]:not([data-scr="overview"]) .mnctx { display: none; }
 /* training hero: the flat-panel theme rule wiped its picture, leaving a 260px empty band */
 html body #front.front.fm:not(.light) section.trhero.trhero, html body #front.front.fm section.trhero.trhero { background: linear-gradient(90deg, rgba(8,10,14,.9) 0%, rgba(8,10,14,.6) 45%, rgba(8,10,14,.1) 80%), url("../art/room-training.webp") center 42% / cover no-repeat !important; min-height: 220px; }
+html body #front.fm .mnctx small { color: #c9d1da !important; opacity: 1 !important; } html body #front.fm .mnctx .mnnext small { color: #eef1f3 !important; }
