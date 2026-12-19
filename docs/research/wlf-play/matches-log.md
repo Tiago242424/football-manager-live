@@ -27,3 +27,9 @@
 - Per-shot xG: open play 0.04–0.37, crosses (headers) 0.11–0.28, counter-attack 0.04–0.28, corner 0.04.
 - Shot types seen: Open play, Cross, Counter-attack, Corner (+ M1: Direct free kick, Penalty, Long ball).
 - Takeaway: strength gap shows in xG/shots dominance (5:1), conversion stays low (1 goal from 2.66 xG); keepers make many saves.
+
+## M3 Friendly: Sporting CP 2-1 VfB Stuttgart (5 Aug, home). XI avg ≈70 vs 72 (Stuttgart 4-3-3, positional/attacking)
+- xG 1.20–0.56, shots 11–7, on target 3–3, poss 44–56, passes 543–823, pass acc 85–89%, corners 2–2, fouls 12–8, saves 2–1, yellows 1–1.
+- Goals: 23' Leweling (VfB) open play 0.25 (assist Demirović); 25' Suárez open play 0.31 (assist Zalazar); 49' Gonçalo Inácio corner 0.09.
+- Shot types new: Rebound (0.04), Long ball (0.06–0.09), Direct free kick 0.01, Corner 0.09–0.12.
+- Takeaway: near-equal sides → low shot volume (18 total), the side with less possession won on better chances; home side scored 2 of 3 on-target shots (finishing variance).
