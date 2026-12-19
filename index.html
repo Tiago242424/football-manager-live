@@ -14860,6 +14860,7 @@ window.XRay = XRay;
       const tp = performance.now(), dt = Math.min(0.1, (tp - (cur.vt || tp)) / 1000); cur.vt = tp; let n = 0;
       const lim = sh.phase === "full" || sh.tick === cur.h ? sh.tick : sh.tick - 500;
       if (lim - m.tick > 15000) { const tg = lim === sh.tick ? lim : lim - 1500, gr = cur.reels.find(x => x.goal && x.b > m.tick && x.a < tg); cur.skipTo = gr ? Math.max(m.tick, gr.a) : tg; }   // far behind: jump forward, but never past a goal   // far behind (joined late, or the tab was asleep): jump to the present, do not replay old highlights
+      if (m.tick < cur.skipTo) { const g = cur.reels.find(x => x.goal && x.b > m.tick && x.a < cur.skipTo); if (g) cur.skipTo = Math.max(m.tick, g.a); }   // a skip never jumps over a goal (also after a rebuild)
       if (m.tick < cur.skipTo) { const to = Math.min(cur.skipTo, lim); while (m.tick < to && n < 30000 && m.phase !== "full") { m.step(); track(); n++; } cur.win = null; cur.vacc = 0; return n + 201; }
       const gap = lim - m.tick, behind = gap > 6000, late = gap > 3000;   // late: skip the lesser reels (set pieces, blocked or wide efforts) and cut tails short; far behind: only goals
       for (const x of cur.reels) if (!x.goal && x.b > m.tick && m.tick > x.kb + 50 && gap > 1800) x.b = m.tick;
