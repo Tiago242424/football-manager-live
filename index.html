@@ -13357,10 +13357,10 @@ window.XRay = XRay;
         if (key === "inbox" || key === "office") feelClockSet(sc); }
       feelClockSet(sc);
       // context bar: kick-off countdown on matchday, a result ribbon for two days after a game
-      const ctx = page.querySelector(".mnctx"), nxb = ctx && ctx.querySelector(".mnnext");
+      const ctx = page && page.querySelector(".mnctx"), nxb = ctx && ctx.querySelector(".mnnext");
       if (ctx && st.md && nxb && !ctx.querySelector(".mnkick")) nxb.insertAdjacentHTML("beforebegin", `<span class="mnk mnkick" role="timer" aria-label="Kick-off countdown"><small>Matchday · kick-off</small><b class="tn" data-ko="${st.md.kickoff}">${feelCountdown(st.md.kickoff - Date.now())}</b></span>`);
       if (ctx && st.res && !ctx.querySelector(".mnrib")) { const Gw = world(), R = st.res; ctx.querySelector(".mnid").insertAdjacentHTML("afterend", `<button class="mnrib ${st.mood}" data-o="enter" data-mid="${R.M.mid}" aria-label="Last result: ${st.mood} ${R.mine[0]}–${R.mine[1]} against ${esc(Gw.clubs[R.opp].name)}"><small>Result</small><b><i>${st.mood === "win" ? "W" : st.mood === "loss" ? "L" : "D"}</i><span class="tn">${R.mine[0]}–${R.mine[1]}</span> ${esc(Gw.clubs[R.opp].short)}</b></button>`); }
-      if (active === "inbox" && frontEl.dataset.feelIn !== "inbox") page.classList.add("fsarrive"); frontEl.dataset.feelIn = active;
+      if (active === "inbox" && frontEl.dataset.feelIn !== "inbox" && page) page.classList.add("fsarrive"); frontEl.dataset.feelIn = active;
       DUST.cv = fx.querySelector(".fsdust"); if (!DUST.raf) dustRun(); feelTicker(); murmur(!!st.md); }
     const FEEL_CSS = `
       #front.fm > .fmscene.feel { background: #0b0f16; filter: none; transform: none; overflow: hidden; --fx: 0px; --fy: 0px; }

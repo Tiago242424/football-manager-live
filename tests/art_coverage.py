@@ -31,7 +31,7 @@ async def main():
             ALL = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(ROOT, "art", "*.webp")))
             for o in ["overview", "squad", "sheet", "market", "club", "lobby", "inbox", "mkacad", "calendar", "cup", "ctcup", "stats", "mkmsg", "fllobby", "fpstad", "training"]:
                 await A.evaluate(GO, [o, None]); await check(A, ALL, o)
-            for k in ["office", "training", "dressing", "boardroom", "scouting", "academy", "medical", "tunnel", "medical-centre", "camp-gym", "scouting-hq", "press-room", "trophy-room", "plan-boardroom", "deadline-day", "youth-auction", "friendly-offers", "training-ground", "stadium", "camp"]:
+            for k in ["training", "dressing", "boardroom", "scouting", "academy", "medical", "tunnel", "medical-centre", "camp-gym", "scouting-hq", "press-room", "trophy-room", "plan-boardroom", "deadline-day", "youth-auction", "friendly-offers", "training-ground", "stadium", "camp", "office"]:
                 await A.evaluate(ROOM, k); await check(A, ALL, "room " + k)
                 for sk in await A.evaluate("()=>[...document.querySelectorAll('.ofcroom .ofcspot')].map(e=>e.dataset.k).filter(Boolean)"):
                     if f"cl-{sk}" not in ALL or f"cl-{sk}" in found: continue
