@@ -105,4 +105,4 @@ Squads that carry only the eight old attributes (all league matches today) get t
 - Free kicks, penalties, punching, injury proneness and temperament only act when their event happens; in a single 100-minute match with one seed they changed nothing.
 - Keeper claims are rare (0.3 a match) and long throws rarer; counters are few. Rebounds are frequent (1.3-1.9 a match; WLF shows few).
 - The match centre does not show the shot list yet. Referee traits: `opts.ref {strict, home}` exists in the engine, unused by the app.
-- tools/build_econ.mjs: a fresh engine/econ.js makes tests/integrity_engine.mjs crash; it does the same when built from main's index.html, so engine/econ.js was left as committed.
+- engine/econ.js is rebuilt with the gate. A fresh build used to crash headless (index.html calls window.IC from js/icons.js); engine/econ_shim.js now stubs IC.
