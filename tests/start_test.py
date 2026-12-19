@@ -46,12 +46,14 @@ async def new_user(p, url, w, h, tag):
     ok(f"{tag}: landing promises the wizard", "three steps" in (await A.inner_text("[data-o=open] >> visible=true")))
     await A.tapx("[data-o=open] >> visible=true"); await A.wait_for_timeout(500); f = await A.evaluate(FIT); await A.screenshot(path=f"{OUT}/{tag}-1-manager.png")
     ok(f"{tag}: first tap opens the wizard on the manager name", f.get("wiz") and f["step"] == 0 and await A.evaluate("()=>document.activeElement&&document.activeElement.id==='oname'"), str(f))
+    ok(f"{tag}: no world to choose, the world is named as flavour only", await A.locator(".stw .worlds, .stw .wcard, .stw select, .stw [data-o=create], .stw [data-o=join], .stw #ocode").count() == 0 and "joining atlântico" in (await A.inner_text(".stw")).lower())
     ok(f"{tag}: step 1 fits, button reachable, no small targets", f["noScroll"] and f["btnIn"] and f["btnHit"] and f["inpIn"] and not f["cut"] and not f["small"], str(f))
     ok(f"{tag}: nothing written before the user asks", await A.evaluate("()=>JSON.parse(localStorage.getItem('mockdb')||'[]').length") == 0)
     await A.tapx("[data-o=play]"); await A.wait_for_timeout(300); f = await A.evaluate(FIT)
     ok(f"{tag}: an empty manager name is refused with a message", f["step"] == 0 and "name" in f["msg"].lower(), str(f)); A.taps -= 1
     await A.fill("#oname", "Tiago"); await A.tapx("[data-o=play]"); await A.wait_for_timeout(1200); f = await A.evaluate(FIT); await A.screenshot(path=f"{OUT}/{tag}-2-club.png")
     ok(f"{tag}: step 2 is the club with a live preview", f["step"] == 1 and await A.locator("#ststage svg").count() >= 2 and await A.locator(".stdots li").count() == 3, str(f))
+    ok(f"{tag}: club step has no world picker either", await A.locator(".stw .worlds, .stw .wcard, .stw select, .stw [data-o=create], .stw #ocode").count() == 0 and "joining Atlântico" in await A.inner_text(".stgo"))
     ok(f"{tag}: step 2 fits, button reachable, no small targets", f["noScroll"] and f["btnIn"] and f["btnHit"] and f["inpIn"] and not f["cut"] and not f["small"], str(f))
     await A.tapx("[data-o=mkclub]"); await A.wait_for_timeout(300); f = await A.evaluate(FIT); A.taps -= 1
     ok(f"{tag}: a short club name is refused with a message", f["step"] == 1 and "three letters" in f["msg"], str(f))
@@ -134,6 +136,18 @@ async def errors(p, url):
     ok("world full: a member-less device with a name lands on the club step", (await A.evaluate(FIT)).get("step") == 1); await A.fill("#lbcname", "Atlético Ribeira"); await A.tapx("[data-o=mkclub]")
     await A.wait_for_function("()=>window.__online.scan.myClub()>=0&&!document.querySelector('.stw')", timeout=40000); s = await A.evaluate(STATE); notes = await A.evaluate(NOTES)
     ok("world full: the club is created in the next world (Tejo)", s["world"] == "MUNDO2" and s["name"] == "Atlético Ribeira", str(s)); ok("world full: the user is told", any("Atlântico" in n and "Tejo" in n for n in notes), str(notes)); await A.screenshot(path=f"{OUT}/err-world-full.png"); await A.b.close()
+    # 3b. all five worlds full: said clearly, nothing half-made
+    def fnv(t):
+        h = 2166136261
+        for ch in t: h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+        return h
+    rows = []
+    for k in range(1, 6):
+        w = f"MUNDO{k}"; base = len(rows)
+        for r in world_rows(now, now + 5 * 3600 * 1000, w, fnv("world|" + w)) + [row(0, {"_w": w, "id": f"w{k}m{i}-j", "uid": f"w{k}m{i:04d}", "type": "join", "name": f"M{i}"}, now - 8e6 + i) for i in range(100)]:
+            r["id"] = len(rows) + 1; r["data"]["id"] = f"w{k}-" + r["data"]["id"]; rows.append(r)
+    A = await page(p, 390, 844, seed_js(rows)); await to_club(A, url); await A.tapx("[data-o=mkclub]"); await A.wait_for_function("()=>{const m=document.querySelector('.stmsg');return m&&m.textContent&&document.querySelector('.stw.st1')}", timeout=60000); g = await A.evaluate(FIT); await A.screenshot(path=f"{OUT}/err-all-full.png")
+    ok("all worlds full: says so clearly and keeps the form", "All five worlds are full" in g["msg"] and g["btnIn"] and await A.input_value("#lbcname") == "Atlético Ribeira", str(g)); ok("all worlds full: no club", (await A.evaluate(STATE))["club"] < 0); await A.b.close()
     # 4. every club is playing (19:00-19:25): says when it opens, no dead button, no silence
     rows = world_rows(now, now - 5 * 60000)
     A = await page(p, 390, 844, seed_js(rows)); await to_club(A, url); await A.tapx("[data-o=mkclub]"); await A.wait_for_function("()=>{const m=document.querySelector('.stmsg');return m&&m.textContent&&document.querySelector('.stw.st1')}", timeout=30000); g = await A.evaluate(FIT); await A.screenshot(path=f"{OUT}/err-matches-on.png")
