@@ -13,6 +13,8 @@ def link(a, ai, b, bi, typ):
     global lid; lid += 1; LL.append([lid, a["id"], ai, b["id"], bi, typ])
     a["outputs"][ai]["links"].append(lid); b["inputs"][bi]["link"] = lid
 S = {n["id"]: n for n in NN}
+for i in S[4].get("inputs", []): i["link"] = None
+link(S[1], 0, S[4], 0, "MODEL")
 for k, j in enumerate(jobs):
     c = [copy.deepcopy(n) for n in chain]
     for n in c:
