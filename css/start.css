@@ -1,0 +1,74 @@
+/* start.css: first-run wizard (manager name -> club -> created) and the landing backdrop. Full screen, one-handed at 390px, no scrolling. */
+.front .fw.stfw { max-width: none; padding: 0; margin: 0; gap: 0; min-height: 0; display: block; }
+.front .stw { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100dvh; overflow: hidden; color: var(--wl-ink, #eef1f3); font-family: var(--wl-font, Inter, system-ui, sans-serif); background: #0b0e10; isolation: isolate; }
+.front .stw .stbg { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11,14,16,.55) 0%, rgba(11,14,16,.86) 46%, #0b0e10 78%), url(../art/prematch-tunnel.webp) center top / cover no-repeat; }
+.front .stw.st1 .stbg, .front .stw.st2 .stbg { background: linear-gradient(180deg, rgba(11,14,16,.25) 0%, rgba(11,14,16,.8) 34%, #0b0e10 60%), url(../art/stadium-l1.webp) center top / cover no-repeat; }
+.front .stw > * { width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
+.front .stw .sthd { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: max(8px, env(safe-area-inset-top)) 12px 4px; }
+.front .stw .stback { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--wl-line-2, rgba(255,255,255,.13)); background: rgba(14,17,19,.6); color: inherit; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 0 3px; }
+.front .stw .stdots { display: flex; gap: 8px; justify-content: center; list-style: none; margin: 0; padding: 0; }
+.front .stw .stdots li { width: 28px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.22); transition: background .2s, width .2s; }
+.front .stw .stdots li.done { background: var(--wl-acc-2, #22b45d); } .front .stw .stdots li.on { background: var(--wl-acc, #2fd673); width: 44px; }
+.front .stw .stwn { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--wl-ink-2, #a9b1b8); text-align: right; white-space: nowrap; justify-self: end; }
+.front .stw .stmain { display: flex; flex-direction: column; gap: 10px; padding: 6px 16px 4px; min-height: 0; overflow: hidden; }
+.front .stw.st0 .stmain { justify-content: flex-end; padding-bottom: 14px; gap: 18px; }
+.front .stw .stcopy h1 { font-size: clamp(30px, 8.4vw, 44px); line-height: 1.04; margin: 6px 0 8px; letter-spacing: -.02em; font-weight: 800; overflow-wrap: anywhere; }
+.front .stw .stcopy h1 em { font-style: normal; color: var(--wl-acc, #2fd673); }
+.front .stw .stcopy .lede { margin: 0; font-size: 16px; color: var(--wl-ink-2, #a9b1b8); }
+.front .stw .stcopy .eyebrow { color: var(--wl-acc, #2fd673); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.front .stw .stcopy.mid { text-align: center; }
+.front .stw .stfld { display: grid; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--wl-ink-2, #a9b1b8); }
+.front .stw .stfld input { width: 100%; min-width: 0; box-sizing: border-box; height: 54px; border-radius: 14px; border: 1.5px solid var(--wl-line-2, rgba(255,255,255,.13)); background: rgba(14,17,19,.82); color: var(--wl-ink, #eef1f3); font: 600 18px/1 var(--wl-font, Inter, system-ui, sans-serif); padding: 0 14px; letter-spacing: 0; text-transform: none; }
+.front .stw .stfld input:focus-visible { outline: none; border-color: var(--wl-acc, #2fd673); box-shadow: 0 0 0 3px var(--wl-acc-dim, rgba(47,214,115,.13)); }
+.front .stw .strow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.front .stw .strow button, .front .stw .stalt button, .front .stw .stphil button { min-height: 44px; border-radius: 12px; border: 1px solid var(--wl-line-2, rgba(255,255,255,.13)); background: var(--wl-panel-2, #22272c); color: inherit; font: 700 13.5px/1.1 var(--wl-font, Inter, system-ui, sans-serif); padding: 0 12px; cursor: pointer; }
+.front .stw .strow button { height: 54px; }
+.front .stw .stalt { display: flex; gap: 6px; flex-wrap: wrap; } .front .stw .stalt button { border-color: var(--wl-acc-line, rgba(47,214,115,.45)); background: var(--wl-acc-dim, rgba(47,214,115,.13)); }
+/* live preview on the stadium */
+.front .stw .ststage { position: relative; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto auto; justify-content: center; align-items: end; column-gap: 14px; row-gap: 2px; padding: 2px 0 0; min-height: 0; flex: 0 1 172px; }
+.front .stw .ststage svg { display: block; height: clamp(72px, 15dvh, 132px); width: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+.front .stw .ststage.big svg { height: clamp(110px, 24dvh, 190px); }
+.front .stw .stcrest { background: none; border: 0; padding: 4px; margin: 0; cursor: pointer; border-radius: 16px; min-width: 48px; min-height: 48px; color: inherit; }
+.front .stw .stcrest:focus-visible { outline: 2px solid var(--wl-acc, #2fd673); outline-offset: 2px; }
+.front .stw .stkit { padding: 4px; }
+.front .stw .stname { grid-column: 1 / -1; text-align: center; font-size: 19px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+.front .stw .sthint { grid-column: 1 / -1; text-align: center; font-size: 11.5px; color: var(--wl-ink-2, #a9b1b8); } .front .stw.st2 .sthint, .front .stw.st2 .stname { display: none; }
+.front .stw .stcol { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 6px; }
+.front .stw .stcol > span, .front .stw .stphil > span { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--wl-ink-2, #a9b1b8); }
+.front .stw .stsw { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.front .stw .stsw button, .front .stw .stany { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; width: 100%; max-width: 46px; height: auto; padding: 0; justify-self: center; border: 0; background: none; cursor: pointer; border-radius: 50%; display: block; }
+.front .stw .stsw button::after, .front .stw .stany::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+.front .stw .stsw button[aria-pressed="true"]::after { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 0 0 2px #0b0e10, 0 0 0 4px var(--wl-acc, #2fd673); }
+.front .stw .stany::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(#f33, #fc3, #3c6, #3cf, #63f, #f3c, #f33); }
+.front .stw .stany::after { inset: 8px; box-shadow: none; } .front .stw .stany input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
+.front .stw .stshapes { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px 16px; margin: 0 -16px; scroll-snap-type: x proximity; flex: none; }
+.front .stw .stshapes::-webkit-scrollbar { display: none; }
+.front .stw .stshapes button { flex: none; width: 52px; height: 52px; border-radius: 12px; border: 1.5px solid transparent; background: rgba(34,39,44,.8); padding: 0; display: grid; place-items: center; cursor: pointer; scroll-snap-align: center; }
+.front .stw .stshapes button svg { width: 36px; height: 36px; display: block; }
+.front .stw .stshapes button[aria-pressed="true"] { border-color: var(--wl-acc, #2fd673); background: var(--wl-acc-dim, rgba(47,214,115,.13)); }
+.front .stw .stphil { display: grid; grid-template-columns: 54px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; flex: none; }
+.front .stw .stphil button { padding: 0 2px; font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.front .stw .stphil button[aria-pressed="true"] { border-color: var(--wl-acc, #2fd673); background: var(--wl-acc-dim, rgba(47,214,115,.13)); color: var(--wl-acc, #2fd673); }
+/* footer: message + one big action, always in reach of the thumb */
+.front .stw .stft { display: grid; gap: 8px; padding: 6px 16px max(14px, env(safe-area-inset-bottom)); }
+.front .stw .stmsg { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; color: #ffb4a6; } .front .stw .stmsg:empty { display: none; }
+.front .stw .stgo { width: 100%; min-height: 60px; border-radius: 16px; border: 0; background: var(--wl-acc, #2fd673); color: var(--wl-acc-ink, #07140c); font: 800 18px/1.1 var(--wl-font, Inter, system-ui, sans-serif); cursor: pointer; display: grid; gap: 3px; place-content: center; text-align: center; }
+.front .stw .stgo small { font-size: 12px; font-weight: 600; opacity: .8; } .front .stw .stgo:disabled { opacity: .5; cursor: not-allowed; }
+.front .stw .stlink { background: none; border: 0; color: var(--wl-ink-2, #a9b1b8); font: 600 13px/1 var(--wl-font, Inter, system-ui, sans-serif); min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.front .stw .stload { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 8px; }
+.front .stw .stspin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.2); border-top-color: var(--wl-acc, #2fd673); animation: stspin .8s linear infinite; flex: none; }
+.front .stw.st2 .stmain { justify-content: center; gap: 18px; }
+@keyframes stspin { to { transform: rotate(360deg); } }
+.front .tile.stbusy { opacity: .7; pointer-events: none; }
+@media (max-height: 620px) { .front .stw .sthint, .front .stw .stphil { display: none; } .front .stw .stfld input, .front .stw .strow button { height: 48px; } .front .stw .stgo { min-height: 52px; } .front .stw .stmain { gap: 6px; } }
+@media (min-width: 900px) {
+  .front .stw > * { max-width: 620px; } .front .stw .stmain { gap: 14px; }
+  .front .stw .stbg { background-position: center; } .front .stw.st0 .stmain { justify-content: center; }
+  .front .stw .ststage { flex-basis: 220px; } .front .stw .ststage svg { height: clamp(96px, 18dvh, 160px); }
+}
+@media (prefers-reduced-motion: reduce) { .front .stw .stspin { animation-duration: 2.4s; } .front .stw .stdots li { transition: none; } }
+/* landing: the stadium behind the first page */
+.front .fw:has(> .hero2)::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8,14,11,.5), rgba(5,10,8,.9) 58%, #050a08), url(../art/stadium-l3.webp) center top / cover no-repeat; }
+.front .fw:has(> .hero2) { position: relative; z-index: 0; }
+/* notifications sit above the wizard's action button, never on it */
+body:has(#front .stw) #gn-host { top: calc(64px + env(safe-area-inset-top, 0px)); bottom: auto; right: 12px; }

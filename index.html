@@ -7451,9 +7451,9 @@ window.XRay = XRay;
     const I = { cont: ic('<path d="M8 5v14l11-7z"/>'), nw: ic('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>'), lg: ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'), on: ic('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5"/>'), how: ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/>') };
     const tile = (cls, attr, icon, t, sub) => `<button class="tile${cls ? " " + cls : ""}" ${attr}><span class="ti">${icon}</span><span class="tt">${t}<small>${sub}</small></span></button>`;
     // one game mode: the five public worlds (Atlântico first). Single-player careers and private friends' leagues are retired from the menu.
-    const WN = { MUNDO1: "Atlântico", MUNDO2: "Tejo", MUNDO3: "Douro", MUNDO4: "Minho", MUNDO5: "Algarve" }, inWorld = !!WN[ll];
+    const WN = { MUNDO1: "Atlântico", MUNDO2: "Tejo", MUNDO3: "Douro", MUNDO4: "Minho", MUNDO5: "Algarve" }, inWorld = !!WN[ll], hasClub = (() => { try { return localStorage.getItem("fml-club") === ll || sessionStorage.getItem("fml-club") === ll; } catch (e) { return false; } })();
     front(`<div class="hero2"><div class="hcol"><span class="eyebrow">Online · five worlds of 100 clubs</span><h1>Football <em>manager</em></h1><p class="lede">One world, one club, one season against your mates. Every club starts level: tactics, training and the market decide the title. Matches kick off at 19:00 every day.</p>
-      <div class="menu tiles">${inWorld ? tile("go", 'data-o="open"', I.cont, "Enter " + WN[ll], "Your club is waiting") : tile("go", 'data-o="open"', I.on, "Play", "Join a world and create your club")}${tile("", 'data-f="how"', I.how, "How to play", "Two minutes")}</div></div>
+      <div class="menu tiles">${inWorld ? tile("go", 'data-o="open"', I.cont, (hasClub ? "Enter " : "Continue in ") + WN[ll], hasClub ? "Your club is waiting" : "Create your club in three steps") : tile("go", 'data-o="open"', I.on, "Play", "Create your club in three steps")}${tile("", 'data-f="how"', I.how, "How to play", "Two minutes")}</div></div>
       <aside class="tonight" aria-label="Tonight"><span class="eyebrow">Next round</span><div class="ko"><b>19:00</b><span>Lisbon · in ${until}</span></div>
         ${inWorld ? `<div class="krow"><span>Your world</span><b>${WN[ll]}</b></div>` : `<div class="krow"><span>No club yet</span><b>Press Play to join Atlântico</b></div>`}
         <div class="wn"><b>What's new</b><ul><li>Atlântico is open: 100 level clubs, a wonderkid and a reborn legend at every club.</li><li>Create your own club, colours and crest.</li><li>Fair-price transfers, buys from computer-run clubs and chat between managers.</li><li>Optional Ugandali mod (Full Mod Football 2026): real leagues, players, faces and crests from your own copy.</li></ul></div></aside></div>`);
@@ -12016,8 +12016,8 @@ window.XRay = XRay;
     }
     async function emit(type, data) { if (RO) return null;
       const e = Object.assign({ id: uid + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6), type, uid, at: now() }, data || {});
-      if (sb) { const r = await sb.from("fml_events").insert({ world: code, data: e }).select("id,data,created_at").single();
-        if (r.error) { err = "Could not reach the league server. " + r.error.message; if (screen === "lobby") lobby(); return null; }
+      if (sb) { let r; try { r = await sb.from("fml_events").insert({ world: code, data: e }).select("id,data,created_at").single(); } catch (x) { r = { error: { message: String(x && x.message || x || "network") } }; }
+        if (r.error || !r.data) { lastErr = netMsg(r.error ? (r.error.message || "") + " " + (r.error.code || "") : ""); err = lastErr; if (window.gameNotify && !BOT) gameNotify({ tone: "bad", title: type === "pick" || type === "join" || (type === "soc" && e.act === "club") ? "Your club could not be created" : "That did not go through", body: lastErr, group: "net" }); if (screen === "lobby") lobby(); return null; }
         off = Date.parse(r.data.created_at) - Date.now(); rowTake(r.data); try { chan && chan.send({ type: "broadcast", event: "new", payload: {} }); } catch (x) {} return e; }
       take(e); try { localStorage.setItem("fml-e-" + code + "-" + e.id, JSON.stringify(e)); } catch (x) {} chan && chan.postMessage(e);   // one key per event, so tabs never overwrite each other's
       return e;
@@ -12740,6 +12740,93 @@ window.XRay = XRay;
         else if (k === "done") { clear(); el.remove(); try { localStorage.setItem("fml-reveal:" + code + ":" + uid, "1"); } catch (x) {} try { await emit("soc", { act: "reveal", xi: Math.round(avg) }); } catch (x) {} } });
       play(); }
     let revTry = 0;
+    // ---- first run (start): one full-screen wizard — manager name, club (name, colours, crest, live preview), then the club is created. Same events as the old lobby form: create/start (new world), join, pick, soc club.
+    let ST = null, lastErr = "";
+    const ST_COL = ["#1f5fbf", "#c8102e", "#0a8f4d", "#f2b705", "#111111", "#ffffff"];
+    const netMsg = m => { m = String(m || ""); return /slow down/i.test(m) ? "You are going too fast. Wait ten seconds and try again." : /league busy/i.test(m) ? "This world is very busy right now. Try again in a few seconds."
+      : /duplicate key|23505/i.test(m) ? "That was sent twice. Try again." : /row-level security|permission denied|42501|JWT|api key/i.test(m) ? "The game server refused the request. Reload the page and try again."
+      : /fetch|network|load failed|timeout|online library|offline/i.test(m) ? "No connection to the game server. Check your internet and try again." : "The game server could not save that" + (m ? " (" + m.slice(0, 120) + ")" : "") + ". Try again."; };
+    const stClean = v => String(v || "").replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
+    const stTaken = nm => { try { return !!S.seed && world().clubs.some(x => x.name.toLowerCase() === nm.toLowerCase()); } catch (x) { return false; } };
+    const stPick = a => a[Math.floor(Math.random() * a.length)];
+    const ST_TA = ["Vila", "Porto", "Santa", "Alto", "Campo", "Ponte", "Torre", "Fonte", "Quinta", "Serra", "Ribeira", "Monte", "Vale", "Praia", "Rio", "Lago", "Barra"], ST_TB = ["do Mar", "do Sol", "da Luz", "Verde", "Real", "do Norte", "do Sul", "Alegre", "da Serra", "do Rio", "Grande", "do Vale", "do Monte"], ST_PX = ["Sporting", "Atlético", "União", "Académico", "Estrela", "Vitória", "Recreio", "Operário", "Lusitano", "Oriental"];
+    function stSuggest() { const cur = stClean(ST.club).toLowerCase(); for (let i = 0; i < 40; i++) { const t = stPick(ST_TA) + " " + stPick(ST_TB), nm = Math.random() < 0.7 ? stPick(ST_PX) + " " + t : t + " FC"; if (nm.length <= 24 && nm.toLowerCase() !== cur && !stTaken(nm)) return nm; } return "Atlético " + stPick(ST_TA); }
+    const stAlts = nm => { const base = nm.replace(/\s+(FC|SC|CF|\d{4})$/i, ""); return [base + " FC", "Real " + base, base + " " + (1900 + Math.floor(Math.random() * 99)), "Novo " + base, base + " SC"].map(stClean).filter((v, i, a) => v.length >= 3 && v.length <= 24 && v.toLowerCase() !== nm.toLowerCase() && a.indexOf(v) === i && !stTaken(v)).slice(0, 3); };
+    const stSpec = o => Object.assign({ name: stClean(ST.club) || "Your Club", a: ST.a, b: ST.b, shape: ST.shape, emblem: ST.emblem, year: 2026, seed: 7, idx: 3 }, o || {});
+    const stCrest = (s, o) => { try { return Badge2.svg(stSpec(o), s); } catch (x) { return ""; } };
+    const stStage = () => `<button type="button" class="stcrest" data-o="stemb" aria-label="Change the emblem on the crest">${stCrest(132)}</button><span class="stkit">${shirt({ a: ST.a, b: ST.b, pattern: "plain" }, 132)}</span><b class="stname">${esc(stClean(ST.club) || "Your club")}</b><small class="sthint">Tap the crest to change its emblem</small>`;
+    const stBusyTill = () => { if (!S.started) return 0; let r = 0; const t = now(); for (let i = 0; i < (S.size || 8); i++) { if (humanOf(i)) continue; const bt = busyTill(i, t); if (!bt) return 0; r = r ? Math.min(r, bt) : bt; } return r; };
+    const stHM = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    function stConnect() {   // quietly connects to the first world with room (or the one this device was last in); nothing is written
+      if (ST.conn) return ST.conn;
+      const p = ST.conn = (async () => { const n = wcount || (wcount = await countWorlds()); let last = ""; try { last = store.getItem("fml-last") || ""; } catch (x) {}
+        const order = WORLDS.map((w, k) => k).filter(k => (n[k] || 0) < 100).map(k => WORLDS[k][0]); if (PUB(last)) { const i = order.indexOf(last); if (i >= 0) order.splice(i, 1); order.unshift(last); }
+        const c = order.find(x => !ST.skip.has(x)); if (!c) throw new Error("FULL");
+        if (code !== c || !sbReady(c)) { S = fresh(); await connect(c); } ST.code = c; return c; })();
+      p.catch(() => { if (ST && ST.conn === p) ST.conn = null; }); return p; }
+    const sbReady = c => code === c && !!chan;
+    function stSay(msg, tone) { if (!ST) return true; ST.msg = msg; ST.busy = false; if (window.gameNotify) gameNotify({ tone: tone || "warn", title: msg, group: "start" }); if (screen === "start") start(); return true; }
+    function start(step, focus) { if (!ST) ST = { step: 0, club: "", a: ST_COL[0], b: ST_COL[5], shape: Badge2.SHAPES[0], emblem: Badge2.EMBLEMS[0], msg: "", alt: [], busy: false, skip: new Set(), conn: null, code: "", wait: 0 };
+      if (step != null) { if (step !== ST.step) ST.msg = ""; ST.step = step; } screen = "start"; clearInterval(timer); const st = ST.step, wn = ST.code ? wname(ST.code) : WORLDS[0][1];
+      const dots = `<ol class="stdots" aria-label="Step ${st + 1} of 3">${[0, 1, 2].map(i => `<li class="${i === st ? "on" : i < st ? "done" : ""}"></li>`).join("")}</ol>`;
+      const msg = `<p class="stmsg" role="alert" aria-live="assertive">${esc(ST.msg || "")}</p>`;
+      let body, foot;
+      if (st === 0) { body = `<div class="stcopy"><span class="eyebrow">${esc(wn)} · kick-off 19:00 Lisbon</span><h1>Who is in the <em>dugout</em>?</h1><p class="lede">Your name goes on the office door. Next you found your club.</p></div>
+          <label class="stfld">Manager name<input type="text" id="oname" maxlength="24" value="${esc(name)}" placeholder="Your name" autocomplete="nickname" autocapitalize="words" enterkeyhint="next" spellcheck="false"></label>`;
+        foot = `${msg}<button class="go stgo" data-o="play">Next<small>Create your club</small></button><button type="button" class="stlink" data-o="stmore">Sign in · private league · saved world</button>`; }
+      else if (st === 1) { const sw = k => `<div class="stcol"><span id="stl${k}">${k === "a" ? "Main" : "Second"}</span><div class="stsw" role="group" aria-labelledby="stl${k}">${ST_COL.map(v => `<button type="button" data-o="stcol" data-k="${k}" data-v="${v}" aria-pressed="${ST[k] === v}" aria-label="${v}" style="--c:${v}"></button>`).join("")}<label class="stany" aria-label="Any colour" style="--c:${ST_COL.includes(ST[k]) ? "transparent" : ST[k]}"><input type="color" id="lbc${k}" value="${ST[k]}"></label></div></div>`;
+        body = `<div class="ststage" id="ststage">${stStage()}</div>
+          <label class="stfld">Club name<span class="strow"><input type="text" id="lbcname" maxlength="24" value="${esc(ST.club)}" placeholder="e.g. Atlético Ribeira" autocomplete="off" autocapitalize="words" enterkeyhint="go" spellcheck="false"><button type="button" data-o="stsug">Suggest</button></span></label>
+          ${ST.alt.length ? `<div class="stalt" role="group" aria-label="Free names">${ST.alt.map(v => `<button type="button" data-o="stalt" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>` : ""}
+          ${sw("a")}${sw("b")}
+          <div class="stshapes" role="group" aria-label="Crest shape">${Badge2.SHAPES.map(v => `<button type="button" data-o="stshape" data-v="${v}" aria-pressed="${ST.shape === v}" aria-label="${v} crest">${stCrest(40, { shape: v })}</button>`).join("")}</div>
+          <div class="stphil" role="group" aria-label="Board objective (optional)"><span>Style</span>${FMPhil.IDS.map(k => `<button type="button" data-o="stphil" data-v="${k}" aria-pressed="${philPick === k}" title="${esc(FMPhil.PH[k].obj)}">${esc(FMPhil.PH[k].name.replace(/ (football|development)$/i, "").replace("Financial ", ""))}</button>`).join("")}</div>`;
+        foot = `${msg}<button class="go stgo" data-o="mkclub"${ST.wait > now() ? " disabled" : ""}>Create club<small>${ST.wait > now() ? "Opens at " + stHM(ST.wait) : esc(wn) + " · every club starts level"}</small></button>`; }
+      else { body = `<div class="ststage big" id="ststage">${stStage()}</div><div class="stcopy mid"><span class="eyebrow">${esc(wn)}</span><h1>${esc(stClean(ST.club))}</h1><p class="lede stload" role="status"><i class="stspin" aria-hidden="true"></i><span>Signing your squad and opening the gates…</span></p></div>`; foot = msg; }
+      frontEl.classList.remove("fm", "wide", "ro"); frontEl.classList.add("on");
+      frontEl.innerHTML = `<div class="fw stfw"><div class="stw st${st}" style="--sa:${ST.a};--sb:${ST.b}"><div class="stbg" aria-hidden="true"></div><header class="sthd"><button type="button" class="stback" data-o="stback" aria-label="Back"${st === 2 ? ' style="visibility:hidden"' : ""}>‹</button>${dots}<span class="stwn">${esc(wn)}</span></header><main class="stmain">${body}</main><footer class="stft">${foot}</footer></div></div>`;
+      if (focus) { const i = frontEl.querySelector(st === 0 ? "#oname" : "#lbcname"); if (i) { try { i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); } catch (x) {} } }
+      if (st === 1 && ST.wait > now()) { clearTimeout(ST.wt); ST.wt = setTimeout(() => { if (ST && screen === "start" && ST.step === 1) { ST.wait = 0; ST.msg = ""; stCreate(); } }, Math.max(1000, ST.wait - now() + 1500)); } }
+    function stRead() { const i = document.getElementById("lbcname"); if (i && ST) ST.club = i.value; }
+    async function stCreate() { if (!ST || ST.busy) return; stRead(); const nm = stClean(ST.club); name = String(name || "").trim().slice(0, 24);
+      if (name.length < 2) { ST.step = 0; start(0, true); return stSay("Type your manager name first."); }
+      if (nm.length < 3) { stSay("The club name needs at least three letters."); const i = document.getElementById("lbcname"); if (i) i.focus(); return; }
+      if (ST.conn && ST.code && stTaken(nm)) { ST.alt = stAlts(nm); return stSay("Another club in " + wname(ST.code) + " is already called " + nm + ". Pick one of the free names below or type another."); }
+      ST.busy = true; ST.msg = ""; ST.alt = []; start(2); const back = (m, tone) => { ST.step = 1; return stSay(m, tone); };
+      try {
+        for (let tries = 0; tries <= WORLDS.length; tries++) { let c0; try { c0 = await stConnect(); } catch (x) { if (x && x.message === "FULL") return back("All five worlds are full right now. Try again a little later."); return back(netMsg(x && x.message), "bad"); }
+          const full = why => { ST.skip.add(c0); ST.conn = null; const nx = WORLDS.find(w => !ST.skip.has(w[0])); if (nx && window.gameNotify) gameNotify({ tone: "info", title: wname(c0) + " " + why, body: "Trying " + nx[1] + " instead.", group: "startw" }); };
+          W0 = null; ecache = null; if (!S.owner && !await emit("create", { seed: hashStr("world|" + c0) >>> 0, size: 100 })) return back(lastErr, "bad");
+          W0 = null; ecache = null; if (!S.started && !await emit("start", { kickoffs: Array.from({ length: roundsOf() }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) })) return back(lastErr, "bad");
+          if (!S.members[uid] || S.members[uid].name !== name) { if (!await emit("join", { name, tz: hideLoc() ? "" : myTz() })) return back(lastErr, "bad"); }
+          W0 = null; ecache = null; if (!S.members[uid]) { full("has no room for another manager."); continue; }
+          if (myClub() < 0) { if (stTaken(nm)) { ST.alt = stAlts(nm); return back("Another club in " + wname(c0) + " is already called " + nm + ". Pick one of the free names below or type another."); }
+            let c = freeSlot(); if (c < 0) { const bt = stBusyTill(); if (bt) { ST.wait = bt; return back("Every club in " + wname(c0) + " is on the pitch right now. Clubs open again at " + stHM(bt) + ": stay here and yours is created then.", "info"); } full("has no free club left."); continue; }
+            if (!await emit("pick", { club: c })) return back(lastErr, "bad"); W0 = null; ecache = null;
+            if (myClub() !== c) { c = freeSlot(); if (c >= 0 && !await emit("pick", { club: c })) return back(lastErr, "bad"); W0 = null; ecache = null; }
+            if (myClub() < 0) return back("Another manager took that place a moment ago. Press Create club again."); }
+          const ev = { act: "club", name: nm, a: ST.a, b: ST.b, shape: ST.shape, emblem: ST.emblem, phil: philPick }; let ok = await emit("soc", ev); if (!ok) { await new Promise(r => setTimeout(r, 1500)); ok = await emit("soc", ev); }
+          W0 = null; ecache = null; clearTimeout(ST.wt); ST = null; try { store.setItem("fml-club", code); } catch (x) {}
+          if (!ok) { if (window.gameNotify) gameNotify({ tone: "warn", title: "Your club is yours, but its name was not saved.", body: "Set the name and colours in Club › Club profile.", ms: 12000 }); } else note(nm + " is born. Good luck.");
+          return S.started ? overview() : lobby(); }
+        return back("All five worlds are full right now. Try again a little later.");
+      } catch (x) { return back(netMsg(x && x.message), "bad"); } }
+    async function stClick(o, b) {
+      if (o === "play") { const i = document.getElementById("oname"); if (i) name = i.value; name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 24); try { store.setItem("fml-name", name); } catch (x) {} acctSave({ name });
+        if (name.length < 2) { if (!ST) start(0, true); stSay("Type your manager name first."); const j = document.getElementById("oname"); if (j) j.focus(); return true; }
+        if (!ST) start(); stConnect().then(() => { if (ST && screen === "start" && ST.step < 2 && !ST.busy) { const a = document.activeElement, typing = a && a.id === "lbcname"; if (!typing) { stRead(); start(); } } }, () => {}); start(1, true); return true; }
+      if (!ST) return false;
+      if (o === "stback") { stRead(); if (ST.step === 0) { ST = null; screen = ""; title(); } else start(0, true); return true; }
+      if (o === "stmore") { ST = null; home(); return true; }
+      if (o === "mkclub") { await stCreate(); return true; }
+      stRead();
+      if (o === "stsug") { ST.club = stSuggest(); ST.msg = ""; ST.alt = []; start(); return true; }
+      if (o === "stalt") { ST.club = b.dataset.v; ST.msg = ""; ST.alt = []; start(); return true; }
+      if (o === "stcol") { ST[b.dataset.k === "b" ? "b" : "a"] = b.dataset.v; start(); return true; }
+      if (o === "stshape") { ST.shape = b.dataset.v; start(); const r = frontEl.querySelector('.stshapes [aria-pressed="true"]'); if (r && r.scrollIntoView) r.scrollIntoView({ block: "nearest", inline: "center" }); return true; }
+      if (o === "stemb") { const E = Badge2.EMBLEMS; ST.emblem = E[(E.indexOf(ST.emblem) + 1) % E.length]; const s = document.getElementById("ststage"); if (s) s.innerHTML = stStage(); const f = s && s.querySelector(".stcrest"); if (f) f.focus(); return true; }
+      if (o === "stphil") { philPick = philPick === b.dataset.v ? "" : b.dataset.v; start(); return true; }
+      return false; }
     function home() { screen = "home"; clearInterval(timer); let last = ""; try { last = store.getItem("fml-last") || ""; } catch (x) {}
       if (!wcount) countWorlds().then(n => { wcount = n; if (screen === "home") home(); });
       const cards = WORLDS.map(([c, nm], k) => { const n = wcount ? wcount[k] : null; return `<li class="wcard${last === c ? " me" : ""}"><b>${esc(nm)}</b><small>${n == null ? "…" : n + " of 100 managers"}${last === c ? " · your world" : ""}</small><span class="wbar"><i style="transform:scaleX(${n ? Math.min(1, n / 100) : 0})"></i></span></li>`; }).join("");
@@ -12782,7 +12869,7 @@ window.XRay = XRay;
         return `<section class="glassD p lbpick lbtake"><h3>Take over a club</h3><p class="sub">This league is already under way. Choose one of the computer-run clubs below and it is yours exactly as it stands today: its squad, cash, fixtures and place in the table. Your line-up and tactics count for every match that kicks off after you take over. A club that is playing right now opens 25 minutes after its kick-off.${open ? "" : " Taking over a club opens on " + when(LATE_T) + "."}</p>${tTabs}<div class="clubs">${cards || '<p class="mini">No computer-run club in this division. Try another division.</p>'}</div></section>`; })();
       // create a club (100-club worlds): every manager names a club, picks its colours and crest, and the game hands them a free slot in the group with the fewest managers
       const createHTML = (() => { if (!BIG() || !Gw || mine >= 0 || RO || !S.members[uid]) return ""; const slot = freeSlot();
-        if (slot < 0) return S.started ? "" : `<section class="glassD p lbpick lbcreate"><h3>Create your club</h3><p class="sub">Every one of the 100 clubs already has a manager.</p></section>`;
+        if (slot < 0) return S.started ? `<section class="glassD p lbpick lbcreate"><h3>Create your club</h3><p class="sub" role="status">${stBusyTill() ? "Every club is on the pitch right now. You can create yours from " + stHM(stBusyTill()) + "." : "Every club in this world already has a manager. Leave this world and press Play to join the next one."}</p></section>` : `<section class="glassD p lbpick lbcreate"><h3>Create your club</h3><p class="sub">Every one of the 100 clubs already has a manager.</p></section>`;
         const opt = v => `<option value="${v}">${v.replace(/^./, m => m.toUpperCase())}</option>`;
         return `<section class="glassD p lbpick lbcreate"><h3>Create your club</h3><p class="sub">Name it, choose its colours and crest. Every club starts level: the same money, the same ground and a squad of the same strength.${LEVEL() ? " You join " + divN()[divOf(curSeason(), slot)] + "; all five groups have equal standing and the same prize money." : ""}</p>
           <div class="flform lbcform"><label>Club name<input type="text" id="lbcname" maxlength="24" placeholder="e.g. Atlético Ribeira" autocomplete="off"></label><label>Main colour<input type="color" id="lbca" value="#1f5fbf"></label><label>Second colour<input type="color" id="lbcb" value="#ffffff"></label>
@@ -14716,6 +14803,10 @@ window.XRay = XRay;
     function walkBanner(txt) { window.__walkout = txt || ""; let el = document.getElementById("walkban"); if (!txt) { if (el) el.remove(); return; } if (!el) { el = document.createElement("div"); el.id = "walkban"; el.className = "walkban"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = txt + " · empty seats"; }
     function back() { walkBanner(""); if (!cur) return false; cur = null; setTimeout(() => { try { trackWorld(); } catch (x) {} }, 0); sh = null; zoom = 0; document.body.classList.remove("reel", "idle"); frontEl.classList.remove("fm", "wide"); document.getElementById("readyb").style.display = document.getElementById("tob").style.display = "none"; document.body.classList.remove("online"); ME = 0; document.getElementById("ft").classList.remove("on"); document.getElementById("comm").classList.remove("on"); showHub(true); S.started && myClub() >= 0 && !RO ? overview() : lobby(); return true; }
     // ---- clicks ----
+    frontEl.addEventListener("keydown", e => { if (e.key !== "Enter" || !ST || screen !== "start" || e.isComposing) return; const id = e.target && e.target.id; if (id !== "oname" && id !== "lbcname") return; e.preventDefault(); const b = frontEl.querySelector(".stgo"); if (b && !b.disabled) b.click(); });
+    frontEl.addEventListener("input", e => { if (!ST || screen !== "start" || !e.target) return; const id = e.target.id; if (id === "lbcname") { ST.club = e.target.value; if (ST.msg) { ST.msg = ""; const m = frontEl.querySelector(".stmsg"); if (m) m.textContent = ""; } } else if (id === "lbca" || id === "lbcb") { ST[id === "lbca" ? "a" : "b"] = e.target.value; const w = frontEl.querySelector(".stw"); if (w) { w.style.setProperty("--sa", ST.a); w.style.setProperty("--sb", ST.b); } } else return;
+      const s = document.getElementById("ststage"); if (s) s.innerHTML = stStage(); });
+    frontEl.addEventListener("change", e => { if (ST && screen === "start" && e.target && (e.target.id === "lbca" || e.target.id === "lbcb")) { stRead(); start(); } });
     frontEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ochat") { const tx = chatDraft.trim(); if (tx) { emit("chat", { text: tx }); chatDraft = ""; lobby(); const i = document.getElementById("ochat"); i && i.focus(); } } });
     frontEl.addEventListener("input", e => { if (e.target.id === "ochat") chatDraft = e.target.value; if (e.target.id === "twname") twName = e.target.value; if (e.target.id === "oname") { name = e.target.value; try { store.setItem("fml-name", name); } catch (x) {} clearTimeout(nameT); nameT = setTimeout(() => acctSave({ name: name.slice(0, 24) }), 800); } });
     // drag: dots on the set-piece board, and players on the team sheet (any row or pitch chip; on touch, the grip on the right of a row)
@@ -14790,7 +14881,10 @@ window.XRay = XRay;
         if (o.startsWith("sn") && await FMSeason.click(o, b)) return;   // season moments: ceremony, club history
         if (/^hp(edit|done|cancel|reset|mv|sz|vis|pre)$/.test(o)) { homeDnD(); return homeClick(o, b); }   // custom home   // academies abroad and sponsors (FMBiz)
         if (o.startsWith("lv") && await FMLive.click(o, b)) return;   // proxy bids, traits, associations, votes, holiday, contacts, discipline (live.part.js)   // lobby, opponents, competitions, profiles, setup assistant, squad views (fml.part.js)   // continental cup screens and draw ceremony (continental.part.js)
-        if (o === "open") return home();
+        if ((o === "play" || o === "mkclub" && ST || o.startsWith("st")) && await stClick(o, b)) return;
+        if (o === "open") { let last = ""; try { last = store.getItem("fml-last") || ""; } catch (x) {} ST = null; if (!last) return start(0, true); if (!PUB(last)) return home();
+          b.disabled = true; b.classList.add("stbusy"); S = fresh(); await connect(last); if (S.members[uid] && myClub() >= 0) { try { store.setItem("fml-club", code); } catch (x) {} return S.started ? overview() : lobby(); }
+          start(String(name || "").trim().length >= 2 ? 1 : 0, true); ST.code = last; ST.conn = Promise.resolve(last); return; }
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
         if (o === "ugpick") return ugPick();
         if (o.startsWith("fpm") && o !== "fpmod") { const r = FMModSets.act(o, b, FMUg.report()); if (r && r.apply) { b.disabled = true; const msg = await FMMod.fetchPack(FMUg.packId(r.apply)); W0 = null; ecache = null; if (msg) err = msg; else note("Mods applied: " + r.name + " plays."); } return screen === "lobby" ? lobby() : home(); }
@@ -14801,22 +14895,19 @@ window.XRay = XRay;
         if (o === "packoff") { FMMod.removePack(); W0 = null; ecache = null; note("Mod off: back to the game's own names."); return screen === "lobby" ? lobby() : home(); }
         if (o === "leaguemod") { b.disabled = true; await emit("soc", { act: "mod", mod: b.dataset.id || "", v: b.dataset.v || "" }); W0 = null; ecache = null; note(b.dataset.id ? "This league now plays with the mod." : "This league now plays with the game's own names."); return lobby(); }
         if (o === "cardpng") { const el = document.querySelector(".ph-card .mcard-svg"); const ok = el && await FMArt.png(el, "card-" + b.dataset.pid); if (!ok) note("The card could not be saved here."); return; }
-        if (o === "play") { b.disabled = true; const n = wcount || await countWorlds(), order = WORLDS.map((w, k) => [n[k] || 0, k]).filter(x => x[0] < 100);   // worlds fill in order, so friends who press play land together
-          if (!order.length) { err = "Every world is full right now."; return home(); } const c = WORLDS[order[0][1]][0]; S = fresh(); await connect(c);
-          if (!S.owner) await emit("create", { seed: hashStr("world|" + c) >>> 0, size: 100 });
-          if (!S.started) await emit("start", { kickoffs: Array.from({ length: roundsOf() }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) });
-          await emit("join", { name: name || "Manager", tz: hideLoc() ? "" : myTz() }); W0 = null; ecache = null; note("Welcome to " + wname(c) + ". Create your club."); return myClub() >= 0 ? overview() : lobby(); }
         if (o === "create" || o === "join") { const c = o === "create" ? Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("") : (document.getElementById("ocode").value || "").trim().toUpperCase();
           if (c.length < 4) { err = "Type the league code first."; return home(); } S = fresh(); await connect(c);
           if (o === "create") await emit("create", { seed: (hashStr(c) ^ Date.now()) >>> 0, size: b.dataset.size === "100" ? 100 : 8 }); else if (!S.owner) { err = "No league with that code was found."; return home(); }
           await emit("join", { name: name || "Manager", tz: hideLoc() ? "" : myTz() }); return myClub() >= 0 && S.started ? overview() : lobby(); }
-        if (o === "resume") { S = fresh(); let last = ""; try { last = store.getItem("fml-last") || ""; } catch (x) {} await connect(last); if (!S.owner || !S.members[uid]) { err = "That league could not be found from this device."; return home(); } return myClub() >= 0 && S.started ? overview() : lobby(); }
+        if (o === "resume") { S = fresh(); let last = ""; try { last = store.getItem("fml-last") || ""; } catch (x) {} await connect(last); if (!S.owner || !S.members[uid]) { err = "That league could not be found from this device."; return home(); }
+          if (PUB(last) && myClub() < 0) { ST = null; start(String(name || "").trim().length >= 2 ? 1 : 0, true); ST.code = last; ST.conn = Promise.resolve(last); return; } if (myClub() >= 0) { try { store.setItem("fml-club", code); } catch (x) {} } return myClub() >= 0 && S.started ? overview() : lobby(); }
         if (o === "mkclub") { const v = id => (document.getElementById(id) || {}).value || "", nm = v("lbcname").replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
-          if (nm.length < 3) { note("The club name needs at least three letters."); return true; }
-          if (world().clubs.some(x => x.name.toLowerCase() === nm.toLowerCase())) { note("Another club already has that name."); return true; }
-          const c = freeSlot(); if (c < 0) { note("There is no free club left in this world."); return lobby(); } b.disabled = true;
-          await emit("pick", { club: c }); W0 = null; ecache = null; if (myClub() !== c) { note("Someone took that slot a moment ago. Try again."); return lobby(); }
-          await emit("soc", { act: "club", name: nm, a: v("lbca"), b: v("lbcb"), shape: v("lbcshape"), emblem: v("lbcemb"), phil: philPick }); W0 = null; ecache = null; note(nm + " is born. Good luck."); return S.started ? overview() : lobby(); }
+          const say = (m, tone) => { note(m); if (window.gameNotify) gameNotify({ tone: tone || "warn", title: m, group: "start" }); };
+          if (nm.length < 3) { say("The club name needs at least three letters."); return true; }
+          if (world().clubs.some(x => x.name.toLowerCase() === nm.toLowerCase())) { say("Another club already has that name. Try " + (stAlts(nm)[0] || nm + " FC") + "."); return true; }
+          const c = freeSlot(); if (c < 0) { const bt = stBusyTill(); say(bt ? "Every club is on the pitch right now. Try again at " + stHM(bt) + "." : "There is no free club left in this world. Leave it and press Play to join the next world."); return lobby(); } b.disabled = true;
+          if (!await emit("pick", { club: c })) { b.disabled = false; return true; } W0 = null; ecache = null; if (myClub() !== c) { say("Another manager took that place a moment ago. Press Create club again."); return lobby(); }
+          if (!await emit("soc", { act: "club", name: nm, a: v("lbca"), b: v("lbcb"), shape: v("lbcshape"), emblem: v("lbcemb"), phil: philPick })) say("Your club is yours, but its name was not saved. Set it in Club profile."); try { store.setItem("fml-club", code); } catch (x) {} W0 = null; ecache = null; note(nm + " is born. Good luck."); return S.started ? overview() : lobby(); }
         if (o === "pick") { const late = S.started, c = +b.dataset.i; b.disabled = true; await emit("pick", { club: c }); W0 = null; ecache = null;
           if (late) { if (myClub() === c) { note("You are the new manager of " + world().clubs[c].name + "."); return overview(); } const bt = busyTill(c, now()); note(bt ? world().clubs[c].name + " are playing right now. You can take over from " + new Date(bt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) + "." : humanOf(c) ? "Another manager took that club a moment ago. Choose another." : "That club could not be taken over. Try again."); }
           return lobby(); }
@@ -14987,7 +15078,8 @@ window.XRay = XRay;
         if (o === "copy") { const link = location.origin + location.pathname + "?league=" + code; try { await navigator.clipboard.writeText(link); note("Invite link copied."); } catch (x) { note("League code: " + code); } return; }
         if (o === "leave" && RO) { clearInterval(timer); RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; ecache = null; code = ""; screen = ""; return home(); }
         if (o === "leave") { clearInterval(timer); screen = ""; frontEl.classList.remove("fm", "wide"); try { store.removeItem("fml-last"); } catch (x) {} return title(); }
-      } catch (x) { err = x.message || "Something went wrong. Try again."; screen === "lobby" ? lobby() : home(); if (window.FMLaunch) FMLaunch.fail(x, b); } });
+      } catch (x) { const m = x && x.message || ""; err = /fetch|network|load failed|online library/i.test(m) ? netMsg(m) : m || "Something went wrong. Try again."; if (window.gameNotify) gameNotify({ tone: "bad", title: "That did not work", body: err, group: "net" });
+        if (screen === "start" && ST) { ST.busy = false; if (ST.step === 2) ST.step = 1; ST.msg = err; start(); } else screen === "lobby" ? lobby() : home(); if (window.FMLaunch) FMLaunch.fail(x, b); } });
     document.getElementById("lobby").onclick = back; document.getElementById("readyb").onclick = ready; document.getElementById("tob").onclick = timeout; document.getElementById("prot").onclick = protest;
     FMMg.init({ S: () => S, nEvents: () => events.length, code: () => code, now, world, econ, planFor, orderOf, tacRate, fitOf, roleSet, seasonStats, standings, BIG, divisionsOf, curSeason, seasonDone, myClub, humanOf, crest, face, engOf, scriptFor, optsFor, compOf, when, cupDraw, cupOn, cupRound, CUPNAME, ofront, lobby, cupScreen,
       setScreen: s => { screen = s; clearInterval(timer); }, screen: () => screen, frontEl: () => frontEl });
@@ -15527,7 +15619,7 @@ window.XRay = XRay;
   document.addEventListener("pointerout", e => { if (el && get(e.target)) el.classList.remove("on"); }, true); })();
 </script>
 <script src="wlfmatch.js"></script>
-<link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css">
+<link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css"><link rel="stylesheet" href="css/start.css">
 <script src="vendor/anime.min.js" defer></script><script src="vendor/shifty.js" defer></script><script src="vendor/ola.min.js" defer></script><script src="vendor/motion-mini.js" defer></script><script src="js/polish.js" defer></script><script src="js/ui27.js" defer></script><script src="js/buttons.js" defer></script><script src="js/ui30.js" defer></script><script src="js/round.js" defer></script>
 </body>
 </html>
