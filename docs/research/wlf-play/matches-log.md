@@ -33,3 +33,9 @@
 - Goals: 23' Leweling (VfB) open play 0.25 (assist Demirović); 25' Suárez open play 0.31 (assist Zalazar); 49' Gonçalo Inácio corner 0.09.
 - Shot types new: Rebound (0.04), Long ball (0.06–0.09), Direct free kick 0.01, Corner 0.09–0.12.
 - Takeaway: near-equal sides → low shot volume (18 total), the side with less possession won on better chances; home side scored 2 of 3 on-target shots (finishing variance).
+
+## M4 Primeira Liga MD1: Sporting CP 2-0 Vitória SC (8 Aug, home)
+- xG 1.7–0.1, shots 13–3, on target 4–0, big chances 2–0, poss 47–53, pass acc 87–88%, key passes 9–1, corners 6–0, crosses 27–18, fouls 7–14, yellows 0–0, distance 112.0–113.2 km, avg rating 8.1–6.5.
+- Goals 5' and 7' (Inácio, player of the match 8.6/9.0). Referee has traits: "Swayed by the crowd · Error-prone", referee rating 6.2, VAR decisions 0.
+- Goal replays shown in close 3D camera. Attendance 38,192, weather clear 21°C.
+- Takeaway: home side with stronger XI dominates chance quality (xG 17:1) without dominating possession; away side shots very low.
