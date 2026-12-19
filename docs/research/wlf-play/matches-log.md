@@ -20,3 +20,10 @@
 - Friendly offers (pick from offers with opponent rating), pre-season camp (map, locations with cost/climate/elevation, commercial tour with income and jet lag, focus Fitness/Tactics/Team spirit, intensity with injury-risk estimate, invite academy prospects 0/3).
 - Season planning: squad draft pitch, sell/loan-out toggles per player, transfer requests, cash/budget/wage bill/window closes, send plan to board.
 - Inbox categories (Important/Tasks/Unread), board messages (kit design window, sponsor offers, target), home dashboard with calendar strip, next match card, fixtures, table, budget, finances, board confidence.
+
+## M2 Friendly: Sporting CP 1-0 FK Austria Wien (16 Jul, home). XI avg ≈70 vs 59 (opponent analysis)
+- xG 2.66–0.48, shots 19–5, on target 8–4, poss 57–43, passes 792–496, pass acc 87–85%, corners 6–1, fouls 6–5, saves 4–7, yellows 0–1.
+- Goal 11' Suárez open play xG 0.37 (assist Doumbia). Two woodwork hits (Zalazar cross 0.16, cross 0.11). Opp keeper 7 saves.
+- Per-shot xG: open play 0.04–0.37, crosses (headers) 0.11–0.28, counter-attack 0.04–0.28, corner 0.04.
+- Shot types seen: Open play, Cross, Counter-attack, Corner (+ M1: Direct free kick, Penalty, Long ball).
+- Takeaway: strength gap shows in xG/shots dominance (5:1), conversion stays low (1 goal from 2.66 xG); keepers make many saves.
