@@ -12017,7 +12017,7 @@ window.XRay = XRay;
     async function emit(type, data) { if (RO) return null;
       const e = Object.assign({ id: uid + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6), type, uid, at: now() }, data || {});
       if (sb) { let r; try { r = await sb.from("fml_events").insert({ world: code, data: e }).select("id,data,created_at").single(); } catch (x) { r = { error: { message: String(x && x.message || x || "network") } }; }
-        if (r.error || !r.data) { lastErr = netMsg(r.error ? (r.error.message || "") + " " + (r.error.code || "") : ""); err = lastErr; if (window.gameNotify && !BOT) gameNotify({ tone: "bad", title: type === "pick" || type === "join" || (type === "soc" && e.act === "club") ? "Your club could not be created" : "That did not go through", body: lastErr, group: "net" }); if (screen === "lobby") lobby(); return null; }
+        if (r.error || !r.data) { lastErr = netMsg(r.error ? (r.error.message || "") + " " + (r.error.code || "") : ""); err = lastErr; if (window.gameNotify && !BOT && !quietNet) gameNotify({ tone: "bad", title: type === "pick" || type === "join" || (type === "soc" && e.act === "club") ? "Your club could not be created" : "That did not go through", body: lastErr, group: "net" }); if (screen === "lobby") lobby(); return null; }
         off = Date.parse(r.data.created_at) - Date.now(); rowTake(r.data); try { chan && chan.send({ type: "broadcast", event: "new", payload: {} }); } catch (x) {} return e; }
       take(e); try { localStorage.setItem("fml-e-" + code + "-" + e.id, JSON.stringify(e)); } catch (x) {} chan && chan.postMessage(e);   // one key per event, so tabs never overwrite each other's
       return e;
@@ -12741,7 +12741,7 @@ window.XRay = XRay;
       play(); }
     let revTry = 0;
     // ---- first run (start): one full-screen wizard — manager name, club (name, colours, crest, live preview), then the club is created. Same events as the old lobby form: create/start (new world), join, pick, soc club.
-    let ST = null, lastErr = "";
+    let ST = null, lastErr = "", quietNet = false;
     const ST_COL = ["#1f5fbf", "#c8102e", "#0a8f4d", "#f2b705", "#111111", "#ffffff"];
     const netMsg = m => { m = String(m || ""); return /slow down/i.test(m) ? "You are going too fast. Wait ten seconds and try again." : /league busy/i.test(m) ? "This world is very busy right now. Try again in a few seconds."
       : /duplicate key|23505/i.test(m) ? "That was sent twice. Try again." : /row-level security|permission denied|42501|JWT|api key/i.test(m) ? "The game server refused the request. Reload the page and try again."
@@ -12765,6 +12765,11 @@ window.XRay = XRay;
         if (code !== c || !sbReady(c)) { S = fresh(); await connect(c); } ST.code = c; return c; })();
       p.catch(() => { if (ST && ST.conn === p) ST.conn = null; }); return p; }
     const sbReady = c => code === c && !!chan;
+    const stKicks = () => Array.from({ length: roundsOf() }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; });
+    function stPrep() { if (ST.prep) return ST.prep; const me = ST, p = ST.prep = (async () => { const c = await stConnect(); if (ST !== me || me.busy) return; quietNet = true;
+        try { W0 = null; ecache = null; if (!S.owner) await emit("create", { seed: hashStr("world|" + c) >>> 0, size: 100 }); W0 = null; ecache = null; if (S.owner && !S.started) await emit("start", { kickoffs: stKicks() });
+          const nm = String(name || "").trim().slice(0, 24); if (S.owner && nm.length >= 2 && (!S.members[uid] || S.members[uid].name !== nm)) await emit("join", { name: nm, tz: hideLoc() ? "" : myTz() }); W0 = null; ecache = null; } finally { quietNet = false; } })();
+      p.catch(() => {}).then(() => { if (me.prep === p) me.prep = null; }); return p; }
     function stSay(msg, tone) { if (!ST) return true; ST.msg = msg; ST.busy = false; if (tone && window.gameNotify) gameNotify({ tone, title: msg, group: "start" }); if (screen === "start") start(); return true; }   // the message sits right above the button; a toast as well only for server trouble and for news
     function start(step, focus) { if (!ST) ST = { step: 0, club: "", a: ST_COL[0], b: ST_COL[5], shape: Badge2.SHAPES[0], emblem: Badge2.EMBLEMS[0], msg: "", alt: [], busy: false, skip: new Set(), conn: null, code: "", wait: 0 };
       if (step != null) { if (step !== ST.step) ST.msg = ""; ST.step = step; } screen = "start"; clearInterval(timer); const st = ST.step, wn = ST.code ? wname(ST.code) : WORLDS[0][1];
@@ -12793,12 +12798,12 @@ window.XRay = XRay;
       if (name.length < 2) { ST.step = 0; start(0, true); return stSay("Type your manager name first."); }
       if (nm.length < 3) { stSay("The club name needs at least three letters."); const i = document.getElementById("lbcname"); if (i) i.focus(); return; }
       if (ST.conn && ST.code && stTaken(nm)) { ST.alt = stAlts(nm); return stSay("Another club in " + wname(ST.code) + " is already called " + nm + ". Pick one of the free names below or type another."); }
-      ST.busy = true; ST.msg = ""; ST.alt = []; start(2); const back = (m, tone) => { ST.step = 1; return stSay(m, tone); };
-      try {
+      const pre = ST.prep; ST.busy = true; ST.msg = ""; ST.alt = []; start(2); const back = (m, tone) => { ST.step = 1; return stSay(m, tone); };
+      try { if (pre) { try { await pre; } catch (x) {} }
         for (let tries = 0; tries <= WORLDS.length; tries++) { let c0; try { c0 = await stConnect(); } catch (x) { if (x && x.message === "FULL") return back("All five worlds are full right now. Try again a little later."); return back(netMsg(x && x.message), "bad"); }
           const full = why => { ST.skip.add(c0); ST.conn = null; const nx = WORLDS.find(w => !ST.skip.has(w[0])); if (nx && window.gameNotify) gameNotify({ tone: "info", title: wname(c0) + " " + why, body: "Trying " + nx[1] + " instead.", group: "startw" }); };
           W0 = null; ecache = null; if (!S.owner && !await emit("create", { seed: hashStr("world|" + c0) >>> 0, size: 100 })) return back(lastErr);
-          W0 = null; ecache = null; if (!S.started && !await emit("start", { kickoffs: Array.from({ length: roundsOf() }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) })) return back(lastErr);
+          W0 = null; ecache = null; if (!S.started && !await emit("start", { kickoffs: stKicks() })) return back(lastErr);
           if (!S.members[uid] || S.members[uid].name !== name) { if (!await emit("join", { name, tz: hideLoc() ? "" : myTz() })) return back(lastErr); }
           W0 = null; ecache = null; if (!S.members[uid]) { full("has no room for another manager."); continue; }
           if (myClub() < 0) { if (stTaken(nm)) { ST.alt = stAlts(nm); return back("Another club in " + wname(c0) + " is already called " + nm + ". Pick one of the free names below or type another."); }
@@ -12815,7 +12820,7 @@ window.XRay = XRay;
     async function stClick(o, b) {
       if (o === "play") { const i = document.getElementById("oname"); if (i) name = i.value; name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 24); try { store.setItem("fml-name", name); } catch (x) {} acctSave({ name });
         if (name.length < 2) { if (!ST) start(0, true); stSay("Type your manager name first."); const j = document.getElementById("oname"); if (j) j.focus(); return true; }
-        if (!ST) start(); stConnect().then(() => { if (ST && screen === "start" && ST.step < 2 && !ST.busy) { const a = document.activeElement, typing = a && a.id === "lbcname"; if (!typing) { stRead(); start(); } } }, () => {}); start(1, true); return true; }
+        if (!ST) start(); stPrep().then(() => { if (ST && screen === "start" && ST.step < 2 && !ST.busy) { const a = document.activeElement, typing = a && a.id === "lbcname"; if (!typing) { stRead(); start(); } } }, () => {}); start(1, true); return true; }
       if (!ST) return false;
       if (o === "stback") { stRead(); if (ST.step === 0) { ST = null; screen = ""; title(); } else start(0, true); return true; }
       if (o === "stmore") { ST = null; home(); return true; }

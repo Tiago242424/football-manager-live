@@ -17,10 +17,6 @@ async def main():
             await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN); await ctx.add_init_script(SHIFT)
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(120000)
             await A.goto(f"http://localhost:{port}/index.html"); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname", "Tiago"); await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(2500)
-            ok("lobby shows the balance report", await A.locator(".lbbal tbody tr").count() >= 1 and await A.locator(".lbbal tbody tr").count() <= 8, str(await A.locator(".lbbal tbody tr").count()))
-            sp = await A.evaluate("()=>FMBal.report(window.__online._world()).spread")
-            ok("spread across the league's clubs is 1.5 or less", sp <= 1.5, f"{sp:.2f}")
-            await A.locator(".lbbal").screenshot(path=os.path.join(ROOT, "shots", "bal-report.png"))
             await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(3000)
             print("DBG", await A.evaluate("()=>{const O=window.__online,S=O._S();return [S.t0, FMBal.on(S), O.screen||'', S.started, document.querySelector('.front')&&document.querySelector('.front').className]}"))
             ok("the starting squad reveal opens once the club is made", await A.locator("#rvl").count() == 1)
@@ -32,6 +28,12 @@ async def main():
             await A.click("#rvl [data-rv=skip]"); await A.click("#rvl [data-rv=done]"); await A.wait_for_timeout(1500)
             ok("done closes it and posts the reveal to the feed", await A.locator("#rvl").count() == 0 and await A.evaluate("()=>Object.keys(FMSoc.reveals()).length") == 1)
             await A.evaluate("()=>window.__online.home()"); await A.wait_for_timeout(800); await A.click("[data-o=resume] >> visible=true"); await A.wait_for_timeout(2500); ok("it does not come back", await A.locator("#rvl").count() == 0)
+            # the club is now made in the start wizard, so the lobby (and its balance report) is opened from the club
+            await A.evaluate("()=>{const b=document.createElement('button'); b.dataset.o='lobby'; b.hidden=true; document.getElementById('front').appendChild(b); b.click(); b.remove()}"); await A.wait_for_timeout(1200)
+            ok("lobby shows the balance report", await A.locator(".lbbal tbody tr").count() >= 1 and await A.locator(".lbbal tbody tr").count() <= 8, str(await A.locator(".lbbal tbody tr").count()))
+            sp = await A.evaluate("()=>FMBal.report(window.__online._world()).spread")
+            ok("spread across the league's clubs is 1.5 or less", sp <= 1.5, f"{sp:.2f}")
+            await A.locator(".lbbal").screenshot(path=os.path.join(ROOT, "shots", "bal-report.png"))
             # prodigies: two days later the first is a free agent in the youth auction
             await A.evaluate("()=>{window.__adv=3*864e5}")
             r = await A.evaluate("()=>{const O=window.__online,E=O.econ(Date.now()); return [E.prodigies.length, E.prodLog.length, E.prodigies.filter(p=>E.owner[p.id]===-1).length]}")

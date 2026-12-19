@@ -95,15 +95,19 @@ async def enter_key(p, url):
     ok("small phone 360x600: club step fits with the button in reach", f["noScroll"] and f["btnIn"] and f["btnHit"] and f["inpIn"] and not f["cut"], str(f))
     for X in (A, B, C): ok("no page errors", not X.errs, str(X.errs[:3])); await X.b.close()
 
-async def to_club(A, url, mgr="Tiago", club="Atlético Ribeira"):
-    await A.goto(url); await A.wait_for_timeout(700); await A.tapx("[data-o=open] >> visible=true"); await A.fill("#oname", mgr); await A.tapx("[data-o=play]"); await A.wait_for_timeout(1200); await A.fill("#lbcname", club)
+async def to_club(A, url, mgr="Tiago", club="Atlético Ribeira", fail=None):
+    await A.goto(url); await A.wait_for_timeout(700); await A.tapx("[data-o=open] >> visible=true"); await A.fill("#oname", mgr)
+    if fail: await A.evaluate("f=>sessionStorage.setItem('mockfail',JSON.stringify(f))", fail)
+    await A.tapx("[data-o=play]"); await A.wait_for_timeout(1200); await A.fill("#lbcname", club)
 
 async def errors(p, url):
     # 1. the insert is refused by the server (guard trigger, RLS, unique index) or the network drops: the message says so, nothing is half-shown, a second press works
     cases = [("pick", {"msg": "fml: slow down (too many actions in 10 seconds)"}, "too fast"), ("join", {"msg": "Failed to fetch", "throw": 1}, "no connection"), ("pick", {"msg": "new row violates row-level security policy for table \"fml_events\"", "code": "42501"}, "refused"),
              ("create", {"msg": "fml: league busy, try again"}, "busy"), ("pick", {"msg": "duplicate key value violates unique constraint \"fml_events_world_eid\"", "code": "23505"}, "twice")]
     for i, (typ, f, word) in enumerate(cases):
-        A = await page(p, 390, 844); await to_club(A, url); await A.evaluate("f=>sessionStorage.setItem('mockfail',JSON.stringify([f]))", dict(f, type=typ)); await A.tapx("[data-o=mkclub]")
+        ff = dict(f, type=typ); A = await page(p, 390, 844); await to_club(A, url, fail=[ff, ff] if typ != "pick" else [ff])   # pressing Next joins the world quietly in the background: that try fails silently, the one behind Create must speak
+        if typ != "pick": ok(f"insert error on {typ} ({word}): the background try stays quiet", not await A.evaluate(NOTES) and not (await A.evaluate(FIT))["msg"])
+        await A.tapx("[data-o=mkclub]")
         await A.wait_for_function("()=>{const m=document.querySelector('.stmsg');return m&&m.textContent&&document.querySelector('.stw.st1')}", timeout=20000); g = await A.evaluate(FIT); notes = await A.evaluate(NOTES)
         ok(f"insert error on {typ} ({word}): clear message in the wizard", word in g["msg"].lower() and g["step"] == 1 and "fml:" not in g["msg"], g["msg"])
         ok(f"insert error on {typ} ({word}): gameNotify shows it", any(word in n.lower() for n in notes), str(notes))

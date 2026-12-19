@@ -46,7 +46,7 @@ async def main():
             go = lambda pg, o, ds={}: pg.evaluate("a=>{const b=document.createElement('button'); b.dataset.o=a[0]; Object.assign(b.dataset,a[1]); b.style.display='none'; document.getElementById('front').appendChild(b); b.click(); b.remove();}", [o, ds])
             INFO["go"] = True
             # ---------- 0. world: mod import ----------
-            await PT.goto(url); await PT.click("[data-o=open] >> visible=true"); await PT.fill("#oname", "Tiago")
+            await PT.goto(url); await PT.click("[data-o=open] >> visible=true"); await PT.fill("#oname", "Tiago"); await PT.click("[data-o=stmore]")   # the old online page (mods, private leagues) is one tap behind the wizard
             if LG:
                 t = time.time(); await PT.set_input_files("#ougd", MODDIR); await PT.wait_for_function("()=>window.FMUg&&FMUg.info()&&document.querySelector('.ugrep')", timeout=900000)
                 INFO["import_s"] = round(time.time() - t); INFO["ug_ids"] = await ev(PT, "()=>[...document.querySelectorAll('[data-o=ugon]')].map(b=>b.dataset.id)"); json.dump(INFO["ug_ids"], open("/tmp/audit/ugids.json", "w"))

@@ -47,7 +47,7 @@ async def main():
                 await go({"o": "fpfin"}, "x", 1200); f = await go({"o": "fpftab", "k": k}, "finances-" + k); side(f, "06-finances.jpg", "finances-" + k)
                 if k == "led": ok("ledger shows the camp cost", "Training camp" in await A.evaluate("()=>document.body.innerText"))
             # ---- private league panel -> commissioner band / draft ----
-            P = await ctx.new_page(); await P.goto(url); await P.click("[data-o=open] >> visible=true"); await P.fill("#oname", "Comm")
+            P = await ctx.new_page(); await P.goto(url); await P.click("[data-o=open] >> visible=true"); await P.fill("#oname", "Comm"); await P.click("[data-o=stmore]")
             await P.click(".wspriv summary"); await P.wait_for_timeout(300); ok("private league panel opens with create", await P.locator("[data-o=create]").is_visible())
             await P.click("[data-o=create]"); await P.wait_for_timeout(3000); await P.screenshot(path=os.path.join(OUT, "private-league.png"), full_page=True)
             ok("commissioner band and fair draft reachable in the new private league", await P.locator(".fpcfg #fplo").count() == 1 and await P.locator(".fpcfg #fpdraft").count() == 1)

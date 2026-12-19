@@ -26,8 +26,8 @@ async def main():
             if "--shots" in sys.argv: await A.screenshot(path="/tmp/lobby.png", full_page=True)
             code = await A.evaluate("()=>window.__online.code")
             ok("big world shows the create-a-club form", await A.locator("#lbcname").count() == 1)
-            ok("divisions are level groups, world auto-started", await A.evaluate("()=>document.body.innerText.includes('Group A') && !document.body.innerText.includes('Segunda Liga')"))
-            await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_function("()=>{const O=window.__online; return O&&O._world&&O._world().clubs.some(x=>x.name==='Atlético Ribeira')}", timeout=20000)
+            await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_function("()=>{const O=window.__online; return O&&O._world&&O._world().clubs.some(x=>x.name==='Atlético Ribeira')}", timeout=20000); await A.wait_for_timeout(1500)
+            ok("divisions are level groups, world auto-started", await A.evaluate("()=>document.body.innerText.includes('Group A') && !document.body.innerText.includes('Segunda Liga')"))   # the world is made with the club now (start wizard), so this is read from Home
             nmA = await A.evaluate("()=>{const O=window.__online, c=O._world().clubs; return c.map(x=>x.name).indexOf('Atlético Ribeira')}")
             ok("created club carries its name", nmA >= 0, str(nmA))
             await B.goto(url); await B.click("[data-o=open] >> visible=true"); await B.fill("#oname", "Rui"); await B.click("[data-o=play] >> visible=true"); await B.wait_for_timeout(2500)
