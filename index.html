@@ -6175,6 +6175,7 @@ window.XRay = XRay;
   // moving to, computed from his drawn position, so the two share one interpolation and one glide and can never drift apart.
   // A first touch, a tackle and a release are blended through one decaying offset, so the ball never snaps.
   function glueBall(f, pl, fx, fy, dt, ffNow) {
+    if (VS.net) { const N = VS.net, u = (performance.now() - N.t) / 260, live = m.phase === "dead" && m.tick - N.tk < 400; if (!live || performance.now() - N.t > 4600) VS.net = null; else { const k = Math.min(1, u), e = 1 - (1 - k) * (1 - k); return [N.x0 + (N.x1 - N.x0) * e, N.y, N.z * (1 - 0.6 * e)]; } }   // ball in the back of the net until the restart
     if (m.engine >= 9 && !(!m.owner && m.held)) {   // engine 9 moves the ball in real touches: keep the touch rhythm but draw it close to the carrier's feet
       const c9 = m.owner && pl[m.owner.id] && !pl[m.owner.id][6] ? pl[m.owner.id] : null, A9 = VS.at, G9 = VS.g9 || (VS.g9 = { id: -2, o: [0, 0, 0, 0], ux: 1, uy: 0, pop: 0 }), id9 = c9 ? m.owner.id : -1; let tx9 = fx, ty9 = fy, bz9 = f.b[2];
       if (c9) { const ex = fx - c9[0], ey = fy - c9[1], d9 = Math.hypot(ex, ey), sp9 = Math.hypot(c9[2], c9[3]);   // never under the disc (0.62 m out at least), never more than 1.35 m away
@@ -15422,17 +15423,18 @@ window.XRay = XRay;
   function gfxGoal(e) {
     if (!m || GF && GF.e === e) return;
     const nowT = performance.now(), own = e.type === "owngoal", tm = e.team, kc = tm ? col.away : col.home, k2 = (tm ? col["away-ring"] : col["home-ring"]) || "#fff", min = Math.max(1, Math.ceil(e.t / 60)), hold = bcCanHold() && (speed <= 8 || bcOnline());
-    GF = { t0: nowT, e, team: tm, hold, until: nowT + (rm ? 3400 : 3500) };
+    GF = { t0: nowT, e, team: tm, hold, until: nowT + (rm ? 3700 : 4700) };
     (BC.shown || (BC.shown = [])).push([min, tm, sur(e.name || ""), hold]);   // a record of the goal moments shown (read by the tests)
     let el = bcEl("gfx"); if (!el) { el = document.createElement("div"); el.id = "gfx"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "assertive"); document.body.appendChild(el); }
     const L = [flip ? 1 : 0, flip ? 0 : 1], who = own ? "Own goal" : sur(e.name) || NAMES[tm], n = (m.ps[e.name] || {}).g || 0, tag = own ? "Own goal" : n >= 3 ? "Hat-trick" : n === 2 ? "Second goal" : "Goal";
     el.style.setProperty("--gk", kc); el.style.setProperty("--gk2", k2); el.style.setProperty("--gfg", lumOf(kc) > 150 ? "#0b0f14" : "#fff");
     el.innerHTML = `<div class="gfx-band"><div class="gfx-in"><b class="gfx-w">${own ? "OWN GOAL" : "GOAL!"}</b><div class="gfx-d"><small>${esc(tag)} · ${min}'</small><span class="gfx-who">${esc(who)}</span><em>${esc(NAMES[tm])}${e.assist && !own ? " · assist " + esc(sur(e.assist)) : ""}</em></div><div class="gfx-s"><small>${esc(bcShort(L[0]))}</small><b class="tn">${bcScore()}</b><small>${esc(bcShort(L[1]))}</small></div></div></div>`;
-    el.className = "gfx" + (rm ? " rm" : ""); void el.offsetWidth; el.classList.add("on"); document.body.classList.add("gfxon");
-    clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove("on"); document.body.classList.remove("gfxon"); }, rm ? 3300 : 3400);
+    el.className = "gfx" + (rm ? " rm" : ""); const NETD = rm ? 300 : 1200;   // first the ball in the back of the net, then the banner
+    clearTimeout(el._t0); el._t0 = setTimeout(() => { void el.offsetWidth; el.classList.add("on"); document.body.classList.add("gfxon"); }, NETD);
+    clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove("on"); document.body.classList.remove("gfxon"); }, NETD + (rm ? 3300 : 3400));
     for (const id of ["wlsb", "sc"]) { const s = bcEl(id); if (!s) continue; s.classList.remove("gpulse"); void s.offsetWidth; s.classList.add("gpulse"); clearTimeout(s._gp); s._gp = setTimeout(() => s.classList.remove("gpulse"), 2600); }
     if (window.gameNotify) try { gameNotify({ tone: ME < 0 ? "info" : tm === ME ? "good" : "bad", title: (own ? "Own goal · " + NAMES[1 - tm] : "GOAL · " + (sur(e.name) || NAMES[tm])) + " " + min + "'", body: `${NAMES[0]} ${m.score[0]}–${m.score[1]} ${NAMES[1]}` + (e.assist && !own ? " · assist " + sur(e.assist) : ""), group: "goal", ms: 6000 }); } catch (x) {}
-    if (!rm && hold) setTimeout(() => gfxReplay(e), 3300); }
+    if (!rm && hold) setTimeout(() => gfxReplay(e), 4500); }
   function gfxReplay(e) { if (!GF || GF.e !== e || !m || m.phase === "full" || replay) return; const g0 = GF.t0, frames = REC.filter(fr => fr.t >= g0 - 4600 && fr.t <= g0 + 1100); if (frames.length < 8) return;
     replay = { frames, t0: performance.now(), rate: 0.5, kind: "goal", hold: bcCanHold(), gf: true }; GF.rp = true; }   // the build-up and the finish again, at half speed
   function gfxRestart() { if (!GF) return; const tm = GF.team; GF = null; if (m && m.phase !== "full") { bcFlash("Kick-off · " + NAMES[1 - tm], 1 - tm); bcWhistle(0.3); } }
@@ -15659,6 +15661,7 @@ window.XRay = XRay;
   const GX = 21, GY = 14; let trk = null;
   function trkNew() { return { m, pos: Array.from({ length: 22 }, () => [0, 0, 0]), heat: [new Uint16Array(GX * GY), new Uint16Array(GX * GY)], ph: {}, zones: [0, 0, 0], flank: [[0, 0, 0], [0, 0, 0]], pb: [], links: {}, shots: [], mom: [], lastP: null, pOk: [0, 0], evN: 0, xg: [0, 0], cand: null }; }
   function track() {
+    { const sc = m.score[0] + m.score[1]; if (VS.gsc != null && sc > VS.gsc && VS.lb) { const L = VS.lb, W = PITCH.w, dir = L.x < W / 2 ? -1 : 1, lx = dir < 0 ? 0 : W; VS.net = { x0: lx, x1: lx + dir * 1.7, y: Math.max(PITCH.h / 2 - 3.4, Math.min(PITCH.h / 2 + 3.4, L.y + (L.vy || 0) * 0.04)), z: Math.min(Math.max(L.z || 0, 0.15), 2.1), t: performance.now(), tk: m.tick }; } VS.gsc = sc; VS.lb = { x: m.ball.x, y: m.ball.y, z: m.ball.z, vy: m.ball.vy }; }   // the engine re-spots the ball for kick-off on the tick it crosses the line: remember where it went in so the screen can show it in the net
     if (typeof XRay !== "undefined") try { XRay.observe(m); } catch (e) { console.warn("xray", e); }
     if (!trk || trk.m !== m) trk = trkNew(); const T = trk, st = m.stats, f2 = m.half === 2, fx = x => f2 ? 105 - x : x, fy = y => y;   // the engine swaps ends along x only: a left winger stays on the same touchline after half-time
     if (m.pending && m.pending !== T.lastP) { T.lastP = m.pending; T.cand = m.pending.to != null ? [m.pending.team, m.pending.from, m.pending.to] : null; }
