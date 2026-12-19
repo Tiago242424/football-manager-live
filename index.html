@@ -12765,7 +12765,7 @@ window.XRay = XRay;
         if (code !== c || !sbReady(c)) { S = fresh(); await connect(c); } ST.code = c; return c; })();
       p.catch(() => { if (ST && ST.conn === p) ST.conn = null; }); return p; }
     const sbReady = c => code === c && !!chan;
-    function stSay(msg, tone) { if (!ST) return true; ST.msg = msg; ST.busy = false; if (window.gameNotify) gameNotify({ tone: tone || "warn", title: msg, group: "start" }); if (screen === "start") start(); return true; }
+    function stSay(msg, tone) { if (!ST) return true; ST.msg = msg; ST.busy = false; if (tone && window.gameNotify) gameNotify({ tone, title: msg, group: "start" }); if (screen === "start") start(); return true; }   // the message sits right above the button; a toast as well only for server trouble and for news
     function start(step, focus) { if (!ST) ST = { step: 0, club: "", a: ST_COL[0], b: ST_COL[5], shape: Badge2.SHAPES[0], emblem: Badge2.EMBLEMS[0], msg: "", alt: [], busy: false, skip: new Set(), conn: null, code: "", wait: 0 };
       if (step != null) { if (step !== ST.step) ST.msg = ""; ST.step = step; } screen = "start"; clearInterval(timer); const st = ST.step, wn = ST.code ? wname(ST.code) : WORLDS[0][1];
       const dots = `<ol class="stdots" aria-label="Step ${st + 1} of 3">${[0, 1, 2].map(i => `<li class="${i === st ? "on" : i < st ? "done" : ""}"></li>`).join("")}</ol>`;
@@ -12780,11 +12780,12 @@ window.XRay = XRay;
           ${ST.alt.length ? `<div class="stalt" role="group" aria-label="Free names">${ST.alt.map(v => `<button type="button" data-o="stalt" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>` : ""}
           ${sw("a")}${sw("b")}
           <div class="stshapes" role="group" aria-label="Crest shape">${Badge2.SHAPES.map(v => `<button type="button" data-o="stshape" data-v="${v}" aria-pressed="${ST.shape === v}" aria-label="${v} crest">${stCrest(40, { shape: v })}</button>`).join("")}</div>
-          <div class="stphil" role="group" aria-label="Board objective (optional)"><span>Style</span>${FMPhil.IDS.map(k => `<button type="button" data-o="stphil" data-v="${k}" aria-pressed="${philPick === k}" title="${esc(FMPhil.PH[k].obj)}">${esc(FMPhil.PH[k].name.replace(/ (football|development)$/i, "").replace("Financial ", ""))}</button>`).join("")}</div>`;
+          <div class="stphil" role="group" aria-label="Club philosophy (optional)"><span>Style</span>${FMPhil.IDS.map(k => `<button type="button" data-o="stphil" data-v="${k}" aria-pressed="${philPick === k}" title="${esc(FMPhil.PH[k].obj)}">${esc({ youth: "Youth", possession: "Passing", counter: "Counter", prudence: "Prudent" }[k] || FMPhil.PH[k].name)}</button>`).join("")}</div>
+          <p class="stphilx">${philPick && FMPhil.PH[philPick] ? esc(FMPhil.PH[philPick].name) + ". Board bonus: " + esc(FMPhil.PH[philPick].obj.toLowerCase()) + " · +" + CR.fmt(FMPhil.PH[philPick].bonus) + " a match" : "Optional. Your style sets what the board pays a bonus for."}</p>`;
         foot = `${msg}<button class="go stgo" data-o="mkclub"${ST.wait > now() ? " disabled" : ""}>Create club<small>${ST.wait > now() ? "Opens at " + stHM(ST.wait) : esc(wn) + " · every club starts level"}</small></button>`; }
       else { body = `<div class="ststage big" id="ststage">${stStage()}</div><div class="stcopy mid"><span class="eyebrow">${esc(wn)}</span><h1>${esc(stClean(ST.club))}</h1><p class="lede stload" role="status"><i class="stspin" aria-hidden="true"></i><span>Signing your squad and opening the gates…</span></p></div>`; foot = msg; }
       frontEl.classList.remove("fm", "wide", "ro"); frontEl.classList.add("on");
-      frontEl.innerHTML = `<div class="fw stfw"><div class="stw st${st}" style="--sa:${ST.a};--sb:${ST.b}"><div class="stbg" aria-hidden="true"></div><header class="sthd"><button type="button" class="stback" data-o="stback" aria-label="Back"${st === 2 ? ' style="visibility:hidden"' : ""}>‹</button>${dots}<span class="stwn">${esc(wn)}</span></header><main class="stmain">${body}</main><footer class="stft">${foot}</footer></div></div>`;
+      frontEl.innerHTML = `<div class="fw stfw"><div class="stw st${st}${st === 1 && (ST.msg || ST.alt.length) ? " tight" : ""}" style="--sa:${ST.a};--sb:${ST.b}"><div class="stbg" aria-hidden="true"></div><header class="sthd"><button type="button" class="stback" data-o="stback" aria-label="Back"${st === 2 ? ' style="visibility:hidden"' : ""}>‹</button>${dots}<span class="stwn">${esc(wn)}</span></header><main class="stmain">${body}</main><footer class="stft">${foot}</footer></div></div>`;
       if (focus) { const i = frontEl.querySelector(st === 0 ? "#oname" : "#lbcname"); if (i) { try { i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); } catch (x) {} } }
       if (st === 1 && ST.wait > now()) { clearTimeout(ST.wt); ST.wt = setTimeout(() => { if (ST && screen === "start" && ST.step === 1) { ST.wait = 0; ST.msg = ""; stCreate(); } }, Math.max(1000, ST.wait - now() + 1500)); } }
     function stRead() { const i = document.getElementById("lbcname"); if (i && ST) ST.club = i.value; }
@@ -12796,14 +12797,14 @@ window.XRay = XRay;
       try {
         for (let tries = 0; tries <= WORLDS.length; tries++) { let c0; try { c0 = await stConnect(); } catch (x) { if (x && x.message === "FULL") return back("All five worlds are full right now. Try again a little later."); return back(netMsg(x && x.message), "bad"); }
           const full = why => { ST.skip.add(c0); ST.conn = null; const nx = WORLDS.find(w => !ST.skip.has(w[0])); if (nx && window.gameNotify) gameNotify({ tone: "info", title: wname(c0) + " " + why, body: "Trying " + nx[1] + " instead.", group: "startw" }); };
-          W0 = null; ecache = null; if (!S.owner && !await emit("create", { seed: hashStr("world|" + c0) >>> 0, size: 100 })) return back(lastErr, "bad");
-          W0 = null; ecache = null; if (!S.started && !await emit("start", { kickoffs: Array.from({ length: roundsOf() }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) })) return back(lastErr, "bad");
-          if (!S.members[uid] || S.members[uid].name !== name) { if (!await emit("join", { name, tz: hideLoc() ? "" : myTz() })) return back(lastErr, "bad"); }
+          W0 = null; ecache = null; if (!S.owner && !await emit("create", { seed: hashStr("world|" + c0) >>> 0, size: 100 })) return back(lastErr);
+          W0 = null; ecache = null; if (!S.started && !await emit("start", { kickoffs: Array.from({ length: roundsOf() }, (_, r) => { let t = lisbon19(r); if (lisbon19(0) < now() + 60000) t = lisbon19(r + 1); return t; }) })) return back(lastErr);
+          if (!S.members[uid] || S.members[uid].name !== name) { if (!await emit("join", { name, tz: hideLoc() ? "" : myTz() })) return back(lastErr); }
           W0 = null; ecache = null; if (!S.members[uid]) { full("has no room for another manager."); continue; }
           if (myClub() < 0) { if (stTaken(nm)) { ST.alt = stAlts(nm); return back("Another club in " + wname(c0) + " is already called " + nm + ". Pick one of the free names below or type another."); }
             let c = freeSlot(); if (c < 0) { const bt = stBusyTill(); if (bt) { ST.wait = bt; return back("Every club in " + wname(c0) + " is on the pitch right now. Clubs open again at " + stHM(bt) + ": stay here and yours is created then.", "info"); } full("has no free club left."); continue; }
-            if (!await emit("pick", { club: c })) return back(lastErr, "bad"); W0 = null; ecache = null;
-            if (myClub() !== c) { c = freeSlot(); if (c >= 0 && !await emit("pick", { club: c })) return back(lastErr, "bad"); W0 = null; ecache = null; }
+            if (!await emit("pick", { club: c })) return back(lastErr); W0 = null; ecache = null;
+            if (myClub() !== c) { c = freeSlot(); if (c >= 0 && !await emit("pick", { club: c })) return back(lastErr); W0 = null; ecache = null; }
             if (myClub() < 0) return back("Another manager took that place a moment ago. Press Create club again."); }
           const ev = { act: "club", name: nm, a: ST.a, b: ST.b, shape: ST.shape, emblem: ST.emblem, phil: philPick }; let ok = await emit("soc", ev); if (!ok) { await new Promise(r => setTimeout(r, 1500)); ok = await emit("soc", ev); }
           W0 = null; ecache = null; clearTimeout(ST.wt); ST = null; try { store.setItem("fml-club", code); } catch (x) {}

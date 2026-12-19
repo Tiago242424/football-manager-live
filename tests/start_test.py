@@ -107,6 +107,7 @@ async def errors(p, url):
         await A.wait_for_function("()=>{const m=document.querySelector('.stmsg');return m&&m.textContent&&document.querySelector('.stw.st1')}", timeout=20000); g = await A.evaluate(FIT); notes = await A.evaluate(NOTES)
         ok(f"insert error on {typ} ({word}): clear message in the wizard", word in g["msg"].lower() and g["step"] == 1 and "fml:" not in g["msg"], g["msg"])
         ok(f"insert error on {typ} ({word}): gameNotify shows it", any(word in n.lower() for n in notes), str(notes))
+        ok(f"insert error on {typ} ({word}): said once, not twice", len(notes) == 1, str(notes))
         ok(f"insert error on {typ} ({word}): form kept, button live again", await A.input_value("#lbcname") == "Atlético Ribeira" and not await A.is_disabled("[data-o=mkclub]"))
         if i == 0: await A.screenshot(path=f"{OUT}/err-insert.png")
         await A.tapx("[data-o=mkclub]"); await A.wait_for_function("()=>window.__online.scan.myClub()>=0&&!document.querySelector('.stw')", timeout=30000); s = await A.evaluate(STATE)
