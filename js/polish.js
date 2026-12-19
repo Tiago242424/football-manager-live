@@ -226,7 +226,7 @@
     root.querySelectorAll(".front section.glassD, .front .mnpan, .front section.panel").forEach(sec => {
       const h = sec.querySelector(":scope > h3, :scope > h2"); if (!h) return; const t = h.textContent.trim(); const m = HEADS.find(([re]) => re.test(t)); if (m) artHero(sec, m[1]);
     });
-    root.querySelectorAll(".fpstad").forEach(st => { const m = /level\s*(\d)/i.exec(st.textContent); if (m) artHero(st.closest("section") || st, "stadium-l" + Math.min(5, Math.max(1, +m[1]))); });
+    root.querySelectorAll(".fpstad").forEach(st => { const m = st.dataset.lvl ? [0, st.dataset.lvl] : /level\s*(\d)/i.exec(st.textContent); if (m) artHero(st.closest("section") || st, "stadium-l" + Math.min(5, Math.max(1, +m[1]))); });
   }
   // match overlays: full time, and the team talk before kick-off (tunnel) or at the break (dressing room)
   function artMatch() {

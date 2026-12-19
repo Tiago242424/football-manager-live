@@ -58,7 +58,10 @@
   function inertOld() { document.querySelectorAll(".dock, .fldock, #sheet").forEach(el => { const hid = !el.getClientRects().length; if (hid && !el.inert) { el.inert = true; el.setAttribute("aria-hidden", "true"); } else if (!hid && el.inert) { el.inert = false; el.removeAttribute("aria-hidden"); } }); }
   let q = false;
   function dupEyebrow() { document.querySelectorAll(".ofcclose").forEach(p => { const h = [...p.querySelectorAll("h2,h3,h4,b,strong,header *")].filter(e => e.children.length === 0 && e.textContent.trim()); for (let i = 0; i + 1 < h.length && i < 4; i++) if (h[i].textContent.trim().toLowerCase() === h[i + 1].textContent.trim().toLowerCase()) { h[i].classList.add("gn-dupe"); break; } }); }
-  function tick() { q = false; hook(); dupEyebrow(); const f = document.getElementById("front"); if (f) zeros(f); inertOld(); }
+  /* one nav model: a page tab that repeats a section tab (same destination) is dropped from the page row */
+  function navTidy(f) { const sec = f.querySelector("nav.fpsec"); if (!sec) return; const have = new Set([...sec.querySelectorAll("button[data-o]")].map(b => b.dataset.o));
+    f.querySelectorAll(".fmsub > button[data-o]").forEach(b => { const dup = have.has(b.dataset.o) && !b.dataset.k; if (dup !== b.hidden) b.hidden = dup; }); }
+  function tick() { q = false; hook(); dupEyebrow(); const fr = document.getElementById("front"); if (fr) navTidy(fr); const f = document.getElementById("front"); if (f) zeros(f); inertOld(); }
   function boot() { new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(tick); } }).observe(document.body, { childList: true, subtree: true }); setInterval(() => { poll(); match(); }, 1000); tick(); }
   window.round = { poll, notify: gameNotify };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();

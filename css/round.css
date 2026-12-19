@@ -36,3 +36,17 @@ html #front.fm .fmtop .fmtheme span { display: none; }
 /* floating Go to and Lobby pills use the panel glass */
 .u27-khint, #front.fm .fldock { background: rgba(16, 20, 28, .44) !important; border: 1px solid rgba(255,255,255,.14) !important; border-radius: 14px !important; backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8); }
 .gn-dupe { visibility: hidden; }
+.front.fm .fpstad > .pl-heroimg { grid-column: 1 / -1; }
+/* Home in pre-season: the season-planning prompt and the pre-season calendar get a full row at the top (they had no grid area and fell into 1/12 columns) */
+#front.fm .mnhome > .wspreh { grid-area: pre; } #front.fm .mnhome > .wscal { grid-area: cal; }
+@media (min-width: 1101px) {
+  #front.fm .mnhome:not(.cust):has(> .wspreh) { grid-template-areas: "pre pre pre pre pre pre pre cal cal cal cal cal" "hero hero hero hero hero hero hero snap snap snap snap snap" "form form form form form form form snap snap snap snap snap" "task task task task task inb inb inb inb news news news"; }
+  #front.fm .mnhome:not(.cust):has(> .wscal):not(:has(> .wspreh)) { grid-template-areas: "cal cal cal cal cal cal cal cal cal cal cal cal" "hero hero hero hero hero hero hero snap snap snap snap snap" "form form form form form form form snap snap snap snap snap" "task task task task task inb inb inb inb news news news"; }
+}
+@media (max-width: 1100px) { #front.fm .mnhome > .wspreh, #front.fm .mnhome > .wscal { grid-area: auto; grid-column: 1 / -1; } #front.fm .mnhome > .wspreh { order: -1; } }
+#front.fm .mnhome.cust > .wspreh, #front.fm .mnhome.cust > .wscal { grid-area: auto; grid-column: 1 / -1; }
+#front.fm .mnhome > .wscal { align-self: start; }
+/* the club header strip (crest, date, countdown, next match, bank) lives on Home only; the top bar already carries the date and Tasks */
+#front.fm[data-scr]:not([data-scr="overview"]) .mnctx { display: none; }
+/* training hero: the flat-panel theme rule wiped its picture, leaving a 260px empty band */
+html body #front.front.fm:not(.light) section.trhero.trhero, html body #front.front.fm section.trhero.trhero { background: linear-gradient(90deg, rgba(8,10,14,.9) 0%, rgba(8,10,14,.6) 45%, rgba(8,10,14,.1) 80%), url("../art/room-training.webp") center 42% / cover no-repeat !important; min-height: 220px; }
