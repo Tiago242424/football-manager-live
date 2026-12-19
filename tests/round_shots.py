@@ -37,8 +37,9 @@ async def main():
                     await A.evaluate("()=>gameNotify({tone:'good',title:'Goal!',body:'R. Matos 34\\'',group:'goal'})"); await A.evaluate("()=>gameNotify({tone:'good',title:'Goal!',body:'L. Sá 51\\'',group:'goal'})"); await A.wait_for_timeout(500)
                     ok(f"{vp}: grouped popups merge with a count", await A.locator("#gn-host .gn[data-g=goal] .gn-n").inner_text() == "×2")
                     await A.screenshot(path=f"{SH}/{vp}-91-popups-grouped.png")
-                    await A.click("#gn-host .gn[data-g=result] .gn-x"); await A.wait_for_timeout(400)
-                    ok(f"{vp}: dismiss removes the popup", await A.locator("#gn-host .gn[data-g=result]").count() == 0)
+                    ok(f"{vp}: oldest popup dropped past 3", await A.locator("#gn-host .gn[data-g=result]").count() == 0)
+                    await A.click("#gn-host .gn[data-g=goal] .gn-x"); await A.wait_for_timeout(400)
+                    ok(f"{vp}: dismiss removes the popup", await A.locator("#gn-host .gn[data-g=goal]").count() == 0)
                     errs = [e for e in errs if "wch.track" not in e]; ok(f"{vp}: no page errors", not errs, errs[:3])
                 await ctx.close()
     finally:

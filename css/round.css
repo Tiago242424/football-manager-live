@@ -1,0 +1,38 @@
+/* round.css: unified notifications + icon set + anti-slop fixes */
+.ic { display: inline-block; vertical-align: -0.125em; flex: none; }
+.ic-card { display: inline-block; width: .62em; height: .85em; border-radius: 1.5px; vertical-align: -0.1em; }
+.ic-card-yellow { background: #f5c542; } .ic-card-red { background: #e5484d; }
+.mood-dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; vertical-align: .05em; }
+#gn-host { position: fixed; top: 76px; right: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 24px)); pointer-events: none; }
+.gn { pointer-events: auto; display: grid; grid-template-columns: 20px 1fr auto auto; align-items: start; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 12px; background: #141a22; border: 1px solid rgba(255,255,255,.08); border-left: 3px solid var(--gn, #8a95a3); color: #eef1f3; box-shadow: 0 8px 24px rgba(0,0,0,.35); animation: gn-in .22s cubic-bezier(.23,1,.32,1); font-size: 13px; }
+.gn.out { opacity: 0; transform: translateX(12px); transition: opacity .15s, transform .15s; }
+.gn-good { --gn: #2ecc71; } .gn-warn { --gn: #f5a524; } .gn-bad { --gn: #e5484d; } .gn-info { --gn: #8a95a3; }
+.gn-i { color: var(--gn); font-size: 18px; line-height: 1; padding-top: 1px; }
+.gn-m { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; } .gn-m.nogo { cursor: default; }
+.gn-m b { font-weight: 600; } .gn-b { color: #a7b0bb; } .gn-b:empty { display: none; }
+.gn-m:focus-visible, .gn-x:focus-visible, .gn-a:focus-visible { outline: 2px solid var(--gn); outline-offset: 2px; border-radius: 4px; }
+.gn-n { font-variant-numeric: tabular-nums; color: #a7b0bb; font-size: 12px; padding-top: 2px; } .gn-n:empty { display: none; }
+.gn-x { all: unset; cursor: pointer; color: #8a95a3; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; } .gn-x:hover { color: #eef1f3; background: rgba(255,255,255,.06); }
+.gn-a { all: unset; cursor: pointer; grid-column: 2; font-weight: 600; color: var(--gn); }
+@keyframes gn-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+@media (max-width: 699px) { #gn-host { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: 12px; } .gn-x { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .gn { animation: none; } .gn.out { transform: none; } }
+/* the old separate popups are now drawn by #gn-host */
+#pl-toasts, .gp-ach, #fltoast { display: none !important; }
+/* floating pills no longer cover the last rows of a page */
+#front.fm { padding-bottom: 72px; }
+/* ambient ticker: pause on hover/focus, still under reduced motion */
+.ticker:hover *, .ticker:focus-within * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .ticker * { animation: none !important; } }
+/* top bar: sound toggle is icon-only (its label stays for screen readers); the date keeps one line and never slides under the icons */
+html #front.fm .fmtop .fmsnd { width: 40px; padding: 0; justify-content: center; flex: none; }
+html #front.fm .fmtop .fmsnd span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html #front.fm .fmtop .fmdate { flex: none; white-space: nowrap; } html #front.fm .fmtop .fmdate small { display: none; }
+html #front.fm .fmtop .fmtheme span { display: none; }
+@media (max-width: 1200px) { html #front.fm .fmtop .fmdate { display: none; } }
+.wsqres:empty { display: none !important; }
+/* room panels start below the fixed top bar */
+@media (min-width: 700px) { .ofcroom .ofcclose { top: 88px !important; max-height: calc(100% - 104px); overflow: auto; } }
+/* floating Go to and Lobby pills use the panel glass */
+.u27-khint, #front.fm .fldock { background: rgba(16, 20, 28, .44) !important; border: 1px solid rgba(255,255,255,.14) !important; border-radius: 14px !important; backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8); }
+.gn-dupe { visibility: hidden; }
