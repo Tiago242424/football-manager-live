@@ -2154,6 +2154,7 @@
   <div id="pane" role="tabpanel"></div>
 </aside>
 <script src="js/icons.js"></script>
+<script src="js/goalread.js"></script>
 <script src="launch.js"></script>
 <script src="config.js"></script>
 <script>
@@ -6187,7 +6188,7 @@ window.XRay = XRay;
         G9.id = id9; }
       springStep(G9.o, rm ? 70 : 34, dt); const bx9 = tx9 + G9.o[0], by9 = ty9 + G9.o[1];
       if (G9.pop && !rm) { const u = (f.t - G9.pop) / 380; if (u >= 1) G9.pop = 0; else bz9 += 0.9 * Math.sin(Math.PI * u); }   // a heavy touch pops up off his foot
-      VS.bd9 = c9 ? Math.hypot(bx9 - c9[0], by9 - c9[1]) : -1; A9.id = -1; A9.lx = bx9; A9.ly = by9; return [bx9, by9, bz9]; }
+      VS.bd9 = c9 ? Math.hypot(bx9 - c9[0], by9 - c9[1]) : -1; A9.id = -1; A9.lx = bx9; A9.ly = by9; const fl9 = c9 ? null : shotFl(ffNow); return fl9 ? [bx9 + fl9[0], by9 + fl9[1], bz9 + fl9[2]] : [bx9, by9, bz9]; }
     const A = VS.at, held = !m.owner && m.held, cid = m.owner ? m.owner.id : held ? m.held.id : -1, car = cid >= 0 && pl[cid] && !pl[cid][6] ? pl[cid] : null; let bx = fx, by = fy, bz = f.b[2];
     if (car) { const sp = Math.hypot(car[2], car[3]), fresh = A.id !== cid; let ux, uy;
       if (sp > 0.6 && !held) { ux = car[2] / sp; uy = car[3] / sp; } else if (!fresh) { ux = A.dx; uy = A.dy; }
@@ -6201,7 +6202,8 @@ window.XRay = XRay;
     else if (A.id >= 0) { A.id = -1;                                                              // released: the pass or shot leaves from the feet
       if (!ffNow && A.lx != null) { const ox = A.lx - f.b[0], oy = A.ly - f.b[1]; if (ox * ox + oy * oy < 36) { VS.b.o = [ox, oy, 0, 0]; bx = A.lx; by = A.ly; } }
       VS.kp = { x: bx, y: by, team: m.lastTeam, t: f.t }; }
-    A.lx = bx; A.ly = by; return [bx, by, bz]; }
+    A.lx = bx; A.ly = by; const fl = car ? null : shotFl(ffNow); return fl ? [bx + fl[0], by + fl[1], bz + fl[2]] : [bx, by, bz]; }
+  function shotFl(ffNow) { if (ffNow || rm || !window.GoalRead) return null; try { return GoalRead.flourish(m); } catch (e) { return null; } }   // the shot's shape as drawn: a curler bends, a chip loops, a long-range strike rises; it lands where the engine put the ball
   const goalSide = x => x < PITCH.w / 2 ? 0 : PITCH.w;
   function fxScan(nowT) {                          // turns new engine events (and possession changes) into short visual cues
     if (VS.fxEv > m.events.length) VS.fxEv = m.events.length;
@@ -6732,7 +6734,7 @@ window.XRay = XRay;
     const who = sur(e.name), team = NAMES[e.team] || "";
     const T = { goal: [`GOAL! ${who} scores for ${team}!`, `It's in! ${who} finds the net!`, `${who}! What a finish for ${team}!`],
       owngoal: [`Own goal! Disaster for the defence.`], header: [`${who} rises to meet it!`, `Header from ${who}!`], save: [`Great save by ${who}!`, `${who} gets down well to keep it out.`, `Denied by ${who}!`],
-      shot: e.onT ? [`${who} tests the keeper from ${e.d} metres.`, `${who} lets fly!`, `Shot from ${who}, on target.`] : [`${who} shoots... wide.`, `${who} drags it off target.`, `Over the bar from ${who}.`],
+      shot: [`${who} shoots...`, `${who} lets fly...`],
       yellow: [`Yellow card for ${team}'s number ${e.num}.`], red: [`Red card! ${team} are down to ten.`], penalty: [`Penalty to ${team}!`], offside: [`The flag is up for offside.`],
       sub: [`Substitution for ${team}: ${who} comes on.`], talk: [`${team} team talk: “${e.num}”. ${String(e.name || "").replace(/^./, c => c.toUpperCase())}.`],
       shout: e.team === ME ? [`“${Sim.SHOUTS && Sim.SHOUTS[e.num] || e.num}!” ${String(e.name || "").replace(/^./, c => c.toUpperCase())}.`] : [`${team}'s manager is on his feet, shouting instructions.`],
@@ -14868,8 +14870,8 @@ window.XRay = XRay;
         const pb = document.getElementById("prot"); if (pb) { pb.dataset.step = n; pb.textContent = n >= 3 ? "In the stands" : "Protest"; pb.disabled = n >= 3; } }); }
     function timeout() { if (cur && cur.side >= 0 && now() > cur.M.kickoff && au().phase !== "full" && !cur.M.timeouts.some(x => x.side === cur.side)) emit("timeout", { mid: cur.M.mid, side: cur.side }); }
     const au = () => sh && !(cur && cur.solo) ? sh : m;   // the copy that is on the shared clock right now
-    const kindOf = (A, e) => e.type === "penalty" ? "Penalty" : e.type === "red" ? "Red card" : /corner/.test(A.via || "") ? "Corner" : e.type === "header" || /cross/.test(A.via || "") ? "Down the flank" : A.wonTeam === e.team && A.time - A.wonAt < 9 ? "Counter-attack" : e.d > 22 ? "Long shot" : "Passing move";
-    function scan(A) {                                  // highlights: every real chance (extended adds the build-up to any attempt, big chances, offsides in the final third, dangerous set pieces, take-ons into the box); about eight game seconds before the key moment, two after
+    const kindOf = (A, e) => e.type === "penalty" ? "Penalty" : e.type === "red" ? "Red card" : e.st && window.GoalRead && GoalRead.ST[e.st] ? (e.type === "header" ? "Header · " : "") + GoalRead.ST[e.st] : /corner/.test(A.via || "") ? "Corner" : e.type === "header" || /cross/.test(A.via || "") ? "Down the flank" : A.wonTeam === e.team && A.time - A.wonAt < 9 ? "Counter-attack" : e.d > 22 ? "Long shot" : "Passing move";
+    function scan(A) { if (window.GoalRead) try { GoalRead.tick(A); } catch (x) {}   // highlights: every real chance (extended adds the build-up to any attempt, big chances, offsides in the final third, dangerous set pieces, take-ons into the box); about eight game seconds before the key moment, two after
       const add = (k, team, v, kind, shot, goal) => { const L = cur.reels[cur.reels.length - 1], a = Math.max(0, k - (v > 1 ? 450 : 380)), b = k + (goal ? 330 : 100);
         if (L && a <= L.b + 100) { L.b = Math.max(L.b, b); L.kb = Math.max(L.kb, k); L.v = Math.max(L.v, v); if (goal) L.goal = true; if (shot) L.shots.push(k); if (v > 1 && L.v0 < 2) { L.kind = kind; L.team = team; L.v0 = 2; } }
         else cur.reels.push({ a, b, kb: k, v, v0: v, team, goal, kind, shots: shot ? [k] : [] }); };
@@ -14880,7 +14882,7 @@ window.XRay = XRay;
         cur.cn = c; cur.c0 = st.corners[0]; cur.dw = dw; cur.dw0 = A.x9 ? A.x9.drW[0] : 0; }
       while (cur.shEv < A.events.length) { const e = A.events[cur.shEv++], k = A.tick, big = /goal/.test(e.type), att = e.type === "shot" || e.type === "header", shot = att && e.onT, other = e.type === "penalty" || e.type === "red";
         const xg = st.xg[0] + st.xg[1], dx = att ? xg - (cur.xg || 0) : 0; if (att) cur.xg = xg;
-        if (big || other) { add(k, e.team, big ? 3 : 2, kindOf(A, e), false, big); continue; }
+        if (big || other) { const gi = big && window.GoalRead ? GoalRead.info(A, e) : null; add(k, e.team, big ? 3 : 2, gi ? gi.cap : kindOf(A, e), false, big); continue; }   // a goal's chip names the finish the engine produced (GoalRead)
         if (hlLevel === "key") { if (shot && (e.d == null ? e.type === "header" : e.d <= 14)) add(k, e.team, 2, kindOf(A, e), true, false); continue; }   // Key moments: goals, penalties, red cards and only the clearest chances
         if (att) add(k, e.team, shot || dx >= 0.15 ? 2 : 1, dx >= 0.15 && !shot ? "Big chance" : kindOf(A, e), true, false);
         else if (e.type === "offside" && nearGoal) add(k, e.team, 1, "Offside", false, false);
@@ -15377,13 +15379,16 @@ window.XRay = XRay;
     let yc = b.y; if (Math.abs(b.vx || 0) > 0.5) { const tt = (gx - b.x) / b.vx; if (tt > 0 && tt < 3) yc = b.y + (b.vy || 0) * tt; }
     const real = gk.dive && gk.dive.y != null ? gk.dive : null; if (real) yc = real.y;
     const wide = Math.abs(yc - cy) > PITCH.goal / 2 + 1, dy = Math.max(-3.4, Math.min(3.4, yc - gk.y));
-    BC.dive = { id: gk.id, t0: performance.now(), dy: wide ? Math.sign(dy) * Math.min(0.9, Math.abs(dy)) : dy, wide, out: "", real: !!real, jump: e.type === "header" }; }
+    BC.dive = { id: gk.id, t0: performance.now(), dy: wide ? Math.sign(dy) * Math.min(0.9, Math.abs(dy)) : dy, wide, out: "", real: !!real, jump: e.type === "header" };
+    const n = window.GoalRead ? GoalRead.info(m, e) : null; if (n && n.shape === "pen" && n.dive) { BC.dive.dy = n.dive * 2.2; BC.dive.wide = false; } }   // a penalty: the keeper commits to the side GoalRead holds for it, so "the wrong way" on screen and in words agree
   function bcDiveOutcome(kind) { const D = BC.dive; if (!D || performance.now() - D.t0 > 1500 || D.real) return; D.out = kind;
-    if (kind === "goal" && !D.wide) D.dy = Math.sign(D.dy || 1) * Math.max(0.3, Math.abs(D.dy) - 0.9);   // beaten: he gets close, but not close enough
+    if (kind === "goal" && D.gi) { const I = D.gi, ln = I.line, q = m.players[D.id], side = ln && q ? Math.sign(ln.y - q.y) || 1 : Math.sign(D.dy || 1);   // the goal's read (GoalRead): wrong way, full stretch, rooted, off his line
+      D.wide = false; D.dy = I.keeper === "wrong" ? (I.dive || -side) * 1.8 : I.keeper === "rooted" ? side * 0.25 : I.keeper === "off" ? side * 0.5 : I.keeper === "spread" ? side * 0.8 : side * Math.max(0.6, Math.min(2.6, ln && q ? Math.abs(ln.y - q.y) - 0.7 : 1.4)); D.jump = I.keeper === "stretch" && ln && ln.z > 1.4 || D.jump; }
+    else if (kind === "goal" && !D.wide) D.dy = Math.sign(D.dy || 1) * Math.max(0.3, Math.abs(D.dy) - 0.9);   // beaten: he gets close, but not close enough
     if (kind === "save") D.dy = Math.sign(D.dy || 1) * Math.max(0.6, Math.abs(D.dy)); }
   function bcKeeper(f, nowT) { const D = BC.dive; if (!D) return f; const a = (nowT - D.t0) / 1000; if (a > 2) { BC.dive = null; return f; } const q0 = f.pl[D.id]; if (!q0) return f;
-    const env = a < 0.1 ? 0 : a < 0.42 ? 1 - (1 - (a - 0.1) / 0.32) ** 2 : a < 1.2 ? 1 : Math.max(0, 1 - (a - 1.2) / 0.8), q = q0.slice(); q[1] = q0[1] + D.dy * env;
-    q[3] = a < 0.42 ? D.dy * 3 : 0; q[2] = 0; D.env = env; D.a = a; D.sx = X(q[0], q[1]); D.sy = Y(q[0], q[1]);
+    const env = a < 0.1 ? 0 : a < 0.42 ? 1 - (1 - (a - 0.1) / 0.32) ** 2 : a < 1.2 ? 1 : Math.max(0, 1 - (a - 1.2) / 0.8), q = q0.slice(); D.cy = D.cy == null ? D.dy : D.cy + (D.dy - D.cy) * 0.2; q[1] = q0[1] + D.cy * env;
+    q[3] = a < 0.42 ? D.cy * 3 : 0; q[2] = 0; D.env = env; D.a = a; D.sx = X(q[0], q[1]); D.sy = Y(q[0], q[1]);
     const pl = f.pl.slice(); pl[D.id] = q; return { t: f.t, pl, b: f.b, ref: f.ref }; }
   function bcKeeperArms() { return;   // simple save: the keeper's disc moves to the ball, no drawn arms
     const D = BC.dive; if (!D || D.env == null || D.wide || D.a > 1.6) return; const st = D.env * (D.a < 1.2 ? 1 : Math.max(0, 1 - (D.a - 1.2) / 0.4)); if (st < 0.05) return;
@@ -15414,7 +15419,8 @@ window.XRay = XRay;
   const bcNames = () => flip ? [NAMES[1], NAMES[0]] : [NAMES[0], NAMES[1]], bcScore = () => flip ? m.score[1] + "–" + m.score[0] : m.score[0] + "–" + m.score[1];
   const bcShort = t => { const w = String(NAMES[t] || "").split(/\s+/).filter(x => !/^(de|da|do|dos|das|fc|cf|sc|cd)$/i.test(x)); return (w.length > 1 ? w[0][0] + w[w.length - 1].slice(0, 2) : (w[0] || "").slice(0, 3)).toUpperCase(); };
   function bcScorer(e) { const el = bcEl("bcgoal"); if (!el) return; const kc = e.team ? col.away : col.home, min = Math.max(1, Math.ceil(e.t / 60)), n = (m.ps[e.name] || {}).g || 0, own = e.type === "owngoal", L = [flip ? 1 : 0, flip ? 0 : 1];
-    el.innerHTML = `<i class="n" style="background:${kc};color:${lumOf(kc) > 150 ? "#0b0f14" : "#fff"}">${own ? "OG" : e.num || IC("football")}</i><div class="w"><small>${own ? "Own goal" : n >= 3 ? "Hat-trick" : n === 2 ? "Second goal" : "Goal"} · ${min}'</small><b>${esc(own ? NAMES[e.team] : sur(e.name) || NAMES[e.team])}</b><span>${esc(NAMES[e.team])}${e.assist ? " · assist " + esc(sur(e.assist)) : ""}</span></div><div class="s"><small>${bcShort(L[0])}</small><b>${bcScore()}</b><small>${bcShort(L[1])}</small></div>`;
+    const gi = window.GoalRead ? GoalRead.info(m, e) : null;
+    el.innerHTML = `<i class="n" style="background:${kc};color:${lumOf(kc) > 150 ? "#0b0f14" : "#fff"}">${own ? "OG" : e.num || IC("football")}</i><div class="w"><small>${own ? "Own goal" : (n >= 3 ? "Hat-trick · " : n === 2 ? "Second goal · " : "") + (gi ? gi.cap : "Goal")} · ${min}'</small><b>${esc(own ? NAMES[e.team] : sur(e.name) || NAMES[e.team])}</b><span>${esc(NAMES[e.team])}${e.assist ? " · assist " + esc(sur(e.assist)) : ""}</span></div><div class="s"><small>${bcShort(L[0])}</small><b>${bcScore()}</b><small>${bcShort(L[1])}</small></div>`;
     bcShow("bcgoal", !rm && speed <= 1 && bcCanHold() ? 7000 : 5200); }
   // ---- the goal moment (both cameras, practice and online): the ball hits the net, a big GOAL banner in the scorer's colours, the score bug pulses,
   //      the view waits, then the build-up again in slow motion with the replay bug, then the restart. Reduced motion: the banner and a short hold, no replay ----
@@ -15426,7 +15432,8 @@ window.XRay = XRay;
     GF = { t0: nowT, e, team: tm, hold, until: nowT + (rm ? 3700 : 4700) };
     (BC.shown || (BC.shown = [])).push([min, tm, sur(e.name || ""), hold]);   // a record of the goal moments shown (read by the tests)
     let el = bcEl("gfx"); if (!el) { el = document.createElement("div"); el.id = "gfx"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "assertive"); document.body.appendChild(el); }
-    const L = [flip ? 1 : 0, flip ? 0 : 1], who = own ? "Own goal" : sur(e.name) || NAMES[tm], n = (m.ps[e.name] || {}).g || 0, tag = own ? "Own goal" : n >= 3 ? "Hat-trick" : n === 2 ? "Second goal" : "Goal";
+    const gi = window.GoalRead ? GoalRead.info(m, e) : null, L = [flip ? 1 : 0, flip ? 0 : 1], who = own ? "Own goal" : sur(e.name) || NAMES[tm], n = (m.ps[e.name] || {}).g || 0, tag = own ? "Own goal" : (n >= 3 ? "Hat-trick · " : n === 2 ? "Second goal · " : "") + (gi ? (n >= 2 ? GoalRead.tagOf(gi).replace("!", "") : GoalRead.tagOf(gi)) : "Goal");   // the banner names the finish the engine produced
+    if (gi) (BC.kinds || (BC.kinds = [])).push([min, tm, gi.kind, tag]);   // read by the tests
     el.style.setProperty("--gk", kc); el.style.setProperty("--gk2", k2); el.style.setProperty("--gfg", lumOf(kc) > 150 ? "#0b0f14" : "#fff");
     el.innerHTML = `<div class="gfx-band"><div class="gfx-in"><b class="gfx-w">${own ? "OWN GOAL" : "GOAL!"}</b><div class="gfx-d"><small>${esc(tag)} · ${min}'</small><span class="gfx-who">${esc(who)}</span><em>${esc(NAMES[tm])}${e.assist && !own ? " · assist " + esc(sur(e.assist)) : ""}</em></div><div class="gfx-s"><small>${esc(bcShort(L[0]))}</small><b class="tn">${bcScore()}</b><small>${esc(bcShort(L[1]))}</small></div></div></div>`;
     el.className = "gfx" + (rm ? " rm" : ""); const NETD = rm ? 300 : 1200;   // first the ball in the back of the net, then the banner
@@ -15442,9 +15449,14 @@ window.XRay = XRay;
     let el = bcEl("shcap"); if (!el) { el = document.createElement("div"); el.id = "shcap"; el.className = "shcap"; el.setAttribute("role", "status"); document.body.appendChild(el); }
     el.dataset.k = kind || ""; el.innerHTML = `<i style="background:${team ? col.away : col.home}"></i><b>${esc(text)}</b><span>${esc(who || "")}${xg != null && xg > 0 ? ` · xG ${xg.toFixed(2)}` : ""}</span>`; bcShow("shcap", 2000); }
   function gfxShot(e) {                              // the shot's trail, then its outcome once the ball has gone
-    BC.trl = { t0: performance.now(), team: e.team, pts: [] }; const mm = m, xg = e.xg != null ? e.xg : BC.shot ? BC.shot.xg : null;
-    setTimeout(() => { if (m !== mm || !m || m.events.some(x => /goal/.test(x.type) && x.t >= e.t && x.t - e.t < 6)) return; const o = e.out || (e.onT ? "on" : "off"), who = sur(e.name) || NAMES[e.team];
-      if (o === "post") { gfxCap("Off the post!", who, e.team, xg, "post"); bcGroan(true); } else if (o === "off") gfxCap(m.ball && (m.ball.z || 0) > 2.3 ? "Over the bar" : "Wide", who, e.team, xg, "off"); }, 700); }
+    BC.trl = { t0: performance.now(), team: e.team, pts: [] }; (BC.pend || (BC.pend = [])).push({ e, m, t0: performance.now(), xg: e.xg != null ? e.xg : BC.shot ? BC.shot.xg : null, big: BC.shot ? BC.shot.xg >= 0.22 || (e.d != null && e.d <= 11) : false }); }
+  function gfxResolve() {                            // a shot's outcome is shown only once the engine has decided it (GoalRead.res): no "Wide" or "Over the bar" before a ball that goes in
+    const P = BC.pend; if (!P || !P.length || !window.GoalRead) return;
+    for (let i = P.length - 1; i >= 0; i--) { const q = P[i]; if (q.m !== m) { P.splice(i, 1); continue; } const r = GoalRead.res(m, q.e); if (!r && performance.now() - q.t0 < 12000) continue; P.splice(i, 1); if (!r || r === "goal" || r === "saved" || r === "blocked") continue;
+      if (performance.now() - q.t0 > 6000 || BC.skip) continue; const e = q.e, who = sur(e.name) || NAMES[e.team], n = GoalRead.info(m, e);
+      gfxCap(r === "post" ? "Off the post!" : r === "over" ? "Over the bar" : "Wide", who, e.team, q.xg, r === "post" ? "post" : "off"); bcGroan(q.big || r === "post");
+      if (q.big) { bcFlash("So close!", e.team); bcReplay("miss", q.t0 - 2200); }
+      const line = GoalRead.outcome(n, who); if (line) commentary({ type: "shotres", t: e.t, team: e.team, name: e.name, line }); } }
   function gfxTrail(nowT, f, P) { const T = BC.trl; if (!T) return; const a = nowT - T.t0; if (a > 1700) { BC.trl = null; return; }
     if (a < 1200 && !m.owner && !m.held) { const l = T.pts[T.pts.length - 1]; if (!l || Math.hypot(l[0] - f.b[0], l[1] - f.b[1]) > 0.15) T.pts.push([f.b[0], f.b[1], f.b[2] || 0]); }
     const n = T.pts.length; if (n < 2) return; const fade = a < 1200 ? 1 : 1 - (a - 1200) / 500, c = T.team ? col.away : col.home; g.save(); g.lineCap = "round";
@@ -15483,16 +15495,16 @@ window.XRay = XRay;
     if (e.type === "shot" || e.type === "header") { const dx = Math.max(0, m.stats.xg[e.team] - BC.xgSeen[e.team]); BC.xgSeen = m.stats.xg.slice(); BC.shots[e.team].push(e.t); if (!fresh) return;
       BC.shot = { t0: nowT, team: e.team, xg: dx, onT: !!e.onT, d: e.d == null ? 8 : e.d }; gfxShot(e); bcDiveStart(e); if (BC.dive && !BC.dive.wide && !rm) VS.fx.push({ k: "save", t0: nowT + 100, id: BC.dive.id, side: Math.sign(BC.dive.dy || 1) }); BC.punch = nowT; BC.roll = (e.t * 7 % 2 < 1 ? -1 : 1) * 0.026;
       const big = dx >= 0.22 || (e.d != null && e.d <= 11); if (big) bcFlash("Big chance", e.team);
-      if (!e.onT) setTimeout(() => { if (m && !/goal/.test((m.events[m.events.length - 1] || {}).type)) { bcGroan(big); if (big) { bcFlash("So close!", e.team); bcReplay("miss", nowT - 2200); } } }, 700); }
+      }
     else if (e.type === "save") { if (!fresh) return; gfxCap("Saved!", sur(e.name) || NAMES[e.team], e.team, BC.shot && nowT - BC.shot.t0 < 2500 ? BC.shot.xg : null, "save"); bcDiveOutcome("save"); const sh = BC.shot, big = sh && nowT - sh.t0 < 2500 && (sh.xg >= 0.15 || sh.d <= 14); bcGroan(true); if (big) { bcFlash("What a save!", 1 - e.team); setTimeout(() => bcReplay("save", nowT - 2400), 900); } }
-    else if (e.type === "goal" || e.type === "owngoal") { BC.xgSeen = m.stats.xg.slice(); if (!fresh) return; bcDiveOutcome("goal"); const gx = bcAtk(e.team); BC.goalT = nowT; BC.goalX = gx; BC.net = { t0: nowT, gx, y: Math.max(PITCH.h / 2 - 3.2, Math.min(PITCH.h / 2 + 3.2, m.ball.y)) };
+    else if (e.type === "goal" || e.type === "owngoal") { BC.xgSeen = m.stats.xg.slice(); if (!fresh) return; if (BC.dive && window.GoalRead) BC.dive.gi = GoalRead.info(m, e); bcDiveOutcome("goal"); const gx = bcAtk(e.team); BC.goalT = nowT; BC.goalX = gx; BC.net = { t0: nowT, gx, y: Math.max(PITCH.h / 2 - 3.2, Math.min(PITCH.h / 2 + 3.2, m.ball.y)) };
       bcGoalFx(e); bcScorer(e); bcRoar(); bcSwish(); }
     else if (e.type === "block") { if (fresh) gfxCap("Blocked", sur(e.name) || NAMES[e.team], e.team, null, "block"); }
     else if (e.type === "penalty") { if (fresh) { bcFlash("Penalty!", e.team); bcWhistle(0.5); } }
     else if (e.type === "red") { if (fresh) bcFlash("Red card", e.team); }
     else if (e.type === "full") bcFT(); }
   function bcFrame(nowT, dt) {                      // every frame: kick thuds, foul whistles, pressure, added-time board
-    if (!m) return; if (BC.m !== m) bcEvent({ type: "", t: 0 }); BC.skip = bcSkip(); { const gk = m.half + "|" + bcNight() + "|" + (m.time > 70 * 60 ? 2 : 1); if (gk !== BC.gk) { if (BC.gk) bg = null; BC.gk = gk; } }
+    if (!m) return; if (BC.m !== m) bcEvent({ type: "", t: 0 }); BC.skip = bcSkip(); gfxResolve(); { const gk = m.half + "|" + bcNight() + "|" + (m.time > 70 * 60 ? 2 : 1); if (gk !== BC.gk) { if (BC.gk) bg = null; BC.gk = gk; } }
     if (m.kicks !== BC.kicks) { const first = BC.kicks < 0; BC.kicks = m.kicks; if (!first) bcThud(Math.min(1, Math.hypot(m.ball.vx || 0, m.ball.vy || 0, m.ball.vz || 0) / 30)); }
     const fo = m.stats.fouls[0] + m.stats.fouls[1]; if (fo !== BC.fouls) { if (BC.fouls >= 0 && fo > BC.fouls) bcWhistle(0.32); BC.fouls = fo; }
     const t = m.owner ? m.players[m.owner.id].team : m.lastTeam; let tgt = 0; if (t >= 0 && m.phase !== "full") { const d = Math.hypot(bcAtk(t) - m.ball.x, (PITCH.h / 2 - m.ball.y) * 0.7); tgt = (t === 0 ? 1 : -1) * Math.max(0, 1 - d / 60) ** 1.4; }
@@ -15522,17 +15534,16 @@ window.XRay = XRay;
   function bcLines(e) {
     const who = sur(e.name) || (e.num ? "number " + e.num : ""), team = NAMES[e.team] || "", opp = NAMES[1 - e.team] || "", min = Math.max(1, Math.ceil((e.t || m.time) / 60)), sc0 = m.score, cx = typeof Online !== "undefined" && Online.ctx || {};
     const recentShots = e.team >= 0 ? BC.shots[e.team].filter(t => e.t - t < 300).length : 0, press = recentShots >= 3 ? ` ${team} are piling on the pressure.` : "";
+    if (e.type === "shotres") return [e.line];   // a shot's outcome, said once the engine has decided it
+    const gi = /goal|shot|header/.test(e.type) && window.GoalRead ? GoalRead.info(m, e) : null;
     if (e.type === "goal") { const d = sc0[e.team] - sc0[1 - e.team], n = (m.ps[e.name] || {}).g || 0, as = e.assist ? sur(e.assist) : "", L = [];
-      const head = [`GOAL! ${who} scores for ${team}!`, `${who}! It's in!`, `And ${who} buries it!`, `${who} — what a finish!`, `It's there! ${who} for ${team}!`, `${who} finds the corner!`];
+      const head = gi ? GoalRead.goalLines(gi, who, team, opp) : [`GOAL! ${who} scores for ${team}!`, `${who}! It's in!`, `And ${who} buries it!`];   // the finish the engine produced: header, 25-metre strike, penalty, tap-in...
       const ctx = n >= 3 ? [`A hat-trick for ${who}!`, `That's three for ${who} — the match ball is his.`] : n === 2 ? [`His second of the game.`, `${who} has a brace.`]
         : d === 0 ? [`${team} are level!`, `All square at ${sc0[0]}–${sc0[1]}.`] : d === 1 && min >= 80 ? [`Surely that's the winner, in the ${min}th minute!`, `Late drama — ${team} lead!`] : d === 1 ? [`${team} take the lead.`, `${team} are in front.`] : d < 0 ? [`${team} pull one back.`, `Game on — ${team} are back in it.`] : d >= 3 ? [`This is turning into a rout.`] : [`${team} double the advantage.`, `That gives ${team} breathing space.`];
       if (cx.cup && d > 0 && min >= 75) ctx.push(`${team} can smell the next round!`);
       for (const h of head) L.push(h + " " + (as && Math.random() < 0.5 ? `Lovely work from ${as} to set it up.` : bcPick(ctx))); return L; }
-    if (e.type === "owngoal") return [`Own goal! Disaster for ${opp}.`, `Oh no — it's gone in off a defender! ${team} profit.`, `An own goal! ${opp} will want to forget that.`];
-    if (e.type === "shot") { if (e.onT) return [`${who} tests the keeper from ${e.d} metres.`, `${who} lets fly — on target!`, `Snapshot from ${who}, the keeper has to be alert.`, `${who} tries his luck from ${e.d} metres.`, `${who} drives it at goal!`].map(s => s + press);
-      if (e.d != null && e.d <= 11) return [`How has ${who} missed that?!`, `${who}, from ${e.d} metres! He has to score!`, `${who} blazes it over from close range!`, `Huge chance for ${who} — wide!`];
-      return [`${who} shoots... wide.`, `${who} drags it wide of the post.`, `Over the bar from ${who}.`, `${who} should have hit the target there.`, `Ambitious from ${who} — it sails off target.`].map(s => s + press); }
-    if (e.type === "header") return [`${who} rises highest!`, `Header from ${who}!`, `${who} gets his head to it!`, `${who} meets the cross!`];
+    if (e.type === "owngoal") return gi ? GoalRead.goalLines(gi, who, team, opp) : [`Own goal! Disaster for ${opp}.`, `An own goal! ${opp} will want to forget that.`];
+    if (e.type === "shot" || e.type === "header") return (gi ? GoalRead.strike(gi, who) : [`${who} shoots...`, `${who} lets fly...`]).map(s => s + press);   // the strike only: its outcome is said when the engine has decided it (gfxResolve), so a goal is never called wide first
     if (e.type === "save") return [`Great save by ${who}!`, `${who} gets down well to keep it out.`, `Denied by ${who}!`, `What a stop from ${who}!`, `${who} stands tall and blocks it.`, `Strong hands from ${who}.`];
     if (e.type === "yellow") return [`Yellow card for ${who}.`, `The referee reaches for his pocket: ${who} is booked.`, `${who} goes into the book.`, `That's a caution for ${who} of ${team}.`];
     if (e.type === "red") return [`Red card! ${team} are down to ten.`, `Off he goes! ${who} sees red.`, `It's a straight red — ${team} must reshuffle.`];
@@ -15661,6 +15672,7 @@ window.XRay = XRay;
   const GX = 21, GY = 14; let trk = null;
   function trkNew() { return { m, pos: Array.from({ length: 22 }, () => [0, 0, 0]), heat: [new Uint16Array(GX * GY), new Uint16Array(GX * GY)], ph: {}, zones: [0, 0, 0], flank: [[0, 0, 0], [0, 0, 0]], pb: [], links: {}, shots: [], mom: [], lastP: null, pOk: [0, 0], evN: 0, xg: [0, 0], cand: null }; }
   function track() {
+    if (window.GoalRead) try { GoalRead.tick(m); } catch (e) { console.warn("goalread", e); }   // how each shot was struck and each goal went in (presentation only; reads m, never writes it)
     { const sc = m.score[0] + m.score[1]; if (VS.gsc != null && sc > VS.gsc && VS.lb) { const L = VS.lb, W = PITCH.w, dir = L.x < W / 2 ? -1 : 1, lx = dir < 0 ? 0 : W; VS.net = { x0: lx, x1: lx + dir * 1.7, y: Math.max(PITCH.h / 2 - 3.4, Math.min(PITCH.h / 2 + 3.4, L.y + (L.vy || 0) * 0.04)), z: Math.min(Math.max(L.z || 0, 0.15), 2.1), t: performance.now(), tk: m.tick }; } VS.gsc = sc; VS.lb = { x: m.ball.x, y: m.ball.y, z: m.ball.z, vy: m.ball.vy }; }   // the engine re-spots the ball for kick-off on the tick it crosses the line: remember where it went in so the screen can show it in the net
     if (typeof XRay !== "undefined") try { XRay.observe(m); } catch (e) { console.warn("xray", e); }
     if (!trk || trk.m !== m) trk = trkNew(); const T = trk, st = m.stats, f2 = m.half === 2, fx = x => f2 ? 105 - x : x, fy = y => y;   // the engine swaps ends along x only: a left winger stays on the same touchline after half-time

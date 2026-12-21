@@ -185,6 +185,7 @@
     const st = m.stats;
     // xG of each new shot: the rise in the team's xG since the last shot we saw
     while (T.evN < m.events.length) { const e = m.events[T.evN++]; onEvent(m, e, m.time - e.t < 25); }
+    resolve(m);
     // fouls and corners have counters, not events
     for (const t of [0, 1]) {
       if (st.fouls[t] > T.fouls[t]) { const k = st.fouls[t] - T.fouls[t]; T.fouls[t] = st.fouls[t]; if (k < 3 && T.kick) foulEv(m, t); else T.fouls[t] = st.fouls[t]; }
@@ -215,15 +216,14 @@
       case "shot": case "header": {
         const xg = Math.max(0.01, m.stats.xg[e.team] - T.xgSeen[e.team]); T.xgSeen[e.team] = m.stats.xg[e.team]; const head = e.type === "header";
         T.shots.push({ team: e.team, t: e.t, xg, onT: !!e.onT, goal: false, name: who }); const bin = Math.floor(e.t / 300); T.mom[bin] = (T.mom[bin] || 0) + (e.team ? -1 : 1) * xg * 3;
-        if (head) say(0, [`Header, ${s}...`, `${s} rises and heads it!`, `${s} gets his head to it!`], "◌");
-        else say(0, e.onT ? [`${s} shoots from ${e.d || "range"}${e.d ? " metres" : ""}... on target!`, `${s} lets fly! It's on target.`, `${s} tries his luck and makes the keeper work.`] : [`${s} shoots... wide of the post.`, `${s} goes for it... over the crossbar!`, `${s} drags it off target.`], "◌");
-        if (xg >= 0.3 && !e.onT) colour([`He has to score there!`, `What a chance that was. ${s} will be kicking himself.`, `That's a big chance gone for ${team}.`], 80);
-        else if (!head) colour([`Worth a try from there, ${VO[0]}.`, `You have to shoot from those positions.`, `${opp} will want to close that down quicker.`], 30);
-        break; }
+        const gr = window.GoalRead ? GoalRead.info(m, e) : null;   // the strike only; its outcome is said once the engine has decided it (resolve), so a goal is never called "over the crossbar" first
+        say(0, gr ? GoalRead.strike(gr, s) : head ? [`Header, ${s}...`, `${s} gets his head to it...`] : [`${s} shoots...`, `${s} lets fly...`], "◌");
+        (T.pend || (T.pend = [])).push({ e, xg, s, team, opp, live }); break; }
       case "goal": case "owngoal": { for (let i = T.shots.length - 1; i >= 0; i--) if (T.shots[i].team === e.team) { T.shots[i].goal = true; break; } const sc = sx(m);
-        say(0, e.type === "owngoal" ? [`Own goal! Disaster for ${opp}! ${sc}.`] : [`GOAL! ${who} scores for ${team}! ${sc}.`, `It's in! ${who} finds the net! ${sc}.`, `GOAL for ${team}! ${s} buries it! ${sc}.`], "⚽");
+        const gi = window.GoalRead ? GoalRead.info(m, e) : null;   // the finish the engine produced: header, penalty, 25-metre strike, tap-in...
+        say(0, (gi ? GoalRead.goalLines(gi, s, team, opp) : e.type === "owngoal" ? [`Own goal! Disaster for ${opp}!`] : [`GOAL! ${who} scores for ${team}!`]).map(x => x + ` ${sc}.`), "⚽");
         say(1, [`What a moment for ${s}!`, `You could see that coming, ${VO[0]}. ${team} had been knocking on the door.`, `Clinical. That's what you pay strikers for.`, `The stadium is bouncing!`], "");
-        if (live) pop(m, e.type === "owngoal" ? "Own goal" : "GOAL! " + s); break; }
+        if (live) pop(m, e.type === "owngoal" ? "Own goal" : (gi && gi.kind !== "finish" ? gi.tag.replace(/!$/, "") + "! " : "GOAL! ") + s); break; }
       case "save": say(0, [`Saved by ${s}!`, `${s} gets down well and keeps it out.`, `Great stop from ${s}!`], "🧤"); colour([`A save is worth a goal.`, `Top goalkeeping, that.`, `He read that all the way.`], 45); if (live) pop(m, "Saved! " + s); break;
       case "block": say(0, [`Blocked! ${s} throws himself in the way.`, `${s} gets a body on it. Blocked.`], "▣"); if (live) pop(m, "Blocked by " + s); break;
       case "offside": say(0, [`The flag comes up. ${s} was offside.`, `Play went on for a moment, but the flag is up: offside against ${s}.`, `Offside. ${team}'s attack ends with the flag.`], "⚐"); colour([`The defensive line worked well there.`, `He went a fraction too early, ${VO[0]}.`], 35); if (live) pop(m, "Offside: " + s); break;
@@ -238,6 +238,11 @@
       case "full": say(0, [`Full time! ${sx(m)}.`, `The referee blows the final whistle. ${sx(m)}.`], "⏹"); say(1, [`What a game that was.`, `They'll be pleased with that, ${VO[0]}.`, `A fair result in the end, I'd say.`]); break;
     }
   }
+  function resolve(m) {                              // a shot's outcome, said once GoalRead has the engine's verdict (goal, save and block have their own events)
+    const P = T.pend; if (!P || !P.length || !window.GoalRead) return;
+    for (let i = 0; i < P.length; i++) { const q = P[i], r = GoalRead.res(m, q.e); if (!r && m.time - q.e.t < 20) continue; P.splice(i--, 1); if (!r || r === "goal" || r === "saved" || r === "blocked") continue;
+      const L = { t: q.e.t, v: 0, text: GoalRead.outcome(GoalRead.info(m, q.e), q.s), ic: "◌" }; if (!L.text) continue; T.feed.push(L); if (q.live) bubble(0, L.text, MIN(q.e.t));
+      if (q.xg >= 0.3) { const k = [q.e.t, "miss"]; if (hsh(...k) % 100 < 80) { const t2 = pick([`He has to score there!`, `What a chance that was. ${q.s} will be kicking himself.`, `That's a big chance gone for ${q.team}.`], ...k); T.feed.push({ t: q.e.t, v: 1, text: t2, ic: "" }); if (q.live) bubble(1, t2, MIN(q.e.t)); } } } }
   function nm(m, e) { if (e.name) return e.name; const p = m.players.find(q => q.team === e.team && q.num === e.num); return p && p.name ? p.name : e.num ? "No. " + e.num : ""; }
   function sx(m) { const f = F(), h = H(), a = 1 - h; return `${f.NAMES[h]} ${m.score[h]}-${m.score[a]} ${f.NAMES[a]}`; }
 
@@ -325,10 +330,10 @@
   function mcRender(force) { const el = $("wlmc"), f = F(), m = f.m; if (!el || !el.classList.contains("on") || !m || !T) return; if (!force && performance.now() - mcAt < 700) return; mcAt = performance.now();
     el.querySelectorAll("[data-mt]").forEach(b => b.classList.toggle("on", +b.dataset.mt === mcTab)); const bd = $("wlmcb2"), y = bd.scrollTop;
     bd.innerHTML = mcTab === 0 ? teamsHead(m) + statsHTML(m) : mcTab === 1 ? playersHTML(m) : mcTab === 2 ? xrayHTML(m) : mcTab === 4 ? eventsHTML(m) : feedHTML(); bd.scrollTop = y; }
-  const ST16 = { open: "Open play", cross: "Cross", counter: "Counter-attack", corner: "Corner", setpiece: "Set piece", fk: "Direct free kick", pen: "Penalty", rebound: "Rebound", long: "Long ball" }, OUT16 = { goal: "Goal", saved: "Saved", blocked: "Blocked", post: "Woodwork", off: "Off target", on: "On target" };
+  const ST16 = { open: "Open play", cross: "Cross", counter: "Counter-attack", corner: "Corner", setpiece: "Set piece", fk: "Direct free kick", pen: "Penalty", rebound: "Rebound", long: "Long ball", through: "Through ball", cutback: "Cut-back" }, OUT16 = { goal: "Goal", saved: "Saved", blocked: "Blocked", post: "Woodwork", off: "Off target", on: "On target", live: "…" };
   function eventsHTML(m) {                          // the running match list: goals, cards and subs, then every attempt with its kind, xG and outcome (as WLF's match data lists them)
     const f = F(), c = f.colors || {}, h = H(), kc = t => t ? c.away : c.home, sh = m.events.filter(e => e.type === "shot" || e.type === "header"), gl = m.events.filter(e => /goal/.test(e.type));
-    const outOf = (e, i) => e.out ? e.out : gl.some(g => g.team === e.team && g.t >= e.t && g.t - e.t < 6 && !sh.slice(i + 1).some(x => x.team === e.team && x.t <= g.t)) ? "goal" : e.onT ? "on" : "off";
+    const outOf = (e, i) => window.GoalRead && GoalRead.info(m, e) ? ({ over: "off", wide: "off" }[GoalRead.res(m, e)] || GoalRead.res(m, e) || "live") : e.out ? e.out : gl.some(g => g.team === e.team && g.t >= e.t && g.t - e.t < 6 && !sh.slice(i + 1).some(x => x.team === e.team && x.t <= g.t)) ? "goal" : e.onT ? "on" : "off";
     const rows = sh.map((e, i) => ({ e, o: outOf(e, i) })).reverse().map(({ e, o }) => `<tr class="o-${o}"><td>${MIN(e.t)}'</td><td><i class="dt" style="background:${kc(e.team)}"></i>${esc(nm(m, e))}<small>${esc(ST16[e.st] || (e.type === "header" ? "Header" : "Open play"))}${e.type === "header" && e.st ? " · header" : ""}</small></td><td class="r">${e.xg != null ? e.xg.toFixed(2) : "–"}</td><td class="r">${OUT16[o] || ""}</td></tr>`).join("");
     return teamsHead(m) + `<h4 class="wlevh">Timeline</h4>` + timelineHTML(m).replace('<ul class="tl">', '<ul class="tl wltl">') + `<h4 class="wlevh">Shots <small>${sh.length}</small></h4>` + (rows ? `<table class="wlshots"><tr><th>MIN</th><th>PLAYER</th><th class="r">XG</th><th class="r">OUTCOME</th></tr>${rows}</table>` : `<p style="text-align:center;color:var(--wi2);font-size:12px;padding:12px 0">No shots yet.</p>`); }
   function mcOpen(v, tab) { const el = $("wlmc"); if (tab != null) mcTab = tab; el.classList.toggle("on", v == null ? !el.classList.contains("on") : v); mcRender(true); }
@@ -338,9 +343,10 @@
     for (const p of m.players) { if (p.off) continue; const a = T.pos[p.id]; let x = a && a[2] ? a[0] / a[2] : fx(m, p.x), y = a && a[2] ? a[1] / a[2] : p.y; if (h) { x = 105 - x; y = 68 - y; }
       const r = rating(m, keyOf(p), p.role), kc = p.team ? c.away : c.home; s += `<div class="pp" style="left:${(x / 105 * 100).toFixed(1)}%;top:${(y / 68 * 100).toFixed(1)}%"><u>${r.toFixed(1)}</u><i style="background:${kc}">${p.num}</i>${esc(sur(p.name) || "No. " + p.num).slice(0, 11)}</div>`; }
     return s + `</div>`; }
+  function gsub(m, e) { const gi = window.GoalRead ? GoalRead.info(m, e) : null, bits = [gi && gi.kind !== "finish" ? gi.cap + (gi.d && /screamer|freekick|curler|rocket/.test(gi.kind) ? " · " + gi.d + " m" : "") : "", e.assist ? "assist " + e.assist : ""].filter(Boolean); return bits.length ? `<br><small>${esc(bits.join(" · "))}</small>` : ""; }   // "Header · assist Silva"
   function timelineHTML(m) { const f = F(), h = H(), ic = { goal: "⚽", owngoal: "⚽", yellow: "🟨", red: "🟥", sub: "⇄", penalty: "P", injury: "✚" }, ev = m.events.filter(e => ic[e.type] || e.type === "half");
     if (!ev.some(e => ic[e.type])) return `<p style="text-align:center;color:var(--wi2);font-size:12px;padding:18px 0">No goals, cards or subs yet.</p>`;
-    return `<ul class="tl">${ev.slice().reverse().map(e => e.type === "half" ? `<li class="ht">HALF TIME</li>` : `<li><b>${MIN(e.t)}'</b><span>${ic[e.type]}</span><span>${esc(nm(m, e))}${e.type === "sub" ? "<br><small>on</small>" : e.assist ? `<br><small>${esc(e.assist)}</small>` : ""}</span><em>${esc(short(f.NAMES[e.team]))}</em></li>`).join("")}</ul>`; }
+    return `<ul class="tl">${ev.slice().reverse().map(e => e.type === "half" ? `<li class="ht">HALF TIME</li>` : `<li><b>${MIN(e.t)}'</b><span>${ic[e.type]}</span><span>${esc(nm(m, e))}${e.type === "sub" ? "<br><small>on</small>" : /goal/.test(e.type) ? gsub(m, e) : e.assist ? `<br><small>${esc(e.assist)}</small>` : ""}</span><em>${esc(short(f.NAMES[e.team]))}</em></li>`).join("")}</ul>`; }
   function squadPulse(m, dark) { const f = F(), me = Math.max(0, f.ME); return m.players.filter(p => p.team === me && !p.off && p.role !== "GK").sort((a, b) => (a.stam || 1) - (b.stam || 1)).slice(0, 3).map(p => { const r = rating(m, keyOf(p), p.role), st = Math.round((p.stam != null ? p.stam : 1) * 100);
     return `<div class="sq"><i>${p.num}</i><span>${esc(p.name || "No. " + p.num)}<br><small>${esc(short(f.NAMES[me]))} · ${p.role}</small></span><small>${st}</small><u><s style="width:${st}%"></s></u><span class="rt ${rc(r)}">${r.toFixed(1)}</span></div>`; }).join(""); }
   function pulseTop(m, label) { const f = F(), c = f.colors || {}, h = H(), a = 1 - h; return `<div class="wtop"><div class="t"><i class="cr" style="background:${h ? c.away : c.home}">${esc(short(f.NAMES[h]))}</i><span>${esc(f.NAMES[h])}</span><small>${esc(m.teams[h].formation || "")}</small></div><div class="s">${m.score[h]} - ${m.score[a]}<small>${label}</small></div><div class="t"><small>${esc(m.teams[a].formation || "")}</small><span>${esc(f.NAMES[a])}</span><i class="cr" style="background:${a ? c.away : c.home}">${esc(short(f.NAMES[a]))}</i></div></div>`; }
