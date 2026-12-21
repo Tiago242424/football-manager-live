@@ -82,7 +82,7 @@
   function strike(n, who) { if (!n) return [`${who} shoots!`]; const d = n.d, k = n.t;
     const A = n.shape === "header" ? [`${who} rises to meet it...`, `Header from ${who}...`, `${who} gets his head to it...`]
       : n.shape === "pen" ? [`${who} steps up... runs in...`, `${who} places the ball on the spot... here it comes...`]
-      : n.shape === "fk" ? [`${who} goes for goal from the free kick...`, `${who} over the wall...`]
+      : n.shape === "fk" ? [`${who} goes for goal from the free kick...`, `${who} steps up to strike the free kick...`]
       : n.shape === "long" ? [`${who} lets fly from ${d} metres...`, `${who} tries his luck from ${d} metres...`]
       : n.shape === "curl" ? [`${who} tries to bend one in...`, `${who} goes for the far corner...`]
       : n.shape === "chip" ? [`${who} is through... he tries the chip...`, `${who} sees the keeper off his line... the chip...`]

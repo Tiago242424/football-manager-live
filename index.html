@@ -14882,7 +14882,7 @@ window.XRay = XRay;
         cur.cn = c; cur.c0 = st.corners[0]; cur.dw = dw; cur.dw0 = A.x9 ? A.x9.drW[0] : 0; }
       while (cur.shEv < A.events.length) { const e = A.events[cur.shEv++], k = A.tick, big = /goal/.test(e.type), att = e.type === "shot" || e.type === "header", shot = att && e.onT, other = e.type === "penalty" || e.type === "red";
         const xg = st.xg[0] + st.xg[1], dx = att ? xg - (cur.xg || 0) : 0; if (att) cur.xg = xg;
-        if (big || other) { const gi = big && window.GoalRead ? GoalRead.info(A, e) : null; add(k, e.team, big ? 3 : 2, gi ? gi.cap : kindOf(A, e), false, big); continue; }   // a goal's chip names the finish the engine produced (GoalRead)
+        if (big || other) { const gi = big && window.GoalRead ? GoalRead.info(A, e) : null; add(k, e.team, big ? 3 : 2, gi && (GoalRead.ST[gi.st] || gi.kind === "crossin") ? GoalRead.ST[gi.st] || "Cross" : kindOf(A, e), false, big); continue; }   // the chip names the build-up as the engine logged it (cross, corner, counter...), never the finish, so it does not give the goal away
         if (hlLevel === "key") { if (shot && (e.d == null ? e.type === "header" : e.d <= 14)) add(k, e.team, 2, kindOf(A, e), true, false); continue; }   // Key moments: goals, penalties, red cards and only the clearest chances
         if (att) add(k, e.team, shot || dx >= 0.15 ? 2 : 1, dx >= 0.15 && !shot ? "Big chance" : kindOf(A, e), true, false);
         else if (e.type === "offside" && nearGoal) add(k, e.team, 1, "Offside", false, false);
