@@ -1,5 +1,5 @@
 /* grounds.css: the training complex and the stadium page. The place fills the screen; painted-steel signposts, one docked board, one bar. Loaded after css/desk.css. */
-html.gw-on, html.gw-on #front.front.fm { overflow: hidden; }
+html.gw-on, html.gw-on #front.front.fm { overflow: hidden; } html.gw-on #front.front.fm > .fw { padding-bottom: 0 !important; }
 #front.front.fm .grnd.gw { --gc: var(--club, var(--wl-acc, #2fd673)); --gi: var(--club-ink, #07140c); --board: #15191b; --line: rgba(255,255,255,.11); --t1: #f2f1ea; --t2: rgba(242,241,234,.74); --t3: rgba(242,241,234,.54); --good: #6fcf8a;
   display: block; position: static; min-height: 40vh; pointer-events: none; color: var(--t1); font: 400 14px/1.45 Barlow, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 #front.front.fm .gw .gwview { position: fixed; inset: 0; z-index: -1; height: auto; pointer-events: auto; background: #6f7c78; cursor: grab; overflow: hidden; border-radius: 0; }
