@@ -1829,20 +1829,6 @@
   /* finances: tabs and the forecast chart */
   .front.fm .fpftabs { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
   .front.fm .fpfc { width: 100%; height: auto; display: block; } .front.fm .fpzero { stroke: var(--hair); stroke-width: 1; } .front.fm .fprun, .front.fm .fpfloor { fill: none; stroke-width: 2; stroke-linejoin: round; } .front.fm .fprun { stroke: var(--acc); } .front.fm .fpfloor { stroke: var(--ink3); stroke-dasharray: 5 4; }
-  /* mods: load order and sets */
-  .fpmods { margin: var(--sp-3) 0; } .fpmgrid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(200px, 1fr); gap: var(--sp-4); }
-  .fpmlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
-  @media (max-width: 700px) { .fpmgrid { grid-template-columns: 1fr !important; } .fpmrow { grid-template-columns: 28px repeat(3, minmax(0, 1fr)) !important; } .fpmrow .fpmname { grid-column: 2 / -1; } .fpmrow .fpmb { grid-row: 2; min-width: 0; } .fpmrow .fpmb:nth-of-type(2) { grid-column: 2; } .fpmrow .fpmb:nth-of-type(3) { grid-column: 3; } .fpmrow .fpmb:nth-of-type(4) { grid-column: 4; } .fpmods, .fpmgrid, .fpmlist { min-width: 0; max-width: calc(100vw - 24px); box-sizing: border-box; } }
-  .fpmrow { position: relative; inset: auto; width: auto; z-index: auto; transform: none; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto auto; gap: var(--sp-2); align-items: center; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-in); background: var(--glass-1); box-shadow: var(--hl); }
-  .fpmrow.on { background: var(--glass-3); } .fpmrow.fptop .fpmn { color: var(--ok); } .fpmrow.off .fpmname { opacity: .5; }
-  .fpmname { text-align: left; background: none; border: 0; color: var(--ink); font-size: var(--fs-m); min-height: 40px; display: grid; } .fpmname small { color: var(--ink3); font-size: var(--fs-cap); }
-  .fpmb { min-height: 40px; min-width: 44px; border-radius: var(--r-in); border: 1px solid var(--hair); background: var(--glass-2); color: var(--ink); font-size: var(--fs-s); }
-  .fpmb:disabled { opacity: .35; } .fpmt[aria-checked="true"] { background: color-mix(in srgb, var(--ok) 30%, transparent); }
-  .fpmcard { padding: var(--sp-3); border-radius: var(--r-panel); background: var(--glass-1); box-shadow: var(--hl); align-self: start; }
-  .fpmdl { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); margin: 0; } .fpmdl dd { margin: 0; text-align: right; }
-  .fpmsets { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-3); } .fpmsets input { min-height: 40px; padding: 0 var(--sp-3); border-radius: var(--r-in); border: 1px solid var(--hair); background: var(--glass-1); color: var(--ink); font-size: var(--fs-m); }
-  .fpmset { display: inline-flex; gap: var(--sp-1); }
-  @media (max-width: 760px) { .fpmgrid { grid-template-columns: 1fr; } }
   /* DEPTH (16 Dec): the layered look of 15-16 Dec on top of the tokens: lit top-level glass, raised inner tiles, real panel titles, a compact section bar */
   @media (min-width: 761px) {
     #front.front.fm :is(.glassD, .fdash, .panel, .ocard, .fdc, .fpcard, .mnpan) { background: var(--dp-sheen), var(--lq), var(--dp-panel) !important; box-shadow: var(--dp-shadow) !important; }
@@ -5877,7 +5863,7 @@ const Broadcast = (() => {
   const PK = BASE.map(([id, name, bg, acc, word, sb], i) => ({ id, name, bg, acc, word, sb, sbv: VAR[sb], intro: ["wipe", "rise", "slice", "fade", "tilt", "drop", "wipe", "rise"][i],
     led: [bg, acc, "#f5f7fa"], ledStyle: i % 3 }));
   const KNOWN = { "liga lusitana": 0, "primeira liga": 5, "liga portugal": 5, "premier league": 3, "la liga": 2, "bundesliga": 1, "serie a": 4, "ligue 1": 6 };
-  function forLeague(key) { const k = String(key || "Liga Lusitana").toLowerCase().trim(); for (const n in KNOWN) if (k.indexOf(n) >= 0) return PK[KNOWN[n]]; return PK[h32(k) % PK.length]; }
+  function forLeague(key) { const mod = window.FMLook && FMLook.board(); if (mod) return mod; const k = String(key || "Liga Lusitana").toLowerCase().trim(); for (const n in KNOWN) if (k.indexOf(n) >= 0) return PK[KNOWN[n]]; return PK[h32(k) % PK.length]; }
   let cur = forLeague("Liga Lusitana"), curKey = "Liga Lusitana";
   function apply(key) { const p = forLeague(key); curKey = String(key || ""); const changed = p !== cur; cur = p; const B = document.body; if (!B) return p;
     B.dataset.bc = p.id; B.dataset.bcs = p.sb; B.style.setProperty("--bc-bg", p.bg); B.style.setProperty("--bc-acc", p.acc);
@@ -6761,7 +6747,7 @@ window.XRay = XRay;
       sub: [`Substitution for ${team}: ${who} comes on.`], talk: [`${team} team talk: “${e.num}”. ${String(e.name || "").replace(/^./, c => c.toUpperCase())}.`],
       shout: e.team === ME ? [`“${Sim.SHOUTS && Sim.SHOUTS[e.num] || e.num}!” ${String(e.name || "").replace(/^./, c => c.toUpperCase())}.`] : [`${team}'s manager is on his feet, shouting instructions.`],
       dug: e.team !== ME && ME >= 0 ? [`Your assistant: ${e.name}.`] : null, advice: e.team === ME ? [`Your assistant: ${e.name === "subs" ? "some legs are going, think about a change." : "try “" + (Sim.TWEAKS ? Sim.TWEAKS[e.name] : e.name) + "”."}`] : null, half: ["The referee blows for half-time."], full: ["Full time!"] };
-    const opts = bcLines(e) || T[e.type]; if (!opts) return; const big = /goal/.test(e.type);
+    const opts0 = bcLines(e) || T[e.type], opts = opts0 && window.FMLook ? FMLook.lines(e, opts0, { who, team, opp: NAMES[1 - e.team] || "", names: NAMES, score: m.score, t: e.t || m.time }) : opts0; if (!opts) return; const big = /goal/.test(e.type);
     if (!big && performance.now() - lastComm < 1500 && speed > 2) return;
     commEl.innerHTML = `<small>${VOICES[0]} · ${Math.max(1, Math.ceil((e.t || m.time) / 60))}'</small>${esc(bcPick(opts))}`; commEl.classList.toggle("big", big); commEl.classList.add("on"); commT = performance.now() + (big ? 4200 : 2600); lastComm = performance.now();
   }
@@ -8729,7 +8715,7 @@ window.XRay = XRay;
     // PNG export: the card is one self-contained SVG, drawn onto a canvas at 3x. The lettering font is embedded so the picture matches the screen.
     let fontCSS = null;
     async function fontStyle() { if (fontCSS != null) return fontCSS; try { fontCSS = (await Promise.all([600, 800].map(async w => { const r = await fetch("fonts/barlow-condensed-latin-" + w + ".woff2"); if (!r.ok) throw 0; const b = new Uint8Array(await r.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return `@font-face{font-family:'Barlow Condensed';font-weight:${w};src:url(data:font/woff2;base64,${btoa(s)}) format('woff2')}`; }))).join(""); } catch (x) { fontCSS = ""; } return fontCSS; }
-    async function pngBlob(svgEl, W) { W = W || 720; const H = Math.round(W * 340 / 240), css = await fontStyle(); let xml = new XMLSerializer().serializeToString(svgEl); if (css) xml = xml.replace(/<defs>/, "<defs><style>" + css + "</style>");
+    async function pngBlob(svgEl, W) { svgEl = svgEl.cloneNode(true); for (const i of svgEl.querySelectorAll("image[href^='/'], image[href^='app:'], image[href^='blob:']")) try { const b = await (await fetch(i.getAttribute("href"))).blob(); i.setAttribute("href", await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); })); } catch (x) {} W = W || 720; const H = Math.round(W * 340 / 240), css = await fontStyle(); let xml = new XMLSerializer().serializeToString(svgEl); if (css) xml = xml.replace(/<defs>/, "<defs><style>" + css + "</style>");
       const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml); await img.decode(); const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
       g.drawImage(img, 0, 0, W, H); await new Promise(r => setTimeout(r, 60)); g.clearRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H);            // the second pass is for browsers that decode the embedded font late
       return new Promise(ok => c.toBlob(ok, "image/png")); }
@@ -9175,90 +9161,15 @@ window.XRay = XRay;
     const req = r => new Promise(ok => { r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); });
     let meta = null, faceIds = new Set(), logoIds = new Set(), live = { id: null, rows: new Map(), faces: new Map(), logos: new Map() }, loading = null, ver = 0;
     const txt = (v, n) => String(v == null ? "" : v).replace(/[<>&"]/g, "").trim().slice(0, n);
-    const c99 = v => Math.max(1, Math.min(99, Math.round(+v || 0)));
-    // the mod's roles (FM-style codes) to the game's positions
-    const ROLE = { GK: "GK", DC: "CB", CB: "CB", DL: "LB", DR: "RB", WB: "LWB", WBL: "LWB", WBR: "RWB", DM: "DM", DMC: "DM", MC: "CM", CM: "CM", ML: "LM", LM: "LM", MR: "RM", RM: "RM", AMC: "AM", AM: "AM", AML: "LW", LW: "LW", AMR: "RW", RW: "RW", ST: "ST", FW: "ST", DF: "CB", MF: "CM" };
-    const grp = p => p === "GK" ? "GK" : /B$/.test(p) ? "DEF" : /M$/.test(p) ? "MID" : "ATT";
-    // the mod's 1-99 abilities, named as the EA dataset columns so Sim.FMA.fromRow turns them into the game's 1-20 attributes
-    const EA = { attacking_crossing: "crossing", skill_dribbling: "dribbling", attacking_finishing: "finishing", skill_ball_control: "firstTouch|technique", skill_fk_accuracy: "freeKick", attacking_heading_accuracy: "heading|aerial",
-      power_long_shots: "longShots", power_strength: "strength", defending_marking_awareness: "marking", attacking_short_passing: "passing", mentality_penalties: "penalty", defending_standing_tackle: "tackling", mentality_aggression: "aggression",
-      mentality_interceptions: "positioning|decisions", mentality_composure: "composure", mentality_vision: "vision", power_stamina: "stamina", movement_acceleration: "accel", movement_agility: "agility|accel", movement_balance: "agility|strength",
-      power_jumping: "jumping|aerial", movement_sprint_speed: "pace", mentality_positioning: "offBall", skill_curve: "freeKick|crossing", skill_moves: "dribbling", goalkeeping_diving: "oneOnOnes|reflexes", goalkeeping_positioning: "gkPositioning|commandOfArea",
-      goalkeeping_speed: "pace", goalkeeping_handling: "handling", goalkeeping_kicking: "kicking", goalkeeping_reflexes: "reflexes" };
-    const avg = (...v) => { const L = v.filter(x => Number.isFinite(x)); return L.length ? L.reduce((s, x) => s + x, 0) / L.length : null; };
-    function ratingsOf(V, ovr, pos) { const v = k => { for (const x of k.split("|")) if (Number.isFinite(V[x])) return V[x]; return null; }, gk = pos === "GK";
-      const six = gk ? [["DIV", avg(v("oneOnOnes"), v("reflexes"))], ["HAN", v("handling")], ["KIC", v("kicking")], ["REF", v("reflexes")], ["SPD", avg(v("pace"), v("accel"))], ["POS", v("gkPositioning")]]
-        : [["PAC", avg(v("pace"), v("accel"))], ["SHO", avg(v("finishing"), v("longShots"))], ["PAS", avg(v("passing"), v("vision"), v("crossing"))], ["DRI", avg(v("dribbling"), v("technique"))], ["DEF", avg(v("tackling"), v("marking"))], ["PHY", avg(v("strength"), v("stamina"), v("aggression"))]];
-      const full = six.every(x => x[1] != null), out = { six: six.map(([l, x]) => [l, c99(x == null ? ovr : x)]), fm: null };
-      if (full) { const get = (...ks) => { for (const k of ks) if (EA[k]) { const x = v(EA[k]); if (x != null) return x; } return null; }; try { out.fm = Sim.FMA.fromRow(get, true); } catch (x) {} }
-      return out; }
-    // ---- reading the folder: File objects with webkitRelativePath (or relPath from a drop / the File System Access API) ----
-    const pathOf = f => String(f.relPath || f.webkitRelativePath || f.name || "").replace(/\\/g, "/");
-    const stemOf = p => p.split("/").pop().replace(/\.[^.]+$/, "");
-    async function readJSON(f) { if (!f) return null; try { return JSON.parse(await (f.lazy ? (await f.lazy()) : f).text()); } catch (x) { return null; } }
-    function roots(files) { const R = files.filter(f => /(^|\/)wlf-mod\.json$/i.test(pathOf(f))).map(f => pathOf(f).replace(/wlf-mod\.json$/i, ""));
-      R.sort((a, b) => a.length - b.length || (a < b ? -1 : 1)); return R; }
-    // main mod first (the one that carries data/squads.json), then expansions such as "Lower Leagues & Academies"
-    async function parse(files, progress) { progress = progress || (() => {}); files = Array.from(files || []); const R = roots(files); if (!R.length) return { err: "This folder has no wlf-mod.json: pick the mod's own folder." };
-      const inRoot = (r, rel) => files.find(f => pathOf(f) === r + rel), mods = [], W = { clubs: {}, leagues: {}, players: {}, add: [], move: [], remove: [] }, SQ = {}, AP = {}, VAL = {}, WAG = {}, HIST = [];
-      for (const r of R) { const man = await readJSON(inRoot(r, "wlf-mod.json")); if (!man || man.format !== "wlf-mod") continue;
-        mods.push({ id: txt(man.id, 60), name: String(man.name || DEF.name).slice(0, 120), author: String(man.author || "").slice(0, 80), version: String(man.modVersion || man.version || "").slice(0, 20), description: String(man.description || "").slice(0, 4000) });
-        progress("Reading " + (man.name || "the mod") + ": world"); const w = await readJSON(inRoot(r, "world.json"));
-        if (w) { Object.assign(W.clubs, w.clubs || {}); Object.assign(W.leagues, w.leagues || {}); Object.assign(W.players, w.players || {}); const s = w.squads || {}; W.add.push(...(s.add || [])); W.move.push(...(s.move || [])); W.remove.push(...(s.remove || [])); }
-        progress("Reading squads"); Object.assign(SQ, (await readJSON(inRoot(r, "data/squads.json"))) || {});
-        progress("Reading ratings"); const ap = await readJSON(inRoot(r, "data/abilityProfiles.json")); if (ap && ap.players) Object.assign(AP, ap.players);
-        const va = await readJSON(inRoot(r, "data/values.json")); if (va && va.values) Object.assign(VAL, va.values); const wa = await readJSON(inRoot(r, "data/wages.json")); if (wa && wa.wages) Object.assign(WAG, wa.wages);
-        const wh = await readJSON(inRoot(r, "data/worldHistory.json")); if (wh && wh.l && wh.c) HIST.push(wh); }
-      if (!mods.length) return { err: "The wlf-mod.json in this folder is not a World League Football mod." };
-      // squads: base, then the mod's remove / move / add
-      progress("Building squads"); const at = new Map();
-      for (const c in SQ) for (const p of SQ[c] || []) if (p && p.id) at.set(p.id, [c, p]);
-      for (const m of W.move) if (m && at.has(m.player)) at.set(m.player, [m.to, at.get(m.player)[1]]);
-      for (const p of W.add) if (p && p.id && p.club) at.set(p.id, [p.club, p]);
-      for (const id of W.remove) at.delete(id);
-      const byClub = new Map(); for (const [id, [c, p]] of at) { if (/^nt_/.test(c)) continue; const o = W.players[id] || {}, P = Object.assign({}, p, o), A = AP[id] || {}, prof = (A.abilityProfile || {});
-        const V = Object.assign({}, prof.values || {}, prof.components || {}, p.abilities || {}, p.components || {}, o.abilities || {}, o.components || {}), pos = ROLE[String(P.role || P.position || "").toUpperCase()] || "CM";
-        const ovr = c99(o.rating != null ? o.rating : A.rating != null ? A.rating : P.rating != null ? P.rating : 50), RT = ratingsOf(V, ovr, pos);
-        const row = { id, n: txt(P.name || [P.firstName, P.lastName].filter(Boolean).join(" "), 40), ln: "", ovr, pot: c99(o.potential || A.potential || P.potential || ovr), pos, g: grp(pos), six: RT.six, fm: RT.fm, cid: c, age: Math.round(+P.age) || 0, nat: txt(P.nationality, 3).toUpperCase(), val: +VAL[id] || 0, wage: +WAG[id] || 0 };
-        if (row.n.length < 2) continue; if (!byClub.has(c)) byClub.set(c, []); byClub.get(c).push(row); }
-      // clubs to leagues (the mod does not list members): country from history, else the squad's main nationality; tiers by squad strength
-      progress("Placing clubs in leagues"); const cn = new Map();
-      for (const wh of HIST) for (const lg in wh.l) { const cc = lg.split("_")[1]; for (const r of (wh.l[lg].r || [])) for (const i of r.slice(1)) { const c = wh.c[i]; if (!c) continue; const m = cn.get(c) || {}; m[cc] = (m[cc] || 0) + 1; cn.set(c, m); } }
-      const top = m => Object.entries(m).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0];
-      const reserve = n => /(\sB|\sII|\sU-?\d\d|\sSub-?\d\d|\sYouth|\sAcademy|\sReserves?|\sJuniors?)$/i.test(n);
-      const clubs = {}, byCountry = new Map();
-      for (const [c, L] of byClub) { const W0 = W.clubs[c] || {}, nm = txt(W0.name || c, 40), nats = {}; L.forEach(r => { if (r.nat) nats[r.nat] = (nats[r.nat] || 0) + 1; });
-        const cc = cn.has(c) ? top(cn.get(c)) : Object.keys(nats).length ? top(nats).toLowerCase() : "", best = L.map(r => r.ovr).sort((a, b) => b - a).slice(0, 16), str = best.reduce((s, x) => s + x, 0) / Math.max(1, best.length);
-        const hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : null;
-        clubs[c] = { n: nm, s: txt(W0.shortName, 3).toUpperCase().replace(/[^A-Z0-9]/g, ""), a: hex(W0.primaryColor), b: hex(W0.secondaryColor), cc, str: Math.round(str * 10) / 10, res: reserve(nm), lg: "" };
-        if (!byCountry.has(cc)) byCountry.set(cc, []); byCountry.get(cc).push(c); }
-      const SIZE = { eng: [20, 24, 24, 24], esp: [20, 22], ita: [20, 20], ger: [18, 18, 20], fra: [18, 18], bra: [20, 20], ned: [18, 20], sco: [12, 10], bel: [16, 16], aut: [12, 16], sui: [12, 10], den: [12, 12] };
-      const leagues = {}; for (const id in W.leagues) leagues[id] = { id, name: txt(W.leagues[id].name, 60), clubs: [] };
-      for (const [cc, L] of byCountry) { if (!cc) continue; L.sort((a, b) => (clubs[a].res - clubs[b].res) || clubs[b].str - clubs[a].str || (a < b ? -1 : 1)); let k = 0;
-        for (let t = 1; t <= 6 && k < L.length; t++) { const id = "nat_" + cc + (t === 1 ? "" : "_" + t); if (!leagues[id]) break; const n = (SIZE[cc] || [])[t - 1] || 18;
-          for (const c of L.slice(k, k + n)) { clubs[c].lg = id; leagues[id].clubs.push(c); } k += n; } }
-      const lgList = Object.values(leagues).filter(x => x.clubs.length), rows = {}; let nPlayers = 0;
-      for (const [c, L] of byClub) { const C = clubs[c]; for (const r of L) { r.club = C.n; r.lgId = C.lg; r.lg = C.lg ? leagues[C.lg].name : ""; } if (C.lg) { (rows[C.lg] = rows[C.lg] || []).push(...L); nPlayers += L.length; } }
-      // images: faces/p_*.{webp,jpg,png}; club crests c_*; league logos named by league id
-      const IMG = /\.(png|jpe?g|webp)$/i, faceF = [], logoF = [];
-      for (const f of files) { const p = pathOf(f); if (!IMG.test(p)) continue; const s = stemOf(p); if (/(^|\/)faces\//i.test(p) && /^p_[0-9a-f]+$/i.test(s)) faceF.push([s, f]); else if (/^c_[0-9a-f]+$/i.test(s) && clubs[s]) logoF.push([s, f]); else if (leagues[s] && leagues[s].clubs.length) logoF.push([s, f]); }
-      return { mods, clubs, leagues: lgList.map(x => ({ id: x.id, name: x.name, clubs: x.clubs.slice() })), rows, nPlayers, faceF, logoF }; }
-    // ---- images: downscaled to WebP (faces 160px, crests 128px) and stored as Blobs ----
-    async function shrink(f, px) { const b = f.lazy ? await f.lazy() : f; if (!b) return null; try { if (typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") return b; const bm = await createImageBitmap(b), s = Math.min(1, px / Math.max(bm.width, bm.height));
-        if (s >= 1 && /webp/i.test(b.type || "")) { bm.close && bm.close(); return b; } const w = Math.max(1, Math.round(bm.width * s)), h = Math.max(1, Math.round(bm.height * s)), cv = new OffscreenCanvas(w, h); cv.getContext("2d").drawImage(bm, 0, 0, w, h); bm.close && bm.close(); return await cv.convertToBlob({ type: "image/webp", quality: 0.82 }); } catch (x) { return b; } }
-    async function putImages(store, list, px, progress, label) { let done = 0; const B = 64;
-      for (let i = 0; i < list.length; i += B) { const part = await Promise.all(list.slice(i, i + B).map(async ([k, f]) => [k, await shrink(f, px)])); await tx(store, "readwrite", s => { for (const [k, b] of part) if (b) s.put(b, k); }); done += part.length; progress(label + " " + done.toLocaleString() + " of " + list.length.toLocaleString(), done / list.length); } }
-    async function save(X, progress) { progress = progress || (() => {});
-      const credits = X.mods, FS = new Set(X.faceF.map(f => f[0])), lgMeta = X.leagues.map(L => { const R = X.rows[L.id] || []; return { id: L.id, name: L.name, clubs: L.clubs, players: R.length, faces: R.filter(r => FS.has(r.id)).length, logo: X.logoF.some(f => f[0] === L.id) }; });
-      await tx("rows", "readwrite", s => { s.clear(); for (const id in X.rows) s.put(X.rows[id], id); });
-      await tx("faces", "readwrite", s => { s.clear(); }); await tx("logos", "readwrite", s => { s.clear(); });
-      await putImages("logos", X.logoF, 128, progress, "Crests"); await putImages("faces", X.faceF, 160, progress, "Faces");
-      meta = { credits, at: Date.now(), leagues: lgMeta, clubs: X.clubs, players: X.nPlayers, faces: X.faceF.length, logos: X.logoF.length };
-      await tx("kv", "readwrite", s => { s.put(meta, "meta"); }); faceIds = new Set(X.faceF.map(x => x[0])); logoIds = new Set(X.logoF.map(x => x[0])); live = { id: null, rows: new Map(), faces: new Map(), logos: new Map() }; ver++; return ""; }
-    async function clear() { meta = null; faceIds = new Set(); logoIds = new Set(); live = { id: null, rows: new Map(), faces: new Map(), logos: new Map() }; ver++;
-      try { for (const s of ["kv", "rows", "faces", "logos"]) await tx(s, "readwrite", t => { t.clear(); }); } catch (x) {} }
-    async function load() { try { meta = (await tx("kv", "readonly", s => req(s.get("meta")))) || null; faceIds = new Set((await tx("faces", "readonly", s => req(s.getAllKeys()))) || []); logoIds = new Set((await tx("logos", "readonly", s => req(s.getAllKeys()))) || []); ver++; } catch (x) { meta = null; } }
-    const ready = typeof indexedDB !== "undefined" ? load() : Promise.resolve();
+    // reading the mod's folder and storing it is done by js/mods-worker.js (with js/mods-ug.js); here is what the screens need from the result.
+    // meta.disk (desktop app): pictures stay in the mod's own folder and are read from there one by one; otherwise they are Blobs in "faces" and "logos".
+    let where = null;
+    const wipe = () => { faceIds = new Set(); logoIds = new Set(); where = null; live = { id: null, rows: new Map(), faces: new Map(), logos: new Map() }; ver++; };
+    async function clear() { meta = null; wipe(); try { for (const s of ["kv", "rows", "faces", "logos"]) await tx(s, "readwrite", t => { t.clear(); }); } catch (x) {} }
+    async function load() { try { wipe(); meta = (await tx("kv", "readonly", s => req(s.get("meta")))) || null; if (meta && meta.disk) { const ix = await tx("kv", "readonly", s => req(s.get("index"))), un = window.FMUgRead && FMUgRead.unpack; if (ix && un) { where = { faces: un(ix.faces), logos: un(ix.logos) }; faceIds = where.faces; logoIds = where.logos; } }
+        else if (meta) { faceIds = new Set((await tx("faces", "readonly", s => req(s.getAllKeys()))) || []); logoIds = new Set((await tx("logos", "readonly", s => req(s.getAllKeys()))) || []); } ver++; } catch (x) { meta = null; } }
+    const onDisk = (M, k) => { const p = M.get(k); return p ? "/__mod/" + p.replace("*", k).split("/").map(encodeURIComponent).join("/") : null; };
+    const ready = typeof indexedDB !== "undefined" ? (typeof document !== "undefined" && document.readyState === "loading" ? new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true })).then(load) : load()) : Promise.resolve();
     // ---- a league of the mod as an "fml-mod" pack: its clubs (20 at most) and their 30 best players each ----
     const packId = lg => PFX + String(lg).replace(/_/g, "-"), lgOf = id => String(id || "").startsWith(PFX) ? id.slice(PFX.length).replace(/-/g, "_") : null;
     const credit = () => { const c = meta && meta.credits && meta.credits[0]; return c ? { name: c.name || DEF.name, author: c.author || DEF.author, version: c.version || DEF.version, description: c.description || "" } : Object.assign({}, DEF); };
@@ -9277,18 +9188,18 @@ window.XRay = XRay;
     const toURL = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(b); });
     async function activate(id) { if (!id || !lgOf(id) || !meta) return; if (live.id === id) return; const lg = lgOf(id), R = await rowsOf(lg), L = meta.leagues.find(x => x.id === lg);
       const faces = new Map(), logos = new Map(), rows = new Map(R.map(r => [r.id, r]));
-      try { await tx("faces", "readonly", s => Promise.all(R.filter(r => faceIds.has(r.id)).map(r => req(s.get(r.id)).then(b => { if (b) faces.set(r.id, b); })))); } catch (x) {}
-      try { await tx("logos", "readonly", s => Promise.all(((L && L.clubs) || []).concat([lg]).filter(k => logoIds.has(k)).map(k => req(s.get(k)).then(b => { if (b) logos.set(k, b); })))); } catch (x) {}
-      for (const M of [faces, logos]) for (const [k, b] of M) { const u = await toURL(b); if (u) M.set(k, u); else M.delete(k); } live = { id, rows, faces, logos }; ver++; }
+      if (!where) try { await tx("faces", "readonly", s => Promise.all(R.filter(r => faceIds.has(r.id)).map(r => req(s.get(r.id)).then(b => { if (b) faces.set(r.id, b); })))); } catch (x) {}
+      if (!where) try { await tx("logos", "readonly", s => Promise.all(((L && L.clubs) || []).concat([lg]).filter(k => logoIds.has(k)).map(k => req(s.get(k)).then(b => { if (b) logos.set(k, b); })))); } catch (x) {}
+      for (const M of [faces, logos]) for (const [k, b] of M) { const u = await toURL(b); if (u) M.set(k, u); else M.delete(k); } live = { id, rows, faces, logos }; ver++; return true; }
     function sync() { const k = FMMod.pack(), id = k && k.id; if (id && lgOf(id) && live.id !== id && !loading) loading = activate(id).finally(() => { loading = null; try { if (typeof window.fmlRedraw === "function") window.fmlRedraw(); } catch (x) {} }); }
-    const photo = pid => { if (pid == null) return null; sync(); return live.faces.get(String(pid)) || null; };
-    const logo = k => { if (!k) return null; sync(); return live.logos.get(String(k)) || null; };
+    const photo = pid => { if (pid == null) return null; sync(); return (where ? live.rows.has(String(pid)) && onDisk(where.faces, String(pid)) : live.faces.get(String(pid))) || null; };
+    const logo = k => { if (!k) return null; sync(); return (where ? live.id && onDisk(where.logos, String(k)) : live.logos.get(String(k))) || null; };
     const row = pid => { if (pid == null) return null; sync(); return live.rows.get(String(pid)) || null; };
     // per-league report in FMLg's shape (players, clubs, faces, players without a face)
     const report = () => meta ? { leagues: meta.leagues.map(L => ({ id: L.id, name: L.name, clubs: L.clubs.length, players: L.players, faces: L.faces, noface: L.players - L.faces })), other: 0, otherFaces: 0, total: meta.players } : null;
     // top divisions first (biggest first), then second divisions, and so on
     const tierOf = id => +((/_(\d)$/.exec(id) || [0, 1])[1]), order = (a, b) => tierOf(a.id) - tierOf(b.id) || b.players - a.players || (a.name < b.name ? -1 : 1);
-    return { order, parse, save, clear, ready: () => ready, info: () => meta, credit, creditLine, report, packId, lgOf, install, buildPack, activate, photo, logo, row, hasFace: id => faceIds.has(String(id)), ver: () => ver, isMod: id => !!lgOf(id) };
+    return { order, load, clear, ready: () => ready, refresh: () => { live = Object.assign({}, live, { id: null }); ver++; }, info: () => meta, credit, creditLine, report, packId, lgOf, install, buildPack, activate, photo, logo, row, hasFace: id => faceIds.has(String(id)), ver: () => ver, isMod: id => !!lgOf(id) };
   })();
   window.FMUg = FMUg;
   const FMMk = (() => {
@@ -11935,40 +11846,6 @@ window.XRay = XRay;
     return { GATE, GATE70, XS, STY, NEG, TIX, SECT, cfgHTML, econ, model, init, click, bar, sectionOf, sponsors, stadium, finances, profile, names, squadProfile };
   })();
   window.FMPar = FMPar;
-  // ================= mods load order and saved sets (FMModSets) =================
-  // Local to this device (no events, no money). Every imported league of the mod is an entry; the top enabled entry is the pack that plays, the ones
-  // below it are fallbacks when it is not installed. Sets save and restore the order and the toggles under a name.
-  const FMModSets = (() => {
-    const KEY = "fml-modsets", esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const blank = () => ({ order: [], off: [], sets: {}, pick: null });
-    const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.order) && Array.isArray(j.off) && j.sets && typeof j.sets === "object") return j; } catch (x) {} return blank(); };
-    const save = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (x) {} };
-    const cleanName = v => String(v || "").replace(/[^A-Za-z0-9 ._-]/g, "").replace(/\s+/g, " ").trim().slice(0, 24);
-    function view(R) { const st = load(), L = (R && R.leagues || []).slice().sort(FMUg.order), ids = L.map(x => x.id), ord = st.order.filter(i => ids.includes(i)).concat(ids.filter(i => !st.order.includes(i)));
-      return { st, ord, by: Object.fromEntries(L.map(x => [x.id, x])), top: ord.find(i => !st.off.includes(i)) || null }; }
-    // returns { apply: leagueId } when the caller should switch the pack on
-    function act(o, b, R) { const V = view(R), st = V.st, id = b.dataset.id, i = V.ord.indexOf(id); st.order = V.ord;
-      if (o === "fpmup" && i > 0) { [st.order[i - 1], st.order[i]] = [st.order[i], st.order[i - 1]]; }
-      else if (o === "fpmdn" && i >= 0 && i < st.order.length - 1) { [st.order[i + 1], st.order[i]] = [st.order[i], st.order[i + 1]]; }
-      else if (o === "fpmtog" && i >= 0) { st.off = st.off.includes(id) ? st.off.filter(x => x !== id) : st.off.concat(id); }
-      else if (o === "fpmpick" && i >= 0) { st.pick = id; }
-      else if (o === "fpmsave") { const el = document.getElementById("fpmname"), n = cleanName(el && el.value); if (n && (st.sets[n] || Object.keys(st.sets).length < 12)) st.sets[n] = { order: st.order.slice(), off: st.off.slice() }; }
-      else if (o === "fpmset") { const n = b.dataset.name, T = st.sets[n]; if (T) { st.order = T.order.filter(x => V.by[x]); st.off = T.off.filter(x => V.by[x]); } }
-      else if (o === "fpmdel") { delete st.sets[b.dataset.name]; }
-      save(st); if (o === "fpmapply" || o === "fpmset") { const V2 = view(R); return V2.top ? { apply: V2.top, name: (V2.by[V2.top] || {}).name } : null; } return null; }
-    function html(R, cur) { if (!R || !R.leagues || !R.leagues.length) return ""; const V = view(R), sel = V.by[V.st.pick] ? V.st.pick : V.top || V.ord[0], d = V.by[sel], playing = cur && cur.id && V.ord.find(x => FMUg.packId(x) === cur.id);
-      const row = (id, k) => { const x = V.by[id], off = V.st.off.includes(id); return `<li class="fpmrow${off ? " off" : ""}${id === sel ? " on" : ""}${id === V.top ? " fptop" : ""}"><span class="fpmn tn">${k + 1}</span><button class="fpmname" data-o="fpmpick" data-id="${esc(id)}" aria-pressed="${id === sel}">${esc(x.name)}<small>${x.clubs} clubs · ${x.players.toLocaleString()} players</small></button>
-        <button class="fpmb" data-o="fpmup" data-id="${esc(id)}" aria-label="Move ${esc(x.name)} up" ${k ? "" : "disabled"}>Up</button><button class="fpmb" data-o="fpmdn" data-id="${esc(id)}" aria-label="Move ${esc(x.name)} down" ${k < V.ord.length - 1 ? "" : "disabled"}>Down</button><button class="fpmb fpmt" data-o="fpmtog" data-id="${esc(id)}" role="switch" aria-checked="${!off}">${off ? "Off" : "On"}</button></li>`; };
-      const sets = Object.keys(V.st.sets);
-      return `<div class="fpmods"><div class="lghead"><b>Load order</b><small>${V.top ? "Plays: " + esc(V.by[V.top].name) + (playing === V.top ? " (on now)" : "") : "Nothing enabled"}</small></div>
-        <div class="fpmgrid"><ol class="fpmlist">${V.ord.slice(0, 40).map(row).join("")}</ol>
-        <aside class="fpmcard" aria-live="polite"><h4>${esc(d.name)}</h4><dl class="fpmdl"><dt>Clubs</dt><dd class="tn">${d.clubs}</dd><dt>Players</dt><dd class="tn">${d.players.toLocaleString()}</dd><dt>Faces</dt><dd class="tn">${d.faces.toLocaleString()} (${d.players ? Math.round(d.faces / d.players * 100) : 0}%)</dd><dt>No face</dt><dd class="tn">${d.noface.toLocaleString()}</dd><dt>Position</dt><dd class="tn">${V.ord.indexOf(sel) + 1} of ${V.ord.length}${V.st.off.includes(sel) ? ", off" : sel === V.top ? ", plays" : ""}</dd></dl>
-          <p class="fpnote">The top enabled entry is the one the game plays. The others wait below it.</p></aside></div>
-        <div class="fpmsets"><input id="fpmname" maxlength="24" placeholder="Name this set" aria-label="Name of the set"><button class="cl" data-o="fpmsave">Save set</button><button class="go" data-o="fpmapply" ${V.top ? "" : "disabled"}>Apply order</button>
-          ${sets.map(n => `<span class="fpmset"><button class="cl" data-o="fpmset" data-name="${esc(n)}">${esc(n)}</button><button class="fpmb" data-o="fpmdel" data-name="${esc(n)}" aria-label="Delete set ${esc(n)}">Delete</button></span>`).join("")}</div></div>`; }
-    return { view, act, html, cleanName };
-  })();
-  window.FMModSets = FMModSets;
   // ================= season moments (FMSeason): end-of-season ceremony, deadline day, derbies, club history =================
   // Everything here is read from the replayed world (econ(), standings, the transfer log); nothing is invented. Money and morale rules for
   // derbies live in Online's econ() (DERBY_T) and are replayed like every other rule. See docs/research/season-moments.md.
@@ -12297,9 +12174,9 @@ window.XRay = XRay;
     const humanAt = (c, t) => Object.keys(S.members).find(u => clubAt(u, t) === c), clubSince = c => { const u = humanOf(c); return u ? sinceOf(u) : 0; };
     const busyTill = (c, t) => { let r = 0; for (const k in S.matches) { const M = S.matches[k]; if ((M.h === c || M.a === c) && t >= M.kickoff && t < M.kickoff + TAKE_HOLD) r = Math.max(r, M.kickoff + TAKE_HOLD); } return r; };
     let modWant = "";   // a league's mod that this browser still has to load (mods/<id>/), fetched once
-    const leagueMod = () => { const r = S && S.soc ? FMSoc.modRef(S) : null; /* public worlds too: the world's commissioner picks one league pack per world */ if (FMMod.setLeague(r)) { W0 = null; ecache = null; } { const k = FMMod.pack(); if (k && FMUg.isMod(k.id)) FMUg.activate(k.id).then(() => { try { window.fmlRedraw && window.fmlRedraw(); } catch (x) {} }); }
+    const leagueMod = () => { const r = S && S.soc ? FMSoc.modRef(S) : null; /* public worlds too: the world's commissioner picks one league pack per world */ if (FMMod.setLeague(r)) { W0 = null; ecache = null; } { const k = FMMod.pack(); if (k && FMUg.isMod(k.id)) FMUg.activate(k.id).then(fresh => { try { if (fresh && window.fmlRedraw) window.fmlRedraw(); } catch (x) {} }); }
       const want = FMMod.wanted(); if (want && want !== modWant) { modWant = want; FMMod.fetchPack(want).then(msg => { if (!msg) { W0 = null; ecache = null; try { if (screen === "lobby") lobby(); } catch (x) {} } }); } };
-    const world = () => W0 || (leagueMod(), W0) || (W0 = FMMod.dress(FMMod.extend(FMSoc.dress(FMCt.dress(FMBal.apply(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal }), S)), S))));   // FMMod.extend: only with a league-wide pack (squads above 18, legends at their peak)   // FMMod: optional real-names mod, names only (display), so every browser still replays the same economy   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
+    const world = () => W0 || (leagueMod(), W0) || (W0 = (g => typeof window !== "undefined" && window.FMLook ? FMLook.dress(g) : g)(FMMod.dress(FMMod.extend(FMSoc.dress(FMCt.dress(FMBal.apply(CR.create(S.seed, { mine: Math.max(0, myClub()), size: S.size || 8, equal: !!S.equal }), S)), S)))));   // FMMod.extend: only with a league-wide pack (squads above 18, legends at their peak)   // FMMod: optional real-names mod, names only (display), so every browser still replays the same economy   // FMCt.dress: the continental cup's foreign clubs at negative indices (continental.part.js)
     const BIG = () => (S.size || 8) === 100, DIVN0 = ["Primeira Liga", "Segunda Liga", "Liga 3", "Campeonato de Portugal", "Liga Regional"], GROUPN = ["Group A", "Group B", "Group C", "Group D", "Group E"], LEVEL = () => BIG() && !!S.equal, divN = () => LEVEL() ? (FMMod.groups() || GROUPN) : DIVN0;
     // divisions (big leagues): 5 x 20. Season 1 follows the generated strength order; afterwards the top 3 go up and the bottom 3 go down
     const divCache = {};
@@ -12312,7 +12189,7 @@ window.XRay = XRay;
     const divOf = (n, c) => { const D = divisionsOf(n); for (let d = 0; d < D.length; d++) if (D[d].includes(c)) return d; return 0; };
     const leagueName = (n, c) => BIG() ? divN()[divOf(n, c == null ? Math.max(0, myClub()) : c)] : "Liga Lusitana";
     const roundsOf = () => BIG() ? 38 : world().fixtures.length;
-    const townOf = c => world().clubs[c].town || (CR.CLUBS[c] ? townOf(c) : world().clubs[c].name);
+    const townOf = c => world().clubs[c].town || (CR.CLUBS[c] ? townOf(c) : world().clubs[c].name), groundOfClub = c => world().clubs[c].ground || "Estádio " + townOf(c);
     // league fixtures become matches once the league has started: one round per day at the agreed kick-off times
     function ensureFixtures() { FMSoc.ensure(S); if (!S.started) return; ensureCup(); FMCt.ensure(); const Gw = world(), nR = Gw.fixtures.length;
       if (BIG()) { for (const SN of S.seasons) divisionsOf(SN.n).forEach((ids, d) => { const R = CR.roundRobin(ids); R.forEach((rd, r) => rd.forEach((f, i) => { const mid = "L" + SN.n + "-" + r + "-" + d + "-" + i;
@@ -12848,30 +12725,11 @@ window.XRay = XRay;
     function lisbon19(daysAhead) {                      // the next 19:00 in Lisbon, as a timestamp
       const d = new Date(now() + daysAhead * 864e5), p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false }).formatToParts(d).reduce((o, x) => (o[x.type] = +x.value, o), {});
       let t = Date.UTC(p.year, p.month - 1, p.day, 19); const off = (new Date(new Date(t).toLocaleString("en-US", { timeZone: "Europe/Lisbon" })) - new Date(new Date(t).toLocaleString("en-US", { timeZone: "UTC" }))); t -= off; return t; }
-    // ---- Mods: Ugandali's mod is the only source of real players. The manager picks the mod folder; it is read here and kept on this device. ----
-    let ugBusy = false, ugAll = false;
-    const ugCredits = () => { const I = FMUg.info(), C = I && I.credits && I.credits.length ? I.credits : [FMUg.credit()];
-      return C.map(c => `<div class="ugcred"><b class="ugname">${esc(c.name)}</b><small class="ugby">by ${esc(c.author)}${c.version ? " · version " + esc(c.version) : ""}</small>${c.description ? `<p class="ugdesc">${esc(c.description)}</p>` : ""}</div>`).join(""); };
+    // ---- Mods: the shelf is js/mods.js; here is what it needs from the online game, and the line of credit under everything that shows a real player ----
     const ugCreditLine = () => `<p class="ugline">Real players: ${esc(FMUg.creditLine())}. Used with the author's permission.</p>`;
-    const ugReportHTML = () => { const R = FMUg.report(); if (!R) return ""; const L = R.leagues.slice().sort(FMUg.order), show = ugAll ? L : L.slice(0, 12), on = FMMod.pack();
-      return `<div class="lgrep ugrep"><div class="lghead"><b>Leagues</b><small>${R.total.toLocaleString()} players in ${L.length} leagues</small></div><table class="tbl lgt"><thead><tr><th>League</th><th>Clubs</th><th>Players</th><th>Faces</th><th>No face</th><th></th></tr></thead><tbody>${show.map(x => { const id = FMUg.packId(x.id), cur = on && on.id === id;
-        return `<tr><td>${esc(x.name)}</td><td>${x.clubs}</td><td>${x.players.toLocaleString()}</td><td>${x.faces.toLocaleString()} <small>${x.players ? Math.round(x.faces / x.players * 100) : 0}%</small></td><td>${x.noface.toLocaleString()}</td><td>${cur ? `<button data-o="packoff">Switch off</button>` : `<button data-o="ugon" data-id="${id}">Use</button>`}</td></tr>`; }).join("")}</tbody></table>${L.length > 12 ? `<button data-o="ugall">${ugAll ? "Show the top 12" : "Show all " + L.length + " leagues"}</button>` : ""}</div>`; };
-    const modHTML = () => { const I = FMUg.info(), k = FMMod.pack(), fsa = typeof window.showDirectoryPicker === "function";
-      return `<section class="modbox ugmod" id="ugdrop" aria-label="Ugandali's mod"><b>Ugandali's mod</b>${ugCredits()}
-        <small>${I ? `${I.players.toLocaleString()} players, ${Object.keys(I.clubs).length.toLocaleString()} clubs, ${I.faces.toLocaleString()} faces and ${I.logos.toLocaleString()} crests on this device.${k ? " Playing: " + esc(k.name) + "." : ""}` : "Pick the mod's folder (the one with wlf-mod.json) from your World League Football Workshop content. It is read in this browser and stays on this device."}</small>
-        <div class="menu two">${fsa ? `<button class="go" data-o="ugpick">${I ? "Import again" : "Choose the mod folder"}<small>Add Lower Leagues &amp; Academies too if you have it</small></button>` : ""}<label class="filebtn" for="ougd"><span>${fsa ? "Or pick the folder here" : I ? "Import again" : "Choose the mod folder"}</span><small>Everything stays in this browser</small><input type="file" id="ougd" webkitdirectory multiple></label>${I ? `<button data-o="ugoff">Remove the mod from this device</button>` : ""}</div>
-        <div class="faceprog" id="faceprog" role="status" aria-live="polite" hidden></div>${FMModSets.html(FMUg.report(), k)}${ugReportHTML()}${I ? ugCreditLine() : ""}</section>`; };
-    async function ugImport(files) { const F = Array.from(files || []); if (!F.length || ugBusy) return; ugBusy = true;
-      const show = (t, p) => { const b = document.getElementById("faceprog"); if (!b) return; b.hidden = false; b.textContent = t; if (p != null) b.style.setProperty("--p", p); };
-      try { const X = await FMUg.parse(F, t => show(t)); if (X.err) { err = X.err; return; } show("Storing " + X.nPlayers.toLocaleString() + " players", 0);
-        const msg = await FMUg.save(X, show); if (msg) err = msg; else note(`Ugandali's mod imported: ${X.nPlayers.toLocaleString()} players in ${X.leagues.length} leagues, ${X.faceF.length.toLocaleString()} faces.`); }
-      catch (x) { err = "The mod could not be read (" + (x && x.message || "error") + ")."; } finally { ugBusy = false; } return screen === "lobby" ? lobby() : home(); }
-    // File System Access API: walk the picked folder; files carry their path so the importer finds wlf-mod.json, data/ and faces/
-    async function ugPick() { let dir; try { dir = await window.showDirectoryPicker({ id: "ugandali", mode: "read" }); } catch (x) { return; } const out = [], q = [[dir, dir.name + "/"]];
-      while (q.length) { const [d, pre] = q.shift(); for await (const [nm, h] of d.entries()) { if (h.kind === "directory") q.push([h, pre + nm + "/"]); else if (/\.(json|png|jpe?g|webp)$/i.test(nm)) out.push({ name: nm, relPath: pre + nm, lazy: () => h.getFile() }); } }
-      return ugImport(out); }
-    window.fmlImportMod = async files => { await ugImport(files); return err || ""; };   // desktop app: the Mods folder and Steam Workshop go through the same importer
-    window.fmlRedraw = () => { if (screen === "home") home(); else if (screen === "lobby") lobby(); };
+    const modHTML = () => `<section class="modbox ugmod" id="ugdrop" aria-label="Mods"><b>Mods</b><small>Kits, crests, names, faces and voices made by other people. ${FMUg.info() ? "Ugandali's mod is on this computer." : "One of them is one click away."}</small><div class="menu"><button data-o="mods">Open the mod shelf</button></div>${FMUg.info() ? ugCreditLine() : ""}</section>`;
+    window.fmlRedraw = again => { if (again) { W0 = null; ecache = null; } if (screen === "home") home(); else if (screen === "lobby") lobby(); else if (S && S.seed && frontEl.classList.contains("on") && frontEl.dataset.scr && myClub() >= 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && frontEl.contains(document.activeElement) && document.activeElement.tagName) || "")) { const b = document.createElement("button"), y = frontEl.scrollTop; b.dataset.o = frontEl.dataset.scr; b.hidden = true; frontEl.prepend(b); b.click(); b.remove(); frontEl.scrollTop = y; } };
+    window.fmlMods = { world: () => S && S.seed ? world() : null, club: () => { try { return S && S.seed ? myClub() : -1; } catch (x) { return -1; } }, own: c => !!FMSoc.kitsOf(c), leagueMod: () => { const r = S && S.soc ? FMSoc.modRef(S) : null; return r && r.id || ""; } };   // presentation only: the shelf reads the world to draw previews, and asks for a redraw
     let philPick = "";   // the club philosophy chosen on the create-club form (kept here because the lobby redraws)
     FMUg.ready().then(() => { try { if (screen === "home") home(); } catch (x) {} });
     let wcount = null;   // managers per public world, read from the server for the home screen
@@ -13049,7 +12907,7 @@ window.XRay = XRay;
         <p class="lbmem"><span>${mem.length} manager${mem.length === 1 ? "" : "s"}</span>${mem.slice(0, S.pub ? 24 : 999).map(([u, x]) => `<i${u === uid ? ' class="me"' : ""}>${esc(x.name)}${u === S.owner && !S.pub ? " · commissioner" : ""}</i>`).join("")}${S.pub && mem.length > 24 ? `<i>+${mem.length - 24} more</i>` : ""}<small>${S.started ? "The league is under way." : "Pick a club each, then the commissioner starts the league."}</small></p></section>
         ${(() => { const r = FMSoc.modRef(S), on = r && r.id, UL = (FMUg.info() || { leagues: [] }).leagues.slice().sort(FMUg.order), cur = on ? UL.find(x => FMUg.packId(x.id) === r.id) : null, nm = on ? (cur ? cur.name + " · Ugandali's mod" : r.id) : "";   // one league pack per world; public worlds: the world's commissioner (its creator) picks
           if (S.pub && !on && !isOwner) return "";
-          return `<section class="glassD p lbmod"><h3>${S.pub ? "League of this world" : "World"}</h3><p class="sub">${on ? esc(nm) + (r.v ? " · version " + esc(r.v) : "") + `. Its clubs are ${esc(GROUPN[0])} of this world, with their real players, faces and crests from Ugandali's mod. Every manager imports the mod on his own device (Mods, on the home screen) to see the same names.` : "The game's own fictional clubs and players."}${isOwner ? "" : " The commissioner chooses this."}</p>${on ? ugCreditLine() : ""}${isOwner && !RO ? `<div class="menu two">${on ? `<button data-o="leaguemod" data-id="">Use the game's own names</button>` : UL.length ? `<label class="fld">League from Ugandali's mod<select id="uglg">${UL.map(x => `<option value="${FMUg.packId(x.id)}">${esc(x.name)} · ${x.clubs.length} clubs</option>`).join("")}</select></label><button data-o="ugleague" data-v="${esc(FMUg.credit().version)}">Play this league with real players<small>Ugandali's mod</small></button>` : `<p class="mini">Import Ugandali's mod (Mods, on the home screen) to play a real league.</p>`}</div>` : ""}</section>`; })()}
+          return `<section class="glassD p lbmod"><h3>${S.pub ? "League of this world" : "World"}</h3><p class="sub">${on ? esc(nm) + (r.v ? " · version " + esc(r.v) : "") + `. Its clubs are ${esc(GROUPN[0])} of this world, with their real players, faces and crests from Ugandali's mod. Every manager imports the mod on his own device (Mods, on the home screen) to see the same names.` : "The game's own fictional clubs and players."}${isOwner ? "" : " The commissioner chooses this."}</p>${on ? ugCreditLine() : ""}${isOwner && !RO ? `<div class="menu two">${on ? `<button data-o="leaguemod" data-id="">Use the game's own names</button>` : UL.length ? `<label class="fld">League from Ugandali's mod<select id="uglg">${UL.map(x => `<option value="${FMUg.packId(x.id)}">${esc(x.name)} · ${x.clubs.length} clubs</option>`).join("")}</select></label><button data-o="ugleague" data-v="${esc(FMUg.credit().version)}">Play this league with real players<small>Ugandali's mod</small></button>` : `<p class="mini">Turn on Ugandali's mod on the mod shelf to play a real league.</p>`}</div>` : ""}</section>`; })()}
         ${balanceHTML()}${createHTML}${S.pub ? "" : takeHTML}${S.started && mine < 0 && S.members[uid] && !RO ? `<section class="glassD p lbtake"><h3>${proOn() ? "Between jobs" : "Pro mode"}</h3><p class="sub">${proOn() ? "Take a TV pundit shift, study for a licence, or look after your wallet." : "Your own career: wallet, licences, brand deals and TV punditry between jobs."}</p><button class="go" data-o="pro">${proOn() ? "Pro desk" : "Open Pro mode"}</button></section>` : ""}${mine < 0 ? "" : inviteHTML}${!S.started && !S.pub ? `<section class="glassD p lbpick"><h3>Choose your club</h3>${divTabs}<div class="clubs">${clubs}</div>` : ""}
         ${isOwner && !S.started && !S.pub && FMBal.on(S) ? FMPar.cfgHTML(S, now()) : ""}
         ${S.started || mine < 0 ? "" : `<div class="menu">${isOwner ? `<button class="go" data-o="start">Start the league<small>Round 1 at 19:00 Lisbon</small></button>` : ""}${others.map(([u, x]) => `<button data-o="friendly" data-u="${u}">Friendly v ${esc(x.name)}<small>5 minutes to set up, or sooner when both are ready</small></button>`).join("")}<button data-o="friendlyai">Friendly v an AI club<small>Kicks off in 30 seconds</small></button></div>`}
@@ -13324,7 +13182,7 @@ window.XRay = XRay;
       for (const M of Object.values(S.matches)) { if ((n != null && M.season !== n) || M.round < 0 || !M.result || !M.result.st) continue;
         for (const [pid, team, g, a, r] of M.result.st) { const x = agg[pid] || (agg[pid] = { pid, club: -1, apps: 0, g: 0, a: 0, rs: 0 }); x.apps++; x.g += g; x.a += a; x.rs += r / 10; x.club = team ? M.a : M.h; } }
       for (const x of Object.values(agg)) x.avg = x.rs / x.apps; return agg; }
-    const crest = (c, s) => { const C = world().clubs[c]; { const u = C && C.ulogo && FMUg.logo(C.ulogo); if (u) return `<img class="crest ugcrest" src="${u}" width="${s}" height="${s}" alt="" style="width:${s}px;height:${s}px;object-fit:contain">`; } const k = C.kit, sp = Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0, idx: c }, FMSoc.crestSpec(c)); let v; try { v = Badge2.svg(sp, s); } catch (x) { v = Badge.svg(sp, s); } return v.replace("<svg ", '<svg class="crest" '); };
+    const crest = (c, s) => { const C = world().clubs[c]; { const x = window.FMLook && FMLook.crest(C, s, FMSoc.crestSpec(c)); if (x) return x; } { const u = C && C.ulogo && FMUg.logo(C.ulogo); if (u) return `<img class="crest ugcrest" src="${u}" width="${s}" height="${s}" alt="" style="width:${s}px;height:${s}px;object-fit:contain">`; } const k = C.kit, sp = Object.assign({ name: C.name, a: k.a, b: k.b, year: 1890 + ((S.seed || 0) + c * 17) % 70, seed: S.seed || 0, idx: c }, FMSoc.crestSpec(c)); let v; try { v = Badge2.svg(sp, s); } catch (x) { v = Badge.svg(sp, s); } return v.replace("<svg ", '<svg class="crest" '); };
     const face = (pid, c, s) => { let sp = null, ph = null; if (FMMod.info() || FMImp.faceCount()) { try { const p = econ(now()).players[pid]; sp = p && p.real && p.real.face; ph = p && FMImp.photo(p.name, null, p.real && p.real.id); } catch (x) {} }
       if (ph) return `<img class="rface" src="${ph}" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px;object-fit:cover;object-position:top;border-radius:50%">`;   // a facepack this manager imported (stays on this device)   // generated illustration only (FMArt): never a photo
       return FMArt.face(sp, world().clubs[c >= 0 ? c : 0].kit, s, pid + "_" + s); };
@@ -13772,7 +13630,7 @@ window.XRay = XRay;
         <div class="fmkits">${[["Away", away], ["Home", k], ["Third", third]].map(([l, kk], i) => `<figure class="${i === 1 ? "home" : ""}">${fullKit(kk, i === 1 ? 120 : 100)}<figcaption>${l}</figcaption></figure>`).join("")}</div>
         <div class="fmpos"><span class="lg">${cup("#e9b44c", 14)} ${leagueName(n, c)}</span><div><b>${pos}.</b><span>of ${T.length}<br>${me2.pts} Pts</span></div><div class="form">${form.map(f => `<i class="${f.toLowerCase()}">${f}</i>`).join("") || '<i class="n">–</i>'.repeat(5)}</div></div>
         <div class="fmcomps"><span title="League">${cup("#e9b44c", 30)}</span><span title="Cup">${cup("#cfd8dc", 24)}</span></div>
-        ${nx ? `<div class="ticket"><div class="tk"><small>${esc(leagueName(n, c).toUpperCase())}</small><p>${crest(nx.h, 22)} ${esc(Gw.clubs[nx.h].name)}</p><p>${crest(nx.a, 22)} ${esc(Gw.clubs[nx.a].name)}</p><small>${nx.h === c ? "HOME GAME" : "AWAY GAME"} · Estádio ${esc(townOf(nx.h))}</small></div><div class="stub"><small>${kd.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).toUpperCase()}</small><b>${kd.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</b><small>${daysTo <= 0 ? "TODAY" : "IN " + daysTo + " DAY" + (daysTo > 1 ? "S" : "")}</small></div></div>` : `<div class="ticket"><div class="tk"><small>SEASON ${n + 1}</small><p>${S.started ? (seasonDone(n) ? "Season complete" : "No fixture today") : "Waiting for kick-off"}</p><small>${S.started ? "" : "The commissioner starts the league"}</small></div></div>`}</section>`;
+        ${nx ? `<div class="ticket"><div class="tk"><small>${esc(leagueName(n, c).toUpperCase())}</small><p>${crest(nx.h, 22)} ${esc(Gw.clubs[nx.h].name)}</p><p>${crest(nx.a, 22)} ${esc(Gw.clubs[nx.a].name)}</p><small>${nx.h === c ? "HOME GAME" : "AWAY GAME"} · ${esc(groundOfClub(nx.h))}</small></div><div class="stub"><small>${kd.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).toUpperCase()}</small><b>${kd.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</b><small>${daysTo <= 0 ? "TODAY" : "IN " + daysTo + " DAY" + (daysTo > 1 ? "S" : "")}</small></div></div>` : `<div class="ticket"><div class="tk"><small>SEASON ${n + 1}</small><p>${S.started ? (seasonDone(n) ? "Season complete" : "No fixture today") : "Waiting for kick-off"}</p><small>${S.started ? "" : "The commissioner starts the league"}</small></div></div>`}</section>`;
       // team of the season (4-3-3, best average rating per slot)
       const slots = Sim.FORMATIONS["4-3-3"], used = new Set(), pool = squad.concat(mineSt.map(x => P[x.pid]).filter(p => p && !squad.includes(p)));
       const pick = slots.map(([role]) => { const g = Sim.group(role), cands = pool.filter(p => p && !used.has(p.id) && Sim.group(p.pos) === g); const best = cands.sort((a, b) => ((st[b.id] && st[b.id].apps ? st[b.id].avg : 0) - (st[a.id] && st[a.id].apps ? st[a.id].avg : 0)) || CR.ovr(b) - CR.ovr(a))[0] || pool.find(p => p && !used.has(p.id)); if (best) used.add(best.id); return best; });
@@ -13788,7 +13646,7 @@ window.XRay = XRay;
       const leaders = `<div class="leaders">${card("Goals", gl ? gl.g : "", gl && gl.pid)}${card("Assists", as ? as.a : "", as && as.pid)}${card("Av rat", ar ? ar.avg.toFixed(2) : "", ar && ar.pid)}${card("Prospect", pr ? pr.age : "", pr && pr.id)}</div>`;
       // stadium
       const bars = [["Training", sk.coaching], ["Youth", sk.scouting], ["Stadium", sk.infrastructure], ["Medical", sk.physio], ["Corporate facilities", sk.management]].map(([l, v]) => { const lv = Math.min(10, 3 + 1.4 * (v || 0)); return `<div class="fac"><span>${l}</span><i style="--v:${lv * 10}%"></i><em>${["Basic", "Basic", "Basic", "Average", "Average", "Good", "Good", "Very good", "Great", "Excellent", "Excellent"][Math.round(lv)]}</em></div>`; }).join("");
-      const stad = `<section class="glassD p stad"><h3>Estádio ${esc(townOf(c))} <span>›</span></h3><small class="sub">${esc(townOf(c))} · ${cap.toLocaleString("en-GB")} seats · Built ${1905 + (S.seed + c * 31) % 70}</small><div class="stadrow"><div class="photo">${stadiumArt(k)}</div>
+      const stad = `<section class="glassD p stad"><h3>${esc(groundOfClub(c))} <span>›</span></h3><small class="sub">${esc(townOf(c))} · ${cap.toLocaleString("en-GB")} seats · Built ${1905 + (S.seed + c * 31) % 70}</small><div class="stadrow"><div class="photo">${stadiumArt(k)}</div>
           <div class="att"><small>Average attendance</small><b class="bign">${avgAtt.toLocaleString("en-GB")}</b><div class="bar"><i style="width:${pct(avgAtt, cap)}%"></i></div><div class="two"><small>${pct(avgAtt, cap)}% full</small><small>of ${cap.toLocaleString("en-GB")}</small></div>
           <div class="two"><span><small>Season tickets</small><b>${Math.round(cap * (0.32 + 0.2 * (ec.rep[c] || 0)) / 10 * 10).toLocaleString("en-GB")}</b></span><span><small>Highest attendance</small><b>${hi ? hi[0].toLocaleString("en-GB") : "–"}</b>${hi ? `<small>vs ${esc(Gw.clubs[hi[1].a].name)}, round ${hi[1].round + 1}</small>` : ""}</span></div></div></div>
           <small class="sub up">Facilities ›</small>${bars}<small class="sub">Facilities grow with your manager skills: Coaching builds training, Scouting the youth set-up, Infrastructure the stadium, Physio the medical centre and Management the corporate side.</small></section>`;
@@ -14869,7 +14727,7 @@ window.XRay = XRay;
       el.innerHTML = `<div class="icard" data-step="0"><div class="ihead">${esc((M.cup ? CUPNAME : leagueName(M.season || 0, M.h)).toUpperCase())} · ${M.cup ? cupRound(M.cup.n, M.cup.r).toUpperCase() : M.round >= 0 ? "ROUND " + (M.round + 1) : "FRIENDLY"}</div>
         <div class="imatch"><div class="ic">${crest(M.h, 84)}</div><div class="iteams"><b>${esc(nm(M.h))}</b><span class="iv">v</span><b>${esc(nm(M.a))}</b>
           <i class="ipos" style="--k:${kit(M.h).a}">${posOf(M.h)}</i><span></span><i class="ipos" style="--k:${kit(M.a).a}">${posOf(M.a)}</i></div><div class="ic">${crest(M.a, 84)}</div></div>
-        <div class="ifoot"><span>STADIUM</span> Estádio ${esc(townOf(M.h))} · ${new Date(M.kickoff).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</div></div>
+        <div class="ifoot"><span>STADIUM</span> ${esc(groundOfClub(M.h))} · ${new Date(M.kickoff).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</div></div>
         ${team(M.h, 0)}${team(M.a, 1)}<button class="iskip" type="button">Skip intro</button>`;
       el.querySelector(".iskip").onclick = () => { if (cur && cur.intro) cur.intro.off = true; introTick(false); };
       cur.intro = { t0: performance.now(), step: -1, off: false }; }
@@ -15035,15 +14893,7 @@ window.XRay = XRay;
       code = String(o.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "SAVED"; S = fresh(); events = []; seen = new Set(); W0 = null; ecache = null; cur = null; cupN = null; pickDiv = null; for (const k in divCache) delete divCache[k];
       RO = { at: evs.reduce((m, e) => Math.max(m, e.at), Number.isFinite(ex) ? ex : 0), n: evs.length };
       try { evs.forEach(e => take(e, true)); if (!S.owner || !Number.isFinite(S.seed) || !S.seed) throw 0; world(); ensureFixtures(); } catch (x) { RO = null; S = fresh(); events = []; seen = new Set(); W0 = null; throw new Error("That saved world is damaged: no league could be rebuilt from it."); } }
-    frontEl.addEventListener("dragover", e => { if (e.target.closest && e.target.closest("#ugdrop")) { e.preventDefault(); e.target.closest("#ugdrop").classList.add("over"); } });
-    frontEl.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest("#ugdrop"); if (d) d.classList.remove("over"); });
-    frontEl.addEventListener("drop", async e => { const d = e.target.closest && e.target.closest("#ugdrop"); if (!d) return; e.preventDefault(); const ents = Array.from(e.dataTransfer.items || []).map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
-      let F = Array.from(e.dataTransfer.files || []); if (ents.some(x => x.isDirectory)) F = await walkEntries(ents); return ugImport(F); });   // a dropped mod folder goes to Ugandali's importer
-    // a dropped folder: read every directory entry (readEntries returns 100 at a time); files carry their relative path
-    async function walkEntries(ents) { const out = [], q = ents.slice(); while (q.length) { const en = q.shift(); if (en.isFile) { const rel = en.fullPath.replace(/^\//, ""), get = () => new Promise(ok => en.file(ok, () => ok(null)));
-          if (/\.(png|jpe?g|webp)$/i.test(en.name)) out.push({ name: en.name, relPath: rel, lazy: get }); else { const f = await get(); if (f) { try { f.relPath = rel; } catch (x) {} out.push(f); } } }
-        else if (en.isDirectory) { const r = en.createReader(); for (;;) { const B = await new Promise(ok => r.readEntries(ok, () => ok([]))); if (!B.length) break; for (const b of B) { if (b.isFile && !/\.(png|jpe?g|webp|json)$/i.test(b.name)) continue; q.push(b); } } } } return out; }
-    frontEl.addEventListener("change", async e => { if (e.target && e.target.name === "lbphil") { philPick = e.target.value; return; } if (e.target && e.target.id === "ougd") return ugImport(e.target.files || []);
+    frontEl.addEventListener("change", async e => { if (e.target && e.target.name === "lbphil") { philPick = e.target.value; return; }
       
       if (!e.target || e.target.id !== "oworld") return; const f = e.target.files && e.target.files[0]; if (!f) return; err = "";
       try { if (f.size > 80e6) throw new Error("That file is too large to be a saved world."); openSaved(await f.text()); lobby(); } catch (x) { err = x && x.message || "That file could not be opened."; home(); } });
@@ -15069,11 +14919,7 @@ window.XRay = XRay;
           b.disabled = true; b.classList.add("stbusy"); S = fresh(); await connect(last); if (S.members[uid] && myClub() >= 0) { try { store.setItem("fml-club", code); } catch (x) {} return S.started ? overview() : lobby(); }
           start(String(name || "").trim().length >= 2 ? 1 : 0, true); ST.code = last; ST.conn = Promise.resolve(last); return; }
         if (o === "signin" || o === "signup" || o === "signout") return acctAct(o);
-        if (o === "ugpick") return ugPick();
-        if (o.startsWith("fpm") && o !== "fpmod") { const r = FMModSets.act(o, b, FMUg.report()); if (r && r.apply) { b.disabled = true; const msg = await FMMod.fetchPack(FMUg.packId(r.apply)); W0 = null; ecache = null; if (msg) err = msg; else note("Mods applied: " + r.name + " plays."); } return screen === "lobby" ? lobby() : home(); }
-        if (o === "ugall") { ugAll = !ugAll; return home(); }
-        if (o === "ugoff") { b.disabled = true; await FMUg.clear(); FMMod.removePack(); W0 = null; ecache = null; note("Ugandali's mod removed from this device."); return home(); }
-        if (o === "ugon") { b.disabled = true; const msg = await FMMod.fetchPack(b.dataset.id); W0 = null; ecache = null; if (msg) err = msg; else note("Ugandali's mod on: real names, faces and crests."); return screen === "lobby" ? lobby() : home(); }
+        if (o === "mods") { if (window.FMods) FMods.open(); return; }
         if (o === "ugleague") { const sel = document.getElementById("uglg"), id = sel && sel.value; if (!id) return; b.disabled = true; const msg = await FMMod.fetchPack(id); if (msg) { err = msg; return lobby(); } await emit("soc", { act: "mod", mod: id, v: b.dataset.v || "" }); W0 = null; ecache = null; note("This league now plays with Ugandali's mod."); return lobby(); }
         if (o === "packoff") { FMMod.removePack(); W0 = null; ecache = null; note("Mod off: back to the game's own names."); return screen === "lobby" ? lobby() : home(); }
         if (o === "leaguemod") { b.disabled = true; await emit("soc", { act: "mod", mod: b.dataset.id || "", v: b.dataset.v || "" }); W0 = null; ecache = null; note(b.dataset.id ? "This league now plays with the mod." : "This league now plays with the game's own names."); return lobby(); }
@@ -15360,7 +15206,7 @@ window.XRay = XRay;
   function whistle(n) { if (!AC || muted) return; for (let k = 0; k < n; k++) { const t0 = AC.currentTime + k * 0.42, len = k === n - 1 ? 0.75 : 0.28, o = AC.createOscillator(), g = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain();
       o.frequency.value = 2850; lfo.frequency.value = 36; lg.gain.value = 140; lfo.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.08, t0 + 0.02); g.gain.setValueAtTime(0.08, t0 + len - 0.05); g.gain.linearRampToValueAtTime(0, t0 + len);
       o.connect(g).connect(bcOut()); o.start(t0); lfo.start(t0); o.stop(t0 + len + 0.05); lfo.stop(t0 + len + 0.05); } }
-  function soundFor(e) { if (!AC) return; const now2 = performance.now();
+  function soundFor(e) { if (!AC) return; const now2 = performance.now(); if (window.FMLook && !muted && FMLook.sound(e.type, AC, BC.vol) && /half|full/.test(e.type)) return;
     if (/goal/.test(e.type)) { roarUntil = now2 + 7000; crowdTo(0.95, 0.04); } else if (e.type === "save" || e.type === "shot" || e.type === "penalty") { roarUntil = Math.max(roarUntil, now2 + 1500); crowdTo(0.5, 0.06); }
     else if (e.type === "half") whistle(2); else if (e.type === "full") whistle(3); }
   function crowdTick() { if (!AC || !m) return; const playing = !paused && m.phase !== "full" && document.body.classList.contains("match") !== false && !(typeof Online !== "undefined" && Online.holding && m.tick === 0);
@@ -15536,7 +15382,7 @@ window.XRay = XRay;
     const gi = window.GoalRead ? GoalRead.info(m, e) : null, L = [flip ? 1 : 0, flip ? 0 : 1], who = own ? "Own goal" : sur(e.name) || NAMES[tm], n = (m.ps[e.name] || {}).g || 0, tag = own ? "Own goal" : (n >= 3 ? "Hat-trick · " : n === 2 ? "Second goal · " : "") + (gi ? (n >= 2 ? GoalRead.tagOf(gi).replace("!", "") : GoalRead.tagOf(gi)) : "Goal");   // the banner names the finish the engine produced
     if (gi) (BC.kinds || (BC.kinds = [])).push([min, tm, gi.kind, tag]);   // read by the tests
     el.style.setProperty("--gk", kc); el.style.setProperty("--gk2", k2); el.style.setProperty("--gfg", lumOf(kc) > 150 ? "#0b0f14" : "#fff");
-    el.innerHTML = `<div class="gfx-band"><div class="gfx-in"><b class="gfx-w">${own ? "OWN GOAL" : "GOAL!"}</b><div class="gfx-d"><small>${esc(tag)} · ${min}'</small><span class="gfx-who">${esc(who)}</span><em>${esc(NAMES[tm])}${e.assist && !own ? " · assist " + esc(sur(e.assist)) : ""}</em></div><div class="gfx-s"><small>${esc(bcShort(L[0]))}</small><b class="tn">${bcScore()}</b><small>${esc(bcShort(L[1]))}</small></div></div></div>`;
+    el.innerHTML = `<div class="gfx-band"><div class="gfx-in"><b class="gfx-w">${own ? "OWN GOAL" : window.FMLook && FMLook.board() ? esc(FMLook.board().word) + "!" : "GOAL!"}</b><div class="gfx-d"><small>${esc(tag)} · ${min}'</small><span class="gfx-who">${esc(who)}</span><em>${esc(NAMES[tm])}${e.assist && !own ? " · assist " + esc(sur(e.assist)) : ""}</em></div><div class="gfx-s"><small>${esc(bcShort(L[0]))}</small><b class="tn">${bcScore()}</b><small>${esc(bcShort(L[1]))}</small></div></div></div>`;
     el.className = "gfx" + (rm ? " rm" : ""); const NETD = rm ? 300 : 1200;   // first the ball in the back of the net, then the banner
     clearTimeout(el._t0); el._t0 = setTimeout(() => { void el.offsetWidth; el.classList.add("on"); document.body.classList.add("gfxon"); }, NETD);
     clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove("on"); document.body.classList.remove("gfxon"); }, NETD + (rm ? 3300 : 3400));
@@ -15920,7 +15766,6 @@ window.XRay = XRay;
 </script>
 <script src="wlfmatch.js"></script>
 <script src="js/immerse.js"></script>
-<link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css"><link rel="stylesheet" href="css/start.css"><link rel="stylesheet" href="css/motion.css"><link rel="stylesheet" href="css/desk.css"><link rel="stylesheet" href="css/frame.css">
-<script src="vendor/anime.min.js" defer></script><script src="vendor/shifty.js" defer></script><script src="vendor/ola.min.js" defer></script><script src="vendor/motion-mini.js" defer></script><script src="js/polish.js" defer></script><script src="js/ui27.js" defer></script><script src="js/buttons.js" defer></script><script src="js/ui30.js" defer></script><script src="js/round.js" defer></script><script src="js/motion.js" defer></script><script src="js/desk.js" defer></script><script src="js/clubtheme.js" defer></script><script src="js/frame.js" defer></script>
+<link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css"><link rel="stylesheet" href="css/start.css"><link rel="stylesheet" href="css/motion.css"><link rel="stylesheet" href="css/desk.css"><link rel="stylesheet" href="css/mods.css"><link rel="stylesheet" href="css/frame.css"><script src="vendor/anime.min.js" defer></script><script src="vendor/shifty.js" defer></script><script src="vendor/ola.min.js" defer></script><script src="vendor/motion-mini.js" defer></script><script src="js/polish.js" defer></script><script src="js/ui27.js" defer></script><script src="js/buttons.js" defer></script><script src="js/ui30.js" defer></script><script src="js/round.js" defer></script><script src="js/motion.js" defer></script><script src="js/desk.js" defer></script><script src="js/mods-zip.js" defer></script><script src="js/mods-check.js" defer></script><script src="js/mods-ug.js" defer></script><script src="js/mods-look.js" defer></script><script src="js/mods.js" defer></script><script src="js/clubtheme.js" defer></script><script src="js/frame.js" defer></script>
 </body>
 </html>

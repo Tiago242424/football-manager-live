@@ -1,0 +1,18 @@
+{
+ "$schema": "../../docs/mod.schema.json",
+ "format": "football-mod",
+ "formatVersion": 1,
+ "id": "on-the-radio",
+ "name": "On the radio",
+ "author": "The studio",
+ "version": "1.0",
+ "colour": "#7a2e1d",
+ "cover": "cover.webp",
+ "description": "Two voices on medium wave and a thermos of coffee. They see the match from the cabin at the top of the main stand and say it as it comes. With a whistle from an older kind of referee.",
+ "commentary": "commentary.json",
+ "sounds": {
+  "goal": "sounds/horn.ogg",
+  "half": "sounds/whistle-2.ogg",
+  "full": "sounds/whistle-3.ogg"
+ }
+}

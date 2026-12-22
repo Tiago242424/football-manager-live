@@ -1,0 +1,129 @@
+{
+ "$schema": "../../docs/mod.schema.json",
+ "format": "football-mod",
+ "formatVersion": 1,
+ "id": "retro-1978",
+ "name": "Retro 1978",
+ "author": "The studio",
+ "version": "1.0",
+ "colour": "#c65a1e",
+ "cover": "cover.webp",
+ "description": "Heavy cotton, ribbed collars, one colour of dye and no sponsor on the chest. The score goes up on a board with flaps, the way it did when your grandfather took the tram to the ground.",
+ "look": {
+  "kits": {
+   "sponsor": false,
+   "fade": 0.75,
+   "home": {
+    "model": [
+     "crew",
+     "wrap",
+     "crew",
+     "v"
+    ],
+    "pat": [
+     "plain",
+     "stripes",
+     "hoops",
+     "plain",
+     "halves",
+     "sash",
+     "bars"
+    ],
+    "shoulder": "none",
+    "side": "none",
+    "fab": "rib",
+    "collar": "c2",
+    "cuffs": "c2",
+    "num": "c2"
+   },
+   "away": {
+    "model": [
+     "wrap",
+     "crew"
+    ],
+    "pat": [
+     "plain",
+     "plain",
+     "sash",
+     "bars"
+    ],
+    "shoulder": "none",
+    "side": "none",
+    "fab": "rib",
+    "collar": "c2",
+    "cuffs": "c2",
+    "num": "c2"
+   },
+   "third": {
+    "model": "crew",
+    "pat": "hoops",
+    "shoulder": "none",
+    "side": "none",
+    "fab": "rib"
+   },
+   "gk": {
+    "model": "crew",
+    "pat": "plain",
+    "shoulder": "none",
+    "side": "none",
+    "fab": "rib"
+   },
+   "gk2": {
+    "model": "crew",
+    "pat": "plain",
+    "shoulder": "none",
+    "side": "none",
+    "fab": "rib"
+   }
+  },
+  "crests": {
+   "shape": [
+    "heater",
+    "roundel",
+    "iberian",
+    "pointed"
+   ],
+   "pattern": [
+    "plain",
+    "halves",
+    "bars",
+    "stripes",
+    "chevron",
+    "plain"
+   ],
+   "ribbon": false
+  },
+  "scoreboard": {
+   "shape": "flap",
+   "background": "#17140f",
+   "accent": "#d8a441",
+   "ink": "#f4ead2",
+   "name": "CANAL DA CIDADE",
+   "goal": "GOLO",
+   "intro": "drop"
+  }
+ },
+ "settings": [
+  {
+   "name": "Shirts",
+   "options": [
+    {
+     "name": "Washed for years",
+     "look": {
+      "kits": {
+       "fade": 0.75
+      }
+     }
+    },
+    {
+     "name": "First day of the season",
+     "look": {
+      "kits": {
+       "fade": 0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

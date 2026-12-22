@@ -1,0 +1,36 @@
+/* mods-zip.js: reads a .zip without unpacking it blindly. One file for the game page, its worker, the desktop app (steam/zipin.js) and tools/check_mod.mjs.
+   Only the table at the end of the file is read first; every entry is judged by name, size and place before a single byte is unpacked.
+   Read before writing: yauzl (MIT, Josh Wolfe) for the order of the checks: central directory only, zip64, overlapping entries, encrypted entries; zip.js (BSD-3) and fflate (MIT). The unpacking itself
+   is fflate in the page and zlib in the desktop app; both are given the declared size as a hard ceiling. */
+((root, make) => { if (typeof module === "object" && module.exports) module.exports = make(); else root.FMModZip = make(); })(typeof self !== "undefined" ? self : globalThis, () => {
+  "use strict";
+  class ModError extends Error { constructor(m) { super(m); this.name = "ModError"; this.plain = true; } }
+  const stop = m => { throw new ModError(m); };
+  const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB";
+  /* is this a safe place inside the mod's own folder? Returns the clean path, or says why not */
+  const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i;
+  function safePath(p) { p = String(p); const shown = JSON.stringify(p.slice(0, 80)); if (!p || p.length > 240) stop("A file name in the mod is empty or far too long.");
+    if (/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(p)) stop("A file name in the mod has hidden characters: " + shown + ".");
+    if (/\\/.test(p) || /^\//.test(p) || /^[a-z]:/i.test(p) || p.split("/").some(s => s === ".." || s === ".")) stop("The mod tries to write outside its own folder: " + shown + ".");
+    const seg = p.split("/"); if (seg.length > 8) stop("The mod's folders are too deep: " + shown + "."); if (seg.some(s => !s || /[<>:"|?*]/.test(s) || /[. ]$/.test(s) || RESERVED.test(s))) stop("A file name in the mod does not work on every computer: " + shown + "."); return p; }
+  /* read(offset, length) -> Promise<Uint8Array>. Limits: files, total unpacked bytes, one file, unpacked:packed ratio */
+  async function open(size, read, lim) { lim = Object.assign({ files: 250000, total: 3e9, one: 4e8, ratio: 200 }, lim || {}); if (size < 22) stop("This is not a zip file.");
+    const n = Math.min(size, 65557), tail = await read(size - n, n), T = new DataView(tail.buffer, tail.byteOffset, tail.byteLength); let e = -1; for (let i = n - 22; i >= 0; i--) if (T.getUint32(i, true) === 0x06054b50) { e = i; break; } if (e < 0) stop("This is not a zip file, or it is cut short.");
+    let count = T.getUint16(e + 10, true), cdSize = T.getUint32(e + 12, true), cdAt = T.getUint32(e + 16, true);
+    if (count === 65535 || cdSize === 0xffffffff || cdAt === 0xffffffff) { const l = e - 20; if (l >= 0 && T.getUint32(l, true) === 0x07064b50) { const at = Number(T.getBigUint64(l + 8, true)); if (!(at >= 0 && at + 56 <= size)) stop("The zip file is damaged."); const z = await read(at, 56), Z = new DataView(z.buffer, z.byteOffset, z.byteLength); if (Z.getUint32(0, true) !== 0x06064b50) stop("The zip file is damaged."); count = Number(Z.getBigUint64(32, true)); cdSize = Number(Z.getBigUint64(40, true)); cdAt = Number(Z.getBigUint64(48, true)); } }
+    if (count > lim.files) stop("The zip holds " + count.toLocaleString("en") + " files; a mod may have " + lim.files.toLocaleString("en") + "."); if (!(cdAt >= 0 && cdSize >= 0 && cdAt + cdSize <= size) || cdSize > 2e8) stop("The zip file is damaged.");
+    const cd = await read(cdAt, cdSize), D = new DataView(cd.buffer, cd.byteOffset, cd.byteLength), dec = new TextDecoder("utf-8"), out = [], names = new Set(); let p = 0, total = 0;
+    for (let i = 0; i < count; i++) { if (p + 46 > cdSize || D.getUint32(p, true) !== 0x02014b50) stop("The zip file is damaged."); const flags = D.getUint16(p + 8, true), method = D.getUint16(p + 10, true), nl = D.getUint16(p + 28, true), xl = D.getUint16(p + 30, true), cl = D.getUint16(p + 32, true), by = D.getUint8(p + 5), mode = D.getUint32(p + 38, true) >>> 16; let cs = D.getUint32(p + 20, true), us = D.getUint32(p + 24, true), at = D.getUint32(p + 42, true); if (p + 46 + nl + xl + cl > cdSize) stop("The zip file is damaged.");
+      const raw = dec.decode(cd.subarray(p + 46, p + 46 + nl)); if (cs === 0xffffffff || us === 0xffffffff || at === 0xffffffff) { let x = p + 46 + nl; const end = x + xl; while (x + 4 <= end) { const id = D.getUint16(x, true), len = D.getUint16(x + 2, true); if (id === 1) { let q = x + 4; if (us === 0xffffffff) { us = Number(D.getBigUint64(q, true)); q += 8; } if (cs === 0xffffffff) { cs = Number(D.getBigUint64(q, true)); q += 8; } if (at === 0xffffffff) at = Number(D.getBigUint64(q, true)); break; } x += 4 + len; } }
+      p += 46 + nl + xl + cl; if (raw.endsWith("/")) { safePath(raw.slice(0, -1)); continue; } const path = safePath(raw); if (/(^|\/)(__MACOSX\/|\.DS_Store$|Thumbs\.db$|desktop\.ini$)/i.test(path)) continue;
+      if (by === 3 && (mode & 0xf000) === 0xa000) stop("The zip holds a shortcut to another place on the computer (" + path + ")."); if (flags & 1) stop("The zip is locked with a password."); if (method !== 0 && method !== 8) stop("The zip uses a packing method the game cannot read (" + path + "). Pack it again as a normal .zip.");
+      const low = path.toLowerCase(); if (names.has(low)) stop("The zip holds the same file twice: " + path + "."); names.add(low); if (us > lim.one) stop(path + " would unpack to " + mb(us) + ". That is too big for a mod file."); if (us > 1e6 && us > cs * lim.ratio) stop(path + " is packed so tightly (" + Math.round(us / Math.max(1, cs)) + " to 1) that it looks like a zip bomb.");
+      total += us; if (total > lim.total) stop("The zip would unpack to more than " + mb(lim.total) + "."); if (at + 30 + cs > size) stop("The zip file is damaged."); out.push({ path, size: us, csize: cs, method, at }); }
+    let end = 0; for (const x of out.slice().sort((a, b) => a.at - b.at)) { if (x.at < end) stop("Files in the zip lie on top of each other. That is how a zip bomb is built."); end = x.at + 30 + x.csize; } return { entries: out, total }; }
+  /* one entry's bytes. inflate(packed, size) must never give back more than size */
+  async function bytes(x, read, inflate) { const h = await read(x.at, 30), H = new DataView(h.buffer, h.byteOffset, h.byteLength); if (H.getUint32(0, true) !== 0x04034b50) stop("The zip file is damaged."); const from = x.at + 30 + H.getUint16(26, true) + H.getUint16(28, true), c = await read(from, x.csize); if (c.length !== x.csize) stop("The zip file is cut short.");
+    if (x.method === 0) { if (x.csize !== x.size) stop("The zip file is damaged."); return c; } let u; try { u = await inflate(c, x.size); } catch (e) { stop(x.path + " could not be unpacked: the zip is damaged or lies about its size."); } if (u.length !== x.size) stop(x.path + " is not the size the zip says."); return u; }
+  /* the folder that holds the manifest: most zips have one folder around everything */
+  const rootOf = (list, names) => { let best = null; for (const p of list) { const b = p.split("/").pop(); if (names.includes(b)) { const r = p.slice(0, p.length - b.length); if (best == null || r.length < best.length) best = r; } } return best; };
+  return { ModError, safePath, open, bytes, rootOf, mb };
+});

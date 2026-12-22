@@ -11,7 +11,7 @@
     ["Overview", "overview", "Home"], ["Squad", "squad", "Team"], ["Training", "training", "Team"], ["Player stats", "stats", "Team"],
     ["Dynamics", "dynamics", "Team"], ["Medical", "medact", "Team"], ["Transfer market", "market", "Club"], ["Academy", "mkacad", "Club"],
     ["Finances", "finances", "Club"], ["Club", "club", "Club"], ["Grounds & facilities", "grounds", "Club"], ["Kits & crest", "kits", "Club"],
-    ["Calendar & fixtures", "calendar", "Season"], ["Inbox", "inbox", "Season"], ["Manager skills", "skills", "Manager"], ["League lobby", "lobby", "League"]];
+    ["Calendar & fixtures", "calendar", "Season"], ["Inbox", "inbox", "Season"], ["Manager skills", "skills", "Manager"], ["League lobby", "lobby", "League"], ["Mods", "mods", "Game"]];
   function go(o) {
     const own = [...document.querySelectorAll(`[data-o="${o}"]`)].find(b => vis(b) && !b.dataset.c && !b.dataset.pid && !b.dataset.mid);
     if (own) return own.click();

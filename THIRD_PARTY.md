@@ -36,3 +36,7 @@ These projects are under GPL, LGPL or unclear terms. They were read for concepts
 
 ### Flags
 - The nation flags on cards are drawn in code (`FMArt` in `index.html`, table `FLAGS`) from plain geometry; emblems are simplified. No flag artwork files were copied.
+
+### Zips and the mod list
+- fflate 0.8.2 (MIT, Arjun Barrett, https://github.com/101arrowz/fflate): `vendor/fflate-0.8.2.min.js`, licence `vendor/LICENSE-fflate.txt`.
+- SortableJS 1.15.6 (MIT, https://github.com/SortableJS/Sortable): `vendor/sortable-1.15.6.min.js`, licence `vendor/LICENSE-sortable.txt`.

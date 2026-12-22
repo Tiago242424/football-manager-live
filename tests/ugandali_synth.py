@@ -45,3 +45,15 @@ def make(root):
     for cid in clubs: open(os.path.join(m, "logos", cid + ".png"), "wb").write(png((20, 40, rnd.randrange(256)), 48))
     open(os.path.join(m, "logos", "nat_eng.png"), "wb").write(png((200, 0, 0), 48))
     return m, {"clubs": clubs, "faces": len(faces), "first": first, "moved": moved, "removed": removed, "names": {p: worldp[p]["name"] for p in worldp}}
+
+def crowd(m, n, kb=9):
+    """n more players with a face each in the same mod folder (for time and memory): `kb` KB a picture, about what the real ones weigh."""
+    im = Image.frombytes("RGB", (120, 150), random.Random(3).randbytes(120 * 150 * 3)); q = 40; b = io.BytesIO(); im.save(b, "WEBP", quality=q)
+    while b.tell() < kb * 1000 and q < 95: q += 10; b = io.BytesIO(); im.save(b, "WEBP", quality=q)
+    raw = b.getvalue(); f = os.path.join(m, "data/squads.json"); S = json.load(open(f)); cl = list(S); w = json.load(open(os.path.join(m, "world.json"))); A = json.load(open(os.path.join(m, "data/abilityProfiles.json")))
+    for k in range(n):
+        pid = "p_%08x" % (0x900000 + k); c = cl[k % len(cl)]; S[c].append({"id": pid, "name": "Crowd Synth%d" % k, "nationality": "ENG", "age": 20, "role": ROLES[k % len(ROLES)], "teamId": c}); w["players"][pid] = {"name": "Crowd Synth%d" % k}
+        A["players"][pid] = {"rating": 45 + k % 20, "potential": 60, "abilityProfile": {"version": 2, "values": {v: 50 for v in VALS}, "components": {"heading": 50, "jumping": 50, "firstTouch": 50, "agility": 50}}}
+        open(os.path.join(m, "faces", pid + ".webp"), "wb").write(raw)
+    for p, o in ((f, S), (os.path.join(m, "world.json"), w), (os.path.join(m, "data/abilityProfiles.json"), A)): json.dump(o, open(p, "w"))
+    return len(raw)

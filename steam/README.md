@@ -1,6 +1,6 @@
 # Steam build
 
-The desktop app is the same game as the website, read from its own files. `main.js` is the window, `preload.js` is the full list of what the page may ask for, `steamlink.js` is the only file that talks to Steam, `stage.mjs` copies the game in and refuses to build if something must not ship.
+The desktop app is the same game as the website, read from its own files. `main.js` is the window, `preload.js` is the full list of what the page may ask for, `steamlink.js` is the only file that talks to Steam, `modfinder.js` looks for mods in the Steam libraries on the computer, `zipin.js` unpacks a mod safely, `stage.mjs` copies the game in and refuses to build if something must not ship.
 
 ```
 cd steam && npm i && node node_modules/electron/install.js
@@ -15,9 +15,9 @@ xvfb-run -a python3 ../tests/steam_test.py     # APP=<packaged program> tests a 
 |---|---|---|
 | A name | "Football Manager" is a registered trade mark of Sports Interactive, and "Football Manager Live" was their game. Set `productName` in package.json. | Tiago |
 | Steamworks account, fee, app number | $100 per game, identity and tax forms, 30 days between paying and release, store page public for two weeks. Put the number in `steam_appid.txt` and in `upload/app_build.vdf`. | Tiago |
-| The mod | Not in the build, and `stage.mjs` stops if a mod file gets in. Players add it: Options > Mods, or Steam Workshop. Ugandali's permission covers his own work for the friends' league. It cannot cover players' faces and names, or club crests, which are not his to give. Do not show it on the store page. | Tiago |
+| The mod | Not in the build, and `stage.mjs` stops if a mod file gets in. The mod shelf finds the player's own copy in World League Football's Workshop folder and turns it on with one press; if it is not there, the button opens its Steam page. It is read from where Steam put it: the faces are never copied. The five mods in `mods-included/` are ours and do ship. Ugandali's permission covers his own work for the friends' league. It cannot cover players' faces and names, or club crests, which are not his to give. Do not show it on the store page. | Tiago |
 | Room for players | Five worlds of 100 clubs is 500 managers. A public launch needs worlds that open by themselves, and a Supabase plan and load test to match. | open |
-| Something to do offline | Without the league server there is no game today. Steam reviews will say so; a solo season would answer it. | open |
+| The game is online only: say so clearly on the store page | It needs the league server and an internet connection. Players must know before they buy. | Tiago |
 | Mac signing | Needs an Apple Developer account; sign and notarise on the Mac. | Tiago |
 | Player accounts and chat | Public chat needs report, mute and block, terms and a privacy notice, and a way to delete an account. | open |
 
@@ -31,4 +31,4 @@ Names to create in Steamworks (sent by `js/desk.js` from the club's milestones):
 `build.json` "rules" is compared with the live website when the game starts and every 15 minutes. An older copy stops and asks for the update, so a Steam player can never replay the league by different rules. Raise it with every engine or economy change; `tests/rules_test.mjs` fails when the engine changed and the number was not looked at. Upload to Steam first, then push the website.
 
 ## Not tried yet
-A real Windows PC, a Mac, a Steam Deck, a real controller, the Steam overlay, achievements and Workshop downloads: all need the app number or the hardware.
+A real Windows PC, a Mac, a Steam Deck, a real controller, the Steam overlay, achievements, Workshop downloads and "Publish to the Workshop" (written against steamworks.js 0.4.0, checked against its type list only): all need the app number or the hardware. The mod shelf was tested with a made-up Steam library and a made-up mod of the real shape, not yet with Ugandali's own files on a PC with Steam.

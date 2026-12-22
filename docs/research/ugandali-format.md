@@ -2,8 +2,9 @@
 
 Mod: **Full Mod Football 2026** by **Ugandali**, version 1.4.0 (Steam Workshop item 3852224054), plus the optional
 "Full Mod Football 2026 - Lower Leagues & Academies" pack. Tiago has the author's permission to use it in his friends' game.
-None of the mod's data or images is in this repo: the Mods screen reads the folder the manager picks, in his browser, and keeps
-the result in his IndexedDB (`fml-ugandali`). Schemas below were read by sampling with `jq`; counts are from the 1.4.0 sample.
+None of the mod's data or images is in this repo. The mod shelf (js/mods.js) reads the player's own copy in a worker (js/mods-worker.js, js/mods-ug.js)
+and keeps players, clubs and leagues in his IndexedDB (`fml-ugandali`). In the desktop app the folder is found in his Steam libraries
+(steam/modfinder.js) and pictures stay where they are, read one by one through `/__mod/`; in a browser he drops the folder or its zip and pictures are copied. Schemas below were read by sampling with `jq`; counts are from the 1.4.0 sample.
 
 ## Folder layout
 | Path | What |

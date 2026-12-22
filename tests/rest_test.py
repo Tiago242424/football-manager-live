@@ -48,16 +48,6 @@ async def main():
             ok("U19 toggle lists the academy squad", ru[0] == ru[1], str(ru)); await A.screenshot(path=f"{SHOTS}/rest-squad-u19.png")
             await A.click("[data-o=sqteam][data-k=all]"); await A.wait_for_timeout(600); ok("Squad toggle restores everyone", await A.locator("table.sqt tbody tr").count() == n_all)
             await A.screenshot(path=f"{SHOTS}/rest-squad.png")
-            # ---- mods load order and sets
-            r = await A.evaluate("""()=>{localStorage.removeItem('fml-modsets'); const R={leagues:[1,2,3].map(i=>({id:'lg'+i,name:'League '+i,clubs:10*i,players:100*i,faces:50*i,noface:50*i}))};
-              const host=document.createElement('div'); host.id='fpmhost'; document.body.appendChild(host); const draw=()=>{host.innerHTML=FMModSets.html(R,null)}; draw();
-              const btn=id=>({dataset:{id}}); const names=()=>[...host.querySelectorAll('.fpmrow .fpmname')].map(x=>x.firstChild.textContent);
-              const a=names(); FMModSets.act('fpmdn',btn('lg3'),R); draw(); const b=names(); FMModSets.act('fpmtog',btn('lg2'),R); draw(); const top=host.querySelector('.fpmrow.fptop .fpmname').firstChild.textContent;
-              host.querySelector('#fpmname').value='Night mix!'; FMModSets.act('fpmsave',btn(),R); FMModSets.act('fpmup',btn('lg1'),R); FMModSets.act('fpmup',btn('lg1'),R); draw(); const c=names();
-              const ap=FMModSets.act('fpmset',{dataset:{name:'Night mix'}},R); draw(); const d=names(); const st=JSON.parse(localStorage.getItem('fml-modsets'));
-              return [a,b,top,c,d,ap&&ap.apply,Object.keys(st.sets),st.off]}""")
-            ok("load order: Down moves an entry, Off skips it, the top enabled entry plays", r[0] == ["League 3", "League 2", "League 1"] and r[1] == ["League 2", "League 3", "League 1"] and r[2] == "League 3", str(r))
-            ok("saved set 'Night mix' (name sanitised) restores order and toggles and names the pack to apply", r[6] == ["Night mix"] and r[3][0] == "League 1" and r[4] == r[1] and r[5] == "lg3" and r[7] == ["lg2"], str(r))
             # ---- finances forecast
             await go("fpfin"); await A.wait_for_timeout(800); await A.click("[data-o=fpftab][data-k=fc]"); await A.wait_for_timeout(600)
             r = await A.evaluate(f"()=>{{{E} return [document.querySelectorAll('.fpfin .fpstrip .fpk').length, document.querySelectorAll('.fpfc polyline').length, [...document.querySelectorAll('.fpfin .fpstrip .fpk b')].map(x=>x.textContent)[1], Career.fmt(E.cash[c])]}}")

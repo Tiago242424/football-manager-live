@@ -1,0 +1,64 @@
+{
+ "$schema": "../../docs/mod.schema.json",
+ "format": "football-mod",
+ "formatVersion": 1,
+ "id": "night-league",
+ "name": "Night league",
+ "author": "The studio",
+ "version": "1.0",
+ "colour": "#e8b33a",
+ "cover": "cover.webp",
+ "description": "Every match under the floodlights, whatever the clock says, with a scoreboard of light bulbs on the television picture.",
+ "look": {
+  "match": {
+   "light": "night"
+  },
+  "scoreboard": {
+   "shape": "dots",
+   "background": "#0a0c0e",
+   "accent": "#ffb52e",
+   "ink": "#ffcf73",
+   "name": "LUZES ACESAS",
+   "goal": "GOLO",
+   "intro": "fade"
+  }
+ },
+ "settings": [
+  {
+   "name": "Bulbs",
+   "options": [
+    {
+     "name": "Amber"
+    },
+    {
+     "name": "White",
+     "look": {
+      "scoreboard": {
+       "shape": "dots",
+       "background": "#0a0c0e",
+       "accent": "#f3f6f7",
+       "ink": "#ffffff",
+       "name": "LUZES ACESAS",
+       "goal": "GOLO",
+       "intro": "fade"
+      }
+     }
+    },
+    {
+     "name": "Green",
+     "look": {
+      "scoreboard": {
+       "shape": "dots",
+       "background": "#0a0c0e",
+       "accent": "#6fe07a",
+       "ink": "#a4f0a8",
+       "name": "LUZES ACESAS",
+       "goal": "GOLO",
+       "intro": "fade"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
