@@ -6,7 +6,7 @@
 | [Nodlik/StPageFlip](https://github.com/Nodlik/StPageFlip) (npm `page-flip` 2.0.7) | MIT | The library, unchanged: `vendor/page-flip/page-flip.browser.js`, licence beside it. Turns the pages of the newspaper |
 | [rough-stuff/rough](https://github.com/rough-stuff/rough) (npm `roughjs` 4.6.6) | MIT | The library, unchanged: `vendor/rough/rough.js`, licence beside it. Marker lines on the whiteboard |
 | [dsojevic/profanity-list](https://github.com/dsojevic/profanity-list) | MIT | English words of severity 2 and up in `vendor/words/filter.json`, without words that are ordinary in football talk and without words that only name who people are |
-| [thisandagain/washyourmouthoutwithsoap](https://github.com/thisandagain/washyourmouthoutwithsoap) | MIT | 21 of its Portuguese entries in the same file. The other Portuguese words are our own additions |
+| [thisandagain/washyourmouthoutwithsoap](https://github.com/thisandagain/washyourmouthoutwithsoap) | MIT | 23 of its Portuguese entries in the same file. The other Portuguese words are our own additions |
 | npm `@fontsource/libre-caslon-condensed`, `newsreader`, `libre-franklin`, `kalam` | SIL OFL 1.1 | Font files `fonts/feat-*.woff2` (Latin and Latin Extended), licences `fonts/OFL-feat-*.txt` |
 
 ## Method followed, code written here
