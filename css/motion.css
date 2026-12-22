@@ -8,7 +8,7 @@
 html.mo-nav #front.fm > .fw { view-transition-name: mo-page; }
 html.mo-nav #front.fm .fmtop { view-transition-name: mo-top; }
 html.mo-nav #front.fm .fpsec { view-transition-name: mo-sub; }
-html.mo-nav #front.fm .fmticker { view-transition-name: mo-tick; } html.mo-nav #front.fm .fldock { view-transition-name: mo-dock; }
+html.mo-nav #front.fm .frfoot, html.mo-nav #front.fm > .fw > .fmticker { view-transition-name: mo-tick; } html.mo-nav #front.fm > .fw > .fldock { view-transition-name: mo-dock; }
 html.mo-nav::view-transition { pointer-events: none; }   /* a click during a change goes to the page, never to the picture of it */
 html.mo-nav::view-transition-group(*) { animation-duration: 0s; }
 html.mo-nav::view-transition-old(mo-top), html.mo-nav::view-transition-old(mo-tick), html.mo-nav::view-transition-old(mo-dock) { display: none; }
@@ -23,6 +23,11 @@ html.mo-nav::view-transition-new(mo-page) { animation: mo-pagein var(--mo-fast) 
 @keyframes mo-pageout { from { opacity: 1; transform: translate(0, calc(var(--mo-sy) * -1)); } to { opacity: 0; transform: translate(calc(var(--mo-dx) * -.6), calc(var(--mo-sy) * -1)); } }
 @keyframes mo-pagein { from { opacity: 0; transform: translateX(var(--mo-dx)); } to { opacity: 1; transform: none; } }
 html.mo-nav[data-mo=tab]::view-transition-new(mo-page) { animation-duration: 160ms; animation-delay: 0ms; }
+/* a page of the same room: the picture behind it does not move, the page settles in place */
+html.mo-nav[data-mo=page]::view-transition-new(mo-page) { animation: mo-settle 200ms var(--mo-out) both; } @keyframes mo-settle { from { opacity: 0; transform: translateY(8px); } }
+/* another room: you walk along the building, so the place slides past more slowly than the page in front of it */
+html.mo-nav[data-mo=side]::view-transition-old(root) { animation: mo-roomout 260ms var(--mo-out) both; } html.mo-nav[data-mo=side]::view-transition-new(root) { animation: mo-roomin 300ms var(--mo-out) both; }
+@keyframes mo-roomout { to { opacity: 0; transform: translateX(calc(var(--mo-dx) * -.35)) scale(1.02); } } @keyframes mo-roomin { from { opacity: 0; transform: translateX(calc(var(--mo-dx) * .45)) scale(1.02); } }
 html.mo-nav[data-mo=deep]::view-transition-old(mo-page) { animation-name: mo-deepout; } html.mo-nav[data-mo=deep]::view-transition-new(mo-page) { animation-name: mo-deepin; animation-duration: 300ms; }
 html.mo-nav[data-mo=up]::view-transition-old(mo-page) { animation-name: mo-upout; } html.mo-nav[data-mo=up]::view-transition-new(mo-page) { animation-name: mo-upin; }
 @keyframes mo-deepout { from { transform: translateY(calc(var(--mo-sy) * -1)); } to { opacity: 0; transform: translateY(calc(var(--mo-sy) * -1)) scale(1.015); } }
@@ -30,7 +35,7 @@ html.mo-nav[data-mo=up]::view-transition-old(mo-page) { animation-name: mo-upout
 @keyframes mo-upout { from { transform: translateY(calc(var(--mo-sy) * -1)); } to { opacity: 0; transform: translateY(calc(var(--mo-sy) * -1)) scale(.985); } }
 @keyframes mo-upin { from { opacity: 0; transform: scale(1.012); } }
 html.mo-nav #front.fm.vtin > * { animation: none !important; }   /* one animation per change */
-html.mo-nav::view-transition-group(pl-hero) { animation-duration: 320ms; animation-timing-function: var(--mo-out); }
+html.mo-nav::view-transition-group(pl-hero), html.mo-nav::view-transition-group(pl-rate) { animation-duration: 300ms; animation-timing-function: var(--mo-out); }
 
 /* ---- the big moments: a slanted sheet in the club's colour (the same one as the replay) ---- */
 #mowipe { position: fixed; inset: 0; z-index: 9500; overflow: hidden; pointer-events: none; visibility: hidden; } #mowipe.on { visibility: visible; pointer-events: auto; }
@@ -38,6 +43,8 @@ html.mo-nav::view-transition-group(pl-hero) { animation-duration: 320ms; animati
 #mowipe i:nth-child(2) { background: color-mix(in srgb, var(--mo-club) 45%, #fff); } #mowipe i:nth-child(3) { background: linear-gradient(100deg, color-mix(in srgb, var(--mo-club) 78%, #000), var(--mo-club)); }
 #mowipe b { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; opacity: 0; color: #fff; font: italic 900 clamp(30px, 4.4vw, 64px)/1 var(--wl-font, system-ui); letter-spacing: -.01em; text-transform: uppercase; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
 #mowipe b svg { width: 92px; height: 92px; } #mowipe b small { font: 700 14px/1 var(--wl-font, system-ui); letter-spacing: .02em; text-transform: none; opacity: .85; }
+
+#mowipe.doors > i, #mowipe.doors > b { display: none; } #mowipe .door { position: absolute; top: 0; bottom: 0; width: 50.1%; display: grid; place-content: center; justify-items: center; gap: 26px; } #mowipe .door b { position: static; display: block; opacity: 1; padding: 0 24px; color: inherit; text-align: center; font: 700 clamp(34px, 4.4vw, 72px)/.95 "Barlow Condensed", system-ui; font-style: normal; letter-spacing: -.01em; text-transform: none; text-shadow: none; text-wrap: balance; } #mowipe .door span :is(svg, img) { display: block; width: 230px !important; height: 230px !important; }
 
 @media (min-width: 761px) {
   #front.fm .mnside, #front.fm .u27-bf { animation: none !important; }   /* the page has already arrived; panels do not arrive again */
@@ -57,7 +64,7 @@ html.mo-nav::view-transition-group(pl-hero) { animation-duration: 320ms; animati
   #front.fm .mo-tile { transition: transform 180ms var(--mo-out), box-shadow 180ms var(--mo-out), border-color 180ms linear; }
   @media (hover: hover) { #front.fm .mo-tile:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.22) !important; box-shadow: 0 10px 26px rgba(0,0,0,.34) !important; } #front.fm .mo-tile:active { transform: scale(.985); transition-duration: 90ms; } }
 }
-#moring { position: fixed; left: 0; top: 0; z-index: 9400; pointer-events: none; border: 2px solid var(--wl-acc, #2fd673); border-radius: 8px; box-shadow: 0 0 0 4px rgba(47,214,115,.16); opacity: 0; transition: transform 170ms var(--mo-out), width 170ms var(--mo-out), height 170ms var(--mo-out), opacity 120ms linear; } #moring.on { opacity: 1; }
+#moring { position: fixed; left: 0; top: 0; z-index: 9400; pointer-events: none; border: 2px solid var(--wl-acc, #2fd673); border-radius: 8px; box-shadow: 0 0 0 4px var(--club-dim, rgba(47,214,115,.16)); opacity: 0; transition: transform 170ms var(--mo-out), width 170ms var(--mo-out), height 170ms var(--mo-out), opacity 120ms linear; } #moring.on { opacity: 1; }
 html.mo-keys #front :focus-visible { outline-color: transparent !important; }
 
 /* squad reveal: same colours as the rest of the game */

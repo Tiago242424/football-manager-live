@@ -19,8 +19,9 @@ async def main():
             await A.goto(f"http://localhost:{port}/index.html"); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname", "Tiago"); await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(2500)
             await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(3000)
             await A.screenshot(path=f"{SH}/01-hub.png")
-            beam = await A.evaluate("()=>{const e=document.querySelector('#front.fm .mnnext, #front.fm .fdnext'); return e? getComputedStyle(e,'::after').animationName : 'none'}")
-            ok("next-match card carries the border beam", beam == "u27-beam", beam)
+            # 22 Dec 2026: the running light round a small next-match card is gone; the next match is the whole top of Home now (js/frame.js) and nothing on it runs for ever
+            loops = await A.evaluate("()=>document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&t.closest&&t.closest('.frx, .frbar, .frfoot')&&a.effect.getComputedTiming().iterations===Infinity}).length")
+            ok("the next match is the top of Home, and nothing in the frame moves without a reason", await A.locator(".frhero .frko").count() == 1 and loops == 0, loops)
             ok("no floating Go to label over the page (the search box in the bar does it)", not await A.locator(".u27-khint").is_visible())
             await A.keyboard.press("Control+k"); await A.wait_for_timeout(300)
             ok("Ctrl+K opens the palette with focus in the input", await A.evaluate("()=>document.activeElement.classList.contains('u27-cin')"))
