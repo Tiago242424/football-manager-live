@@ -45,6 +45,7 @@
     .imb { right: auto; left: calc(8px + env(safe-area-inset-left, 0px)); bottom: calc(56px + env(safe-area-inset-bottom, 0px)); height: 32px; } .imb kbd { display: none; }
     .mpulse.l, .mpulse.r { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); --sx: 0; } .mpulse.l.mptop { bottom: auto; top: calc(54px + env(safe-area-inset-top, 0px)); }
     body.wlfm .gfx-in { gap: 10px; padding: 10px 12px; } body.wlfm .gfx-w { font-size: 40px; } body.wlfm .gfx-who { font-size: 20px; } body.wlfm .gfx-s { padding: 6px 9px; } body.wlfm .gfx-s small { display: none; } body.wlfm .gfx-d { flex: 1; }
+    body.rpon #bcbar { visibility: hidden; }
     body.czon #coach, body.czon .wlas { opacity: 0 !important; pointer-events: none !important; } body.czon #wlc1 { display: none; }
     .mpulse .o, .mpulse .mo6 { display: none; } .mpulse header { padding: 6px 6px 6px 10px; } .mpulse section { padding: 5px 10px 6px; } .mpulse button.f { padding: 7px 10px; } body:has(.mpulse.on:not(.mptop)) .wlcm { visibility: hidden; }
     body.wlfm #gn-host { top: calc(52px + env(safe-area-inset-top, 0px)); bottom: auto; right: 8px; width: calc(100vw - 16px); } body.wlfm #gn-host .gn { padding: 7px 8px 7px 11px; } body.wlfm:has(.mpulse.mptop.on) #gn-host { display: none; }
