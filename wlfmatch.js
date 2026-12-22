@@ -210,7 +210,7 @@
   function line(m, v, text, ic) { const L = { t: m.time, v, text, ic: ic || "" }; T.feed.push(L); if (T.feed.length > 400) T.feed.shift(); bubble(v, text, MIN(m.time)); return L; }
   function onEvent(m, e, live) {
     const f = F(), N = f.NAMES, who = nm(m, e), s = sur(who), team = N[e.team] || "", opp = N[1 - e.team] || "", k = [e.t, e.type, e.num];
-    const say = (v, arr, ic) => { const L = { t: e.t, v, text: pick(arr, ...k, v), ic: ic || "" }; T.feed.push(L); if (live) bubble(v, L.text, MIN(e.t)); };
+    const say = (v, arr, ic) => { if (!v && window.FMLook) arr = FMLook.lines(e, arr, { who: s, team, opp, names: [N[H()], N[1 - H()]], score: [m.score[H()], m.score[1 - H()]], t: e.t }); const L = { t: e.t, v, text: pick(arr, ...k, v), ic: ic || "" }; T.feed.push(L); if (live) bubble(v, L.text, MIN(e.t)); };
     const colour = (arr, p) => { if (hsh(...k, "c") % 100 < (p || 55)) say(1, arr); };
     switch (e.type) {
       case "shot": case "header": {
