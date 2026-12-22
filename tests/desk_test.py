@@ -25,7 +25,7 @@ async def main():
             # options
             await A.click("#front [data-o=wsset0] >> visible=true"); await A.wait_for_timeout(350); ok("the top bar opens options", await A.locator("#dkopt").count() == 1)
             if SHOT: await A.screenshot(path=SHOT + "/opt-display.png")
-            tabs = await A.locator("#dkopt [role=tab]").all_text_contents(); ok("a browser has no Mods or Quit", "Mods" not in tabs and len(tabs) == 5, tabs)
+            tabs = await A.locator("#dkopt [role=tab]").all_text_contents(); ok("the options have every page once", tabs == ["Display", "Sound", "Match", "Controls", "Chat", "Mods", "About"], tabs)
             await A.click("#dkopt [role=tab] >> text=Match"); await A.click("#dkopt [data-dk=zoomstyle][data-v=cut]"); ok("zoom style is set", await A.evaluate("()=>localStorage.getItem('fm-zoomstyle')") == "cut")
             await A.click("#dkopt [data-dk=clearkits][data-v='1']"); k = await A.evaluate("()=>['#c8102e','#0b0b0b'].map(c=>{const r=DK.kits({c1:c},{c1:'#1d6b2f',c2:'#ffffff',num:'c2'});return Math.abs(DK.lum(c)-DK.lum(r.c1))})"); ok("clear kits: red v green and black v green end up far apart in lightness", min(k) >= 40, k)
             ok("clear kits leaves a good pair alone", await A.evaluate("()=>{const x={c1:'#ffffff'};return DK.kits({c1:'#10131a'},x)===x}"))
