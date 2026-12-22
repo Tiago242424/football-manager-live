@@ -250,7 +250,8 @@
   const bub = [{ t: 0 }, { t: 0 }];
   function bubble(v, text, min) { const el = $(v ? "wlc1" : "wlc0"); if (!el) return; el.querySelector("p").textContent = text; if (!v) el.querySelector("i").textContent = min + "'"; el.classList.add("on"); bub[v].t = performance.now() + (v ? 6500 : 5000); }
   let evT = 0, evAt = null;
-  function pop(m, text) { const el = $("wlev"); if (!el) return; el.textContent = text; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); evT = performance.now() + 2600; evAt = { x: m.ball.x, y: m.ball.y }; place(el, evAt.x, evAt.y, true); }
+  function pop(m, text) { const el = $("wlev"); if (!el) return; el.textContent = text; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); evT = performance.now() + 2600; { const l = F().frame2d; evAt = l ? { x: l.b[0], y: l.b[1] } : { x: m.ball.x, y: m.ball.y }; } placeEv(el, true); }
+  function placeEv(el, fb) { if (place(el, evAt.x, evAt.y, fb)) return; const z = F().cz, p = z && F().m && !F().cam3d && z.at(evAt.x, evAt.y); if (p) { el.style.left = Math.max(80, Math.min(innerWidth - 80, p[0])) + "px"; el.style.top = Math.max(110, Math.min(innerHeight - 130, p[1])) + "px"; } }   // the flat 2D view, zoomed or not
   function proj(x, y) { try { if (window.Stadium && Stadium.on && Stadium.mode !== "off") { const p = Stadium.project(x, y); if (p && isFinite(p[0])) return p; } } catch (e) {} return null; }
   function place(el, x, y, fb) { const p = proj(x, y); if (p) { el.style.left = p[0] + "px"; el.style.top = p[1] + "px"; return true; } if (fb) { el.style.left = "50%"; el.style.top = "34%"; } return false; }
   function scorebug(m) { const f = F(), h = H(), a = 1 - h, c = f.colors || {}, kc = t => t ? c.away : c.home, sb = $("wlsb");
@@ -277,7 +278,7 @@
       <h5>Viewing</h5><div class="seg">${[["key", "Key moments"], ["ext", "Highlights"], ["full", "Extended"]].map(([v, l]) => `<button data-w="lv" data-v="${v}" class="${lv === v ? "on" : ""}">${l}</button>`).join("")}</div>`; }
     else if (popK === "set") { const vis = id => { const b = $(id); if (!b || b.hidden) return false; if (b.style.display === "none") return false; if (ON() && /^(new|pp)$/.test(id)) return false; if (!ON() && id === "lobby") return false; return true; };
       const items = [["pp", F().paused ? "Resume" : "Pause"], ["st", "Team sheet"], ["anb", "Match analysis"], ["st3b", "Stadium / classic"], ["st3q", "3D quality"], ["mute", "Sound on/off"], ["tob", "Time-out"], ["prot", "Protest"], ["new", "Club hub"], ["lobby", "League lobby"]].filter(([id]) => vis(id));
-      el.innerHTML = `<h5>Match</h5><div class="grid">${items.map(([id, l]) => `<button data-w="proxy" data-v="${id}">${l}</button>`).join("")}</div><h5>Layout</h5><div class="grid"><button data-w="old">${B.classList.contains("wlfold") ? "Hide" : "Show"} classic dock</button><button data-w="pre">Pre-match screen</button></div>`; }
+      el.innerHTML = `<h5>Match</h5><div class="grid">${items.map(([id, l]) => `<button data-w="proxy" data-v="${id}">${l}</button>`).join("")}</div><h5>Camera</h5><div class="seg">${[[1, "Zoom on chances"], [0, "Always wide"]].map(([v, l]) => `<button data-w="cz" data-v="${v}" class="${F().cz && F().cz.on === !!v ? "on" : ""}">${l}</button>`).join("")}</div><h5>Layout</h5><div class="grid"><button data-w="old">${B.classList.contains("wlfold") ? "Hide" : "Show"} classic dock</button><button data-w="pre">Pre-match screen</button></div>`; }
   }
   function popClose() { popK = ""; const el = $("wlpop"); if (el) el.classList.remove("on"); }
 
@@ -437,6 +438,7 @@
       case "subs": popClose(); f.setSheet(true); return f.setTab("squad");
       case "sp": f.setSpeed(+v); return popRender();
       case "lv": window.__wlfLevel = v; try { OL().setLevel && OL().setLevel(v); } catch (x) {} return popRender();
+      case "cz": if (F().cz) F().cz.set(+v); return popRender();
       case "proxy": popClose(); { const x = $(v); if (x) x.click(); } return;
       case "old": B.classList.toggle("wlfold"); return popRender();
       case "pre": popClose(); return showPre(m);
@@ -463,7 +465,7 @@
       case "poi": closePre(false); f.setSheet(true); return f.setTab("tactics");
       case "popp": case "popp2": return info(oppInfo(m));
       case "ptalk": closePre(false); setTimeout(() => { const x = $("talkb"); if (x) x.click(); }, 50); return;
-      case "pok": return closePre(true);
+      case "pok": { if (ON() || !window.Immerse) return closePre(true); const p = T.prePaused; T.prePaused = false; closePre(false); return Immerse.intro(() => { if (p) F().setPaused(false); }); }   // the broadcast card, then kick-off
       case "pq": closePre(true); return f.setSpeed(64);
       case "pback": closePre(false); { const x = ON() ? $("lobby") : $("new"); if (x) x.click(); } return;
     } }
@@ -479,7 +481,7 @@
     if (!T.pre && m.tick === 0 && m.phase !== "full" && AUTO()) showPre(m); else if (m.tick > 0) T.pre = true;
     scorebug(m); barSync(m); hold(); mcRender(false); if (popK === "set" || popK === "ment") { /* keep */ }
     const now = performance.now(); for (const v of [0, 1]) if (bub[v].t && now > bub[v].t) { bub[v].t = 0; $(v ? "wlc1" : "wlc0").classList.remove("on"); }
-    if (evT && now > evT) { evT = 0; $("wlev").classList.remove("on"); } else if (evT && evAt) place($("wlev"), evAt.x, evAt.y, false);
+    if (evT && now > evT) { evT = 0; $("wlev").classList.remove("on"); } else if (evT && evAt) placeEv($("wlev"), false);
     if (m.phase !== "full") { try { asTick(m); } catch (x) {} }
     if (T.htOpen && m.half === 2 && m.time > 2700 + 400 && ON()) closeHT(false);   // online: the league clock moved on
     if (T.ovK === "ht" && T.htOpen && (m.tick % 25 === 0)) { /* keep content steady while open */ }

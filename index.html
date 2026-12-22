@@ -2155,6 +2155,7 @@
 </aside>
 <script src="js/icons.js"></script>
 <script src="js/goalread.js"></script>
+<script src="js/chancecam.js"></script>
 <script src="launch.js"></script>
 <script src="config.js"></script>
 <script>
@@ -5791,13 +5792,18 @@ const Stadium = (() => {
     const ppm = (b[1] - b[0]) * Wd / 2 / (2 * (portrait ? hz : hx));   // screen pixels per metre across the pitch
     st.fit = { pos: cam.position.clone(), dy, ppm, portrait, D: hi, w: Wd, h: Hd };
   }
-  function applyOverhead(k) {                 // k: 0..1, how far the view offset has come in (the intro eases it in as it lands)
+  function applyOverhead(k, V) {                 // k: 0..1, how far the view offset has come in (the intro eases it in as it lands); V: { x, y, z } the chance camera's window on the picture, in pixels of the full view
     const F = st.fit; cam.position.copy(F.pos); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.fov = OV.fov; cam.aspect = F.w / F.h;
-    if (Math.abs(F.dy * k) > 0.5) cam.setViewOffset(F.w, F.h, 0, -F.dy * k, F.w, F.h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
+    if (V && V.z > 1.001) cam.setViewOffset(F.w, F.h, V.x - F.w / V.z / 2, V.y - F.dy - F.h / V.z / 2, F.w / V.z, F.h / V.z);
+    else if (Math.abs(F.dy * k) > 0.5) cam.setViewOffset(F.w, F.h, 0, -F.dy * k, F.w, F.h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
+  function flat(x, y) {                       // where a pitch point sits on the unzoomed picture (the chance camera frames in these pixels)
+    const F = st.fit; if (!F.vp) { applyOverhead(1); cam.updateMatrixWorld(); F.vp = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.v = new T.Vector3(); }
+    const v = F.v.set(x - 52.5, 0.06, y - 34).applyMatrix4(F.vp); return [(v.x + 1) / 2 * F.w, (1 - v.y) / 2 * F.h]; }
   // ---- the pitch layer: the 2D renderer paints the discs into a canvas; it is laid on the grass, turned with the pitch on an upright phone ----
   function dotsLayer(ctx) {
-    const F = st.fit, rot = F.portrait, mg = 4, dpr = Math.min(devicePixelRatio || 1, QUAL[quality].dpr), ppm = Math.max(6, Math.min(20, Math.round(F.ppm * dpr * 1.1)));
-    const c = ctx.layer && ctx.layer({ ppm, mg, rot, small: Math.min(F.w, F.h) < 600, fs: Math.max(10, 11.5 * ppm / F.ppm) }); if (!c) { st.dots.visible = false; return; }
+    const F = st.fit, rot = F.portrait, mg = 4, dpr = Math.min(devicePixelRatio || 1, QUAL[quality].dpr), z = st.zoom || 1; st.sharp = z > 1.12 || st.sharp && z > 1.03;   // zoomed in: a sharper layer, switched once on the way in and once on the way out
+    const ppm = Math.max(6, Math.min(20, Math.round(F.ppm * dpr * (st.sharp ? 1.8 : 1.1))));
+    const c = ctx.layer && ctx.layer({ ppm, mg, rot, small: Math.min(F.w, F.h) < 600, fs: Math.round(2 * Math.max(10, 11.5 * ppm / F.ppm) / Math.pow(z, 0.6)) / 2 }); if (!c) { st.dots.visible = false; return; }
     const D = st.dots, k = c.width + "x" + c.height + rot;
     if (D.material.map && D.material.map.image !== c) { D.material.map.dispose(); D.material.map = null; }
     if (!D.material.map || st.dotsK !== k) { if (D.material.map) D.material.map.dispose(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = T.LinearFilter; D.material.map = t; D.material.needsUpdate = true; st.dotsK = k;
@@ -5816,6 +5822,7 @@ const Stadium = (() => {
     const pre = !!(m && m.time === 0 && m.half === 1); st.tifoT = pre ? st.tifoT + dt : Math.max(0, Math.min(st.tifoT, 4) - dt * 2); st.crowdU.rev.value = Math.min(1.2, st.tifoT / 3); st.crowdU.ton.value = pre ? 1 : Math.min(1, st.tifoT / 4);
     const flash = st.jump > 0.55; st.ledM.map = flash ? st.goalT[Math.floor(now / 160) % 2] : st.ledT; if (flash) st.goalT.forEach(t2 => (t2.offset.x = st.ledT.offset.x));
     if (!st.fit || st.fit.w !== innerWidth || st.fit.h !== innerHeight) fitOverhead();
+    const V = ctx.zoom && !(st.intro > 0) && !(st.intro < 0) ? ctx.zoom(flat, st.fit.w, st.fit.h) : null; st.zoom = V ? V.z : 1;
     dotsLayer(ctx);
     // camera: the 8-second orbit before kick-off lands on the overhead view; then it holds still, like a tactical camera in the roof
     if (st.intro < 0) { st.intro = pre && !reduceM ? 8 : 0; if (st.intro) skipBtn(true); }
@@ -5823,7 +5830,7 @@ const Stadium = (() => {
       const s = e < 0.55 ? 0 : (e - 0.55) / 0.45, s2 = s * s * (3 - 2 * s), rad = 175 - 40 * e, hgt = 55 + 20 * e;
       const px = Math.cos(a) * rad, pz = Math.sin(a) * rad, ty = 6 * (1 - s2); applyOverhead(s2);
       cam.position.set(px + (end.x - px) * s2, hgt + (H0 - hgt) * s2, pz + (end.z - pz) * s2); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); st.mode = "intro"; if (!st.intro) skipBtn(false); void R0; }
-    else { applyOverhead(1); st.mode = "overhead"; }
+    else { applyOverhead(1, V); st.mode = "overhead"; }
     if (window.__st3d) window.__st3d.mode = st.mode;
     if (flares.length) { cam.updateMatrixWorld(); let hit = null; for (const p of st.glows) { if (p[3] < 30) continue; const v = new T.Vector3(p[0], p[1], p[2]).project(cam); if (v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95) { hit = v; break; } }
       for (const f2 of flares) { f2.visible = !!hit; if (hit) { const w = new T.Vector3(-hit.x * f2.userData.k, -hit.y * f2.userData.k, 0.2).unproject(cam), dd = w.distanceTo(cam.position); f2.position.copy(w); f2.scale.setScalar(dd * (0.06 + 0.05 * f2.userData.k)); } } }
@@ -5840,7 +5847,7 @@ const Stadium = (() => {
   function setQuality(q) { if (!QUAL[q]) q = { low: "med", med: "high", high: "low" }[quality]; quality = q; try { localStorage.setItem("fm-st3q", q); } catch (e) {} unmount(); syncBtn(); }
   return { nearStand: v => { nearCut.value = v ? 0 : 1; }, spec, build, tick, setLook, toggle, setQuality, syncBtn, unmount, setTime: v => { tod = v; unmount(); }, setWeather: w => { if (look) look = Object.assign({}, look, { wx: w }); unmount(); }, get look() { return look; }, get on() { return !!(st && st.ready); }, get enabled() { return enabled; }, get quality() { return quality; }, get failed() { return failed; }, get frameMs() { return ms.slice(); }, get updateMs() { return ums.slice(); },
     goal: (team, side) => { if (st && st.ready) goal(team | 0, side || 1, 0.5, 1.4); }, setWear: w => { if (look) look = Object.assign({}, look, { wear: w }); unmount(); }, setQualityTo: q => setQuality(q), skipIntro: () => { if (st) st.intro = 0; skipBtn(false); },
-    get mode() { return st ? st.mode : null; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; },
+    get mode() { return st ? st.mode : null; }, get zoom() { return st && st.zoom || 1; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; },
     get camera() { if (!cam || !st || !st.fit) return null; const d = new T.Vector3(); cam.getWorldDirection(d); return { tilt: Math.asin(-d.y) * 180 / Math.PI, fov: cam.fov, pos: cam.position.toArray(), ppm: st.fit.ppm, portrait: st.fit.portrait, offset: cam.view && cam.view.enabled ? cam.view.offsetY : 0 }; },
     project: (x, y) => { if (!cam) return null; cam.updateMatrixWorld(); const v = new T.Vector3(x - 52.5, 0.06, y - 34).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
     get runners() { let n = 0; if (scene) scene.traverse(o => { if (o.isInstancedMesh && o.geometry && o.geometry.type !== "BoxGeometry" && !o.userData.crowd) n++; }); return n; },
@@ -6105,11 +6112,11 @@ window.XRay = XRay;
     for (let r = 0; r < 4; r++) { const y = y0 + 8 + r * ((H - y0) / 4), s = 5 + r * 3; for (let x = -10; x < W + 10; x += s * 1.25) { if (rr() < 0.1) continue; k.fillStyle = cols[Math.floor(rr() * cols.length)]; k.globalAlpha = 0.75;
       k.beginPath(); k.ellipse(x, y + s, s * 0.55, s * 0.8, 0, 0, 7); k.fill(); k.fillStyle = "rgba(230,190,160,.6)"; k.beginPath(); k.arc(x, y, s * 0.35, 0, 7); k.fill(); } } k.globalAlpha = 1; }
   function drawPitch() {
-    if (bg && bg.w === W && bg.h === H) { g.drawImage(bg.c, 0, 0, W, H); return; }
+    if (bg && bg.w === W && bg.h === H) { if (classic && CZ.V && CZ.V.z > 1.05 && bg.z) g.drawImage(bg.z, 0, 0, W, H); else g.drawImage(bg.c, 0, 0, W, H); return; }
     const dpr = Math.min(devicePixelRatio || 1, 2.5), c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
     const real = g; const k = c.getContext("2d"); k.setTransform(dpr, 0, 0, dpr, 0, 0); g = k;
     const snowy = wx === "snow", wet = wx === "rain";
-    if (classic && !hg && !pr) { cPitch(snowy, wet); g = real; bg = { c, w: W, h: H }; g.drawImage(c, 0, 0, W, H); return; }
+    if (classic && !hg && !pr) { cPitch(snowy, wet); g = real; bg = { c, w: W, h: H }; g.drawImage(c, 0, 0, W, H); czSharp(bg, snowy, wet); return; }
     g.fillStyle = hg ? "#03060d" : pr ? (matchMedia("(prefers-color-scheme: dark)").matches ? "#0a120d" : "#26302b") : classic ? "#123f24" : col.bg; g.fillRect(0, 0, W, H);
     if (hg) { g.drawImage(hg.img, hg.ox, hg.oy, hg.w * hg.s0, hg.h * hg.s0);
       if (celeb && hg.top > 20) { const a = (performance.now() - celeb.t0) / celeb.dur, amp = (celeb.team === 0 ? 7 : 2.5) * Math.max(0, 1 - a * 0.6) * hg.s0, tt = performance.now() / 1000, sw = 14;   // the crowd jumps: the stands are redrawn in narrow strips that bounce out of step with each other
@@ -6162,7 +6169,9 @@ window.XRay = XRay;
   function visReset(f) { VS.p = f.pl.map(q => ({ o: [0, 0, 0, 0], tx: q[0], ty: q[1] })); VS.b = { o: [0, 0, 0, 0], tx: f.b[0], ty: f.b[1] }; VS.r = { o: [0, 0, 0, 0], tx: f.ref[0], ty: f.ref[1] }; VS.bt = []; VS.at = { id: -1, o: [0, 0, 0, 0], dx: 1, dy: 0, ph: 0, lx: null, ly: null }; VS.kp = null; }
   function smoothFrame(f, dt) {
     if (VS.m !== m) { VS.m = m; VS.tick = m.tick; VS.fxEv = m.events.length; VS.fx = []; VS.own = -1; VS.lt = m.lastTouch; VS.conv = null; visReset(f); return f; }
-    const jump = m.tick - VS.tick; VS.tick = m.tick; const ffNow = jump > 5;
+    const jump = m.tick - VS.tick, far = f.pl.reduce((n, q, i) => n + (VS.p[i] && !q[6] && Math.hypot(q[0] - VS.p[i].tx, q[1] - VS.p[i].ty) > 5 ? 1 : 0), 0);
+    if (jump > 150 || jump > 0 && far >= 8) { czSkip(m.time - VS.tm); VS.tick = m.tick; VS.tm = m.time; visReset(f); return f; }   // a jump in time (quiet play skipped, a restart that puts everyone back): dissolve to the new picture, nobody slides across the pitch
+    VS.tick = m.tick; VS.tm = m.time; const ffNow = jump > 5;
     VS.ff += ((ffNow ? 1 : 0) - VS.ff) * (1 - Math.exp(-dt * (ffNow ? 14 : 4)));
     if (jump < 0 || jump > 4000 || VS.p.length !== f.pl.length) { visReset(f); return f; }
     const one = (s, tx, ty, lim, w, cap) => { const dx = tx - s.tx, dy = ty - s.ty; s.tx = tx; s.ty = ty;
@@ -6277,10 +6286,10 @@ window.XRay = XRay;
   function converge(f, nowT) {                     // goal: the scorer's team-mates run to him (drawn only; the match itself is untouched)
     const c = VS.conv; if (!c || rm) return f; const a = (nowT - c.t0) / 1000, L = c.long; if (a > (L ? 6.6 : 4.6)) { VS.conv = null; return f; }
     const env = (u, up, hold, down) => u < up ? 0.5 - 0.5 * Math.cos(Math.PI * u / up) : u < hold ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (u - hold) / down)), s0 = f.pl[c.id]; if (!s0) return f;
-    const ws = L ? env(a, 2.5, 5.6, 1.0) : env(a, 1.5, 3.4, 1.2), w = L ? env(Math.max(0, a - 0.6), 2.2, 5.0, 1.0) : env(Math.max(0, a - 0.45), 1.3, 2.95, 1.2), s = s0.slice(), rt = L ? 2.5 : 1.5, rk = L ? 0.4 : 0.6;   // the scorer peels away toward the corner flag; team-mates chase him and pile on
+    const ws = L ? env(a, 2.5, 5.6, 1.0) : env(a, 1.5, 3.4, 1.2), s = s0.slice(), rt = L ? 2.5 : 1.5, rk = L ? 0.4 : 0.6;   // the scorer peels away toward the corner flag; team-mates chase him and pile on
     if (c.tx != null) { s[0] = s0[0] + (c.tx - s0[0]) * ws; s[1] = s0[1] + (c.ty - s0[1]) * ws; s[2] = (c.tx - s0[0]) * (a < rt ? 1 : 0) * rk; s[3] = (c.ty - s0[1]) * (a < rt ? 1 : 0) * rk; }
-    let n = 0; const pl = f.pl.map((q, i) => { if (i === c.id) return s; if (q[4] !== c.team || q[7] === "GK" || q[6]) return q; const ang = (n++) * 0.83 + 0.4, rr = 1.1 + (n % 3) * 0.6, k = w * 0.9, r2 = q.slice();
-      r2[0] = q[0] + (s[0] + Math.cos(ang) * rr - q[0]) * k; r2[1] = q[1] + (s[1] + Math.sin(ang) * rr - q[1]) * k; r2[2] = (s[0] - q[0]) * Math.max(0, 1 - a / 2.6); r2[3] = (s[1] - q[1]) * Math.max(0, 1 - a / 2.6); return r2; });
+    let n = 0; const pl = f.pl.map((q, i) => { if (i === c.id) return s; if (q[4] !== c.team || q[7] === "GK" || q[6]) return q; const ang = (n++) * 0.83 + 0.4, rr = 1.3 + (n % 3) * 0.8, r2 = q.slice(), dx = s[0] + Math.cos(ang) * rr - q[0], dy = s[1] + Math.sin(ang) * rr - q[1], l = Math.hypot(dx, dy) || 1, t = Math.max(0, a - 0.4 - (i % 4) * 0.12), gone = t < 0.8 ? 5 * t * t : 3.2 + 8 * (t - 0.8);   // nobody runs faster than a man can (8 m/s): the near ones reach him, the far ones are on their way
+      const back = L ? 1 : a < 3.2 ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (a - 3.2) / 1.4)), k = Math.min(1, Math.min(gone, L ? 99 : 9) / l) * back, run = k < 1 && back === 1 ? 7 : 0; r2[0] = q[0] + dx * k; r2[1] = q[1] + dy * k; r2[2] = dx / l * run; r2[3] = dy / l * run; return r2; });
     return { t: f.t, pl, b: f.b, ref: f.ref }; }
   const scrDir = (x, y, vx, vy) => Math.atan2(Y(x + vx * 0.25, y + vy * 0.25) - Y(x, y), X(x + vx * 0.25, y + vy * 0.25) - X(x, y));
   const lumOf = hex => { const c = String(hex || "").replace("#", ""); return c.length === 6 ? (parseInt(c.slice(0, 2), 16) * 299 + parseInt(c.slice(2, 4), 16) * 587 + parseInt(c.slice(4, 6), 16) * 114) / 1000 : 0; };
@@ -6486,6 +6495,7 @@ window.XRay = XRay;
     const pw = (o.rot ? PITCH.h : PITCH.w) + o.mg * 2, ph = (o.rot ? PITCH.w : PITCH.h) + o.mg * 2, w = Math.round(pw * o.ppm), h = Math.round(ph * o.ppm);
     if (!L3.cv) { L3.cv = document.createElement("canvas"); L3.g = L3.cv.getContext("2d"); }
     if (L3.cv.width !== w || L3.cv.height !== h) { L3.cv.width = w; L3.cv.height = h; }
+    const cut = czCut(L3, L3.cv);
     const sv = [g, W, H, rot, sc, ox, oy, pr, hg, classic, camZ, VS.bt, VS.cl, VS.ch, VS.lp, VS.lpT, VS.lfs];   // borrow the classic drawing code with a flat, unzoomed pitch mapping
     g = L3.g; W = w; H = h; rot = !!o.rot; sc = o.ppm; ox = oy = o.mg * o.ppm; pr = null; hg = null; classic = true; camZ = 1; VS.bt = []; VS.cl = L3.vs.cl; VS.ch = L3.vs.ch; VS.lp = L3.vs.lp; VS.lpT = L3.vs.lpT; VS.lfs = o.fs;
     let r = 0, holder = -1;
@@ -6496,7 +6506,8 @@ window.XRay = XRay;
       const order = f.pl.map((q, i) => i).filter(i => !f.pl[i][6]).sort((a, b) => f.pl[a][1] - f.pl[b][1]);
       for (const i of order) cdisc(f.pl[i], i, r, nowT, 1);
       if (typeof XRay !== "undefined") try { XRay.offLine(g, f, X, Y, m, !!replay); } catch (e) {}   // offside check lines, drawn flat so the 3D view shows them too
-      cBall(bx, by, bz, r); clabels(f, holder, nowT, r, bx, by); }
+      cBall(bx, by, bz, r); clabels(f, holder, nowT, r, bx, by);
+      if (cut > 0) { g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0," + cut.toFixed(3) + ")"; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "lighter"; g.globalAlpha = cut; g.drawImage(L3.cut, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; } }   // a jump in time: the old picture dissolves into the new one
     finally { L3.vs = { cl: VS.cl, ch: VS.ch, lp: VS.lp, lpT: VS.lpT }; [g, W, H, rot, sc, ox, oy, pr, hg, classic, camZ, VS.bt, VS.cl, VS.ch, VS.lp, VS.lpT, VS.lfs] = sv; }
     L3.info = { w, h, ppm: o.ppm, mg: o.mg, rot: !!o.rot, r, holder, pl: f.pl.map(q => [q[0], q[1], q[4], q[6] ? 1 : 0, q[7]]), b: f.b.slice(), same: f === (liveF || lastF) }; return L3.cv; }
   window.__dots = L3;
@@ -6562,6 +6573,8 @@ window.XRay = XRay;
     if (replay) { const F = replay.frames, t0r = F[0].t, span = F[F.length - 1].t - t0r, tt = t0r + (nowT - replay.t0) * replay.rate; let k = replay.k || 0; while (k + 1 < F.length && F[k + 1].t <= tt) k++; replay.k = k;   // played by recorded time, so a slow device replays at the same pace
       if (tt > t0r + span || !span) { if (replay.gf) gfxRestart(); replay = null; } else { f = F[k]; rp = (tt - t0r) / span; } }
     lastF = f;   // the 3D stadium reads this snapshot
+    if ((rp != null) !== !!CZ.rp) { CZ.rp = rp != null; L3.want = VS.want = true; CZ.snap2 = CZ.snap3 = true; }   // into and out of a replay: a clean cut that dissolves, the camera already in place
+    czFrame(f, rp, nowT); const cut2 = classic && !document.body.classList.contains("st3d") ? czCut(VS, cv) : 0;
     if (!rp) f.pl.forEach((q, i) => { phase[i] = (phase[i] || 0) + Math.hypot(q[2], q[3]) * dt * 2.2 * Math.min(4, speed); });
     else f.pl.forEach((q, i) => { phase[i] = (phase[i] || 0) + Math.hypot(q[2], q[3]) * dt * 1.4; });
     // ball spin and trail (screen space, for drawing only)
@@ -6585,21 +6598,24 @@ window.XRay = XRay;
     { const zw = rm ? 6 : 2.8, ze = Math.exp(-zw * dt), xd = camZ - tz, tmp = (C.vz + zw * xd) * dt; C.vz = (C.vz - zw * tmp) * ze; camZ = tz + (xd + tmp) * ze; }
     camX = C.x; camY = C.y;
     g.save(); let ccx = W / 2, ccy = H / 2, cz = 1;
-    const zk = classic ? 1 : camZ * D.k, roll = zk > 1.2 ? D.roll : 0;   // zoom punch and dutch tilt on the strike (only when zoomed in, so no corner of the frame is ever empty)
-    if (zk > 1.01) { const vw = W / zk, vh = H / zk; ccx = Math.max(vw / 2, Math.min(W - vw / 2, camX)); ccy = Math.max(vh / 2, Math.min(H - vh / 2, camY + vh * 0.06)); cz = zk; g.translate(W / 2, H / 2); if (roll) g.rotate(roll); g.scale(zk, zk); g.translate(-ccx, -ccy); }
+    const flatV = pr ? null : (CZ.V = czView("c2", (x, y) => [X(x, y), Y(x, y)], W, H)), zk = flatV ? flatV.z : camZ * D.k, roll = zk > 1.2 ? D.roll : 0;   // zoom punch and dutch tilt on the strike (only when zoomed in, so no corner of the frame is ever empty)
+    if (flatV) { if (zk > 1.001) { ccx = flatV.x; ccy = flatV.y; cz = zk; g.translate(W / 2, H / 2); g.scale(zk, zk); g.translate(-ccx, -ccy); } }   // the flat views: the chance camera
+    else if (zk > 1.01) { const vw = W / zk, vh = H / zk; ccx = Math.max(vw / 2, Math.min(W - vw / 2, camX)); ccy = Math.max(vh / 2, Math.min(H - vh / 2, camY + vh * 0.06)); cz = zk; g.translate(W / 2, H / 2); if (roll) g.rotate(roll); g.scale(zk, zk); g.translate(-ccx, -ccy); }
     drawPitch();
     if (!rp && m.kicks !== trailK) { trailK = m.kicks; trail.push({ x: m.ball.x, y: m.ball.y, t: nowT, team: m.lastTeam }); if (trail.length > 8) trail.shift(); }
     if (!rp && VS.ff < 0.5 && VS.kp && VS.kp.team >= 0 && !rm) { const k = VS.kp, fly = !m.owner && !m.held && m.phase === "play" && !(m.shot && m.shot.live); if (fly) k.e = nowT;   // one faint line for the pass on its way; it fades as soon as the ball is controlled
       const al = (classic ? 0.15 : 0.26) * Math.min(1, (nowT - k.t) / 120) * (fly ? 1 : Math.max(0, 1 - (nowT - (k.e || k.t)) / 320)), x0 = X(k.x, k.y), y0 = Y(k.x, k.y), x1 = X(f.b[0], f.b[1]), y1 = Y(f.b[0], f.b[1]);
       if (al > 0.01 && Math.hypot(x1 - x0, y1 - y0) > sc * 2.5) { g.lineCap = "round"; g.strokeStyle = "rgba(" + (k.team === 0 ? "244,247,255," : "255,200,185,") + al.toFixed(3) + ")"; g.lineWidth = Math.max(1, sc * 0.13); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); } }
-    drawScene(f, !rp, nowT); if (typeof XRay !== "undefined") try { XRay.offLine(g, f, X, Y, m, rp); } catch (e) {} if (!rp && typeof XRay !== "undefined") XRay.drawOverlay(g, f, X, Y, sc, col, m); if (!rp) drawFx(nowT, f); if (!rp) bcKeeperArms(); bcWorld(nowT, f);
+    const lfs0 = VS.lfs; if (flatV && zk > 1.03) VS.lfs = Math.round(2 * Math.max(10, Math.min(12, sc * 1.4)) / Math.pow(zk, 0.6)) / 2;   // names grow less than the players do
+    drawScene(f, !rp, nowT); VS.lfs = lfs0; if (typeof XRay !== "undefined") try { XRay.offLine(g, f, X, Y, m, rp); } catch (e) {} if (!rp && typeof XRay !== "undefined") XRay.drawOverlay(g, f, X, Y, sc, col, m); if (!rp) drawFx(nowT, f); if (!rp) bcKeeperArms(); bcWorld(nowT, f);
     g.restore();
+    if (cut2 > 0) { g.globalAlpha = cut2; g.drawImage(VS.cut, 0, 0, W, H); g.globalAlpha = 1; }
     { const bx = f.b[0], by = f.b[1], sx = (X(bx, by) - ccx) * cz + W / 2, sy = (Y(bx, by) - ccy) * cz + H / 2; occlude(nowT, sx, sy); }
     if (VS.flash && !rm && !classic) { const a = (nowT - VS.flash) / 450; if (a > 1) VS.flash = 0; else { g.fillStyle = "rgba(255,255,255," + (0.22 * (1 - a) * (1 - a)).toFixed(3) + ")"; g.fillRect(0, 0, W, H); } }   // crowd flash: a quick burst of camera flashes
     if (rp != null) { g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(0, 0, W, H); }
     drawCeleb(nowT, dt); bcOverlay(nowT, rp);
     { const on = rp != null && !!replay; if (on !== !!BC.rpOn) { BC.rpOn = on; let el = bcEl("rpbug"); if (!el) { el = document.createElement("div"); el.id = "rpbug"; el.className = "rpbug"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el); }
-      if (on) el.innerHTML = `<i></i><b>REPLAY</b><span>${replay.kind === "goal" ? "The goal" : replay.kind === "save" ? "The save" : "So close"} · ½×</span>`; el.classList.toggle("on", on); document.body.classList.toggle("rpon", on); } }   // the replay bug, on top of any camera (the 3D stadium covers the 2D bars)
+      if (on) el.innerHTML = `<i></i><b>REPLAY</b><span>${replay.label ? esc(replay.label) : replay.kind === "goal" ? "The goal" : replay.kind === "save" ? "The save" : "So close"} · ½×</span>`; el.classList.toggle("on", on); document.body.classList.toggle("rpon", on); } }   // the replay bug, on top of any camera (the 3D stadium covers the 2D bars)
   }
   function drawCeleb(nowT, dt) {                    // GOOOL! banner and confetti in the scoring team's colours
     if (!celeb) return; const a = (nowT - celeb.t0) / celeb.dur; if (a > 1) { celeb = null; return; }
@@ -6744,7 +6760,7 @@ window.XRay = XRay;
     commEl.innerHTML = `<small>${VOICES[0]} · ${Math.max(1, Math.ceil((e.t || m.time) / 60))}'</small>${esc(bcPick(opts))}`; commEl.classList.toggle("big", big); commEl.classList.add("on"); commT = performance.now() + (big ? 4200 : 2600); lastComm = performance.now();
   }
   function hud() {
-    while (seenEv < m.events.length) { const e = m.events[seenEv++]; bcEvent(e); if (speed <= 8 || bcOnline()) { soundFor(e); commentary(e); if (/goal/.test(e.type) && m.time - e.t < 6 && gfxFirst(e)) { celebrate(e); goalHud(e); gfxGoal(e); } if (MAJOR.test(e.type) && !/goal|full|half/.test(e.type)) say(evText(e)); } }
+    while (seenEv < m.events.length) { const e = m.events[seenEv++]; bcEvent(e); if (speed <= 8 || bcOnline()) { soundFor(e); commentary(e); if (/goal/.test(e.type) && m.time - e.t < 6 && gfxFirst(e)) { celebrate(e); goalHud(e); gfxGoal(e); } if (window.Immerse && Immerse.ref(m, e)) continue; if (MAJOR.test(e.type) && !/goal|full|half/.test(e.type)) say(evText(e)); } }
     if (commT && performance.now() > commT) { commEl.classList.remove("on"); commT = 0; }
     if (toastT && performance.now() > toastT) { toast.classList.remove("on"); toastT = 0; }
     const t = Math.floor(m.time), rs = m.restart ? m.restart.type : "", s = m.score[0] + "–" + m.score[1] + "|" + t + "|" + m.phase;
@@ -6759,8 +6775,8 @@ window.XRay = XRay;
   function frame(now) {
     if (wxShift && !wxShift.done && m && m.time / 60 >= wxShift.at) { wxShift.done = true; wx = wxShift.to; try { say(wxShift.to === "rain" ? "The rain arrives. The turf will cut up." : "The rain clears."); } catch (e) {} }
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
-    if (typeof Online !== "undefined" && Online.pump()) { acc = Online.alpha * DT; } else if (!paused && m.phase !== "full" && !bcHold()) { acc += dt * speed; let n = 0; while (acc >= DT && n < 400) { prev = snap(); m.step(); track(); acc -= DT; n++; } if (n === 400) acc = 0; }
-    draw(paused ? 1 : acc / DT); if (lastF) Stadium.tick((replay && lastF) || liveF || lastF, { col, m, wx, layer: layer3d }); /* during a replay the 3D ball and players follow the replay too */ if (typeof XRay !== "undefined") try { XRay.frame(m); } catch (e) {} weather(); hud(); checkFT(); coach(); requestAnimationFrame(frame);
+    if (typeof Online !== "undefined" && Online.pump()) { acc = Online.alpha * DT; } else if (!paused && m.phase !== "full" && !bcHold()) { acc += dt * speed * czEase(now); let n = 0; while (acc >= DT && n < 400) { prev = snap(); m.step(); track(); acc -= DT; n++; } if (n === 400) acc = 0; }
+    draw(paused ? 1 : acc / DT); if (lastF) Stadium.tick((replay && lastF) || liveF || lastF, { col, m, wx, layer: layer3d, zoom: czView3 }); /* during a replay the 3D ball and players follow the replay too */ if (typeof XRay !== "undefined") try { XRay.frame(m); } catch (e) {} weather(); hud(); checkFT(); coach(); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
@@ -14907,7 +14923,7 @@ window.XRay = XRay;
       const B = document.body, r = sh ? cur.win : null, idle = !!sh && !cur.solo && !r && !cur.hold && m.phase !== "full" && m.tick > 0;
       if (B.classList.contains("reel") !== !!r) B.classList.toggle("reel", !!r); if (B.classList.contains("idle") !== idle) B.classList.toggle("idle", idle);
       zoom = 0; if (!sh || cur.solo) return; const mn = Math.max(1, Math.ceil(m.time / 60));
-      if (r) { const shot = r.shots.find(k => m.tick > k - 25 && m.tick < k + 170), first = r.shots.length ? r.shots[0] : r.b; zoom = shot ? 2.0 : 1.4;
+      if (r) { const shot = r.shots.find(k => m.tick > k - 25 && m.tick < k + 170), first = r.shots.length ? r.shots[0] : r.b; zoom = !window.__zoomOff ? (shot && m.tick >= shot ? 2.0 : 1.4) : 0;
         const o = m.owner ? m.players[m.owner.id] : null;
         if (m.tick < first && o && o.id !== cur.lo) { const q = cur.lo >= 0 ? m.players[cur.lo] : null, d = q ? Math.hypot(q.x - o.x, q.y - o.y) : 0;
           cur.line = !q ? `${sn(o.name)} on the ball for ${NAMES[o.team]}.` : q.team !== o.team ? `${sn(o.name)} wins the ball for ${NAMES[o.team]}.` : d > 30 ? `Long ball from ${sn(q.name)} to ${sn(o.name)}.` : Math.abs(q.y - 34) > 20 && Math.abs(o.y - 34) < 14 ? `${sn(q.name)} crosses for ${sn(o.name)}.` : `${sn(q.name)} finds ${sn(o.name)}.`; cur.lo = o.id; cur.lot = m.tick; }
@@ -15245,7 +15261,13 @@ window.XRay = XRay;
     FMCampus.init({ S: () => S, uid: () => uid, code: () => code, now, world, econ, myClub, crest, ofront, emit, phaseOf, fmtT, curSeason, seasonDone, standings, online: () => online, trackWorld: () => trackWorld(), inMatch: () => !!cur, RO: () => !!RO,
       setScreen: s => { screen = s; clearInterval(timer); }, setTimer: (f, ms) => { clearInterval(timer); timer = setInterval(() => { if (!f()) clearInterval(timer); }, ms); }, screen: () => screen, frontEl: () => frontEl });
     const boot = async () => { const st = new URLSearchParams(location.search).get("settle"); if (st) return settleOnly(st); await acctInit(); if (acctRestored && screen === "" && frontEl.querySelector("h1")) title();   /* new phone: show "Back to league" from the account */ const q = new URLSearchParams(location.search).get("league"); if (q) { home(); const i = document.getElementById("ocode"); if (i) i.value = q.toUpperCase(); } };
-    return { scan: { chemOf, chemChip, botOf, botPlan, botBadge, BOT_N, BOT_T, planFor, S: () => S, now, myClub, econ, world }, get zoom() { return zoom; }, get alpha() { if (!cur) return 0; if (sh && !cur.solo) return Math.min(1, cur.vacc || 0); return m && m.phase !== "full" && m.tick === cur.tgt && !cur.hold ? cur.fr || 0 : 0; }, get auth() { return cur && sh ? au() : null; }, get reel() { return reelOn; }, setReel, get level() { return reelOn ? hlLevel : "full"; }, setLevel(v) { if (v === "full") return setReel(false); hlLevel = v === "key" ? "key" : "ext"; try { store.setItem("fml-hl", hlLevel); } catch (x) {} if (!reelOn) return setReel(true); if (cur && cur.built && (sh || m).phase !== "full") { cur.built = false; build(); } }, get fast() { return !!(cur && sh && !cur.solo && !cur.win && (cur.qx || 0) > 24); }, get canHold() { return !!(sh && cur && !cur.solo); }, get ctx() { return cur && cur.M ? { cup: !!cur.M.cup, soc: !!cur.M.soc, friendly: String(cur.M.mid || "")[0] === "F", kickoff: cur.M.kickoff } : null; }, get holding() { return !!(cur && cur.hold); }, get side() { return cur ? cur.side : -1; }, get last() { try { return store.getItem("fml-last") || ""; } catch (x) { return ""; } }, econ, ready, timeout, settle, pump, send, back, boot, home, get on() { return !!cur; }, get state() { return S; }, get code() { return code; }, simulate, simulateAsync, teamReport: () => teamReport(), _emit: emit, _imm: IMM, _chat: () => S.chat.map(c => c.text), _mm: (M, o) => Sim.createMatch(M.seed, scriptFor(M), Object.assign(optsFor(M), o || {})), _pull: () => pull(), _connect: c => { BOT = true; return connect(c); }, _events: () => events.slice(), _S: () => S, _ib: { grp: ibGrp, imp: ibImp, keep: ibKeep }, _uid: () => uid, _code: () => code, _econ: econ, _Sim: Sim, _sim: { scriptFor, optsFor }, _world: world, _honours: c => honours(c == null ? myClub() : c), _cup: { tie: (n, r, i) => cupTie(n, r, i), draw: n => cupDraw(n), on: n => cupOn(n) }, _teamOvr: c => CR.teamOvr(world(), c), _capOf: c => capOf(c, econ(now())), _boardTarget: () => FMMk.debug.target(), get _rebuilds() { return rebuilds; }, get _builds() { return nBuild; }, get _solo() { return !!(cur && cur.solo); }, get _dbg() { return cur ? { sh: sh ? sh.tick : -1, m: m ? m.tick : -1, skipTo: cur.skipTo, resume: cur.resume, tgt: cur.tgt, reels: (cur.reels || []).filter(x => x.goal).map(x => [x.a, x.kb, x.b]), win: cur.win ? [cur.win.a, cur.win.b] : null, hold: typeof bcHold === "function" && bcHold(), xr: typeof XRay !== "undefined" && XRay.holding(), lim: sh ? sh.tick : -1, h: cur.h, chold: !!cur.hold } : null; } };
+    function roundNow() {                              // the match-day panel: the table as it stands with this match's live score, and the round's other matches (a score only once the league has it)
+      if (!cur || !cur.M || cur.M.cup || cur.M.ct || !(cur.M.round >= 0)) return null; const M = cur.M, n = M.season || 0, T = standings(n, Math.min(now(), M.kickoff + 24 * 60000), divOf(n, M.h)), before = T.map(x => x.i), nmOf = i => world().clubs[i].name, R = T.map(x => Object.assign({}, x)), a = R.find(x => x.i === M.h), b = R.find(x => x.i === M.a), s = m.score;
+      if (a && b) { a.p++; b.p++; a.gf += s[0]; a.ga += s[1]; b.gf += s[1]; b.ga += s[0]; if (s[0] === s[1]) { a.pts++; b.pts++; } else (s[0] > s[1] ? a : b).pts += 3; }
+      R.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || x.i - y.i);
+      const t = cur.rep ? M.kickoff + 60000 : now(), others = Object.values(S.matches).filter(x => x !== M && x.round === M.round && (x.season || 0) === n && !x.cup && !x.ct && before.includes(x.h)).slice(0, 6).map(x => ({ h: nmOf(x.h), a: nmOf(x.a), s: x.result && t > x.kickoff + 25 * 60000 ? x.result.score : null, live: t > x.kickoff, at: x.kickoff }));
+      return { rows: R.map((x, i) => ({ pos: i + 1, was: before.indexOf(x.i) + 1, name: x.name, p: x.p, gd: x.gf - x.ga, pts: x.pts, me: x.i === M.h ? 0 : x.i === M.a ? 1 : -1 })), others }; }
+    return { roundNow, scan: { chemOf, chemChip, botOf, botPlan, botBadge, BOT_N, BOT_T, planFor, S: () => S, now, myClub, econ, world }, get zoom() { return zoom; }, get alpha() { if (!cur) return 0; if (sh && !cur.solo) return Math.min(1, cur.vacc || 0); return m && m.phase !== "full" && m.tick === cur.tgt && !cur.hold ? cur.fr || 0 : 0; }, get auth() { return cur && sh ? au() : null; }, get reel() { return reelOn; }, setReel, get level() { return reelOn ? hlLevel : "full"; }, setLevel(v) { if (v === "full") return setReel(false); hlLevel = v === "key" ? "key" : "ext"; try { store.setItem("fml-hl", hlLevel); } catch (x) {} if (!reelOn) return setReel(true); if (cur && cur.built && (sh || m).phase !== "full") { cur.built = false; build(); } }, get fast() { return !!(cur && sh && !cur.solo && !cur.win && (cur.qx || 0) > 24); }, get canHold() { return !!(sh && cur && !cur.solo); }, get ctx() { return cur && cur.M ? { cup: !!cur.M.cup, soc: !!cur.M.soc, friendly: String(cur.M.mid || "")[0] === "F", kickoff: cur.M.kickoff } : null; }, get holding() { return !!(cur && cur.hold); }, get side() { return cur ? cur.side : -1; }, get last() { try { return store.getItem("fml-last") || ""; } catch (x) { return ""; } }, econ, ready, timeout, settle, pump, send, back, boot, home, get on() { return !!cur; }, get state() { return S; }, get code() { return code; }, simulate, simulateAsync, teamReport: () => teamReport(), _emit: emit, _imm: IMM, _chat: () => S.chat.map(c => c.text), _mm: (M, o) => Sim.createMatch(M.seed, scriptFor(M), Object.assign(optsFor(M), o || {})), _pull: () => pull(), _connect: c => { BOT = true; return connect(c); }, _events: () => events.slice(), _S: () => S, _ib: { grp: ibGrp, imp: ibImp, keep: ibKeep }, _uid: () => uid, _code: () => code, _econ: econ, _Sim: Sim, _sim: { scriptFor, optsFor }, _world: world, _honours: c => honours(c == null ? myClub() : c), _cup: { tie: (n, r, i) => cupTie(n, r, i), draw: n => cupDraw(n), on: n => cupOn(n) }, _teamOvr: c => CR.teamOvr(world(), c), _capOf: c => capOf(c, econ(now())), _boardTarget: () => FMMk.debug.target(), get _rebuilds() { return rebuilds; }, get _builds() { return nBuild; }, get _solo() { return !!(cur && cur.solo); }, get _dbg() { return cur ? { sh: sh ? sh.tick : -1, m: m ? m.tick : -1, skipTo: cur.skipTo, resume: cur.resume, tgt: cur.tgt, reels: (cur.reels || []).filter(x => x.goal).map(x => [x.a, x.kb, x.b]), win: cur.win ? [cur.win.a, cur.win.b] : null, hold: typeof bcHold === "function" && bcHold(), xr: typeof XRay !== "undefined" && XRay.holding(), lim: sh ? sh.tick : -1, h: cur.h, chold: !!cur.hold } : null; } };
   })();
   Online.boot();
   window.__online = Online;
@@ -15322,11 +15344,57 @@ window.XRay = XRay;
     if (/goal/.test(e.type)) { roarUntil = now2 + 7000; crowdTo(0.95, 0.04); } else if (e.type === "save" || e.type === "shot" || e.type === "penalty") { roarUntil = Math.max(roarUntil, now2 + 1500); crowdTo(0.5, 0.06); }
     else if (e.type === "half") whistle(2); else if (e.type === "full") whistle(3); }
   function crowdTick() { if (!AC || !m) return; const playing = !paused && m.phase !== "full" && document.body.classList.contains("match") !== false && !(typeof Online !== "undefined" && Online.holding && m.tick === 0);
-    if (performance.now() < roarUntil) return; const near = m.ball ? Math.abs(m.ball.x - Sim.PITCH.w / 2) / (Sim.PITCH.w / 2) : 0; crowdTo(playing ? 0.1 + 0.32 * bcDanger() + 0 * near : 0.04, 0.6); }
+    if (performance.now() < roarUntil) return; const near = m.ball ? Math.abs(m.ball.x - Sim.PITCH.w / 2) / (Sim.PITCH.w / 2) : 0; crowdTo(playing ? czCrowd(bcDanger()) : 0.04, CZ.S && CZ.S.on ? 0.28 : 0.7); }
   setInterval(crowdTick, 250);
   muteB.onclick = () => { muted = !muted; try { localStorage.setItem("fml-mute", muted ? "1" : "0"); } catch (x) {} showMute(); if (!muted) audioInit(); crowdTo(muted ? 0 : 0.14, 0.1); if (AC) bcSetVol(BC.vol); };
   setTimeout(() => { const vs = document.getElementById("bcvol"); if (vs) { vs.value = Math.round(BC.vol * 100); vs.oninput = () => { bcSetVol(vs.value / 100); if (vs.value > 0 && muted) muteB.click(); else audioInit(); }; } }, 0);
   document.addEventListener("pointerdown", e => { if (e.target.closest(".dock, canvas, #talk, #ft")) audioInit(); });
+
+  // ---------- the chance camera (js/chancecam.js decides when and where; both flat views move here: 2D classic and the 3D stadium's overhead) ----------
+  // Off with the setting, with reduced motion, and whenever play runs too fast to follow. Reads only; the match never knows.
+  var CZ = { S: ChanceCam.create(), c2: ChanceCam.camera(), c3: ChanceCam.camera(), aim: null, V: null, V3: null, pace: 1, tk: -1, t: 0, m: null, ready: false, user: true, clip: null, inset: { l: 0, r: 0 }, vg: 0, vgE: null, struck: 0 };
+  try { CZ.user = localStorage.getItem("fm-zoom") !== "0"; } catch (e) {} window.__zoomOff = !CZ.user;
+  function czLive() { return CZ.user && !rm && (!bcOnline() || !!Online.zoom || Online.level === "full" || !Online.canHold) && CZ.pace < 4.7; }
+  function czFrame(f, rp, nowT) {                    // once a frame: what is the camera looking at?
+    const dt = Math.min(0.25, (nowT - (CZ.t || nowT)) / 1000); CZ.t = nowT; CZ.dt = dt; CZ.f = f; if (CZ.m !== m) { CZ.m = m; CZ.tk = m.tick; CZ.pace = 1; CZ.clip = null; CZ.S = ChanceCam.create(); CZ.S.m = m; }
+    const dk = m.tick - CZ.tk; CZ.tk = m.tick; const held = paused || bcHold(); if (dt > 0 && !held) CZ.pace += (Math.min(60, Math.max(0, dk) / 50 / dt) - CZ.pace) * (1 - Math.exp(-dt * 6));
+    const live = czLive(); if (!held) { if (live) ChanceCam.step(CZ.S, m, dt); else if (CZ.S.on) { CZ.S.on = false; CZ.S.off = CZ.S.t; } }
+    const S = CZ.S, sinceG = BC.goalT ? nowT - BC.goalT : 1e9; let aim = null;
+    if (!CZ.user || rm) aim = null;
+    else if (rp != null) aim = { v: 1, f, gx: replay && replay.gx != null ? replay.gx : goalSide(f.b[0]), by: -1 };                                             // a replay: the same close view
+    else if (live && GF && sinceG < 2300) aim = { v: 1, f, gx: BC.goalX, by: -1 };                                                                       // the ball in the net
+    else if (live && GF && celeb && VS.conv && f.pl[VS.conv.id]) { const q = f.pl[VS.conv.id]; aim = { v: 0.55, f: { pl: f.pl, b: [q[0], q[1], 0] }, gx: BC.goalX, by: -1 }; }   // the scorer and his team-mates
+    else if (S.on && live) aim = { v: S.v, f, gx: null, by: S.by };
+    CZ.aim = aim;
+    // the edges darken a little on the big ones: a penalty, one on one with the keeper
+    const want = aim && rp == null && S.on && !GF ? (S.k === "penalty" || S.k === "oneonone" ? 0.85 : 0.3 * S.v) : 0; CZ.vg += (want - CZ.vg) * (1 - Math.exp(-dt * (want > CZ.vg ? 3 : 2.2)));
+    const o = Math.round(CZ.vg * 50) / 50; if (o !== CZ.vgO) { CZ.vgO = o; let el = CZ.vgE; if (!el) { el = CZ.vgE = document.createElement("div"); el.id = "czvig"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el); } el.style.opacity = o; el.style.visibility = o > 0 ? "visible" : "hidden"; } }
+  function czView(k, map, w, h) {                    // the window on the picture for one of the flat views, moved smoothly toward its aim
+    const c = CZ[k], A = CZ.aim, ph = Math.min(w, h) < 600, up = h > w, unit = Math.abs(map(PITCH.w, 0)[up ? 1 : 0] - map(0, 0)[up ? 1 : 0]) / PITCH.w; let t = null;
+    if (A) { const I = CZ.inset; t = ChanceCam.frame({ m, team: 0, by: A.by, v: A.v }, map, w, h, A.f, { gx: A.gx != null ? A.gx : ChanceCam.atk(m, CZ.S.team), max: ph ? 2 : 2.15, pad: unit * 3, l: 14 + (ph ? 0 : I.l), r: 14 + (ph ? 0 : I.r), t: ph ? 60 : 62, b: ph ? 110 : 90 }); if (t.z < 1.08) t = null; }
+    const sn = k === "c3" ? "snap3" : "snap2"; if (CZ[sn]) { CZ[sn] = false; const u = t || { x: w / 2, y: h / 2, z: 1 }; Object.assign(c, { x: u.x, y: u.y, l: Math.log(u.z), z: u.z, vx: 0, vy: 0, vl: 0, init: true }); }
+    if (CZ.dt > 0) ChanceCam.move(c, t, w, h, CZ.dt); const mg = (k === "c3" ? 9 : 5.2), p = map(-mg, -mg), q = map(PITCH.w + mg, PITCH.h + mg), z = c.z; return ChanceCam.view(c, w, h, [Math.min(p[0], q[0]), Math.min(p[1], q[1]) - 46 / z, Math.max(p[0], q[0]), Math.max(p[1], q[1]) + 66 / z]); }
+  const czView3 = (map, w, h) => (CZ.V3 = czView("c3", map, w, h));
+  function czSharp(b, snowy, wet) {                  // a second, finer copy of the painted pitch for the zoomed view, made in a quiet moment so nothing hitches when the camera leans in
+    if (!CZ.user || rm) return; const dpr = Math.min(devicePixelRatio || 1, 2.5), k = Math.min(2, Math.sqrt(6e6 / (W * H * dpr * dpr))); if (k < 1.25) return;
+    const go = () => { if (bg !== b || !classic || hg || pr || document.body.classList.contains("st3d") || !document.body.classList.contains("inmatch")) { if (bg === b && classic) setTimeout(go, 4000); return; }
+      const c = document.createElement("canvas"); c.width = Math.round(W * dpr * k); c.height = Math.round(H * dpr * k); const real = g, q = c.getContext("2d"); q.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); g = q; try { cPitch(snowy, wet); b.z = c; } finally { g = real; } };
+    setTimeout(go, 1200); }
+  // ---- a jump in time dissolves (0.32 s) and says where the match has got to ----
+  function czSkip(sec) { CZ.cutN = (CZ.cutN || 0) + 1; L3.want = VS.want = true; if (sec > 45 && window.Immerse && !paused) Immerse.skipped(m); }
+  function czCut(o, src) {                           // keeps the last picture when a cut is asked for; returns how much of it still shows
+    if (o.want) { o.want = false; if (src && src.width) { if (!o.cut) o.cut = document.createElement("canvas"); if (o.cut.width !== src.width || o.cut.height !== src.height) { o.cut.width = src.width; o.cut.height = src.height; } const k = o.cut.getContext("2d"); k.clearRect(0, 0, o.cut.width, o.cut.height); k.drawImage(src, 0, 0); o.cutT = performance.now(); } }
+    if (!o.cutT) return 0; const a = (performance.now() - o.cutT) / 320; if (a >= 1 || o.cut.width !== src.width || o.cut.height !== src.height) { o.cutT = 0; return 0; } return (1 - a) * (1 - a) * (1 + 2 * a); }
+  function czEase(now) {                             // a breath on the strike: 0.55 speed for half a second, then back. Solo only: online the view follows the shared clock
+    if (!CZ.user || rm || bcOnline() || speed > 2 || !CZ.S.on) return 1; const a = (now - BC.punch) / 1000; return a < 0 || a > 1.1 ? 1 : a < 0.55 ? 0.55 : 0.55 + 0.45 * (a - 0.55) / 0.55; }
+  function czCrowd(dng) {                            // the crowd: danger first, a swell while a chance is on, then what the scoreline does to a home crowd
+    const S = CZ.S, home = m.score[0] - m.score[1], late = m.time > 75 * 60, mood = home > 0 ? 0.05 : home < 0 ? (late ? 0.03 : -0.03) : late ? 0.06 : 0, sw = S && S.on && !replay ? 0.16 + 0.22 * S.v * (S.team === 0 ? 1 : 0.6) : 0;
+    return Math.max(0.05, Math.min(0.85, 0.1 + 0.32 * dng + mood + sw)); }
+  function czKeep(kind, from, to, gx, label) {       // the last goal or big chance, kept for the Replay button (R)
+    const frames = REC.filter(fr => fr.t >= from && fr.t <= to); if (frames.length >= 8) CZ.clip = { m, kind, frames, gx, label, at: performance.now() }; }
+  function czReplay() { const C = CZ.clip; if (!C || C.m !== m || replay || paused || m.phase === "full" || !bcCanHold()) return false; replay = { frames: C.frames, t0: performance.now(), rate: 0.5, kind: C.kind, hold: true, gx: C.gx, label: C.label }; return true; }
+  const czApi = { get S() { return CZ.S; }, get V() { return document.body.classList.contains("st3d") ? CZ.V3 : CZ.V; }, get aim() { return CZ.aim; }, get pace() { return CZ.pace; }, get cuts() { return CZ.cutN || 0; }, get clip() { return CZ.clip && CZ.clip.m === m ? CZ.clip : null; }, get canReplay() { return !!(CZ.clip && CZ.clip.m === m && !replay && m.phase !== "full" && bcCanHold()); }, get replaying() { return !!replay; }, get moment() { return !!GF; },
+    replay: czReplay, inset(l, r) { CZ.inset = { l, r }; }, at(x, y) { if (document.body.classList.contains("st3d")) return null; const V = CZ.V || { x: W / 2, y: H / 2, z: 1 }; return [(X(x, y) - V.x) * V.z + W / 2, (Y(x, y) - V.y) * V.z + H / 2]; }, get on() { return CZ.user; }, set(v) { CZ.user = !!v; window.__zoomOff = !v; try { localStorage.setItem("fm-zoom", v ? "1" : "0"); } catch (e) {} if (v) bg = null; } };
 
   // ---------- broadcast layer: shot direction, replays, goal moment, tension graphics and procedural sound ----------
   // Presentation only: everything here reads the match (state and events) and never writes to it, so results and hashes cannot change.
@@ -15441,9 +15509,11 @@ window.XRay = XRay;
     clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove("on"); document.body.classList.remove("gfxon"); }, NETD + (rm ? 3300 : 3400));
     for (const id of ["wlsb", "sc"]) { const s = bcEl(id); if (!s) continue; s.classList.remove("gpulse"); void s.offsetWidth; s.classList.add("gpulse"); clearTimeout(s._gp); s._gp = setTimeout(() => s.classList.remove("gpulse"), 2600); }
     if (window.gameNotify) try { gameNotify({ tone: ME < 0 ? "info" : tm === ME ? "good" : "bad", title: (own ? "Own goal · " + NAMES[1 - tm] : "GOAL · " + (sur(e.name) || NAMES[tm])) + " " + min + "'", body: `${NAMES[0]} ${m.score[0]}–${m.score[1]} ${NAMES[1]}` + (e.assist && !own ? " · assist " + sur(e.assist) : ""), group: "goal", ms: 6000 }); } catch (x) {}
+    setTimeout(() => czKeep("goal", GF && GF.e === e ? GF.t0 - 4600 : nowT - 4600, nowT + 1100, BC.goalX, (own ? "Own goal" : sur(e.name) || NAMES[tm]) + " " + min + "'"), 1300);
+    if (window.Immerse) Immerse.goal(m, e, { gx: BC.goalX, hold, rm });
     if (!rm && hold) setTimeout(() => gfxReplay(e), 4500); }
   function gfxReplay(e) { if (!GF || GF.e !== e || !m || m.phase === "full" || replay) return; const g0 = GF.t0, frames = REC.filter(fr => fr.t >= g0 - 4600 && fr.t <= g0 + 1100); if (frames.length < 8) return;
-    replay = { frames, t0: performance.now(), rate: 0.5, kind: "goal", hold: bcCanHold(), gf: true }; GF.rp = true; }   // the build-up and the finish again, at half speed
+    replay = { frames, t0: performance.now(), rate: 0.5, kind: "goal", hold: bcCanHold(), gf: true, gx: BC.goalX }; GF.rp = true; }   // the build-up and the finish again, at half speed
   function gfxRestart() { if (!GF) return; const tm = GF.team; GF = null; if (m && m.phase !== "full") { bcFlash("Kick-off · " + NAMES[1 - tm], 1 - tm); bcWhistle(0.3); } }
   function gfxCap(text, who, team, xg, kind) {       // a shot's outcome, read like WLF's event pop-ups: Saved / Blocked / Off the post / Wide / Over the bar
     let el = bcEl("shcap"); if (!el) { el = document.createElement("div"); el.id = "shcap"; el.className = "shcap"; el.setAttribute("role", "status"); document.body.appendChild(el); }
@@ -15488,7 +15558,7 @@ window.XRay = XRay;
     if (BC.shot && performance.now() - BC.shot.t0 < 1600) v = Math.max(v, Math.min(1, 0.6 + BC.shot.xg)); if (BC.skip || replay) v *= 0.3; BC.dng = v;
     if (BC.mur && AC) BC.mur.gain.setTargetAtTime(muted ? 0 : v * 0.55, AC.currentTime, 0.4); return v; }
   // ---- events: the camera, the graphics and the sound react to what the engine logged ----
-  function bcReplay(kind, fromT) { if (rm || replay || celeb || !bcCanHold()) return; const nowT = performance.now(), frames = REC.filter(fr => fr.t >= fromT); if (frames.length < 8) return; replay = { frames, t0: nowT, rate: 0.5, kind, hold: true }; }
+  function bcReplay(kind, fromT) { if (rm || replay || celeb || !bcCanHold()) return; const nowT = performance.now(), frames = REC.filter(fr => fr.t >= fromT); if (frames.length < 8) return; czKeep(kind, fromT, nowT, null, kind === "save" ? "The save" : "So close"); replay = { frames, t0: nowT, rate: 0.5, kind, hold: true }; }
   function bcEvent(e) {
     if (!m) return; if (BC.m !== m) { BC.m = m; BC.xgSeen = m.stats.xg.slice(); BC.recent = []; BC.shots = [[], []]; BC.fouls = -1; BC.addKey = ""; }
     const nowT = performance.now(), fresh = m.time - e.t < 3 && !bcSkip() && (speed <= 8 || bcOnline());
@@ -15801,7 +15871,7 @@ window.XRay = XRay;
     const r = advAnswer(advView), ql = QS.find(x => x[0] === advView)[1]; advEl._act = r.act || null; advEl.innerHTML = `<header><b>GET ADVICE</b><button data-a="x" aria-label="Close">✕</button></header><small>${ql}</small><p>${esc(r.text)}</p><div class="aa">${r.label ? `<button class="go" data-a="do">${r.label}</button>` : ""}<button data-a="back">Other questions</button></div>`; }
   advB.onclick = () => { const on = !advEl.classList.contains("on"); advView = null; if (on) { advRender(); coachEl.classList.remove("on"); } advEl.classList.toggle("on", on); };
   advEl.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a; if (a === "x") return advEl.classList.remove("on"); if (a === "back") { advView = null; return advRender(); } if (a === "do") { if (advEl._act) advEl._act(); return advEl.classList.remove("on"); } advView = a; advRender(); });
-  window.__fm = { setLook, get wxShift() { return wxShift; }, get wx() { return wx; }, get cam3d() { return cam3d; }, get frame2d() { return lastF; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get VS() { return VS; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click(),
+  window.__fm = { get cz() { return czApi; }, setLook, get wxShift() { return wxShift; }, get wx() { return wx; }, get cam3d() { return cam3d; }, get frame2d() { return lastF; }, get G() { return G; }, play, finish, showHub, prof, go, save, CR, setView: v => go(v), get m() { return m; }, get VS() { return VS; }, get am() { return (typeof Online !== "undefined" && Online.auth) || m; }, setPaused, setSpeed, setSheet, setTab: n => document.querySelector('.tabs button[data-tab=' + n + ']').click(),
     /* WLF match day (wlfmatch.js): read-only views of the shown match plus the one input path (cmd = the same deterministic input/script path the dock uses) */
     get ME() { return ME; }, cmd: (k, v) => cmd(k, v), get NAMES() { return NAMES; }, get flip() { return flip; }, get paused() { return paused; }, get speed() { return speed; }, say: t => say(t), get colors() { return col; }, _replay: () => { const r = [rm, !!replay, !!celeb, bcCanHold(), REC.filter(fr => fr.t >= performance.now() - 3000).length]; bcReplay("miss", performance.now() - 3000); return r; }, get _bc() { return { celeb: !!celeb, replay: replay ? replay.kind : "", classic, rp: !!BC.rpOn, shown: (BC.shown || []).map(x => x.join("|")), bug: !!(bcEl("rpbug") && bcEl("rpbug").classList.contains("on")), st3d: document.body.classList.contains("st3d"), hold: bcHold(), fast: typeof Online !== "undefined" && Online.on ? Online.fast : false }; } };
 })();
@@ -15816,6 +15886,7 @@ window.XRay = XRay;
   document.addEventListener("pointerout", e => { if (el && get(e.target)) el.classList.remove("on"); }, true); })();
 </script>
 <script src="wlfmatch.js"></script>
+<script src="js/immerse.js"></script>
 <link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css"><link rel="stylesheet" href="css/start.css">
 <script src="vendor/anime.min.js" defer></script><script src="vendor/shifty.js" defer></script><script src="vendor/ola.min.js" defer></script><script src="vendor/motion-mini.js" defer></script><script src="js/polish.js" defer></script><script src="js/ui27.js" defer></script><script src="js/buttons.js" defer></script><script src="js/ui30.js" defer></script><script src="js/round.js" defer></script>
 </body>
