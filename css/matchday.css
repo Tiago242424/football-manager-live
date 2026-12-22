@@ -82,3 +82,5 @@ html .wlz q { color: var(--ink-1) !important; opacity: 1 !important; } html .wlz
 html .wlh .foot { position: sticky; bottom: 0; background: var(--bar); border-color: var(--rule); } html .wlh .foot > div { padding: 14px 24px; }
 html #wlov, html #wlft { scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; } html #wlov:has(.foot) { padding: 24px; }
 @media (min-width: 900px) { html body.wlfm .wxchip { left: 652px !important; right: auto !important; transform: none !important; padding: 0 14px !important; font: 500 15px/1 var(--f-text) !important; text-transform: none !important; } }
+/* half-time: the way back out is always on screen */
+html .wlh { overflow: clip; } html .wlov:has(.foot) { padding-bottom: 0; } html .wlh .foot { grid-template-columns: 1.4fr 0 1.2fr; align-items: end; } html .wlh .foot > div:nth-child(2) { padding: 0; } html .wlh .foot .sum { margin-bottom: 8px; font-size: 16px; } html .wlh .foot h4 { margin: 0 0 8px; font-size: 14px; } html .wlh .foot p { font-size: 13px; }
