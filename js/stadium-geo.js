@@ -31,10 +31,10 @@ export class Geo {
     this.quad(c(a, -1, 1), c(b, -1, 1), c(b, 1, 1), c(a, 1, 1), [ux, uy, uz], uy >= 0 ? col : lo, null, null, null, u); this.quad(c(a, -1, -1), c(b, -1, -1), c(b, 1, -1), c(a, 1, -1), [-ux, -uy, -uz], uy >= 0 ? lo : col, null, null, null, u);
     this.quad(c(a, 1, -1), c(b, 1, -1), c(b, 1, 1), c(a, 1, 1), [sx, sy, sz], col, null, null, null, u); this.quad(c(a, -1, -1), c(b, -1, -1), c(b, -1, 1), c(a, -1, 1), [-sx, -sy, -sz], col, null, null, null, u); }
   sweep(pieces, prof, cols, o) {                    // a profile [distance out, height] carried along the path; walking up or outwards shows the pitch side / the top
-    o = o || {}; for (const q of pieces) { const n = q.t === "l" ? 1 : o.seg || 9, dir = []; let run = q.s0 || 0;
+    o = o || {}; const acc = []; for (const q of pieces) { const n = q.t === "l" ? 1 : o.seg || 9, dir = [];
       for (let k = 0; k <= n; k++) dir.push(k / n);
       for (let j = 0; j < prof.length - 1; j++) { const [d0, y0] = prof[j], [d1, y1] = prof[j + 1], dd = d1 - d0, dy = y1 - y0, l = Math.hypot(dd, dy); if (l < 1e-5) continue;
-        const no = -dy / l, nu = dd / l, ca = Array.isArray(cols[0]) && cols[0].length === 2 ? cols[j][0] : cols[j % cols.length], cb = Array.isArray(cols[0]) && cols[0].length === 2 ? cols[j][1] : ca, Lm = plen(q, (d0 + d1) / 2);
+        const no = -dy / l, nu = dd / l, ca = Array.isArray(cols[0]) && cols[0].length === 2 ? cols[j][0] : cols[j % cols.length], cb = Array.isArray(cols[0]) && cols[0].length === 2 ? cols[j][1] : ca, Lm = plen(q, (d0 + d1) / 2), run = acc[j] || 0; acc[j] = run + Lm;   // the pattern runs on from one piece to the next
         for (let k = 0; k < n; k++) { const u0 = dir[k], u1 = dir[k + 1], A = at(q, u0, d0), B = at(q, u1, d0), C = at(q, u1, d1), D = at(q, u0, d1), nn = nrm(q, (u0 + u1) / 2), us = o.us || 1, ut = o.ut || 1;
           this.quad([A[0], y0, A[1]], [B[0], y0, B[1]], [C[0], y1, C[1]], [D[0], y1, D[1]], [nn[0] * no, nu, nn[1] * no], ca, ca, cb, cb, [(run + u0 * Lm) * us, 0, (run + u1 * Lm) * us, 0, (run + u1 * Lm) * us, l * ut, (run + u0 * Lm) * us, l * ut]); } } } }
   get empty() { return !this.k; }
