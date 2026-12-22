@@ -79,7 +79,8 @@ onmessage = e => { const d = e.data; let out = { id: d.id, err: 1 }; try {
       F.reds = f.ev.filter(e => e[0] === "red").map(e => ({ s: e[1], min: clock(e[2], e[3]).s, m: clock(e[2], e[3]).m, name: nameOf(id(e[1], e[4])) || e[4] })); F.pens = f.shots.filter(q => q.pen).map(q => ({ s: q.s, name: nameOf(id(q.s, q.n)) || q.n, min: clock(q.t, q.h).s, goal: q.o === "goal" })); F.xg = f.stats.xg; F.stats = f.stats; }
     return F; }
   const kitOf = c => { const C = club(c); return Object.assign(Kit.defaults(c, C.kit.a, C.kit.b, C.kit.pattern), (window.FMSoc && FMSoc.kitsOf(c)) || {}).home; };
-  function mug(pid, c, s) { let h = ""; try { h = X().face(pid, c, s); } catch (e) {} if (/<img/.test(h)) return `<span class="ff-mug" style="width:${s}px;height:${s}px">${h}</span>`; try { const k = kitOf(c), n = (P(pid) || {}).num || ""; return `<span class="ff-shirt" style="width:${s}px;height:${s}px">${Kit.svg(Object.assign({}, k, { crestAt: "left" }), s, "ffm" + c, "")}<b style="color:${k[k.num] || k.c2};font-size:${Math.round(s * .3)}px">${n}</b></span>`; } catch (e) { return ""; } }
+  let uidN = 0; const uid = () => "ff" + (++uidN);   // a shirt drawn twice must not share its clip-path: the first copy may sit on a hidden page
+  function mug(pid, c, s) { let h = ""; try { h = X().face(pid, c, s); } catch (e) {} if (/<img/.test(h)) return `<span class="ff-mug" style="width:${s}px;height:${s}px">${h}</span>`; try { const k = kitOf(c), n = (P(pid) || {}).num || ""; return `<span class="ff-shirt" style="width:${s}px;height:${s}px">${Kit.svg(Object.assign({}, k, { crestAt: "left" }), s, uid(), "")}<b style="font-size:${Math.round(s * .36)}px">${n}</b></span>`; } catch (e) { return ""; } }
   const winTxt = F => F.win < 0 ? `${club(F.h).name} ${F.hs}–${F.as} ${club(F.a).name}` : F.win === 0 ? `${club(F.h).name} ${F.hs}–${F.as} ${club(F.a).name}` : `${club(F.a).name} ${F.as}–${F.hs} ${club(F.h).name}`;
 
   /* ---------- actions and entry points ---------- */
@@ -95,6 +96,6 @@ onmessage = e => { const d = e.data; let out = { id: d.id, err: 1 }; try {
   addEventListener("keydown", e => { if (!ov) return; if (e.key === "Escape") { if (document.querySelector("#dkopt")) return; e.preventDefault(); e.stopImmediatePropagation(); if (ov._esc && ov._esc()) return; sound("close"); close(); return; } if (ov._key && ov._key(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.key === "Tab") { const L = [...ov.querySelectorAll("button, input, select, a[href]")].filter(x => !x.disabled && x.getClientRects().length), i = L.indexOf(document.activeElement); if (!L.length) return; if (e.shiftKey ? i <= 0 : i === L.length - 1) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); } } }, true);
 
-  Object.assign(FF, { X, S, esc, hash, rng, ord, surname, store, calm, sound, ready, file, files, peek, fact, mug, kitOf, all, done, table, P, club, mgr, winTxt, clock, open, close, get ov() { return ov; }, W, H,
+  Object.assign(FF, { X, S, esc, hash, rng, ord, surname, store, calm, sound, ready, file, files, peek, fact, mug, kitOf, uid, all, done, table, P, club, mgr, winTxt, clock, open, close, get ov() { return ov; }, W, H,
     inbox: c => { const out = []; if (!ready()) return out; for (const f of FF.inboxers) try { out.push(...f(c)); } catch (x) { console.error("feat inbox", x); } return out.filter(i => i.t <= X().now()); }, _mem: MEM, busy: () => Q.length + Object.keys(JOBS).length });
 })();
