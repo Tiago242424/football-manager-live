@@ -45,7 +45,7 @@
   let lit = null;
   /* who changes what, and who wins, in words */
   function clashes(list, name) { const by = new Map(); for (const x of list) for (const a of areasOf(x)) { if (!by.has(a)) by.set(a, []); by.get(a).push(x.id); } const pair = new Map(); for (const [a, L] of by) if (L.length > 1) { const k = L.join("|"); if (!pair.has(k)) pair.set(k, { ids: L, areas: [] }); pair.get(k).areas.push(C.AREAS[a]); }
-    const and = L => L.length < 2 ? L[0] : L.slice(0, -1).join(", ") + " and " + L[L.length - 1]; return [...pair.values()].map(p => ({ ids: p.ids, win: p.ids[0], text: (p.ids.length === 2 ? "Both change " : "All " + p.ids.length + " change ") + and(p.areas) + ": " + name(p.ids[0]) + " wins." })); }
+    const and = L => L.length < 2 ? L[0] : L.slice(0, -1).join(", ") + " and " + L[L.length - 1]; return [...pair.values()].map(p => ({ ids: p.ids, win: p.ids[0], text: and(p.ids.map(name)) + (p.ids.length === 2 ? " both change " : " all change ") + and(p.areas) + ". " + name(p.ids[0]) + " wins." })); }
   const API = { UG, set: list => { A = make(list); body(); }, dress, crest, lines, board, sound, areasOf, lookOf, clashes, get on() { return !!A; }, get active() { return A; },
     /* draw something as if this list were on, then put everything back: the shelf's before and after */
     as: (list, W, fn) => { const a = A, l = last; A = make(list); last = W; try { return fn(A ? dress(W) : W); } finally { A = a; last = l; } } };

@@ -77,7 +77,7 @@
    "name": "Montalegre Barroso",
    "short": "MOB",
    "town": "Montalegre",
-   "ground": "Campo de Montalegre",
+   "ground": "Estádio de Montalegre",
    "colours": [
     "#243a73",
     "#ffffff"
@@ -95,7 +95,7 @@
    "name": "Pinhão Socalcos",
    "short": "PIS",
    "town": "Pinhão",
-   "ground": "Estádio de Pinhão",
+   "ground": "Parque de Pinhão",
    "colours": [
     "#6d1a36",
     "#f3e7cf"
@@ -113,7 +113,7 @@
    "name": "Lamego Escadaria",
    "short": "LAE",
    "town": "Lamego",
-   "ground": "Parque de Lamego",
+   "ground": "Campo de Lamego",
    "colours": [
     "#173f8a",
     "#ffffff"
@@ -131,7 +131,7 @@
    "name": "Amarante Tâmega",
    "short": "AMT",
    "town": "Amarante",
-   "ground": "Campo de Amarante",
+   "ground": "Estádio de Amarante",
    "colours": [
     "#0a7a4b",
     "#ffffff"
@@ -149,7 +149,7 @@
    "name": "Caminha Foz",
    "short": "CAF",
    "town": "Caminha",
-   "ground": "Campo de Caminha",
+   "ground": "Parque de Caminha",
    "colours": [
     "#1d6fb8",
     "#ffe27a"
@@ -167,7 +167,7 @@
    "name": "Monção Alvarinho",
    "short": "MOA",
    "town": "Monção",
-   "ground": "Estádio de Monção",
+   "ground": "Campo de Monção",
    "colours": [
     "#2f7d32",
     "#f7f3d0"
@@ -185,7 +185,7 @@
    "name": "Valença Baluarte",
    "short": "VAB",
    "town": "Valença",
-   "ground": "Parque de Valença",
+   "ground": "Estádio de Valença",
    "colours": [
     "#8a1c1c",
     "#ffffff"
@@ -203,7 +203,7 @@
    "name": "Esposende Vento",
    "short": "ESV",
    "town": "Esposende",
-   "ground": "Campo de Esposende",
+   "ground": "Parque de Esposende",
    "colours": [
     "#0f7fb0",
     "#ffffff"
@@ -293,7 +293,7 @@
    "name": "Vimioso Pombal",
    "short": "VIP",
    "town": "Vimioso",
-   "ground": "Campo de Vimioso",
+   "ground": "Estádio de Vimioso",
    "colours": [
     "#7b4b94",
     "#ffffff"
@@ -311,7 +311,7 @@
    "name": "Freixo Amendoeira",
    "short": "FRA",
    "town": "Freixo",
-   "ground": "Estádio de Freixo",
+   "ground": "Parque de Freixo",
    "colours": [
     "#c2477a",
     "#ffffff"
@@ -329,7 +329,7 @@
    "name": "Régua Rabelo",
    "short": "RER",
    "town": "Régua",
-   "ground": "Parque de Régua",
+   "ground": "Campo de Régua",
    "colours": [
     "#8c2f39",
     "#f6d8ae"
@@ -347,7 +347,7 @@
    "name": "Melgaço Contrabando",
    "short": "MEC",
    "town": "Melgaço",
-   "ground": "Campo de Melgaço",
+   "ground": "Estádio de Melgaço",
    "colours": [
     "#141414",
     "#58b368"
@@ -365,7 +365,7 @@
    "name": "Óbidos Muralha",
    "short": "OBM",
    "town": "Óbidos",
-   "ground": "Campo de Óbidos",
+   "ground": "Parque de Óbidos",
    "colours": [
     "#1f4e9c",
     "#f4d03f"
@@ -455,7 +455,7 @@
    "name": "Figueira Clarabóia",
    "short": "FIC",
    "town": "Figueira",
-   "ground": "Campo de Figueira",
+   "ground": "Estádio de Figueira",
    "colours": [
     "#f4a300",
     "#15181c"
@@ -473,7 +473,7 @@
    "name": "Lousã Xisto",
    "short": "LOX",
    "town": "Lousã",
-   "ground": "Estádio de Lousã",
+   "ground": "Parque de Lousã",
    "colours": [
     "#3d4b54",
     "#e8e1d4"
@@ -491,7 +491,7 @@
    "name": "Piódão Presépio",
    "short": "PIP",
    "town": "Piódão",
-   "ground": "Parque de Piódão",
+   "ground": "Campo de Piódão",
    "colours": [
     "#22577a",
     "#ffffff"
@@ -509,7 +509,7 @@
    "name": "Arganil Serra",
    "short": "ARS",
    "town": "Arganil",
-   "ground": "Campo de Arganil",
+   "ground": "Estádio de Arganil",
    "colours": [
     "#386641",
     "#f2e8cf"
@@ -527,7 +527,7 @@
    "name": "Belmonte Achado",
    "short": "BEA",
    "town": "Belmonte",
-   "ground": "Campo de Belmonte",
+   "ground": "Parque de Belmonte",
    "colours": [
     "#7f1d1d",
     "#f3d9a4"
@@ -545,7 +545,7 @@
    "name": "Monsanto Penedo",
    "short": "MOP",
    "town": "Monsanto",
-   "ground": "Estádio de Monsanto",
+   "ground": "Campo de Monsanto",
    "colours": [
     "#6b705c",
     "#ffffff"
@@ -563,7 +563,7 @@
    "name": "Sabugal Côa",
    "short": "SAC",
    "town": "Sabugal",
-   "ground": "Parque de Sabugal",
+   "ground": "Estádio de Sabugal",
    "colours": [
     "#264653",
     "#e9c46a"
@@ -581,7 +581,7 @@
    "name": "Almeida Estrela",
    "short": "ALE",
    "town": "Almeida",
-   "ground": "Campo de Almeida",
+   "ground": "Parque de Almeida",
    "colours": [
     "#0b3d2e",
     "#ffffff"
@@ -671,7 +671,7 @@
    "name": "Pombal Pinhal",
    "short": "POP",
    "town": "Pombal",
-   "ground": "Campo de Pombal",
+   "ground": "Estádio de Pombal",
    "colours": [
     "#1b5e20",
     "#ffffff"
@@ -689,7 +689,7 @@
    "name": "Ansião Ladeira",
    "short": "ANL",
    "town": "Ansião",
-   "ground": "Estádio de Ansião",
+   "ground": "Parque de Ansião",
    "colours": [
     "#5a189a",
     "#ffffff"
@@ -707,7 +707,7 @@
    "name": "Mira Lagoa",
    "short": "MIL",
    "town": "Mira",
-   "ground": "Parque de Mira",
+   "ground": "Campo de Mira",
    "colours": [
     "#00897b",
     "#ffffff"
@@ -725,7 +725,7 @@
    "name": "Tomar Janela",
    "short": "TOJ",
    "town": "Tomar",
-   "ground": "Parque de Tomar",
+   "ground": "Estádio de Tomar",
    "colours": [
     "#a4161a",
     "#f8edeb"
@@ -743,7 +743,7 @@
    "name": "Constância Rios",
    "short": "COR",
    "town": "Constância",
-   "ground": "Campo de Constância",
+   "ground": "Parque de Constância",
    "colours": [
     "#1565c0",
     "#ffffff"
@@ -833,7 +833,7 @@
    "name": "Sintra Neblina",
    "short": "SIN",
    "town": "Sintra",
-   "ground": "Campo de Sintra",
+   "ground": "Estádio de Sintra",
    "colours": [
     "#2d6a4f",
     "#ffffff"
@@ -851,7 +851,7 @@
    "name": "Ericeira Ouriço",
    "short": "ERO",
    "town": "Ericeira",
-   "ground": "Estádio de Ericeira",
+   "ground": "Parque de Ericeira",
    "colours": [
     "#023e8a",
     "#ffffff"
@@ -869,7 +869,7 @@
    "name": "Mafra Carrilhão",
    "short": "MAC",
    "town": "Mafra",
-   "ground": "Parque de Mafra",
+   "ground": "Campo de Mafra",
    "colours": [
     "#caa21b",
     "#15181c"
@@ -887,7 +887,7 @@
    "name": "Alcochete Flamingo",
    "short": "ALF",
    "town": "Alcochete",
-   "ground": "Campo de Alcochete",
+   "ground": "Estádio de Alcochete",
    "colours": [
     "#e05780",
     "#ffffff"
@@ -905,7 +905,7 @@
    "name": "Sesimbra Espadarte",
    "short": "SEE",
    "town": "Sesimbra",
-   "ground": "Campo de Sesimbra",
+   "ground": "Parque de Sesimbra",
    "colours": [
     "#0077b6",
     "#ffffff"
@@ -923,7 +923,7 @@
    "name": "Palmela Moscatel",
    "short": "PAM",
    "town": "Palmela",
-   "ground": "Estádio de Palmela",
+   "ground": "Campo de Palmela",
    "colours": [
     "#c98a04",
     "#3a1a0d"
@@ -941,7 +941,7 @@
    "name": "Azeitão Azulejo",
    "short": "AZA",
    "town": "Azeitão",
-   "ground": "Parque de Azeitão",
+   "ground": "Estádio de Azeitão",
    "colours": [
     "#1a4f9d",
     "#ffffff"
@@ -959,7 +959,7 @@
    "name": "Montijo Salinas",
    "short": "MOS",
    "town": "Montijo",
-   "ground": "Campo de Montijo",
+   "ground": "Parque de Montijo",
    "colours": [
     "#ef6c00",
     "#ffffff"
@@ -1049,7 +1049,7 @@
    "name": "Lourinhã Jurássico",
    "short": "LOJ",
    "town": "Lourinhã",
-   "ground": "Campo de Lourinhã",
+   "ground": "Estádio de Lourinhã",
    "colours": [
     "#33691e",
     "#ffeb99"
@@ -1067,7 +1067,7 @@
    "name": "Benavente Lezíria",
    "short": "BEL",
    "town": "Benavente",
-   "ground": "Estádio de Benavente",
+   "ground": "Parque de Benavente",
    "colours": [
     "#b71c1c",
     "#ffffff"
@@ -1085,7 +1085,7 @@
    "name": "Évora Planície",
    "short": "EVP",
    "town": "Évora",
-   "ground": "Estádio de Évora",
+   "ground": "Campo de Évora",
    "colours": [
     "#a61e1e",
     "#f7d774"
@@ -1103,7 +1103,7 @@
    "name": "Elvas Aqueduto",
    "short": "ELA",
    "town": "Elvas",
-   "ground": "Parque de Elvas",
+   "ground": "Estádio de Elvas",
    "colours": [
     "#c44900",
     "#ffffff"
@@ -1121,7 +1121,7 @@
    "name": "Marvão Penedo",
    "short": "MAP",
    "town": "Marvão",
-   "ground": "Campo de Marvão",
+   "ground": "Parque de Marvão",
    "colours": [
     "#37474f",
     "#ffffff"
@@ -1211,7 +1211,7 @@
    "name": "Beja Trigo",
    "short": "BET",
    "town": "Beja",
-   "ground": "Campo de Beja",
+   "ground": "Estádio de Beja",
    "colours": [
     "#e0a100",
     "#22211c"
@@ -1229,7 +1229,7 @@
    "name": "Serpa Cante",
    "short": "SEC",
    "town": "Serpa",
-   "ground": "Estádio de Serpa",
+   "ground": "Parque de Serpa",
    "colours": [
     "#6a040f",
     "#ffffff"
@@ -1247,7 +1247,7 @@
    "name": "Moura Encantada",
    "short": "MOE",
    "town": "Moura",
-   "ground": "Parque de Moura",
+   "ground": "Campo de Moura",
    "colours": [
     "#7b1fa2",
     "#ffffff"
@@ -1265,7 +1265,7 @@
    "name": "Odemira Falésia",
    "short": "ODF",
    "town": "Odemira",
-   "ground": "Campo de Odemira",
+   "ground": "Estádio de Odemira",
    "colours": [
     "#0288d1",
     "#ffffff"
@@ -1283,7 +1283,7 @@
    "name": "Sines Refinaria",
    "short": "SIR",
    "town": "Sines",
-   "ground": "Campo de Sines",
+   "ground": "Parque de Sines",
    "colours": [
     "#263238",
     "#ff9f1c"
@@ -1301,7 +1301,7 @@
    "name": "Grândola Cravo",
    "short": "GRC",
    "town": "Grândola",
-   "ground": "Estádio de Grândola",
+   "ground": "Campo de Grândola",
    "colours": [
     "#d00000",
     "#ffffff"
@@ -1319,7 +1319,7 @@
    "name": "Castro Verde Abetarda",
    "short": "CAA",
    "town": "Castro Verde",
-   "ground": "Parque de Castro Verde",
+   "ground": "Estádio de Castro Verde",
    "colours": [
     "#33691e",
     "#ffffff"
@@ -1337,7 +1337,7 @@
    "name": "Vila Viçosa Tapada",
    "short": "VIT",
    "town": "Vila Viçosa",
-   "ground": "Campo de Vila Viçosa",
+   "ground": "Parque de Vila Viçosa",
    "colours": [
     "#1b4332",
     "#d4af37"
@@ -1427,7 +1427,7 @@
    "name": "Alvito Pousada",
    "short": "ALV",
    "town": "Alvito",
-   "ground": "Campo de Alvito",
+   "ground": "Estádio de Alvito",
    "colours": [
     "#4e342e",
     "#ffcc80"
@@ -1445,7 +1445,7 @@
    "name": "Sagres Promontório",
    "short": "SAP",
    "town": "Sagres",
-   "ground": "Campo de Sagres",
+   "ground": "Parque de Sagres",
    "colours": [
     "#0d3b66",
     "#faf0ca"
@@ -1463,7 +1463,7 @@
    "name": "Aljezur Batata",
    "short": "ALB",
    "town": "Aljezur",
-   "ground": "Estádio de Aljezur",
+   "ground": "Campo de Aljezur",
    "colours": [
     "#bf5b17",
     "#ffffff"
@@ -1481,7 +1481,7 @@
    "name": "Monchique Medronho",
    "short": "MOM",
    "town": "Monchique",
-   "ground": "Parque de Monchique",
+   "ground": "Estádio de Monchique",
    "colours": [
     "#a4133c",
     "#ffffff"
@@ -1499,7 +1499,7 @@
    "name": "Silves Grés",
    "short": "SIG",
    "town": "Silves",
-   "ground": "Campo de Silves",
+   "ground": "Parque de Silves",
    "colours": [
     "#9b2226",
     "#ffffff"
@@ -1589,7 +1589,7 @@
    "name": "Loulé Entrudo",
    "short": "LOE",
    "town": "Loulé",
-   "ground": "Campo de Loulé",
+   "ground": "Estádio de Loulé",
    "colours": [
     "#6a1b9a",
     "#ffd54f"
@@ -1607,7 +1607,7 @@
    "name": "Alte Fonte",
    "short": "ALT",
    "town": "Alte",
-   "ground": "Estádio de Alte",
+   "ground": "Parque de Alte",
    "colours": [
     "#2196f3",
     "#ffffff"
@@ -1625,7 +1625,7 @@
    "name": "São Brás Cortiça",
    "short": "SAO",
    "town": "São Brás",
-   "ground": "Parque de São Brás",
+   "ground": "Campo de São Brás",
    "colours": [
     "#8d6e63",
     "#ffffff"
@@ -1643,7 +1643,7 @@
    "name": "Tavira Salinas",
    "short": "TAS",
    "town": "Tavira",
-   "ground": "Campo de Tavira",
+   "ground": "Estádio de Tavira",
    "colours": [
     "#ffffff",
     "#1565c0"
@@ -1661,7 +1661,7 @@
    "name": "Olhão Cubista",
    "short": "OLC",
    "town": "Olhão",
-   "ground": "Campo de Olhão",
+   "ground": "Parque de Olhão",
    "colours": [
     "#ffffff",
     "#0097a7"
@@ -1679,7 +1679,7 @@
    "name": "Fuseta Caíque",
    "short": "FUC",
    "town": "Fuseta",
-   "ground": "Estádio de Fuseta",
+   "ground": "Campo de Fuseta",
    "colours": [
     "#e63946",
     "#ffffff"
@@ -1697,7 +1697,7 @@
    "name": "Cacela Velha Ria",
    "short": "CAC",
    "town": "Cacela Velha",
-   "ground": "Parque de Cacela Velha",
+   "ground": "Estádio de Cacela Velha",
    "colours": [
     "#0077a3",
     "#ffffff"
@@ -1715,7 +1715,7 @@
    "name": "Castro Marim Sal",
    "short": "CAS",
    "town": "Castro Marim",
-   "ground": "Campo de Castro Marim",
+   "ground": "Parque de Castro Marim",
    "colours": [
     "#90a4ae",
     "#1a237e"

@@ -17,7 +17,7 @@ xvfb-run -a python3 ../tests/steam_test.py     # APP=<packaged program> tests a 
 | Steamworks account, fee, app number | $100 per game, identity and tax forms, 30 days between paying and release, store page public for two weeks. Put the number in `steam_appid.txt` and in `upload/app_build.vdf`. | Tiago |
 | The mod | Not in the build, and `stage.mjs` stops if a mod file gets in. Players add it: Options > Mods, or Steam Workshop. Ugandali's permission covers his own work for the friends' league. It cannot cover players' faces and names, or club crests, which are not his to give. Do not show it on the store page. | Tiago |
 | Room for players | Five worlds of 100 clubs is 500 managers. A public launch needs worlds that open by themselves, and a Supabase plan and load test to match. | open |
-| Something to do offline | Without the league server there is no game today. Steam reviews will say so; a solo season would answer it. | open |
+| The game is online only: say so clearly on the store page | It needs the league server and an internet connection. Players must know before they buy. | Tiago |
 | Mac signing | Needs an Apple Developer account; sign and notarise on the Mac. | Tiago |
 | Player accounts and chat | Public chat needs report, mute and block, terms and a privacy notice, and a way to delete an account. | open |
 

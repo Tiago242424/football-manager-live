@@ -48,10 +48,9 @@ async def main():
             # ---------- 0. world: mod import ----------
             await PT.goto(url); await PT.click("[data-o=open] >> visible=true"); await PT.fill("#oname", "Tiago"); await PT.click("[data-o=stmore]")   # the old online page (mods, private leagues) is one tap behind the wizard
             if LG:
-                t = time.time(); await PT.set_input_files("#ougd", MODDIR); await PT.wait_for_function("()=>window.FMUg&&FMUg.info()&&document.querySelector('.ugrep')", timeout=900000)
-                INFO["import_s"] = round(time.time() - t); INFO["ug_ids"] = await ev(PT, "()=>[...document.querySelectorAll('[data-o=ugon]')].map(b=>b.dataset.id)"); json.dump(INFO["ug_ids"], open("/tmp/audit/ugids.json", "w"))
-                if not await PT.locator(f"[data-o=ugon][data-id={LG}]").count() and await PT.locator("[data-o=ugall]").count(): await PT.click("[data-o=ugall] >> nth=0"); await PT.wait_for_timeout(1500)
-                await PT.click(f"[data-o=ugon][data-id={LG}]"); await PT.wait_for_timeout(2000)
+                t = time.time(); await ev(PT, "()=>FMods.open()"); await PT.set_input_files("#mddir", MODDIR); await PT.wait_for_function("()=>window.FMUg&&FMUg.info()&&!FMods.state.job", timeout=900000)
+                INFO["import_s"] = round(time.time() - t); INFO["ug_ids"] = await ev(PT, "()=>FMUg.info().leagues.map(l=>FMUg.packId(l.id))"); json.dump(INFO["ug_ids"], open("/tmp/audit/ugids.json", "w"))
+                await ev(PT, "id=>FMMod.fetchPack(id)", LG); await ev(PT, "()=>FMods.close()"); await PT.wait_for_timeout(2000)
                 rec("mods: import + league on", await ev(PT, "()=>!!FMUg.info()"), "")
             await PT.click("[data-o=play] >> visible=true"); await PT.wait_for_timeout(3000)
             await PT.fill("#lbcname", "Atlético Ribeira"); await PT.click("[data-o=mkclub]"); await PT.wait_for_function("()=>window.__online._world().clubs.some(x=>x.name==='Atlético Ribeira')", timeout=60000)
@@ -59,7 +58,7 @@ async def main():
             await PM.goto(url + "?league=" + code); await PM.wait_for_timeout(1500)
             if await PM.locator("[data-o=open] >> visible=true").count(): await PM.click("[data-o=open] >> visible=true")
             await PM.fill("#oname", "Miguel")
-            if LG and await PM.locator(f"[data-o=ugon][data-id={LG}]").count(): await PM.click(f"[data-o=ugon][data-id={LG}]"); await PM.wait_for_timeout(1500)
+            if LG and await ev(PM, "()=>!!FMUg.info()"): await ev(PM, "id=>FMMod.fetchPack(id)", LG); await PM.wait_for_timeout(1500)
             for sel in ("[data-o=join] >> visible=true", "[data-o=play] >> visible=true"):
                 if await PM.locator(sel).count(): await PM.click(sel); break
             await PM.wait_for_timeout(3000); await PM.fill("#lbcname", "Sporting Douro"); await PM.click("[data-o=mkclub]")

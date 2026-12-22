@@ -95,7 +95,7 @@ Each option may carry a piece of `look` that is laid over the mod's own.
 6,000 files and 400 MB in all. Pictures: PNG, JPG or WebP, 6 MB and 4,096 pixels a side. Sounds 4 MB. Data files 4 MB. Names are plain text: `<` and `>` are refused. SVG is refused because it can carry scripts, and so is anything that can run. Words like `rating` or `money` are refused: a mod is a look, never an advantage.
 
 ## When two mods want the same thing
-The shelf lists what is on, top first. For each thing, the highest mod that changes it wins, and the shelf says so: "Both change kits: Retro 1978 wins." Clubs that the winner does not mention are free for the next one down.
+The shelf lists what is on, top first. For each thing, the highest mod that changes it wins, and the shelf says so: "Retro 1978 and Big crests both change kits. Retro 1978 wins." Clubs that the winner does not mention are free for the next one down.
 
 ## Publishing
 In the Steam version, a mod from your Mods folder has "Publish to the Workshop" next to it. The game checks it, uploads it, and opens its page, where you choose who can see it. Doing it again updates the same item. Only publish what you made or are allowed to share: real players' faces and real clubs' crests belong to them.

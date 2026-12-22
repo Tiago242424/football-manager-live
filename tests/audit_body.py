@@ -366,7 +366,7 @@ async def extras(PT, PM, ctx, url, cT, cM, ev, go, shot, errs, at):
         for pg in (PT, PM):
             try:
                 await pg.evaluate("()=>window.__online.home()"); await pg.wait_for_timeout(1500)
-                okk = await pg.locator(f"[data-o=ugoff], [data-o=ugon][data-id={LG}]").count() > 0
+                okk = await pg.locator(".ugmod [data-o=mods]").count() > 0
                 rec("mods: mod card visible from home", okk, "")
                 await shot(pg, "mods-home", okk)
                 await pg.click("[data-o=resume] >> visible=true"); await pg.wait_for_timeout(2500)
