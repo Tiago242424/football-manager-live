@@ -7,6 +7,7 @@
 <meta name="description" content="Run a football club with your friends: live matches every evening at 19:00, wage auctions, manager skills.">
 <meta name="theme-color" content="#0c1a14">
 <link rel="manifest" href="manifest.webmanifest">
+<script type="importmap">{"imports":{"three":"./vendor/three-0.170.module.min.js","three/addons/":"./vendor/three-addons/"}}</script>
 <script>/* "Calm motion" (js/desk.js): every question about reduced motion in the game gets the same answer as if the system setting were on */
 (() => { const Q = /prefers-reduced-motion:\s*reduce/, mm = window.matchMedia && window.matchMedia.bind(window); if (!mm) return; let on = false; try { on = localStorage.getItem("fml-calm") === "1"; } catch (e) {}
   const L = new Set(); window.matchMedia = q => { const m = mm(q); if (!Q.test(q)) return m; const w = { get matches() { return on || m.matches; }, media: m.media, onchange: null, addEventListener: (t, f) => { L.add(f); m.addEventListener(t, f); }, removeEventListener: (t, f) => { L.delete(f); m.removeEventListener(t, f); }, addListener: f => { L.add(f); m.addListener(f); }, removeListener: f => { L.delete(f); m.removeListener(f); }, dispatchEvent: e => m.dispatchEvent(e) }; return w; };
