@@ -1,3 +1,4 @@
+@layer unify, frame;   /* css/unify.css speaks last: among important rules the layer named first wins */
 /* frame.css: the tokens and the frame every screen sits in (desktop), and the composed Home, Inbox, Squad and Transfers (js/frame.js).
    Loaded last. How it wins without shouting: the older sheets are full of "!important", so what has to be taken back sits in @layer frame. An important
    rule inside a layer beats every important rule outside one, whatever its selector, so each old rule is retired once, here, and everything after it is plain CSS.
