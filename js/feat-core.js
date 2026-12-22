@@ -67,7 +67,7 @@ onmessage = e => { const d = e.data; let out = { id: d.id, err: 1 }; try {
   /* ---------- facts ---------- */
   const clock = (t, h) => { const m = Math.floor(t / 60) + 1; return h === 1 ? m > 45 ? { m: 45, x: Math.max(1, m - 45), s: "45+" + Math.max(1, m - 45) } : { m, x: 0, s: String(m) } : m > 90 ? { m: 90, x: m - 90, s: "90+" + (m - 90) } : { m, x: 0, s: String(m) }; };
   const all = () => Object.values(S().matches).filter(M => M.result && M.h >= 0 && M.a >= 0);
-  const done = (n, d) => all().filter(M => M.season === n && M.round >= 0 && !M.cup && !M.ct && !M.soc && (d == null || !X().BIG() || new Set(X().divisionsOf(n)[d]).has(M.h))).sort((a, b) => a.kickoff - b.kickoff || (a.mid < b.mid ? -1 : 1));
+  const done = (n, d) => { const set = d == null || !X().BIG() ? null : new Set(X().divisionsOf(n)[d]); return all().filter(M => M.season === n && M.round >= 0 && !M.cup && !M.ct && !M.soc && (!set || set.has(M.h))).sort((a, b) => a.kickoff - b.kickoff || (a.mid < b.mid ? -1 : 1)); };
   function table(n, upto, d) { return X().standings(n, upto, d); }
   const P = pid => X().econ(X().now()).players[pid];
   const club = c => X().world().clubs[c] || { name: "Unknown", short: "?" };

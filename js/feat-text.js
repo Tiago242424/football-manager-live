@@ -25,9 +25,9 @@
     w.say = (rule, c, tries) => { const list = LEX[rule]; if (!list) throw new Error("No rule " + rule); for (let i = 0; i < (tries || 14); i++) { const ch = choose(rule, list, c); if (!ch) return ""; if (ch.u > 0 && !(tries > 20)) { return ""; } missing = false; const s = tidy(fill(ch.t, c, 0)); if (missing) { used.set(ch.k, ch.u + 1); continue; } const sk = skeleton(s, c); if (seen.has(sk) || seen.has(s)) { used.set(ch.k, ch.u + 1); continue; } used.set(ch.k, ch.u + 1); seen.add(sk); seen.add(s); return s; } return ""; };
     // the same, for rules made of interchangeable parts (goals): the template may come back, the finished sentence may not
     w.mix = (rule, c) => { for (let i = 0; i < 24; i++) { const ch = choose(rule, LEX[rule], c); if (!ch) return ""; missing = false; const s = tidy(fill(ch.t, c, 0)); used.set(ch.k, ch.u + 1); if (missing) continue; const sk = skeleton(s, c); if (seen.has(sk) || seen.has(s)) continue; seen.add(sk); seen.add(s); return s; } return ""; };
-    w.part = (rule, c) => { const ch = choose(rule, LEX[rule], c || {}); if (!ch) return ""; used.set(ch.k, ch.u + 1); missing = false; const s = fill(ch.t, c || {}, 0); return missing ? "" : s; };
+    w.part = (rule, c) => { for (let i = 0; i < 12; i++) { const ch = choose(rule, LEX[rule], c || {}); if (!ch) return ""; used.set(ch.k, ch.u + 1); missing = false; const s = fill(ch.t, c || {}, 0); if (!missing) return s; } return ""; };
     return w; }
-  const tidy = s => cap(s.replace(/\s+/g, " ").replace(/ ([,.;:!?])/g, "$1").replace(/\.\./g, ".").replace(/,\./g, ".").trim());
+  const tidy = s => cap(s.replace(/\s+/g, " ").replace(/ ([,.;:!?])/g, "$1").replace(/\.\./g, ".").replace(/,(\s*,)+/g, ",").replace(/,\s*([.;:])/g, "$1").trim());
 
   const is = (k, v) => c => c[k] === v, has = k => c => !!c[k], no = k => c => !c[k], gt = (k, v) => c => c[k] >= v, lt = (k, v) => c => c[k] <= v, all = (...f) => c => f.every(g => g(c));
   /* ---------- the phrase book ---------- */
@@ -46,30 +46,31 @@
     vp_lball: ["made a long ball count", "ran on to a long ball and scored", "turned a long pass into a goal", "chased a long ball and finished"],
     vp_set: ["scored from a set piece", "finished off a set piece", "made a set piece pay", "found the net from a dead ball"],
     vp_open: ["scored", "found the net", "beat the goalkeeper from #d# metres", "finished from #d# metres", "put the ball in the net", "took his chance", "scored from #d# metres", "applied the finish"],
-    as_: ["", "", ", set up by #as#", " from #as.s# pass", ", with #as# the provider", " after #as# picked him out", "; #as# made it", ", #as# with the assist", " thanks to #as#"],
-    ph_open: [" to put #T# in front", " and #T# had the lead", " for the opening goal", " to break the deadlock", " and #T# were ahead", " to open the scoring", " to give #T# the lead", " for the first goal of the night"],
-    ph_eq: [" to bring #T# level", " and it was level at #cur#", " to make it #cur#", " for the equaliser", " to draw #T# level", " and #T# were back in it at #cur#", " to cancel out the lead"],
-    ph_again: [" to put #T# back in front", " and #T# led again", " to restore the lead", " and #T# were ahead once more"],
-    ph_turn: [" to turn the match around", " and suddenly #T# were in front", " to complete the comeback", " and #T# had come from behind to lead"],
-    ph_two: [" to double the lead", " to make it #cur#", " and #T# had two goals to defend", " and it was #cur#", " for a two-goal cushion"],
-    ph_more: [" to make it #cur#", " and it was #cur#", " to stretch the lead to #lead#", " to put the match out of reach", " and the scoreboard read #cur#", " to pile on the pain"],
-    ph_back: [" to give #T# hope at #cur#", " to halve the deficit", " and #T# had a way back", " to make it #cur# and set up a nervous finish"],
+    as_: ["", "", "", ", set up by #as#,", " from #as.s# pass", ", with #as# the provider,", " after #as# picked him out", " thanks to #as#", " off a pass from #as#"],
+    ph_open: [" to put #T# in front", ", and #T# had the lead", " for the opening goal", " to break the deadlock", ", and #T# were ahead", " to open the scoring", " to give #T# the lead", " for the first goal of the night"],
+    ph_eq: [" to bring #T# level", ", and it was level at #cur#", " to make it #cur#", " for the equaliser", " to draw #T# level", ", and #T# were back in it at #cur#", " to cancel out the lead"],
+    ph_again: [" to put #T# back in front", ", and #T# led again", " to restore the lead", ", and #T# were ahead once more"],
+    ph_turn: [" to turn the match around", ", and suddenly #T# were in front", [has("won"), " to complete the comeback"], ", and #T# had come from behind to lead"],
+    ph_two: [" to double the lead", " to make it #cur#", ", and #T# had two goals to defend", ", and it was #cur#", " for a two-goal cushion"],
+    ph_more: [" to make it #cur#", ", and it was #cur#", " to stretch the lead to #lead#", " to put the match out of reach", ", and the scoreboard read #cur#", " to pile on the pain"],
+    ph_back: [" to give #T# hope at #cur#", " to halve the deficit", ", and #T# had a way back", " to make it #cur# and set up a nervous finish"],
     ph_cons: [", though it was no more than a consolation", " to make it #cur#, too late to matter", ", which spared a few blushes and nothing else", " for a goal that changed only the scoreline"],
-    ph_win: [" to win it", " for the winner", " and that was the match", " and there was no way back", " to settle it"],
+    ph_win: [" to win it", " for the winner", ", and that was the match", ", and there was no way back", " to settle it"],
     tm_early: ["after only #m# minutes", "inside #m1# minutes", "with #m# minutes on the clock", "in the #mord# minute", "almost before the crowd had settled"],
     tm_mid: ["after #m# minutes", "in the #mord# minute", "on #m# minutes", "with #m# minutes gone"],
     tm_ht: ["just before the break", "on the stroke of half-time", "shortly before half-time", "with the interval in sight"],
     tm_re: ["soon after the restart", "early in the second half", "moments into the second half", "within minutes of the restart"],
     tm_hour: ["on the hour", "around the hour mark", "an hour in"],
-    tm_late: ["with #left# minutes left", "in the #mord# minute", "with #left# minutes to play", "late on"],
+    tm_late: ["with #left# left", "in the #mord# minute", "with #left# to play", "late on", "with #left# on the clock"],
     tm_end: ["in stoppage time", "deep into stoppage time", "in added time", "with the referee checking his watch"],
     goal: ["#tm.cap#, #p# #vp##as_##ph#.", "#p# #vp##ph# #tm#.", "#p# #vp# #tm##ph#.", "#tm.cap# #p# #vp##ph#.", [has("as"), "#as# created it and #p# #vp# #tm##ph#."], [has("as"), "#tm.cap#, #as# found #p#, who #vp##ph#."], "It was #p# who #vp# #tm##ph#."],
     owngoal: ["#tm.cap#, #p# put the ball into his own net#ph#.", "#p# turned the ball past his own goalkeeper #tm##ph#.", "The next goal was an own goal: #p#, #tm##ph#.", "Nobody will thank #p# for the own goal #tm##ph#."],
     pair: ["Then came two goals in #gap# minutes.", "What followed was #gap# minutes that decided the match.", "Two more arrived in the space of #gap# minutes.", "The match turned inside #gap# minutes."],
-    goals_plain: [[gt("n", 2), "#list# got the goals for #T#."], [gt("n", 2), "The scorers for #T# were #list#."], [is("n", 1), "#list# got the only goal #T# needed."], [is("n", 1), "#list# scored for #T#."], [gt("n", 2), "#T# had #list# to thank for the goals."]],
+    goals_plain: [[is("n", "many"), "#list# got the goals for #T#."], [is("n", "many"), "The scorers for #T# were #list#."], [is("n", "many"), "#T# had #list# to thank for the goals."], [is("n", "many"), "On the scoresheet for #T#: #list#."], [is("n", "one"), "#list# scored for #T#."], [is("n", "one"), "The goal for #T# came from #list#."], [is("n", "one"), "#list# was the man who scored for #T#."],
+      [is("n", "both"), "#list# scored both goals for #T#."], [is("n", "both"), "Both #T# goals came from #list#."], [is("n", "alone"), "#list# scored every goal #T# got."]],
 
     /* ---- the first paragraph of a report ---- */
-    in_win: ["#W# beat #L# #sc# {on|in} {a match|an evening} that {was closer|had more to it} than {some expected|the table suggested}.", "#W# took the points from #L# with a #sc# win at #V#.", "There was not much between them for long spells, but #W# left with a #sc# win over #L#.", "#W# did enough, and enough was #sc#, to see off #L#.", "A #sc# win for #W# at #V#, and #L# will feel they {have been here before|know the feeling}.", "#L# went down #sc# to #W# and can have few complaints.", "#W# are better off by three points after a #sc# win over #L#.", "The points went to #W#, #sc# winners against #L#.", "#sc# to #W#, and #L# are left to pick over what went wrong.", "#W# got the better of #L# at #V#, #sc# the final score.", "For #L# it was one to forget; for #W#, #sc# winners, one to {frame|file away}.", "#W# had an answer for most things #L# asked, and won #sc#."],
+    in_win: ["#W# beat #L# #sc# in a match that {was closer|had more to it} than {some expected|the score suggests}.", "#W# took the points from #L# with a #sc# win at #V#.", "There was not much between them for long spells, but #W# left with a #sc# win over #L#.", "#W# did enough, and enough was #sc#, to see off #L#.", "A #sc# win for #W# at #V#, and #L# will feel they {have been here before|know the feeling}.", "#L# went down #sc# to #W# and can have few complaints.", "#W# are better off by three points after a #sc# win over #L#.", "The points went to #W#, #sc# winners against #L#.", "#sc# to #W#, and #L# are left to pick over what went wrong.", "#W# got the better of #L# at #V#, #sc# the final score.", "For #L# it was one to forget; for #W#, #sc# winners, one to {frame|file away}.", "#W# had an answer for most things #L# asked, and won #sc#."],
     in_thrash: ["#W# were {ruthless|merciless|rampant}. #L# were beaten #sc# and it could not be called unfair.", "#L# will want this one struck from the record. #W# won it #sc#.", "A hiding, plain and simple: #W# #sc# #L#.", "There are bad days, and then there is losing #sc#, which is what #L# did against #W#.", "#W# ran up #Wgw# against #L# at #V# and did not look tired of it.", "By the end #L# were counting the minutes. #W# won #sc#."],
     in_narrow: ["One goal was enough. #W# beat #L# #sc# at #V#.", "#W# edged #L# #sc# in a match that never quite let anybody relax.", "It was tight, it was tense and it finished #sc# to #W#.", "A single goal separated #W# and #L#, and it was #W# who had it.", "#W# squeezed past #L#, #sc#, and the final whistle was the best sound of the night.", "By the narrowest of margins, #sc#, #W# got past #L#."],
     in_draw: ["#H# and #A# shared the points after a #sc# draw at #V#.", "Nobody won and nobody quite deserved to: #H# #sc# #A#.", "#H# and #A# cancelled each other out, #sc#.", "A point each for #H# and #A#, and both will say it should have been three.", "All square at #V#, where #H# and #A# drew #sc#.", "#sc# it finished between #H# and #A#, and there will be no arguments here.", "Neither #H# nor #A# could find a winner in a #sc# draw."],
@@ -84,7 +85,7 @@
     comeback: ["#W# had been #def# down, which made it all the sweeter.", "Not bad for a side that had trailed by #defw#.", "It is worth remembering that #W# were behind by #defw# at one stage.", "Being #defw# down did not seem to trouble them for long."],
     lead_lost: ["#L# had led #ldsc# and will wonder where it went.", "#L# were #ldsc# up and let it slip.", "The lead #L# held was gone long before the end."],
     /* ---- chances: the expected-goals story in plain words ---- */
-    xg_fair: ["On chances alone it was about right: #xw# expected goals to #xl#.", "The better chances went to the winners, #xw# expected goals against #xl#.", "The numbers back the result up, #xw# to #xl# on expected goals.", "Nobody can say the result lied. The chances were worth #xw# goals to #xl#."],
+    xg_fair: ["On chances alone it was about right: #xw# expected goals to #xl#.", "The better chances went to the winners, #xw# expected goals against #xl#.", "The numbers back the result up, #xw# to #xl# on expected goals.", "Nobody can say the result lied: the chances added up to #xw# goals against #xl#."],
     xg_rob: ["#L# will point to the chances: theirs were worth #xl# goals, and #W# made do with #xw#.", "The numbers tell a different story. #L# had the better chances, #xl# expected goals to #xw#.", "Smash and grab is a fair description: #W# won it on chances worth #xw# goals to #xl#.", "Football does not pay out on chances. If it did, #L# would have won, #xl# to #xw#."],
     xg_draw: ["The chances were worth #xh# goals to #H# and #xa# to #A#, so a point each will do.", "On expected goals it was #H# #xh#, #A# #xa#.", "Add up the chances and you get #xh# for #H# and #xa# for #A#."],
     xg_waste: ["#T# had #sh# shots and will not enjoy the video.", "#sh# shots, #gl# goals: #T# need to be sharper than that.", "#T# took #sh# shots to score #gl#, which is a lot of work."],
@@ -99,7 +100,7 @@
     top: ["#W# are top, and top is where they mean to stay.", [has("stay"), "It keeps #W# at the head of the table."], [no("stay"), "It sends #W# to the top of the table."], "The table has #W# at the top of it.", "#W# lead the league, and nobody can say they have not worked for it."],
     down: ["#L# drop to #lp.ordw#.", "#L# slip to #lp.ordw# and the questions start.", "It leaves #L# #lp.ordw#, which is not where they planned to be."],
     bottom: ["#L# are bottom, and somebody has to be.", "#L# are at the foot of the table and need a result soon.", "The table does not flatter #L#, who prop up the rest."],
-    nexty: ["Next for #T#: #O#, #wh#.", "#T# go again {when they meet|against} #O# #wh#.", "#T# have #O# next, #wh#."],
+    nexty: ["Next for #To#: #O#, #wh#.", "#T# go again {when they meet|against} #O# #wh#.", "#T# have #O# next, #wh#.", "Then it is #O# for #To#, #wh#.", "#O# are waiting #wh#."],
 
     /* ---- headlines: the front page ---- */
     h_upset: ["#Ws# tear up the script", "Nobody told #Ws#", "#Ls# brought back to earth", "The form book goes out of the window", "#Ws# do what nobody saw coming", "Down go #Ls#", "Reality bites #Ls#", "Small print: #Ws# can play"],
@@ -145,7 +146,7 @@
 
     /* ---- running stories, one paragraph each, for the front page of a quiet week ---- */
     s_leader: ["#W# are top of the table with #pts# points from #plm#, #gapp# ahead of #S#.", "The leaders are #W#, with #pts# points; #S# are #gapp# behind."],
-    s_leader2: ["They have scored #gf# and let in #ga#.", "Their record reads #w# won, #dr# drawn, #lo# lost.", "They have won #w# of #pl#."],
+    s_leader2: ["#W# have scored #gf# and let in #ga#.", "The record of #W# reads #w# won, #dr# drawn, #lo# lost.", "#W# have won #w# of #pl#."],
     s_change: ["A week ago it was #O# at the top.", "They took over from #O#, who led the way seven days ago.", "#O# had been in front until this week."],
     s_race: ["At the top there is almost nothing in it: #W# on #pts# points and #L# on #pts2#.", "#W# lead #L# by #gapp#, which is to say by very little."],
     s_slump: ["#L# have lost #nw# matches in a row, the last of them #lsc# against #O#.", "The defeat by #O#, #lsc#, was the #nord# in succession for #L#."],
@@ -158,7 +159,7 @@
     s_wonder2: ["It came against #O# in a match that finished #lsc#.", "#O# were on the receiving end, in a match that ended #lsc#."],
     s_record: ["#p# has moved from #from# to #to# for #price#.", "#to# have made #p# the most expensive player this league has known, at #price#."],
     s_record2: ["The old mark was #old#, paid for #op#.", "It beats the #old# paid for #op#."],
-    s_record3: ["He is #age#, plays #posn# and arrives with everything to prove.", "At #age#, the #posn# has time on his side, and a price to live up to."],
+    s_record3: ["He is #age#, #art2# #posn#, and he arrives with everything to prove.", [lt("age", 23), "At #age#, the #posn# has time on his side, and a price to live up to."], [gt("age", 24), "At #age#, the #posn# should be in his best years. At that price he had better be."]],
 
     /* ---- in brief ---- */
     b_win: ["#W# won #sc# against #L#.", "#sc# to #W# against #L#.", "#L# lost #sc# to #W#."],
@@ -168,7 +169,7 @@
     t_free: ["#to# have picked up #p#, who was without a club.", "#p# is off the market: #to# have given him a contract.", "A free agent no more: #p# has signed for #to#.", "#to# have added #p#, who had been looking for a club."],
     t_rel: ["#p# has left #from# and is a free agent.", "#from# and #p# have parted.", "#p# is looking for a club after leaving #from#."],
     t_ret: ["#p# has hung up his boots.", "#p# has retired. We wish him well."],
-    t_who: ["He is #age# and plays #posn#.", "The #posn# is #age#.", "At #age#, the #posn# should have good years in him."],
+    t_who: ["He is #age#, #art2# #posn#.", "The #posn# is #age#.", [lt("age", 25), "At #age#, the #posn# should have good years in him."], [gt("age", 30), "At #age#, the #posn# knows his way around a dressing room."]],
     t_quiet: ["A quiet week in the market. Nobody bought, nobody sold, and the agents went hungry.", "No business to report this week. The cheque books stayed shut.", "Not one transfer this week. Everybody seems to like what they have, or nobody can afford anything else."],
     /* ---- the numbers column ---- */
     n_gpm: ["#g# goals in #m# matches this week, #avg# a match.", "The week produced #g# goals from #m# matches. That is #avg# a time."],
@@ -185,9 +186,9 @@
     w_most: ["#club# supply #nw# of the eleven.", "#nw.cap# of the eleven come from #club#."],
     /* ---- the managers' column ---- */
     m_head: ["In the dugouts", "The view from the bench", "Managers' corner", "Who is sleeping well"],
-    m_good: ["#mg# (#T#): #w# won, #dr# drawn, #lo# lost this week. Sleeping well.", "#mg# has #T# #pos.ordw# and took #pp# points this week. No complaints there.", "A good week for #mg#: #pp# points for #T#.", "#pp# points out of #mx# for #mg# and #T#. The biscuits are on him."],
-    m_bad: ["#mg# (#T#): #pp# points from #plm#. It has been a long week.", "#mg# will be glad to turn the page. #T# took #pp# points from #plm#.", "Not a week #mg# will want framed: #T# managed #pp# points.", "#T# took #pp# from a possible #mx#, and #mg# knows it is not enough."],
-    m_ok: ["#mg# (#T#): #pp# points from #plm#. Steady, no more.", "#pp# points for #mg# and #T#. Neither party nor panic.", "Middling, says the table, and #mg# would not argue: #pp# points for #T#."],
+    m_good: ["#mg# (#T#): #w# won, #dr# drawn, #lo# lost this week. Sleeping well.", "#mg# has #T# #pos.ordw# and took #pp# this week. No complaints there.", "A good week for #mg#: #pp# for #T#.", "#pp# out of #mx# for #mg# and #T#. The biscuits are on him."],
+    m_bad: ["#mg# (#T#): #pp# from #plm#. It has been a long week.", "#mg# will be glad to turn the page. #T# took #pp# from #plm#.", "Not a week #mg# will want framed: #T# managed #pp#.", "#T# took #pp# from a possible #mx#, and #mg# knows it is not enough."],
+    m_ok: ["#mg# (#T#): #pp# from #plm#. Steady, no more.", "#pp# for #mg# and #T#. Neither party nor panic.", "Middling, says the table, and #mg# would not argue: #pp# for #T#."],
     m_press: ["In the press room #mg# chose to {keep things calm|stay measured}.", "#mg# kept his voice down in front of the microphones."],
     m_praise: ["#mg# praised his players in front of the press.", "There was public praise for the squad from #mg#."],
     m_hit: ["#mg# did not hold back in the press room.", "#mg# said exactly what he thought to the press."],
