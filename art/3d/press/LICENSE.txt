@@ -1,0 +1,8 @@
+people.bin, people.json: the people in the press room.
+
+Made from the MakeHuman base mesh, rig, skin weights and body targets, and from clothes, shoes and hair of the MakeHuman wardrobe.
+All of these source files were released under CC0 1.0 Universal by their authors (each clothes file says so in its own header, and
+tools/press/bake_people.py refuses any that does not):
+  https://github.com/makehumancommunity/makehuman (LICENSE.md section C, LICENSE.ASSETS.md; September 2020: Data Collection AB, Joel Palmius, Jonas Hauquier)
+  https://github.com/lohanidamodar/makehuman-threejs, data/wardrobe (CC0 copies, among them the "Toigo" suit)
+Posed, simplified, coloured and packed for this game. https://creativecommons.org/publicdomain/zero/1.0/
