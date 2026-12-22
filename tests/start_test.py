@@ -72,7 +72,7 @@ async def new_user(p, url, w, h, tag):
     ok(f"{tag}: soc club keeps its format", s["soc"] and set(["act", "name", "a", "b", "shape", "emblem", "phil"]) <= set(s["soc"].keys()), str(s["soc"]))
     ok(f"{tag}: squad reveal opens", await A.locator("#rvl").count() == 1)
     await A.evaluate("()=>{const r=document.getElementById('rvl'); r&&r.remove()}"); await A.wait_for_timeout(400); await A.screenshot(path=f"{OUT}/{tag}-5-home.png")
-    ok(f"{tag}: Home is behind it", await A.evaluate("()=>document.getElementById('front').classList.contains('fm')&&!!document.querySelector('#front .mnnext, #front .fdnext, #front .mnpage')"))
+    ok(f"{tag}: Home is behind it", await A.evaluate("()=>document.getElementById('front').classList.contains('fm')&&!!document.querySelector('#front .frhome, #front .mnnext, #front .fdnext, #front .mnpage')"))
     tour = await A.evaluate("()=>{try{const r=window.ui30Coach&&window.ui30Coach();return !!document.querySelector('.gp-cm')}catch(e){return String(e)}}"); ok(f"{tag}: coach-mark tour runs on Home", tour is True, str(tour))
     await A.evaluate("()=>document.querySelectorAll('.gp-cm,.gp-cm-ring').forEach(e=>e.remove())")
     # returning user: reload, one tap, straight to Home

@@ -34,13 +34,19 @@
     // paint: the true shirt colour on large areas. Lifted off the floor if it is almost black; nudged until black or white text reads on it
     let D = none ? { l: .29, c: .012, h: 2.0 } : { l: Math.max(.3, A.l), c: A.c, h: A.h }, deep = hex(D), W = "#ffffff", ink = contrast(deep, W) >= MIN ? W : contrast(deep, DARK) >= MIN ? DARK : ""; for (let i = 0; !ink && i < 40; i++) { D = { l: D.l + (D.l < .62 ? -.006 : .006), c: D.c, h: D.h }; deep = hex(D); ink = contrast(deep, W) >= MIN ? W : contrast(deep, DARK) >= MIN ? DARK : ""; }
     const cInk = contrast(color, DARK) >= MIN ? hex({ l: .17, c: Math.min(.03, acc.c), h: acc.h }) : W;
-    return { color, ink: cInk, two: hex(two), deep, deepInk: ink || W, deep2: hex({ l: Math.max(.2, D.l - .07), c: D.c, h: D.h }), dim: mix(PANEL, color, .17), wash: mix(FLOOR, deep, .22), a, b, neutral: none }; }
+    // fills are painted in the true shirt colour when that stands out from the panels; otherwise in the readable one
+    const paint = contrast(deep, PANEL) >= 1.9, fill = paint ? deep : color, fillInk = paint ? (ink || W) : cInk;
+    // good, careful and bad keep their distance from the club: each has a home colour and may move along its own part of the wheel (and in lightness) until it cannot be taken for the club's
+    const lab = q => [q.l, q.c * Math.cos(q.h), q.c * Math.sin(q.h)], gap = (p, q) => { const x = lab(p), y = lab(q); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); }, rad = d => d * Math.PI / 180;
+    function mean(l, c, h, from, to) { let best = null, score = -1e9; const F = hexOklch(fill); for (let dh = from; dh <= to; dh += 3) for (const dl of [0, .06, -.05, .11]) { const q = fit({ l: l + dl, c, h: rad(dh) }); if (contrast(hex(q), RAISED) < 4.5) continue; const g = Math.min(gap(q, acc), gap(q, F)), v = Math.min(g, .13) * 40 - Math.abs(dh - h) * .035 - Math.abs(dl) * 4; if (v > score) { score = v; best = q; } } return hex(best); }
+    const good = mean(.75, .13, 150, 128, 172), care = mean(.80, .14, 80, 62, 106), poor = mean(.72, .15, 30, 4, 44);
+    return { fill, fillInk, good, care, poor, color, ink: cInk, two: hex(two), deep, deepInk: ink || W, deep2: hex({ l: Math.max(.2, D.l - .07), c: D.c, h: D.h }), dim: mix(PANEL, color, .17), wash: mix(FLOOR, deep, .22), a, b, neutral: none }; }
   let cur = make(), last = "";
   function apply(a, b) {
     if (a === undefined) { const F = window.Frame, k = F && F.kitColours && F.kitColours(); if (k) { a = k[0]; b = k[1]; } else { const s = document.querySelector("#front .fmlogo svg"), L = s ? [...new Set([...s.querySelectorAll("[fill]")].map(n => n.getAttribute("fill")).filter(isHex))] : []; a = L[0]; b = L[1]; } }
     const key = a + "|" + b; if (key === last) return cur; last = key; cur = make(a, b); const st = document.documentElement.style, set = (k, v) => st.setProperty(k, v);
-    set("--club", cur.color); set("--club-ink", cur.ink); set("--club-2", cur.two); set("--club-deep", cur.deep); set("--club-deep-2", cur.deep2); set("--club-deep-ink", cur.deepInk); set("--club-dim", cur.dim); set("--club-wash", cur.wash); set("--club-line", cur.color + "73"); set("--mo-club", cur.deep);
+    set("--club", cur.color); set("--club-ink", cur.ink); set("--club-2", cur.two); set("--club-deep", cur.deep); set("--club-deep-2", cur.deep2); set("--club-deep-ink", cur.deepInk); set("--club-dim", cur.dim); set("--club-wash", cur.wash); set("--club-line", cur.color + "73"); set("--club-fill", cur.fill); set("--club-fill-ink", cur.fillInk); set("--good", cur.good); set("--care", cur.care); set("--poor", cur.poor); set("--mo-club", cur.deep);
     dispatchEvent(new CustomEvent("clubtheme", { detail: cur })); return cur; }
-  window.ClubTheme = { apply, make, contrast, hexOklch, get color() { return cur.color; }, get ink() { return cur.ink; }, get two() { return cur.two; }, get deep() { return cur.deep; }, get deepInk() { return cur.deepInk; }, get dim() { return cur.dim; }, surfaces: { FLOOR, PANEL, RAISED }, inks: { INK, DARK } };
+  window.ClubTheme = { apply, make, contrast, get now() { return cur; }, hexOklch, get color() { return cur.color; }, get ink() { return cur.ink; }, get two() { return cur.two; }, get deep() { return cur.deep; }, get deepInk() { return cur.deepInk; }, get dim() { return cur.dim; }, surfaces: { FLOOR, PANEL, RAISED }, inks: { INK, DARK } };
   apply(null, null);   // no club yet: chalk on concrete
 })();
