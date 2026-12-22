@@ -1,4 +1,4 @@
-"""Turn the draped garments into small binary files for js/kits3d.js:  python bake.py shirt crew v wrap | shorts | figure
+"""Turn the draped garments into small binary files for js/kits3d.js:  python bake.py crew v wrap crew-hang v-hang wrap-hang
 File: "KIT1", uint32 header length, JSON header, then the arrays (positions int16, uv uint16, normal + occlusion int8, part uint8, index)."""
 import sys, os, json, struct, pickle
 import numpy as np
@@ -57,8 +57,8 @@ def period(P, n, sig):     # smooth and resample a closed ring by arc length
         k = np.arange(-4 * int(sig + 1), 4 * int(sig + 1) + 1); g = np.exp(-k ** 2 / (2 * sig ** 2)); g /= g.sum(); R = sum(w * np.roll(R, -int(i), 0) for i, w in zip(k, g))
     return R
 
-def shirt(neck):
-    G = pickle.load(open(f"{BK}/shirt_{neck}.pkl", "rb")); M = G.meta; pid = np.array(G.pid); X = G.X1; cl = pid[G.Tc[:, 0]] == 4; Tb = G.Tw[~cl]; Xs = smooth(X, G.Tw, 2); N = vnorm(Xs, Tb); O = Out(); r = G.inv
+def shirt(name):
+    neck = name.split("-")[0]; G = pickle.load(open(f"{BK}/shirt_{name.replace('-', '_')}.pkl", "rb")); M = G.meta; pid = np.array(G.pid); X = G.X1; cl = pid[G.Tc[:, 0]] == 4; Tb = G.Tw[~cl]; Xs = smooth(X, G.Tw, 2); N = vnorm(Xs, Tb); O = Out(); r = G.inv
     body = pid < 4; ids = np.where(body)[0]; re = np.full(len(pid), -1); re[ids] = np.arange(len(ids)); P = G.uvc[ids] * 100; pc = pid[ids]
     ax = np.select([pc == 0, pc == 1, pc == 2, pc == 3], [28 + P[:, 0], 84 - P[:, 0], 22 - P[:, 0], 66 + P[:, 0]]); ay = np.where(pc < 2, 2.5 - P[:, 1], 80.5 - P[:, 1]); uv = np.c_[ax, ay] / AT
     ao = occlusion(Xs, N, G.Tw); aoi = occlusion(Xs, -N, G.Tw, rays=32); print("occlusion", ao.min(), ao.mean())
@@ -113,6 +113,6 @@ def shirt(neck):
             for _ in range(8): nn[1:ex + 14] = nn[1:ex + 14] * .5 + (nn[0:ex + 13] + nn[2:ex + 15]) * .25
             nn /= np.linalg.norm(nn, axis=1)[:, None]; up = np.clip(1 - np.arange(len(nn)) / 40, 0, 1)[:, None]; P = [q + nn * lift * up for q in P]; Q, NN = prof(*P, nn); strip(Q, NN, 0, .5, False, aoc)
     c = lambda a: (a * 100).round(2).tolist(); F, B = G.uvc[pid == 0], G.uvc[pid == 1]; S = G.uvc[pid == 2]
-    meta = dict(at=AT, neck=neck, runs=dict(front={k: c(F[fi[k + "R"]]) for k in ("neck", "shoulder", "armhole", "side", "hem")}, back={k: c(B[bi[k + "R"]]) for k in ("neck", "shoulder", "armhole", "side", "hem")}, sleeve={k: c(S[si[k]]) for k in ("capF", "capB", "underF", "underB", "hem")}), nbody=int(len(ids)), tbody=int((~cl).sum())); O.write("shirt-" + neck, meta)
+    meta = dict(at=AT, neck=neck, runs=dict(front={k: c(F[fi[k + "R"]]) for k in ("neck", "shoulder", "armhole", "side", "hem")}, back={k: c(B[bi[k + "R"]]) for k in ("neck", "shoulder", "armhole", "side", "hem")}, sleeve={k: c(S[si[k]]) for k in ("capF", "capB", "underF", "underB", "hem")}), nbody=int(len(ids)), tbody=int((~cl).sum())); meta.update(dict(hanger=np.round(M["hang"], 4).tolist()) if "hang" in M else {}); O.write("shirt-" + name, meta)
 if __name__ == "__main__":
     for n in sys.argv[1:]: shirt(n)

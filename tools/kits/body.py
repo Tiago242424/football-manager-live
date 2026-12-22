@@ -61,8 +61,9 @@ class Body:
             V = V + wcs * ((V - jc) @ Rc.T + jc - V); jh2 = (jh - jc) @ Rc.T + jc; je2 = (je - jc) @ Rc.T + jc; jw2 = (jw - jc) @ Rc.T + jc
             Ra = rot([1, 0, 0], np.radians(-fwd)) @ rot([0, 0, 1], a * .90); w = np.clip(wa, 0, 1)[:, None]
             V = V + w * ((V - jh2) @ Ra.T + jh2 - V); je3 = (je2 - jh2) @ Ra.T + jh2
-            if elbow:
-                we = np.clip(s.bw("lowerarm01." + sd), 0, 1)[:, None]; Re = rot([1, 0, 0], -np.radians(elbow)); V = V + we * ((V - je3) @ Re.T + je3 - V)
+            if elbow:      # the forearm is turned to hang almost straight down, a little forward; elbow = how far forward, in degrees
+                jw3 = (jw2 - jh2) @ Ra.T + jh2; f = jw3 - je3; f /= np.linalg.norm(f); g = np.array([.09 * sx, -np.cos(np.radians(elbow)), np.sin(np.radians(elbow))]); g /= np.linalg.norm(g); ax = np.cross(f, g); an = np.arctan2(np.linalg.norm(ax), f @ g); Re = rot(ax, an)
+                we = np.clip(s.bw("lowerarm01." + sd), 0, 1)[:, None]; V = V + we * ((V - je3) @ Re.T + je3 - V)
         V = V.copy(); V[:, 1] -= s.lo; return V * s.k
     def joint(s, bone, end="head"):
         p = s.J[s.bones[bone][end]].copy(); p[1] -= s.lo; return p * s.k

@@ -9,12 +9,12 @@ cm = lambda *p: np.array(p, float) / 100
 
 def halfshape(front, neck):
     """right half (x >= 0) as named boundary runs, going round: neckline from the centre up to the shoulder, shoulder, armhole, side, hem back to the centre"""
-    nw, sh = 8.9, (22.6, -4.4); ua = (26.8, -25.5)
+    nw, sh = 8.9, (22.6, -4.4); ua = (26.6, -25.5)
     if not front: nl = bez((0, -2.4), (4.6, -2.4), (7.6, -1.7), (nw, 0))
     elif neck == "crew": nl = bez((0, -9.2), (4.9, -9.2), (8.3, -5.6), (nw, 0))
     else: d = -15.2 if neck == "v" else -16.4; nl = np.r_[bez((0, d), (3.0, d + 4.6), (7.0, -7.4), (nw, 0))]
     ins = 19.6 if front else 20.6; ah = bez(sh, (ins + .4, -11), (ins - .2, -21.5), ua)
-    side = bez(ua, (26.2, -38), (25.8, -46), (26.4, -72.0)); hem = bez((26.4, -72.0), (18, -72.9 if front else -73.9), (9, -73.4 if front else -75.4), (0, -73.4 if front else -75.4))
+    side = bez(ua, (25.9, -36), (24.6, -48), (25.1, -72.0)); hem = bez((25.1, -72.0), (18, -72.9 if front else -73.9), (9, -73.4 if front else -75.4), (0, -73.4 if front else -75.4))
     return dict(neck=nl / 100, shoulder=np.array([(nw, 0), sh]) / 100, armhole=ah / 100, side=side / 100, hem=hem / 100)
 
 def panel(front, neck, N):
@@ -71,7 +71,18 @@ def drape(neck, arm=17):
     R = np.zeros((len(G.Y), 3)); R[G.inv] = np.c_[G.uvc, np.array(G.pid) * .5]; S.rest = R
     ce = S.ce.copy(); S.run(D[0], D[0], 40, g=0, vmax=.8, damp=.95, selfc=False, log="sew"); S.run(D[0], D[0], 50, g=-4, vmax=1.5, damp=.985, log="settle")
     for k in range(3): S.run(D[k], D[k + 1], 34, vmax=2, damp=.992, fric=.3, log=f"arm {k}")
-    S.run(D[3], D[3], 45, g=-3, damp=.994, fric=.3, force=gust(7, 26, .20), log="shake"); S.run(D[3], D[3], 16, g=5, damp=.99, fric=.5, vmax=.6, log="ride up")
+    S.run(D[3], D[3], 45, g=-3, damp=.994, fric=.3, force=gust(11, 34, .17), log="shake"); S.run(D[3], D[3], 16, g=5, damp=.99, fric=.5, vmax=.6, log="ride up")
     S.run(D[3], D[3], 60, g=-4.5, damp=.985, fric=.75, sub=16, log="rest"); S.run(D[3], D[3], 40, g=-4.5, damp=.96, fric=.9, sub=20, log="still"); print("time %.1f" % (time.time() - t)); G.X1 = S.x.copy(); pickle.dump(G, open(f"{OUT}/shirt_{neck}{os.environ.get('TAG', '')}.pkl", "wb")); return G
+def hang(neck):
+    """the same shirt on a wooden hanger: the body is gone, only the hanger's bar holds it"""
+    G = pickle.load(open(f"{OUT}/shirt_{neck}.pkl", "rb")); lo, h = np.array([-.50, .60, -.20]), .005; dim = (201, 213, 93); g = np.stack(np.meshgrid(*[lo[i] + h * np.arange(dim[i]) for i in range(3)], indexing="ij"), -1); D = np.full(dim, 9., np.float32); top = G.X1[:, 1].max() - .032
+    P = [np.array([x, top - .012 - .062 * (abs(x) / .205) ** 1.35, ZC + .006 - .012 * (abs(x) / .205) ** 2]) for x in np.linspace(-.205, .205, 25)]
+    for a, b in zip(P[:-1], P[1:]): ab = b - a; t = np.clip(((g - a) @ ab) / (ab @ ab), 0, 1); D = np.minimum(D, np.linalg.norm(g - a - t[..., None] * ab, axis=-1).astype(np.float32) - (.010 + .008 * min(1, (abs(a[0]) / .205) ** 3)))
+    S = Sim(G, lo=lo, thick=.003, bend=.12); S.x = G.X1.copy(); R = np.zeros((len(G.Y), 3)); R[G.inv] = np.c_[G.uvc, np.array(G.pid) * .5]; S.rest = R; W = np.array([0, 0, 1.])
+    press = lambda x, t: -(x - [0, 0, ZC]) * W * 60 * (1 - t) + 0
+    S.run(D, D, 40, g=-5, damp=.985, fric=.6, vmax=1.2, force=press, sub=16, th=.0085, log="fall"); S.run(D, D, 60, g=-6, damp=.99, fric=.7, sub=16, th=.0085, log="hang"); S.run(D, D, 50, g=-6, damp=.96, fric=.9, sub=16, th=.0085, log="still"); G.X1 = S.x.copy(); G.meta = dict(G.meta, hang=[p.tolist() for p in P]); pickle.dump(G, open(f"{OUT}/shirt_{neck}_hang.pkl", "wb"))
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["hang"]:
+        for n in sys.argv[2:]: hang(n)
+        sys.exit()
     for n in (sys.argv[1:] or ["crew"]): drape(n)
