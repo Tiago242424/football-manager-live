@@ -5,3 +5,6 @@ for f in tests/*_test.py; do n=$(basename $f .py); [ $n = full_online_test ] && 
   out=$(timeout 900 python3 $f 2>&1); p=$(echo "$out" | grep -c '^PASS'); f2=$(echo "$out" | grep -c '^FAIL\|Traceback')
   [ "$f2" = 0 ] && echo "$n passed $p" || { echo "FAIL $n ($p pass)"; echo "$out" | grep -E "^FAIL|Error" | head -3 | cut -c1-200; }; done
 node tests/eng15_test.js
+node tests/eng16_test.js
+node tests/chancecam_test.js
+node tests/server_boot_test.mjs   # the server economy loads this same index.html: never push when this fails
