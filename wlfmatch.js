@@ -478,7 +478,7 @@
     try { if (!T.kick && m.tick > 0) { T.kick = true; line(m, 1, pick([`Cheers, ${VO[0]}! Can't wait for this one. I've got a feeling there'll be goals!`, `Big one today, ${VO[0]}. Both sides will fancy it.`], F().NAMES.join())); line(m, 0, `The whistle goes and the game is on. ${F().NAMES[H()]} get us under way.`, "⏵"); }
       sample(m); } catch (x) { console.warn("wlfm", x); }
     if (!on) { if (T.preOpen) closePre(false); return; }
-    if (!T.pre && m.tick === 0 && m.phase !== "full" && AUTO()) showPre(m); else if (m.tick > 0) T.pre = true;
+    if (!T.pre && m.tick < (ON() ? 1 : 30) && m.phase !== "full" && AUTO()) showPre(m); else if (m.tick > 0) T.pre = true;   // solo: a slow first frame may already have run a few ticks
     scorebug(m); barSync(m); hold(); mcRender(false); if (popK === "set" || popK === "ment") { /* keep */ }
     const now = performance.now(); for (const v of [0, 1]) if (bub[v].t && now > bub[v].t) { bub[v].t = 0; $(v ? "wlc1" : "wlc0").classList.remove("on"); }
     if (evT && now > evT) { evT = 0; $("wlev").classList.remove("on"); } else if (evT && evAt) placeEv($("wlev"), false);
