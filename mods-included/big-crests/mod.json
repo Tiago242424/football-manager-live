@@ -1,0 +1,44 @@
+{
+ "$schema": "../../docs/mod.schema.json",
+ "format": "football-mod",
+ "formatVersion": 1,
+ "id": "big-crests",
+ "name": "Big crests",
+ "author": "The studio",
+ "version": "1.0",
+ "colour": "#1d4d8f",
+ "cover": "cover.webp",
+ "description": "Every crest a size up, without the small print. The badge moves to the middle of the shirt, where nobody can miss it.",
+ "look": {
+  "kits": {
+   "bigCrest": true
+  },
+  "crests": {
+   "scale": 1.22,
+   "words": false
+  }
+ },
+ "settings": [
+  {
+   "name": "How big",
+   "options": [
+    {
+     "name": "Big",
+     "look": {
+      "crests": {
+       "scale": 1.22
+      }
+     }
+    },
+    {
+     "name": "Bigger",
+     "look": {
+      "crests": {
+       "scale": 1.4
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

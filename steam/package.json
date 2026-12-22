@@ -31,6 +31,8 @@
       "main.js",
       "preload.js",
       "steamlink.js",
+      "modfinder.js",
+      "zipin.js",
       "game/**/*",
       "package.json"
     ],

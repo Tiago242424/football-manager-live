@@ -1,0 +1,1804 @@
+{
+ "clubs": [
+  {
+   "slot": 1,
+   "name": "Bragança Muralha",
+   "short": "BRM",
+   "town": "Bragança",
+   "ground": "Campo de Bragança",
+   "colours": [
+    "#7a1f2b",
+    "#f1e3c0"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "castle",
+    "top": "BRM",
+    "year": 1899
+   }
+  },
+  {
+   "slot": 2,
+   "name": "Chaves Termas",
+   "short": "CHT",
+   "town": "Chaves",
+   "ground": "Estádio de Chaves",
+   "colours": [
+    "#0f6b6b",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "bars",
+    "emblem": "wave",
+    "top": "CHT",
+    "year": 1912
+   }
+  },
+  {
+   "slot": 3,
+   "name": "Vinhais Castanha",
+   "short": "VIC",
+   "town": "Vinhais",
+   "ground": "Parque de Vinhais",
+   "colours": [
+    "#5b3216",
+    "#f0c36a"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "base",
+    "emblem": "tree",
+    "top": "VIC",
+    "year": 1925
+   }
+  },
+  {
+   "slot": 4,
+   "name": "Miranda Arribas",
+   "short": "MIA",
+   "town": "Miranda",
+   "ground": "Campo de Miranda",
+   "colours": [
+    "#1b1b1b",
+    "#d9a520"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "sash",
+    "emblem": "eagle",
+    "top": "MIA",
+    "year": 1938
+   }
+  },
+  {
+   "slot": 5,
+   "name": "Montalegre Barroso",
+   "short": "MOB",
+   "town": "Montalegre",
+   "ground": "Campo de Montalegre",
+   "colours": [
+    "#243a73",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "bull",
+    "top": "MOB",
+    "year": 1951
+   }
+  },
+  {
+   "slot": 6,
+   "name": "Pinhão Socalcos",
+   "short": "PIS",
+   "town": "Pinhão",
+   "ground": "Estádio de Pinhão",
+   "colours": [
+    "#6d1a36",
+    "#f3e7cf"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "halves",
+    "emblem": "wheat",
+    "top": "PIS",
+    "year": 1964
+   }
+  },
+  {
+   "slot": 7,
+   "name": "Lamego Escadaria",
+   "short": "LAE",
+   "town": "Lamego",
+   "ground": "Parque de Lamego",
+   "colours": [
+    "#173f8a",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "stripes",
+    "emblem": "bell",
+    "top": "LAE",
+    "year": 1977
+   }
+  },
+  {
+   "slot": 8,
+   "name": "Amarante Tâmega",
+   "short": "AMT",
+   "town": "Amarante",
+   "ground": "Campo de Amarante",
+   "colours": [
+    "#0a7a4b",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "chevron",
+    "emblem": "bridge",
+    "top": "AMT",
+    "year": 1910
+   }
+  },
+  {
+   "slot": 9,
+   "name": "Caminha Foz",
+   "short": "CAF",
+   "town": "Caminha",
+   "ground": "Campo de Caminha",
+   "colours": [
+    "#1d6fb8",
+    "#ffe27a"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "boat",
+    "top": "CAF",
+    "year": 1923
+   }
+  },
+  {
+   "slot": 10,
+   "name": "Monção Alvarinho",
+   "short": "MOA",
+   "town": "Monção",
+   "ground": "Estádio de Monção",
+   "colours": [
+    "#2f7d32",
+    "#f7f3d0"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "bars",
+    "emblem": "corkoak",
+    "top": "MOA",
+    "year": 1936
+   }
+  },
+  {
+   "slot": 11,
+   "name": "Valença Baluarte",
+   "short": "VAB",
+   "town": "Valença",
+   "ground": "Parque de Valença",
+   "colours": [
+    "#8a1c1c",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "base",
+    "emblem": "keep",
+    "top": "VAB",
+    "year": 1949
+   }
+  },
+  {
+   "slot": 12,
+   "name": "Esposende Vento",
+   "short": "ESV",
+   "town": "Esposende",
+   "ground": "Campo de Esposende",
+   "colours": [
+    "#0f7fb0",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "sash",
+    "emblem": "wing",
+    "top": "ESV",
+    "year": 1962
+   }
+  },
+  {
+   "slot": 13,
+   "name": "Ponte da Barca Lima",
+   "short": "POL",
+   "town": "Ponte da Barca",
+   "ground": "Campo de Ponte da Barca",
+   "colours": [
+    "#114b5f",
+    "#f4d35e"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "arch",
+    "top": "POL",
+    "year": 1975
+   }
+  },
+  {
+   "slot": 14,
+   "name": "Gerês Lobo",
+   "short": "GEL",
+   "town": "Gerês",
+   "ground": "Estádio de Gerês",
+   "colours": [
+    "#2b3a3f",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "halves",
+    "emblem": "wolf",
+    "top": "GEL",
+    "year": 1908
+   }
+  },
+  {
+   "slot": 15,
+   "name": "Baião Cinza",
+   "short": "BAC",
+   "town": "Baião",
+   "ground": "Parque de Baião",
+   "colours": [
+    "#4a4e55",
+    "#ff8a3d"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "stripes",
+    "emblem": "torch",
+    "top": "BAC",
+    "year": 1921
+   }
+  },
+  {
+   "slot": 16,
+   "name": "Mirandela Azeite",
+   "short": "MIR",
+   "town": "Mirandela",
+   "ground": "Campo de Mirandela",
+   "colours": [
+    "#4f6b1f",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "chevron",
+    "emblem": "laurel",
+    "top": "MIR",
+    "year": 1934
+   }
+  },
+  {
+   "slot": 17,
+   "name": "Vimioso Pombal",
+   "short": "VIP",
+   "town": "Vimioso",
+   "ground": "Campo de Vimioso",
+   "colours": [
+    "#7b4b94",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "wing",
+    "top": "VIP",
+    "year": 1947
+   }
+  },
+  {
+   "slot": 18,
+   "name": "Freixo Amendoeira",
+   "short": "FRA",
+   "town": "Freixo",
+   "ground": "Estádio de Freixo",
+   "colours": [
+    "#c2477a",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "bars",
+    "emblem": "rose",
+    "top": "FRA",
+    "year": 1960
+   }
+  },
+  {
+   "slot": 19,
+   "name": "Régua Rabelo",
+   "short": "RER",
+   "town": "Régua",
+   "ground": "Parque de Régua",
+   "colours": [
+    "#8c2f39",
+    "#f6d8ae"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "base",
+    "emblem": "caravel",
+    "top": "RER",
+    "year": 1973
+   }
+  },
+  {
+   "slot": 20,
+   "name": "Melgaço Contrabando",
+   "short": "MEC",
+   "town": "Melgaço",
+   "ground": "Campo de Melgaço",
+   "colours": [
+    "#141414",
+    "#58b368"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "sash",
+    "emblem": "key",
+    "top": "MEC",
+    "year": 1906
+   }
+  },
+  {
+   "slot": 21,
+   "name": "Óbidos Muralha",
+   "short": "OBM",
+   "town": "Óbidos",
+   "ground": "Campo de Óbidos",
+   "colours": [
+    "#1f4e9c",
+    "#f4d03f"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "chevron",
+    "emblem": "castle",
+    "top": "OBM",
+    "year": 1936
+   }
+  },
+  {
+   "slot": 22,
+   "name": "Nazaré Canhão",
+   "short": "NAC",
+   "town": "Nazaré",
+   "ground": "Campo de Nazaré",
+   "colours": [
+    "#0b5fa5",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "wave",
+    "top": "NAC",
+    "year": 1949
+   }
+  },
+  {
+   "slot": 23,
+   "name": "Peniche Ondas",
+   "short": "PEO",
+   "town": "Peniche",
+   "ground": "Estádio de Peniche",
+   "colours": [
+    "#118ab2",
+    "#ffd166"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "bars",
+    "emblem": "shell",
+    "top": "PEO",
+    "year": 1962
+   }
+  },
+  {
+   "slot": 24,
+   "name": "Aveiro Moliceiro",
+   "short": "AVM",
+   "town": "Aveiro",
+   "ground": "Parque de Aveiro",
+   "colours": [
+    "#d62828",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "base",
+    "emblem": "boat",
+    "top": "AVM",
+    "year": 1975
+   }
+  },
+  {
+   "slot": 25,
+   "name": "Ílhavo Bacalhau",
+   "short": "ILB",
+   "town": "Ílhavo",
+   "ground": "Campo de Ílhavo",
+   "colours": [
+    "#14304f",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "sash",
+    "emblem": "anchor",
+    "top": "ILB",
+    "year": 1908
+   }
+  },
+  {
+   "slot": 26,
+   "name": "Figueira Clarabóia",
+   "short": "FIC",
+   "town": "Figueira",
+   "ground": "Campo de Figueira",
+   "colours": [
+    "#f4a300",
+    "#15181c"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "lighthouse",
+    "top": "FIC",
+    "year": 1921
+   }
+  },
+  {
+   "slot": 27,
+   "name": "Lousã Xisto",
+   "short": "LOX",
+   "town": "Lousã",
+   "ground": "Estádio de Lousã",
+   "colours": [
+    "#3d4b54",
+    "#e8e1d4"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "halves",
+    "emblem": "mountain",
+    "top": "LOX",
+    "year": 1934
+   }
+  },
+  {
+   "slot": 28,
+   "name": "Piódão Presépio",
+   "short": "PIP",
+   "town": "Piódão",
+   "ground": "Parque de Piódão",
+   "colours": [
+    "#22577a",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "stripes",
+    "emblem": "bell",
+    "top": "PIP",
+    "year": 1947
+   }
+  },
+  {
+   "slot": 29,
+   "name": "Arganil Serra",
+   "short": "ARS",
+   "town": "Arganil",
+   "ground": "Campo de Arganil",
+   "colours": [
+    "#386641",
+    "#f2e8cf"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "chevron",
+    "emblem": "stag",
+    "top": "ARS",
+    "year": 1960
+   }
+  },
+  {
+   "slot": 30,
+   "name": "Belmonte Achado",
+   "short": "BEA",
+   "town": "Belmonte",
+   "ground": "Campo de Belmonte",
+   "colours": [
+    "#7f1d1d",
+    "#f3d9a4"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "ship",
+    "top": "BEA",
+    "year": 1973
+   }
+  },
+  {
+   "slot": 31,
+   "name": "Monsanto Penedo",
+   "short": "MOP",
+   "town": "Monsanto",
+   "ground": "Estádio de Monsanto",
+   "colours": [
+    "#6b705c",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "bars",
+    "emblem": "tower",
+    "top": "MOP",
+    "year": 1906
+   }
+  },
+  {
+   "slot": 32,
+   "name": "Sabugal Côa",
+   "short": "SAC",
+   "town": "Sabugal",
+   "ground": "Parque de Sabugal",
+   "colours": [
+    "#264653",
+    "#e9c46a"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "base",
+    "emblem": "horse",
+    "top": "SAC",
+    "year": 1919
+   }
+  },
+  {
+   "slot": 33,
+   "name": "Almeida Estrela",
+   "short": "ALE",
+   "town": "Almeida",
+   "ground": "Campo de Almeida",
+   "colours": [
+    "#0b3d2e",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "sash",
+    "emblem": "star",
+    "top": "ALE",
+    "year": 1932
+   }
+  },
+  {
+   "slot": 34,
+   "name": "Trancoso Bandarra",
+   "short": "TRB",
+   "town": "Trancoso",
+   "ground": "Campo de Trancoso",
+   "colours": [
+    "#8d0801",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "torch",
+    "top": "TRB",
+    "year": 1945
+   }
+  },
+  {
+   "slot": 35,
+   "name": "Mêda Granito",
+   "short": "MEG",
+   "town": "Mêda",
+   "ground": "Estádio de Mêda",
+   "colours": [
+    "#495057",
+    "#ffd43b"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "halves",
+    "emblem": "hammers",
+    "top": "MEG",
+    "year": 1958
+   }
+  },
+  {
+   "slot": 36,
+   "name": "Seia Queijeira",
+   "short": "SEQ",
+   "town": "Seia",
+   "ground": "Parque de Seia",
+   "colours": [
+    "#f2b705",
+    "#15181c"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "stripes",
+    "emblem": "sun",
+    "top": "SEQ",
+    "year": 1971
+   }
+  },
+  {
+   "slot": 37,
+   "name": "Tondela Barro",
+   "short": "TOB",
+   "town": "Tondela",
+   "ground": "Campo de Tondela",
+   "colours": [
+    "#a4452c",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "chevron",
+    "emblem": "cog",
+    "top": "TOB",
+    "year": 1904
+   }
+  },
+  {
+   "slot": 38,
+   "name": "Pombal Pinhal",
+   "short": "POP",
+   "town": "Pombal",
+   "ground": "Campo de Pombal",
+   "colours": [
+    "#1b5e20",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "oak",
+    "top": "POP",
+    "year": 1917
+   }
+  },
+  {
+   "slot": 39,
+   "name": "Ansião Ladeira",
+   "short": "ANL",
+   "town": "Ansião",
+   "ground": "Estádio de Ansião",
+   "colours": [
+    "#5a189a",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "bars",
+    "emblem": "bridge",
+    "top": "ANL",
+    "year": 1930
+   }
+  },
+  {
+   "slot": 40,
+   "name": "Mira Lagoa",
+   "short": "MIL",
+   "town": "Mira",
+   "ground": "Parque de Mira",
+   "colours": [
+    "#00897b",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "base",
+    "emblem": "wave",
+    "top": "MIL",
+    "year": 1943
+   }
+  },
+  {
+   "slot": 41,
+   "name": "Tomar Janela",
+   "short": "TOJ",
+   "town": "Tomar",
+   "ground": "Parque de Tomar",
+   "colours": [
+    "#a4161a",
+    "#f8edeb"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "stripes",
+    "emblem": "armillary",
+    "top": "TOJ",
+    "year": 1973
+   }
+  },
+  {
+   "slot": 42,
+   "name": "Constância Rios",
+   "short": "COR",
+   "town": "Constância",
+   "ground": "Campo de Constância",
+   "colours": [
+    "#1565c0",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "chevron",
+    "emblem": "wave",
+    "top": "COR",
+    "year": 1906
+   }
+  },
+  {
+   "slot": 43,
+   "name": "Abrantes Tejo",
+   "short": "ABT",
+   "town": "Abrantes",
+   "ground": "Campo de Abrantes",
+   "colours": [
+    "#006d77",
+    "#edf6f9"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "bridge",
+    "top": "ABT",
+    "year": 1919
+   }
+  },
+  {
+   "slot": 44,
+   "name": "Golegã Garrano",
+   "short": "GOG",
+   "town": "Golegã",
+   "ground": "Estádio de Golegã",
+   "colours": [
+    "#5d3a1a",
+    "#f5e0b7"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "bars",
+    "emblem": "horse",
+    "top": "GOG",
+    "year": 1932
+   }
+  },
+  {
+   "slot": 45,
+   "name": "Coruche Montado",
+   "short": "COM",
+   "town": "Coruche",
+   "ground": "Parque de Coruche",
+   "colours": [
+    "#7f4f24",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "base",
+    "emblem": "corkoak",
+    "top": "COM",
+    "year": 1945
+   }
+  },
+  {
+   "slot": 46,
+   "name": "Almeirim Panela",
+   "short": "ALP",
+   "town": "Almeirim",
+   "ground": "Campo de Almeirim",
+   "colours": [
+    "#b5179e",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "sash",
+    "emblem": "cog",
+    "top": "ALP",
+    "year": 1958
+   }
+  },
+  {
+   "slot": 47,
+   "name": "Sintra Neblina",
+   "short": "SIN",
+   "town": "Sintra",
+   "ground": "Campo de Sintra",
+   "colours": [
+    "#2d6a4f",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "mountain",
+    "top": "SIN",
+    "year": 1971
+   }
+  },
+  {
+   "slot": 48,
+   "name": "Ericeira Ouriço",
+   "short": "ERO",
+   "town": "Ericeira",
+   "ground": "Estádio de Ericeira",
+   "colours": [
+    "#023e8a",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "halves",
+    "emblem": "shell",
+    "top": "ERO",
+    "year": 1904
+   }
+  },
+  {
+   "slot": 49,
+   "name": "Mafra Carrilhão",
+   "short": "MAC",
+   "town": "Mafra",
+   "ground": "Parque de Mafra",
+   "colours": [
+    "#caa21b",
+    "#15181c"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "stripes",
+    "emblem": "bell",
+    "top": "MAC",
+    "year": 1917
+   }
+  },
+  {
+   "slot": 50,
+   "name": "Alcochete Flamingo",
+   "short": "ALF",
+   "town": "Alcochete",
+   "ground": "Campo de Alcochete",
+   "colours": [
+    "#e05780",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "chevron",
+    "emblem": "wing",
+    "top": "ALF",
+    "year": 1930
+   }
+  },
+  {
+   "slot": 51,
+   "name": "Sesimbra Espadarte",
+   "short": "SEE",
+   "town": "Sesimbra",
+   "ground": "Campo de Sesimbra",
+   "colours": [
+    "#0077b6",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "trident",
+    "top": "SEE",
+    "year": 1943
+   }
+  },
+  {
+   "slot": 52,
+   "name": "Palmela Moscatel",
+   "short": "PAM",
+   "town": "Palmela",
+   "ground": "Estádio de Palmela",
+   "colours": [
+    "#c98a04",
+    "#3a1a0d"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "bars",
+    "emblem": "laurel",
+    "top": "PAM",
+    "year": 1956
+   }
+  },
+  {
+   "slot": 53,
+   "name": "Azeitão Azulejo",
+   "short": "AZA",
+   "town": "Azeitão",
+   "ground": "Parque de Azeitão",
+   "colours": [
+    "#1a4f9d",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "base",
+    "emblem": "azulejo",
+    "top": "AZA",
+    "year": 1969
+   }
+  },
+  {
+   "slot": 54,
+   "name": "Montijo Salinas",
+   "short": "MOS",
+   "town": "Montijo",
+   "ground": "Campo de Montijo",
+   "colours": [
+    "#ef6c00",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "sash",
+    "emblem": "sun",
+    "top": "MOS",
+    "year": 1902
+   }
+  },
+  {
+   "slot": 55,
+   "name": "Alcácer Arrozal",
+   "short": "ALA",
+   "town": "Alcácer",
+   "ground": "Campo de Alcácer",
+   "colours": [
+    "#588157",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "wheat",
+    "top": "ALA",
+    "year": 1915
+   }
+  },
+  {
+   "slot": 56,
+   "name": "Seixal Moinho",
+   "short": "SEM",
+   "town": "Seixal",
+   "ground": "Estádio de Seixal",
+   "colours": [
+    "#00695c",
+    "#ffca28"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "halves",
+    "emblem": "sun",
+    "top": "SEM",
+    "year": 1928
+   }
+  },
+  {
+   "slot": 57,
+   "name": "Barreiro Caldeira",
+   "short": "BAR",
+   "town": "Barreiro",
+   "ground": "Parque de Barreiro",
+   "colours": [
+    "#343a40",
+    "#ff7043"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "stripes",
+    "emblem": "cog",
+    "top": "BAR",
+    "year": 1941
+   }
+  },
+  {
+   "slot": 58,
+   "name": "Alenquer Presépio",
+   "short": "APR",
+   "town": "Alenquer",
+   "ground": "Campo de Alenquer",
+   "colours": [
+    "#4527a0",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "chevron",
+    "emblem": "star",
+    "top": "APR",
+    "year": 1954
+   }
+  },
+  {
+   "slot": 59,
+   "name": "Lourinhã Jurássico",
+   "short": "LOJ",
+   "town": "Lourinhã",
+   "ground": "Campo de Lourinhã",
+   "colours": [
+    "#33691e",
+    "#ffeb99"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "mountain",
+    "top": "LOJ",
+    "year": 1967
+   }
+  },
+  {
+   "slot": 60,
+   "name": "Benavente Lezíria",
+   "short": "BEL",
+   "town": "Benavente",
+   "ground": "Estádio de Benavente",
+   "colours": [
+    "#b71c1c",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "bars",
+    "emblem": "bull",
+    "top": "BEL",
+    "year": 1900
+   }
+  },
+  {
+   "slot": 61,
+   "name": "Évora Planície",
+   "short": "EVP",
+   "town": "Évora",
+   "ground": "Estádio de Évora",
+   "colours": [
+    "#a61e1e",
+    "#f7d774"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "halves",
+    "emblem": "arch",
+    "top": "EVP",
+    "year": 1930
+   }
+  },
+  {
+   "slot": 62,
+   "name": "Elvas Aqueduto",
+   "short": "ELA",
+   "town": "Elvas",
+   "ground": "Parque de Elvas",
+   "colours": [
+    "#c44900",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "stripes",
+    "emblem": "arch",
+    "top": "ELA",
+    "year": 1943
+   }
+  },
+  {
+   "slot": 63,
+   "name": "Marvão Penedo",
+   "short": "MAP",
+   "town": "Marvão",
+   "ground": "Campo de Marvão",
+   "colours": [
+    "#37474f",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "chevron",
+    "emblem": "castle",
+    "top": "MAP",
+    "year": 1956
+   }
+  },
+  {
+   "slot": 64,
+   "name": "Estremoz Mármore",
+   "short": "ESM",
+   "town": "Estremoz",
+   "ground": "Campo de Estremoz",
+   "colours": [
+    "#b0757d",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "tower",
+    "top": "ESM",
+    "year": 1969
+   }
+  },
+  {
+   "slot": 65,
+   "name": "Mértola Guadiana",
+   "short": "MER",
+   "town": "Mértola",
+   "ground": "Estádio de Mértola",
+   "colours": [
+    "#00796b",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "bars",
+    "emblem": "boat",
+    "top": "MER",
+    "year": 1902
+   }
+  },
+  {
+   "slot": 66,
+   "name": "Monsaraz Alqueva",
+   "short": "MON",
+   "town": "Monsaraz",
+   "ground": "Parque de Monsaraz",
+   "colours": [
+    "#1e88e5",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "base",
+    "emblem": "wave",
+    "top": "MON",
+    "year": 1915
+   }
+  },
+  {
+   "slot": 67,
+   "name": "Arraiolos Tapete",
+   "short": "ART",
+   "town": "Arraiolos",
+   "ground": "Campo de Arraiolos",
+   "colours": [
+    "#283593",
+    "#ffb74d"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "sash",
+    "emblem": "azulejo",
+    "top": "ART",
+    "year": 1928
+   }
+  },
+  {
+   "slot": 68,
+   "name": "Beja Trigo",
+   "short": "BET",
+   "town": "Beja",
+   "ground": "Campo de Beja",
+   "colours": [
+    "#e0a100",
+    "#22211c"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "wheat",
+    "top": "BET",
+    "year": 1941
+   }
+  },
+  {
+   "slot": 69,
+   "name": "Serpa Cante",
+   "short": "SEC",
+   "town": "Serpa",
+   "ground": "Estádio de Serpa",
+   "colours": [
+    "#6a040f",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "halves",
+    "emblem": "bell",
+    "top": "SEC",
+    "year": 1954
+   }
+  },
+  {
+   "slot": 70,
+   "name": "Moura Encantada",
+   "short": "MOE",
+   "town": "Moura",
+   "ground": "Parque de Moura",
+   "colours": [
+    "#7b1fa2",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "stripes",
+    "emblem": "crown",
+    "top": "MOE",
+    "year": 1967
+   }
+  },
+  {
+   "slot": 71,
+   "name": "Odemira Falésia",
+   "short": "ODF",
+   "town": "Odemira",
+   "ground": "Campo de Odemira",
+   "colours": [
+    "#0288d1",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "chevron",
+    "emblem": "lighthouse",
+    "top": "ODF",
+    "year": 1900
+   }
+  },
+  {
+   "slot": 72,
+   "name": "Sines Refinaria",
+   "short": "SIR",
+   "town": "Sines",
+   "ground": "Campo de Sines",
+   "colours": [
+    "#263238",
+    "#ff9f1c"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "torch",
+    "top": "SIR",
+    "year": 1913
+   }
+  },
+  {
+   "slot": 73,
+   "name": "Grândola Cravo",
+   "short": "GRC",
+   "town": "Grândola",
+   "ground": "Estádio de Grândola",
+   "colours": [
+    "#d00000",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "bars",
+    "emblem": "rose",
+    "top": "GRC",
+    "year": 1926
+   }
+  },
+  {
+   "slot": 74,
+   "name": "Castro Verde Abetarda",
+   "short": "CAA",
+   "town": "Castro Verde",
+   "ground": "Parque de Castro Verde",
+   "colours": [
+    "#33691e",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "base",
+    "emblem": "eagle",
+    "top": "CAA",
+    "year": 1939
+   }
+  },
+  {
+   "slot": 75,
+   "name": "Vila Viçosa Tapada",
+   "short": "VIT",
+   "town": "Vila Viçosa",
+   "ground": "Campo de Vila Viçosa",
+   "colours": [
+    "#1b4332",
+    "#d4af37"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "sash",
+    "emblem": "stag",
+    "top": "VIT",
+    "year": 1952
+   }
+  },
+  {
+   "slot": 76,
+   "name": "Portel Montado",
+   "short": "POM",
+   "town": "Portel",
+   "ground": "Campo de Portel",
+   "colours": [
+    "#6d4c41",
+    "#ffe0b2"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "oak",
+    "top": "POM",
+    "year": 1965
+   }
+  },
+  {
+   "slot": 77,
+   "name": "Redondo Oleiro",
+   "short": "REO",
+   "town": "Redondo",
+   "ground": "Estádio de Redondo",
+   "colours": [
+    "#e76f51",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "halves",
+    "emblem": "sun",
+    "top": "REO",
+    "year": 1978
+   }
+  },
+  {
+   "slot": 78,
+   "name": "Nisa Bordado",
+   "short": "NIB",
+   "town": "Nisa",
+   "ground": "Parque de Nisa",
+   "colours": [
+    "#ad1457",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "stripes",
+    "emblem": "fleur",
+    "top": "NIB",
+    "year": 1911
+   }
+  },
+  {
+   "slot": 79,
+   "name": "Avis Mestre",
+   "short": "AVI",
+   "town": "Avis",
+   "ground": "Campo de Avis",
+   "colours": [
+    "#2e7d32",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "chevron",
+    "emblem": "swords",
+    "top": "AVI",
+    "year": 1924
+   }
+  },
+  {
+   "slot": 80,
+   "name": "Alvito Pousada",
+   "short": "ALV",
+   "town": "Alvito",
+   "ground": "Campo de Alvito",
+   "colours": [
+    "#4e342e",
+    "#ffcc80"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "key",
+    "top": "ALV",
+    "year": 1937
+   }
+  },
+  {
+   "slot": 81,
+   "name": "Sagres Promontório",
+   "short": "SAP",
+   "town": "Sagres",
+   "ground": "Campo de Sagres",
+   "colours": [
+    "#0d3b66",
+    "#faf0ca"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "compass",
+    "top": "SAP",
+    "year": 1967
+   }
+  },
+  {
+   "slot": 82,
+   "name": "Aljezur Batata",
+   "short": "ALB",
+   "town": "Aljezur",
+   "ground": "Estádio de Aljezur",
+   "colours": [
+    "#bf5b17",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "halves",
+    "emblem": "sun",
+    "top": "ALB",
+    "year": 1900
+   }
+  },
+  {
+   "slot": 83,
+   "name": "Monchique Medronho",
+   "short": "MOM",
+   "town": "Monchique",
+   "ground": "Parque de Monchique",
+   "colours": [
+    "#a4133c",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "stripes",
+    "emblem": "tree",
+    "top": "MOM",
+    "year": 1913
+   }
+  },
+  {
+   "slot": 84,
+   "name": "Silves Grés",
+   "short": "SIG",
+   "town": "Silves",
+   "ground": "Campo de Silves",
+   "colours": [
+    "#9b2226",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "chevron",
+    "emblem": "castle",
+    "top": "SIG",
+    "year": 1926
+   }
+  },
+  {
+   "slot": 85,
+   "name": "Lagos Caravela",
+   "short": "LAC",
+   "town": "Lagos",
+   "ground": "Campo de Lagos",
+   "colours": [
+    "#005f99",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "caravel",
+    "top": "LAC",
+    "year": 1939
+   }
+  },
+  {
+   "slot": 86,
+   "name": "Alvor Restinga",
+   "short": "ALR",
+   "town": "Alvor",
+   "ground": "Estádio de Alvor",
+   "colours": [
+    "#26a69a",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "bars",
+    "emblem": "shell",
+    "top": "ALR",
+    "year": 1952
+   }
+  },
+  {
+   "slot": 87,
+   "name": "Carvoeiro Algar",
+   "short": "CAR",
+   "town": "Carvoeiro",
+   "ground": "Parque de Carvoeiro",
+   "colours": [
+    "#ffb703",
+    "#023047"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "base",
+    "emblem": "wave",
+    "top": "CAR",
+    "year": 1965
+   }
+  },
+  {
+   "slot": 88,
+   "name": "Albufeira Farol",
+   "short": "AFA",
+   "town": "Albufeira",
+   "ground": "Campo de Albufeira",
+   "colours": [
+    "#f77f00",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "sash",
+    "emblem": "lighthouse",
+    "top": "AFA",
+    "year": 1978
+   }
+  },
+  {
+   "slot": 89,
+   "name": "Loulé Entrudo",
+   "short": "LOE",
+   "town": "Loulé",
+   "ground": "Campo de Loulé",
+   "colours": [
+    "#6a1b9a",
+    "#ffd54f"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "crown",
+    "top": "LOE",
+    "year": 1911
+   }
+  },
+  {
+   "slot": 90,
+   "name": "Alte Fonte",
+   "short": "ALT",
+   "town": "Alte",
+   "ground": "Estádio de Alte",
+   "colours": [
+    "#2196f3",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "halves",
+    "emblem": "rose",
+    "top": "ALT",
+    "year": 1924
+   }
+  },
+  {
+   "slot": 91,
+   "name": "São Brás Cortiça",
+   "short": "SAO",
+   "town": "São Brás",
+   "ground": "Parque de São Brás",
+   "colours": [
+    "#8d6e63",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "stripes",
+    "emblem": "corkoak",
+    "top": "SAO",
+    "year": 1937
+   }
+  },
+  {
+   "slot": 92,
+   "name": "Tavira Salinas",
+   "short": "TAS",
+   "town": "Tavira",
+   "ground": "Campo de Tavira",
+   "colours": [
+    "#ffffff",
+    "#1565c0"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "chevron",
+    "emblem": "bridge",
+    "top": "TAS",
+    "year": 1950
+   }
+  },
+  {
+   "slot": 93,
+   "name": "Olhão Cubista",
+   "short": "OLC",
+   "town": "Olhão",
+   "ground": "Campo de Olhão",
+   "colours": [
+    "#ffffff",
+    "#0097a7"
+   ],
+   "crest": {
+    "shape": "heater",
+    "pattern": "plain",
+    "emblem": "azulejo",
+    "top": "OLC",
+    "year": 1963
+   }
+  },
+  {
+   "slot": 94,
+   "name": "Fuseta Caíque",
+   "short": "FUC",
+   "town": "Fuseta",
+   "ground": "Estádio de Fuseta",
+   "colours": [
+    "#e63946",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "roundel",
+    "pattern": "bars",
+    "emblem": "ship",
+    "top": "FUC",
+    "year": 1976
+   }
+  },
+  {
+   "slot": 95,
+   "name": "Cacela Velha Ria",
+   "short": "CAC",
+   "town": "Cacela Velha",
+   "ground": "Parque de Cacela Velha",
+   "colours": [
+    "#0077a3",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "curved",
+    "pattern": "base",
+    "emblem": "boat",
+    "top": "CAC",
+    "year": 1909
+   }
+  },
+  {
+   "slot": 96,
+   "name": "Castro Marim Sal",
+   "short": "CAS",
+   "town": "Castro Marim",
+   "ground": "Campo de Castro Marim",
+   "colours": [
+    "#90a4ae",
+    "#1a237e"
+   ],
+   "crest": {
+    "shape": "iberian",
+    "pattern": "sash",
+    "emblem": "star",
+    "top": "CAS",
+    "year": 1922
+   }
+  },
+  {
+   "slot": 97,
+   "name": "Alcoutim Fronteira",
+   "short": "ALC",
+   "town": "Alcoutim",
+   "ground": "Campo de Alcoutim",
+   "colours": [
+    "#455a64",
+    "#ffd180"
+   ],
+   "crest": {
+    "shape": "french",
+    "pattern": "plain",
+    "emblem": "swords",
+    "top": "ALC",
+    "year": 1935
+   }
+  },
+  {
+   "slot": 98,
+   "name": "Pico Vulcão",
+   "short": "PIV",
+   "town": "Pico",
+   "ground": "Estádio de Pico",
+   "colours": [
+    "#212121",
+    "#e53935"
+   ],
+   "crest": {
+    "shape": "oval",
+    "pattern": "halves",
+    "emblem": "mountain",
+    "top": "PIV",
+    "year": 1948
+   }
+  },
+  {
+   "slot": 99,
+   "name": "Faial Marina",
+   "short": "FAM",
+   "town": "Faial",
+   "ground": "Parque de Faial",
+   "colours": [
+    "#1976d2",
+    "#ffffff"
+   ],
+   "crest": {
+    "shape": "rounded",
+    "pattern": "stripes",
+    "emblem": "anchor",
+    "top": "FAM",
+    "year": 1961
+   }
+  },
+  {
+   "slot": 100,
+   "name": "Porto Santo Areia",
+   "short": "POA",
+   "town": "Porto Santo",
+   "ground": "Campo de Porto Santo",
+   "colours": [
+    "#f9c74f",
+    "#1d3557"
+   ],
+   "crest": {
+    "shape": "notched",
+    "pattern": "chevron",
+    "emblem": "sun",
+    "top": "POA",
+    "year": 1974
+   }
+  }
+ ]
+}

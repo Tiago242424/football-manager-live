@@ -1,0 +1,52 @@
+{
+ "mode": "replace",
+ "goal": [
+  "It is in the net! {player} for {team}, and I have dropped my pencil.",
+  "Goal at the ground! {player}! {score} here in the {minute}th minute.",
+  "Listen to that. That noise is {player}, that noise is {team}, that noise is a goal.",
+  "Stop the car if you are driving. {player} has scored for {team}.",
+  "{player}! Oh, that is lovely. {team} have it, and it is {score}.",
+  "Tell your mother, tell the neighbours: {player} has put it away for {team}."
+ ],
+ "owngoal": [
+  "Oh no. Oh dear, no. He has put it past his own keeper.",
+  "Own goal. He is looking at the grass as if the grass did it."
+ ],
+ "save": [
+  "Saved by {player}! Two hands, like catching a loaf from the oven.",
+  "{player} gets a glove to it. How, I could not tell you.",
+  "Kept out! {player} is up and shouting at everybody.",
+  "The keeper has it. Breathe, everyone."
+ ],
+ "shot": [
+  "{player} has a go...",
+  "Here is {player}, and he hits it...",
+  "{player}, from there...",
+  "Room for {player}. He takes it on..."
+ ],
+ "yellow": [
+  "Into the book goes {player}. He has no complaints, or he has several.",
+  "Yellow card, {player}. The referee writes slowly. He enjoys this part.",
+  "That is a booking for {player} of {team}."
+ ],
+ "red": [
+  "Off! He is off! {team} will finish this with ten.",
+  "Red card. A long walk, that, and a quiet one."
+ ],
+ "penalty": [
+  "Penalty! He has pointed to the spot! {team} have a penalty!",
+  "He has given it. Penalty to {team}, and nobody near me is sitting down."
+ ],
+ "offside": [
+  "Flag up. Offside. A yard, says my colleague. Half a yard, say I.",
+  "Offside against {team}. As you were."
+ ],
+ "half": [
+  "Half-time here, {score}. We have coffee, and a word from our listeners.",
+  "There is the whistle. {home} and {away} go in at {score}."
+ ],
+ "full": [
+  "It is over! {home} and {away}, {score}. Thank you for listening.",
+  "Full time, {score}. Mind how you go on the steps."
+ ]
+}

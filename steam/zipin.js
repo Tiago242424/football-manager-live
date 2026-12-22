@@ -1,0 +1,11 @@
+// Unpacks a mod's .zip into its own new folder. Every name, size and place is judged by js/mods-zip.js before anything is written, and nothing is written over: a bad zip leaves no trace.
+"use strict";
+const fs = require("fs"), fsp = fs.promises, path = require("path"), zlib = require("zlib");
+module.exports = (Z, KEEP) => {
+  const inflate = (c, n) => new Promise((ok, no) => zlib.inflateRaw(c, { maxOutputLength: Math.max(1, n) }, (e, b) => e ? no(e) : ok(b)));
+  async function unzip({ size, read }, into, lim, step) { const X = await Z.open(size, read, lim), root = Z.rootOf(X.entries.map(e => e.path), ["mod.json", "wlf-mod.json"]); if (root == null) throw new Z.ModError("There is no mod in this zip: it has no mod.json and no wlf-mod.json."); const tmp = into + ".part"; await fsp.rm(tmp, { recursive: true, force: true }); let n = 0;
+    try { for (const e of X.entries) { if (!e.path.startsWith(root)) continue; const rel = e.path.slice(root.length); if (!KEEP.test(rel)) { if (/\.(js|mjs|html?|svg|exe|dll|bat|cmd|ps1|sh|wasm|css|vbs|jar|msi|so|dylib|lnk|url|scr|com|reg)$/i.test(rel)) throw new Z.ModError(rel + " is not something a mod may carry. Mods are pictures, sounds and plain data only."); continue; } const p = path.join(tmp, ...rel.split("/")); if (!p.startsWith(tmp + path.sep)) throw new Z.ModError("The mod tries to write outside its own folder."); await fsp.mkdir(path.dirname(p), { recursive: true }); await fsp.writeFile(p, await Z.bytes(e, read, inflate), { flag: "wx" }); if (step && ++n % 50 === 0) step(n, X.entries.length); }
+      await fsp.rm(into, { recursive: true, force: true }); await fsp.rename(tmp, into); return X.entries.length; } catch (e) { await fsp.rm(tmp, { recursive: true, force: true }).catch(() => {}); throw e; } }
+  async function fromFile(f, into, lim, step) { const h = await fsp.open(f, "r"); try { const { size } = await h.stat(), read = async (at, n) => { const b = Buffer.alloc(n), r = await h.read(b, 0, n, at); return b.subarray(0, r.bytesRead); }; return await unzip({ size, read }, into, lim, step); } finally { await h.close(); } }
+  const fromBytes = (b, into, lim) => unzip({ size: b.length, read: async (at, n) => b.subarray(at, at + n) }, into, lim);
+  return { fromFile, fromBytes }; };
