@@ -22,8 +22,9 @@ async def main():
             GO = "o=>{const t=document.createElement('button');t.dataset.o=o;t.hidden=true;document.getElementById('front').prepend(t);t.click();t.remove()}"
             await A.wait_for_timeout(1200)
             ok("ui30 assets load", await A.evaluate("()=>typeof gpReward==='function'&&typeof gpCoach==='function'&&!!window.ui30"))
-            ok("kick-off ring injected", await A.locator("#front .mnkick .u30-ring").count() > 0)
-            ok("league table top rank in gold", await A.evaluate("()=>{const c=document.querySelector('#front table.mnt tbody tr:first-child td'); return c&&getComputedStyle(c).color==='rgb(245, 197, 66)'}"))
+            k1 = await A.evaluate("()=>document.querySelector('[data-frko]').textContent"); await A.wait_for_timeout(1300); k2 = await A.evaluate("()=>document.querySelector('[data-frko]').textContent")
+            ok("the kick-off clock counts down (it replaced the small ring)", k1 != k2 and k1.count(":") == 2, (k1, k2))
+            ok("your own row in the table is painted in the club's colour", await A.evaluate("()=>{const r=document.querySelector('#front .frtab tr.me'); if(!r) return false; const p=document.createElement('i'); p.style.color=ClubTheme.color; document.body.append(p); const c=getComputedStyle(p).color; p.remove(); return getComputedStyle(r).backgroundColor===c}"))
             await A.screenshot(path=f"{SH}/01-hub-leaderboard-countdown.png")
             await A.evaluate("()=>ui30Coach()"); await A.wait_for_timeout(500)
             ok("coach marks open with a spotlight ring", await A.locator(".gp-cm-ring").count() == 1 and await A.locator(".gp-cm").is_visible())

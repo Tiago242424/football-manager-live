@@ -112,13 +112,13 @@ function gpScramble(el,text,ms=700){if(matchMedia('(prefers-reduced-motion: redu
   /* Coach marks: first visit to the hub, once per device, non-blocking (clicks pass through the dim layer) */
   const COACH = "u30-coach-v1";
   function coachSteps() { return [
-    { el: "#front .mnnext, #front .fdnext", t: "Your next match", b: "Kick-off time and opponent. Tap the card or Go to match when it is time." },
-    { el: "#front .mnkick", t: "Kick-off countdown", b: "The ring empties as matchday gets closer. It turns amber in the last hour." },
-    { el: "#front .mnmoney", t: "Your bank", b: "Cash in hand and what you earn a day after wages. Spend it on players and facilities." },
-    { el: ".u27-khint", t: "Jump anywhere", b: "Press Ctrl K (or /) to go straight to any screen or player." }]; }
+    { el: "#front .frboard .fracts, #front .mnnext, #front .fdnext", t: "Your next match", b: "Go to match opens the ground. Until kick-off you can still change the team sheet." },
+    { el: "#front .frneed, #front .mnkick", t: "What needs you", b: "Everything waiting for a decision today. A line in amber has to be done before you can continue." },
+    { el: "#front .frbank, #front .mnmoney", t: "Your bank", b: "Cash in hand and what you earn a day after wages. Spend it on players and facilities." },
+    { el: "#front .wsq, .u27-khint", t: "Jump anywhere", b: "Press Ctrl K (or /) to go straight to any screen or player." }]; }
   function coach(force) {
     try { if (!force && localStorage.getItem(COACH)) return; } catch (e) { return; }
-    const f = fm(); if (!f || !vis(f.querySelector(".mnnext, .fdnext"))) return;
+    const f = fm(); if (!f || !vis(f.querySelector(".frhero, .mnnext, .fdnext"))) return;
     try { localStorage.setItem(COACH, "1"); } catch (e) {}
     return gpCoach(coachSteps());
   }
