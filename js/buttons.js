@@ -10,7 +10,7 @@
   "use strict";
   const CL = 'button, [data-o], [role="button"], [role="tab"], summary';
   const CTA = '.fmgo, .go, .cgo, .rsbuy, [data-o="enter"], .trhero button';
-  const NOGLOW = '.ofcspot, .grlab, .mndot, .tabbar button, .u27-khint, .wsnav button, tr, td, th';
+  const NOGLOW = '.gw button, .ofcspot, .grlab, .mndot, .tabbar button, .u27-khint, .wsnav button, tr, td, th';
   const front = () => document.getElementById("front");
   const coarse = () => matchMedia("(pointer: coarse)").matches || innerWidth <= 700;
   const seen = new WeakSet();
