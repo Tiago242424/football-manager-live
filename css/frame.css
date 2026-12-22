@@ -243,3 +243,6 @@
 }
 }
 @media (min-width: 761px) and (max-width: 1400px) { :root { --gut: 16px; } }
+
+/* the office's room doors: nineteen rooms do not fit on one line, and the first three could not be reached at all; two rows, all in view */
+#front.front.fm .ofcdock { left: 0 !important; right: 0 !important; transform: none; display: flex !important; justify-content: center !important; } #front.front.fm .ofcdock .ofcdoors { flex-wrap: wrap !important; justify-content: center !important; width: min(1190px, calc(100vw - 48px)) !important; max-width: none !important; overflow: visible !important; border-radius: 12px !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(14,15,12,.92) !important; }
