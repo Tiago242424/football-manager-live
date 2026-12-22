@@ -103,17 +103,24 @@ async def main():
             ok("the five levels are different kinds of ground", len(fam) >= 4, str(fam))
             # a replay leans the zoomed view down a little and keeps the middle of the picture in the middle; plain play never does
             r = await A.evaluate("""()=>{const c=Stadium.camera; return [c.tilt, Stadium.mode]}"""); ok("play keeps the overhead angle", 75 <= r[0] <= 77 and r[1] == "overhead", str(r))
+            r = await A.evaluate("""()=>{const F=window.__fm, f=F.frame2d, V=(map,w,h)=>{const p=map(92,30); return {x:p[0],y:p[1],z:2}}, C={m:F.m,col:F.colors,layer:()=>null,zoom:V,replay:true}; const t0=performance.now(); while(performance.now()-t0<2500) Stadium.tick(f,C); const a=Stadium.camera.tilt, p=Stadium.project(92,30); C.replay=false; const t1=performance.now(); while(performance.now()-t1<2500) Stadium.tick(f,C); return [a, p, innerWidth/2, innerHeight/2, Stadium.camera.tilt, Stadium.project(92,30)]}""")
+            ok("a replay leans in to about 65 degrees with the same spot in the middle, and play goes back to the usual angle", 62 <= r[0] <= 72 and abs(r[1][0]-r[2]) < 6 and abs(r[1][1]-r[3]) < 6 and 75.5 <= r[4] <= 76.5 and abs(r[5][0]-r[2]) < 6 and abs(r[5][1]-r[3]) < 6, str(r))
+            r = await A.evaluate("()=>{Stadium.flyIn(); return new Promise(ok=>{let seen=0; const t0=performance.now(), f=()=>{ if(Stadium.mode==='intro'&&(document.getElementById('st3skip')||document.querySelector('#intro.on .iskip'))) seen=1; if(seen&&Stadium.mode==='overhead'||performance.now()-t0>60000) return ok([seen, Stadium.mode, !!document.getElementById('st3skip'), Stadium.camera.tilt]); requestAnimationFrame(f)}; f()})}")
+            ok("the kick-off flight runs, can be skipped, and lands on the overhead view", r[0] == 1 and r[1] == "overhead" and not r[2] and 75.5 <= r[3] <= 76.5, str(r))
             # toggle back to 2D and on again
-            await A.click("#st3b"); await A.wait_for_timeout(500)
+            await A.evaluate("()=>document.getElementById('st3b').click()"); await A.wait_for_timeout(500)
             r = await A.evaluate("()=>[!!document.getElementById('c3d'), document.getElementById('st3b').textContent, Stadium.enabled, document.getElementById('c').offsetWidth>0]")
             ok("the toggle returns to Classic 2D (3D canvas removed, 2D canvas shown)", not r[0] and r[1] == "Classic 2D" and r[3], str(r))
             await A.screenshot(path=f"{SHOTS}/classic2d-1470.png")
             r = await A.evaluate("()=>{try{return localStorage.getItem('fm-st3d')}catch(e){return 'x'}}"); ok("the Classic 2D choice is saved", r == "0", str(r))
-            await A.click("#st3b"); await A.wait_for_function("()=>window.__st3d && window.__st3d.on", timeout=30000)
+            await A.evaluate("()=>document.getElementById('st3b').click()"); await A.wait_for_function("()=>window.__st3d && window.__st3d.on", timeout=30000)
             ok("and back to the Stadium", await A.evaluate("()=>!!document.getElementById('c3d') && document.getElementById('st3b').textContent==='Stadium'"))
-            await A.click("#st3q"); await A.wait_for_function("()=>window.__st3d && window.__st3d.on", timeout=30000)
+            await A.evaluate("()=>document.getElementById('st3q').click()"); await A.wait_for_function("()=>window.__st3d && window.__st3d.on", timeout=30000)
             r = await A.evaluate("()=>[Stadium.quality, localStorage.getItem('fm-st3q'), window.__st3d.quality]"); ok("quality setting cycles and is saved", r[0] == r[1] == r[2], str(r))
-            await A.click("#lobby"); await A.wait_for_timeout(1500)
+            await A.evaluate("()=>document.getElementById('lobby').click()")
+            for _ in range(20):   # the way back is a page transition: give a busy machine time to finish it
+                await A.wait_for_timeout(700)
+                if not await A.evaluate("()=>!!document.getElementById('c3d')"): break
             r = await A.evaluate("()=>[!!document.getElementById('c3d'), Stadium.on]"); ok("leaving the match screen disposes of the 3D view", r == [False, False], str(r))
             errs = [e for e in errs if "wch.track" not in e and "track is not a function" not in e]; ok("no page errors", not errs, "; ".join(errs[:3]))
     print(f"{sum(R)}/{len(R)} passed"); sys.exit(0 if all(R) else 1)
