@@ -1,0 +1,71 @@
+{
+  "name": "football-game-desktop",
+  "productName": "Working Title",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Desktop (Steam) build of the game. See README.md in this folder.",
+  "author": "Tiago Moura Pereira",
+  "main": "main.js",
+  "scripts": {
+    "stage": "node stage.mjs",
+    "start": "node stage.mjs && electron .",
+    "pack:linux": "node stage.mjs && electron-builder --linux dir --publish never",
+    "pack:win": "node stage.mjs && electron-builder --win dir --publish never",
+    "pack:mac": "node stage.mjs && electron-builder --mac dir --publish never",
+    "release": "node stage.mjs --release"
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "game.workingtitle.desktop",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "steamlink.js",
+      "game/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/steamworks.js/dist/**"
+    ],
+    "electronLanguages": [
+      "en",
+      "en-US",
+      "en_GB",
+      "en-GB",
+      "pt",
+      "pt-PT",
+      "pt_PT",
+      "pt-BR",
+      "pt_BR"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "signExecutable": false
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.sports-games",
+      "hardenedRuntime": true,
+      "identity": null
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Game",
+      "executableName": "game"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tiago242424/football-manager-live.git"
+  }
+}

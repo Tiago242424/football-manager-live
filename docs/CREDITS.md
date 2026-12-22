@@ -42,3 +42,7 @@ Ported to vanilla HTML/CSS/JS via the game-ui-polish skill's game kit (no framew
 css/motion.css and js/motion.js are our own code. Timings and distances start from transitions.dev's shared scale (Jakub Antalik, Transitions.dev License: free use in projects, no redistribution as a library).
 Read for ideas, nothing copied: codrops PageTransitions, ImageTilesMenu, RepeatingImageTransition, OnScrollViewSwitch (MIT), swup (MIT), barba (MIT), GoogleChromeLabs view-transitions-toolkit (Apache 2.0),
 mdn dom-examples (CC0), Emil Kowalski's skill (MIT), websfx, uisfx and spanda (MIT). Not used because of their licences: animate.css (Hippocratic), Hover.css (paid for commercial use).
+
+## Desktop build and options (22 Dec 2026)
+Shipped: three.js 0.170 and 0.128 with GLTFLoader (MIT), supabase-js 2.121.0 (MIT), Barlow, Barlow Condensed and Bitter (OFL 1.1) are now served from our own files. The Steam build adds Electron (MIT) with Chromium (BSD and others, texts in the build) and steamworks.js 0.4.0 (MIT).
+js/desk.js, css/desk.css and steam/ are our own code. Read for ideas, nothing copied: tinykeys, joypad.js, stats-gl (MIT), web-vitals (Apache 2.0).

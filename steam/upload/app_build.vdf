@@ -1,0 +1,16 @@
+// steamcmd +login <builder account> +run_app_build <full path>/app_build.vdf +quit
+// Replace 1000 with the game's app number and 1001-1003 with its depots.
+"AppBuild"
+{
+	"AppID" "1000"
+	"Desc" "from steam/stage.mjs"
+	"ContentRoot" "../dist/"
+	"BuildOutput" "./output/"
+	"SetLive" "beta"
+	"Depots"
+	{
+		"1001" { "FileMapping" { "LocalPath" "win-unpacked/*" "DepotPath" "." "recursive" "1" } "FileExclusion" "*.pdb" }
+		"1002" { "FileMapping" { "LocalPath" "mac/*" "DepotPath" "." "recursive" "1" } }
+		"1003" { "FileMapping" { "LocalPath" "linux-unpacked/*" "DepotPath" "." "recursive" "1" } }
+	}
+}

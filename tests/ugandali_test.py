@@ -25,11 +25,11 @@ async def main():
             b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": 1470, "height": 950}); errs = []
             await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN)
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(120000); url = f"http://localhost:{port}/index.html"
-            await A.goto(url); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname", "Tiago")
+            await A.goto(url); await A.click("[data-o=open] >> visible=true"); await A.click("text=/Sign in . private league/ >> visible=true"); await A.wait_for_timeout(800); await A.fill("#oname", "Tiago")
             ok("Mods shows the Ugandali's mod card with a folder picker", await A.locator(".ugmod #ougd").count() == 1 and "Ugandali's mod" in await A.inner_text(".ugmod"))
             ok("old mods are not offered", await A.locator("[data-o=packon], #oimp, #ofz, #omod, [data-o=impmod]").count() == 0)
             await A.evaluate("()=>localStorage.setItem('fml-modpack',JSON.stringify({format:'fml-mod',id:'liga-portugal',clubs:[],players:[]}))"); await A.reload()
-            await A.wait_for_timeout(1500); await A.click("[data-o=open] >> visible=true")
+            await A.wait_for_timeout(1500); await A.click("[data-o=open] >> visible=true"); await A.wait_for_timeout(600); await A.evaluate("()=>{const b=document.querySelector('[data-o=stmore]'); b&&b.click()}"); await A.wait_for_timeout(600)
             ok("a stored non-Ugandali pack is not used", await A.evaluate("()=>FMMod.pack()===null && FMMod.fetchPack('liga-portugal').then(m=>m==='Unknown mod.')"))
             # ---- import the folder ----
             await A.set_input_files("#ougd", folder); await A.wait_for_function("()=>FMUg.info() && document.querySelector('.ugrep')", timeout=120000)
@@ -70,6 +70,7 @@ async def main():
             await A.screenshot(path="/tmp/ugandali_player.png")
             # ---- remove ----
             await A.click("[data-o=open] >> visible=true") if await A.locator("[data-o=open] >> visible=true").count() else None
+            await A.wait_for_timeout(600); await A.evaluate("()=>{const b=document.querySelector('[data-o=stmore]'); b&&b.click()}"); await A.wait_for_timeout(600)
             errs = [e for e in errs if "wch.track" not in e]   # the Supabase mock has no presence tracking
             ok("no page errors", not errs, str(errs[:3]))
             await b.close()

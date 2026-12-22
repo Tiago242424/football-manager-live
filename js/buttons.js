@@ -17,42 +17,29 @@
   const rgba = s => { const m = s.match(/[\d.]+/g); return m ? m.map(Number).concat(m.length < 4 ? [1] : []) : [0, 0, 0, 0]; };
   const sat = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; };
 
-  function tag(e) {
-    if (seen.has(e) || !e.isConnected) return; const s = getComputedStyle(e); if (s.display === "none") return; seen.add(e);
-    if (e.tagName !== "BUTTON" || e.matches(NOGLOW)) return;
-    if (s.position === "static") e.classList.add("bt-pos");
-    const bg = s.backgroundColor.startsWith("color(") ? [47, 214, 115, .9] : rgba(s.backgroundColor);
-    if (getComputedStyle(e, "::before").content === "none") {
-      e.classList.add("bt-glow"); e.style.setProperty("--bt-r", s.borderTopLeftRadius);
-      if (bg[3] > .5 && sat(bg) > .35 && !e.matches(".fmgo")) e.style.setProperty("--bt-g", `rgb(${bg[0]},${bg[1]},${bg[2]})`);
-    }
-    if (bg[3] > .04 && s.boxShadow === "none") e.classList.add("bt-fill");
-    if (e.matches(CTA)) e.classList.add("bt-cta");
-  }
+  function tagAll(L) { const W = [];   // read every style, then write
+    for (const e of L) { if (seen.has(e)) continue; const s = getComputedStyle(e); if (s.display === "none") continue; seen.add(e); if (e.tagName !== "BUTTON" || e.matches(NOGLOW)) continue;
+      const bg = s.backgroundColor.startsWith("color(") ? [47, 214, 115, .9] : rgba(s.backgroundColor), cls = [], glow = getComputedStyle(e, "::before").content === "none"; if (s.position === "static") cls.push("bt-pos"); if (glow) cls.push("bt-glow"); if (bg[3] > .04 && s.boxShadow === "none") cls.push("bt-fill"); if (e.matches(CTA)) cls.push("bt-cta");
+      W.push([e, cls, glow ? s.borderTopLeftRadius : "", glow && bg[3] > .5 && sat(bg) > .35 && !e.matches(".fmgo") ? `rgb(${bg[0]},${bg[1]},${bg[2]})` : ""]); }
+    for (const [e, cls, r, g] of W) { if (cls.length) e.classList.add(...cls); if (r) e.style.setProperty("--bt-r", r); if (g) e.style.setProperty("--bt-g", g); } }
 
-  // hit slop for small targets
+  // hit slop for small targets: everything is measured first and changed afterwards, so the browser lays the page out once, not once per button
+  const SLOP = new WeakMap();
   function slop(f) {
-    const min = coarse() ? 44 : 40;
-    const all = [...f.querySelectorAll(CL)].filter(e => e.offsetParent || getComputedStyle(e).position === "fixed");
-    const rs = all.map(e => e.getBoundingClientRect());
-    all.forEach((e, i) => {
-      const r = rs[i]; let k = e.querySelector(":scope > .bt-slop");
-      if (!r.width || e.matches("tr, td, th, .grlab, .ofcspot") || (r.width >= min && r.height >= min)) { if (k) k.remove(); return; }
-      if (getComputedStyle(e).position === "static") e.classList.add("bt-pos");
-      const need = d => Math.max(0, (min - d) / 2);
-      let t = need(r.height), bm = t, l = need(r.width), rt = l;
-      rs.forEach((o, j) => {   // stop half-way to any neighbour so the slop never steals its clicks
-        if (j === i || !o.width || all[j].contains(e) || e.contains(all[j])) return;
-        const hOv = o.left < r.right && o.right > r.left, vOv = o.top < r.bottom && o.bottom > r.top;
-        if (hOv && o.bottom <= r.top) t = Math.min(t, (r.top - o.bottom) / 2);
-        if (hOv && o.top >= r.bottom) bm = Math.min(bm, (o.top - r.bottom) / 2);
-        if (vOv && o.right <= r.left) l = Math.min(l, (r.left - o.right) / 2);
-        if (vOv && o.left >= r.right) rt = Math.min(rt, (o.left - r.right) / 2);
-      });
-      if (!(t + bm + l + rt)) { if (k) k.remove(); return; }
-      if (!k) { k = document.createElement("span"); k.className = "bt-slop"; k.setAttribute("aria-hidden", "true"); e.append(k); }
-      k.style.cssText = `--bt-st:${-t}px;--bt-sb:${-bm}px;--bt-sl:${-l}px;--bt-sr:${-rt}px`;
-    });
+    const min = coarse() ? 44 : 40, all = [], rs = [];
+    for (const e of f.querySelectorAll(CL)) { const r = e.getBoundingClientRect(); if (r.width && r.height) { all.push(e); rs.push(r); } }
+    // neighbours are looked up by height band, not by comparing every pair
+    const BAND = 64, bands = new Map(); rs.forEach((r, i) => { for (let b = Math.floor((r.top - min) / BAND); b <= Math.floor((r.bottom + min) / BAND); b++) { const L = bands.get(b); if (L) L.push(i); else bands.set(b, [i]); } });
+    const todo = [];
+    all.forEach((e, i) => { const r = rs[i];
+      if (e.matches("tr, td, th, .grlab, .ofcspot") || (r.width >= min && r.height >= min)) { if (SLOP.get(e)) todo.push([e, null]); return; }
+      const need = d => Math.max(0, (min - d) / 2); let t = need(r.height), bm = t, l = need(r.width), rt = l; const done = new Set();
+      for (let b = Math.floor(r.top / BAND); b <= Math.floor(r.bottom / BAND); b++) for (const j of bands.get(b) || []) {   // stop half-way to any neighbour so the slop never steals its clicks
+        if (j === i || done.has(j)) continue; done.add(j); const o = rs[j], hOv = o.left < r.right && o.right > r.left, vOv = o.top < r.bottom && o.bottom > r.top; if (!hOv && !vOv || all[j].contains(e) || e.contains(all[j])) continue;
+        if (hOv && o.bottom <= r.top) t = Math.min(t, (r.top - o.bottom) / 2); if (hOv && o.top >= r.bottom) bm = Math.min(bm, (o.top - r.bottom) / 2);
+        if (vOv && o.right <= r.left) l = Math.min(l, (r.left - o.right) / 2); if (vOv && o.left >= r.right) rt = Math.min(rt, (o.left - r.right) / 2); }
+      const css = t + bm + l + rt ? `--bt-st:${-t}px;--bt-sb:${-bm}px;--bt-sl:${-l}px;--bt-sr:${-rt}px` : null; if ((SLOP.get(e) || null) !== css || css && !(e.lastElementChild && e.lastElementChild.classList.contains("bt-slop"))) todo.push([e, css, css && !e.classList.contains("bt-pos") && getComputedStyle(e).position === "static"]); });
+    for (const [e, css, st] of todo) { let k = e.querySelector(":scope > .bt-slop"); if (!css) { if (k) k.remove(); SLOP.delete(e); continue; } if (st) e.classList.add("bt-pos"); if (!k) { k = document.createElement("span"); k.className = "bt-slop"; k.setAttribute("aria-hidden", "true"); e.append(k); } k.style.cssText = css; SLOP.set(e, css); }
   }
 
   // grounds: stack overlapping labels (independent `translate` keeps the projection transform intact)
@@ -68,13 +55,14 @@
 
   let q = 0;
   function pass() {
-    q = 0; const f = front(); if (!f) return;
-    f.querySelectorAll("button").forEach(tag); slop(f); grounds();
+    q = 0; const f = front(); if (!f || document.hidden) return; if (f.offsetWidth === 0) return;
+    slop(f); tagAll(f.querySelectorAll("button")); grounds(); if (mo) mo.takeRecords();   // its own additions are not a reason to run again
   }
-  const soon = () => { if (!q) q = requestAnimationFrame(() => setTimeout(pass, 0)); };
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 250 }) : f => setTimeout(f, 30); let mo = null;
+  const soon = () => { if (!q) q = requestAnimationFrame(() => idle(pass)); };
   function boot() {
     const f = front(); if (!f) return setTimeout(boot, 400);
-    new MutationObserver(soon).observe(f, { childList: true, subtree: true }); addEventListener("resize", soon); soon();
+    (mo = new MutationObserver(soon)).observe(f, { childList: true, subtree: true }); addEventListener("resize", soon); soon();
     setInterval(() => { if (document.querySelector("#front .grlab")) grounds(); }, 700);   // the map camera moves labels
   }
 

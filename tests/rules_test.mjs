@@ -1,0 +1,6 @@
+// A Steam copy of the game and the league server must play by the same rules. "rules" in build.json is the number they compare; raise it whenever a match or the economy can end differently.
+// This test fails when the match engine has changed since the number was last set: raise "rules" if results can change, then run  node tests/rules_test.mjs --set
+import fs from "fs"; import { createHash } from "crypto"; const u = f => new URL("../" + f, import.meta.url), B = JSON.parse(fs.readFileSync(u("build.json"), "utf8"));
+const sim = createHash("sha256").update(fs.readFileSync(u("index.html"), "utf8").match(/<script id="simsrc" type="text\/plain">([\s\S]*?)<\/script>/)[1]).digest("hex").slice(0, 16);
+if (process.argv.includes("--set")) { B.sim = sim; fs.writeFileSync(u("build.json"), JSON.stringify(B) + "\n"); fs.writeFileSync(u("build.js"), "window.FML_BUILD = " + JSON.stringify(B) + ";\n"); }
+const js = fs.readFileSync(u("build.js"), "utf8").includes('"rules": ' + B.rules) || fs.readFileSync(u("build.js"), "utf8").includes('"rules":' + B.rules), ok = B.sim === sim && js; console.log(ok ? "PASS" : "FAIL", "the rules number belongs to this match engine (rules " + B.rules + ")"); process.exit(ok ? 0 : 1);

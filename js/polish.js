@@ -245,7 +245,7 @@
       window.__plGoals = (window.__plGoals || 0) + 1; sc.classList.add("pl-roll"); sb.classList.add("pl-goal");
       if (window.anime) anime({ targets: sb, scale: [1, 1.08, 1], duration: 560, easing: "easeOutElastic(1, .55)", complete: () => { sb.style.transform = ""; } });
       burst(sc); setTimeout(() => sb.classList.remove("pl-goal"), 900);
-      clearTimeout(wlT); wlT = setTimeout(() => { const fr = FR.slice(); if (fr.length > 8) toast("Goal · " + v, { action: "Share goal", onAction: () => shareGoal(fr) }); }, 1600);
+      clearTimeout(wlT); wlT = setTimeout(() => { const fr = take(); if (fr.length > 8) toast("Goal · " + v, { action: "Share goal", onAction: () => shareGoal(fr) }); }, 1600);
     }
     wlPrev = tot;
   }
@@ -314,17 +314,17 @@
     const a = lottie.loadAnimation({ container: d, renderer: "svg", loop: false, autoplay: true, animationData: BURST }); a.addEventListener("complete", () => { a.destroy(); d.remove(); });
   }
   // rolling capture of the 2D match canvas for a short goal GIF (gifenc)
-  const FR = [], W = 320; let cap = null, ctxc = null, capT = 0;
+  const FR = [], W = 320;   // the last 4 s of the match, kept as small canvases on the graphics side; the pixels are only read when a goal is shared
   function grab() {
-    const c = document.getElementById("c"); if (!c || !c.width || c.offsetParent === null || document.hidden) return;
-    const h = Math.round(W * c.height / c.width); if (!cap) { cap = document.createElement("canvas"); ctxc = cap.getContext("2d", { willReadFrequently: true }); }
-    cap.width = W; cap.height = h; try { ctxc.drawImage(c, 0, 0, W, h); FR.push(ctxc.getImageData(0, 0, W, h)); } catch (x) { return; }
-    while (FR.length > 36) FR.shift();
+    const c = document.getElementById("c"); if (!document.body.classList.contains("inmatch") || document.hidden || !c || !c.width || c.offsetParent === null) return;
+    const h = Math.round(W * c.height / c.width), k = FR.length >= 36 ? FR.shift() : document.createElement("canvas"); if (k.width !== W || k.height !== h) { k.width = W; k.height = h; }
+    try { k.getContext("2d").drawImage(c, 0, 0, W, h); FR.push(k); } catch (x) {}
   }
+  let capT = 0; const px = k => k.data ? k : k.getContext("2d").getImageData(0, 0, k.width, k.height), take = () => FR.splice(0);
   function startCap() { if (!capT) capT = setInterval(grab, 110); }
   async function shareGoal(frames) {
     const { GIFEncoder, quantize, applyPalette } = await import("../vendor/gifenc.esm.js");
-    const g = GIFEncoder(); for (const f of frames) { const pal = quantize(f.data, 128), ix = applyPalette(f.data, pal); g.writeFrame(ix, f.width, f.height, { palette: pal, delay: 110 }); }
+    const g = GIFEncoder(); for (const f0 of frames) { const f = px(f0), pal = quantize(f.data, 128), ix = applyPalette(f.data, pal); g.writeFrame(ix, f.width, f.height, { palette: pal, delay: 110 }); }
     g.finish(); const blob = new Blob([g.bytes()], { type: "image/gif" }), file = new File([blob], "goal.gif", { type: "image/gif" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Goal" }); return; } catch (x) {} }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "goal.gif"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -342,7 +342,7 @@
       bug.classList.remove("pl-goal"); void bug.offsetWidth; bug.classList.add("pl-goal");
       if (window.anime) anime({ targets: bug, scale: [1, 1.06, 1], duration: 520, easing: "easeOutElastic(1, .6)" });
       if (bug.offsetParent !== null) burst(bug);
-      clearTimeout(t); t = setTimeout(() => { const fr = FR.slice(); if (fr.length > 8 && bug.offsetParent !== null) toast("Goal " + now, { action: "Share goal", onAction: () => shareGoal(fr) }); }, 1400);
+      clearTimeout(t); t = setTimeout(() => { const fr = take(); if (fr.length > 8 && bug.offsetParent !== null) toast("Goal " + now, { action: "Share goal", onAction: () => shareGoal(fr) }); }, 1400);
     }).observe(sc, { childList: true, characterData: true, subtree: true });
   }
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", () => { watchScore(); enter(document.body); }); else { watchScore(); enter(document.body); }

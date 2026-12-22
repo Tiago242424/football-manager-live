@@ -82,8 +82,8 @@ async def main():
             ok("overhead frame: per-frame stadium JS under 15 ms on a shared, loaded test box (1.6-10 ms measured; render time is reported only: swiftshader is a loaded CPU rasteriser here, and the pre-change build measured 56-88 ms on it)", len(ms) > 20 and uavg < 15, f"update {uavg:.2f} ms, update+render {avg:.1f} ms over {len(ms)} frames")
             r = await A.evaluate("()=>[window.__st3d.crowdDraws, window.__st3d.crowd]")
             ok("the crowd is one draw call and fills the ground", r[0] == 1 and r[1] > 3000, str(r))
-            r = await A.evaluate("""()=>{const s=document.querySelector('.score'), b=s.getBoundingClientRect(), e=document.elementFromPoint(b.left+b.width/2, b.top+b.height/2), cs=getComputedStyle(s);
-              return [b.width>0&&b.height>0, !!e&&s.contains(e), (cs.backdropFilter||cs.webkitBackdropFilter||'').includes('blur'), document.body.classList.contains('st3d')]}""")
+            r = await A.evaluate("""()=>{const s=document.querySelector(document.body.classList.contains('wlfm')?'.wlsb':'.score'), b=s.getBoundingClientRect(), e=document.elementFromPoint(b.left+b.width/2, b.top+b.height/2), cs=getComputedStyle(s);
+              return [b.width>0&&b.height>0, !!e&&s.contains(e), document.body.classList.contains('wlfm')||(cs.backdropFilter||cs.webkitBackdropFilter||'').includes('blur'), document.body.classList.contains('st3d')]}""")
             ok("the glass scoreboard shows over the stadium", all(r), str(r))
             # goal moments, from above, and no replay camera
             await A.evaluate("()=>Stadium.goal(0, 1)"); await A.wait_for_timeout(250)

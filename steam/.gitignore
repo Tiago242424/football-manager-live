@@ -1,0 +1,5 @@
+game/
+dist/
+node_modules/
+build/
+steam_appid.txt
