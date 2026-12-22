@@ -7,26 +7,26 @@
   const atk = (m, team) => (team === 0) === (m.half === 1) ? PW : 0;            // the goal line this team attacks in this half
   const see = (dx, dy) => Math.atan2(7.32 * dx, dx * dx + dy * dy - 13.4);       // how wide the goal looks from there, in radians
   const LV = { penalty: 1, oneonone: 1, box: 0.9, through: 0.8, cross: 0.75, freekick: 0.7, shot: 0.85, long: 0.45 };   // how far each kind leans in (1 = closest)
-  // what counts, tuned over 4 scouted matches so nearly every chance of xG 0.10 or more is on camera and there are about as many looks as shots:
-  // one on one within oDx/oDy metres of the goal (and standing for inO seconds); a ball in behind to a man already running (tRun m/s) with nobody near (tNear); a strike from within `long` metres
-  const P0 = { oDx: 24, oDy: 11, tDx: 20, tDy: 10, tRun: 4, tNear: 2.2, inT: 0.35, inO: 0.3, long: 25.5, gk: 1 };
+  // what counts, tuned over 12 scouted matches so every big chance (xG 0.25+) and most good ones are on camera, about ten looks a match, and hopeful shots stay wide:
+  // one on one within oDx/oDy metres of the goal (and standing for inO seconds); a ball in behind to a man already running (tRun m/s) with nobody near (tNear); a strike whose chance was worth sq xG or more as it was hit
+  const P0 = { oDx: 24, oDy: 11, tDx: 16, tDy: 7, tRun: 4, tNear: 4, inT: 0.5, inO: 0.3, gk: 1, sq: 0.15, bSee: 0.45, bBlk: 1, bT: 0.12, fk: 22 };
   // the situation on the pitch right now: null, or { k: kind, team, by: player id or -1, v: how close to go }
   function read(m, P = P0) {
     if (!m || !m.ball || m.phase === "full") return null; const b = m.ball, rs = m.restart, mk = (k, team, by) => ({ k, team, by: by == null ? -1 : by, v: LV[k] });
     if (m.phase === "dead") { if (!rs) return null; const dx = Math.abs(atk(m, rs.team) - b.x), dy = Math.abs(b.y - CY);
       if (rs.type === "penalty") return mk("penalty", rs.team, rs.taker);
-      if (rs.type === "freekick" && !rs.indirect && dx < 29 && dx > 6 && dy < 17 && (rs.timer == null || rs.timer < 3)) return mk("freekick", rs.team, rs.taker);
+      if (rs.type === "freekick" && !rs.indirect && dx < P.fk && dx > 6 && dy < 14 && (rs.timer == null || rs.timer < 3)) return mk("freekick", rs.team, rs.taker);
       return null; }
     const sh = m.shot;
     if (sh && sh.live && !m.owner && !m.held) { const p = m.players[sh.by], gx = atk(m, sh.team), x = sh.x != null ? sh.x : p ? p.x : b.x, y = sh.y != null ? sh.y : p ? p.y : b.y, d = Math.hypot(gx - x, CY - y);
-      return mk(sh.pen ? "penalty" : d <= 22 ? "shot" : "long", sh.team, sh.by); }
+      const R = mk(sh.pen ? "penalty" : d <= 22 ? "shot" : "long", sh.team, sh.by); R.q = sh.pen ? 1 : sh.e16 && sh.e16.xg != null ? sh.e16.xg : see(Math.abs(gx - x), y - CY) * 0.33; return R; }   // q: how good the chance was as it was struck (never what became of it)
     if (m.held) return null;
     const o = m.owner ? m.players[m.owner.id] : null;
     if (o && o.role !== "GK") { const gx = atk(m, o.team), dx = Math.abs(gx - o.x), dy = o.y - CY; if (dx > 34 || Math.abs(dy) > 24) return null;
       let block = 0, ahead = 0; for (const q of m.players) { if (q.off || q.team === o.team || q.role === "GK") continue; const qx = Math.abs(gx - q.x); if (qx > dx + 0.5) continue;
         const u = dx > 0.1 ? (dx - qx) / dx : 0, ly = o.y + (CY - o.y) * u; if (Math.abs(q.y - ly) < 1.2 + 1.2 * u) block++; if (Math.abs(q.y - ly) < 6) ahead++; }
       if (dx > 6 && dx < P.oDx && ahead === 0 && Math.abs(dy) < P.oDy) return mk("oneonone", o.team, o.id);
-      if (dx < 17 && dx > 0.5 && see(dx, dy) > 0.34 && block <= 1) return mk("box", o.team, o.id);
+      if (dx < 17 && dx > 0.5 && see(dx, dy) > P.bSee && block <= P.bBlk) return mk("box", o.team, o.id);
       return null; }
     const pn = m.pending;
     if (pn && pn.to != null && m.players[pn.to]) { const r = m.players[pn.to], gx = atk(m, pn.team), tx = pn.tx != null ? pn.tx : r.x, ty = pn.ty != null ? pn.ty : r.y, dx = Math.abs(gx - tx);
@@ -42,7 +42,7 @@
     if (S.m !== m) { const n = create(S.P); Object.assign(S, n); S.m = m; } S.t += dt; const r = read(m, S.P);
     if (r) { S.seen += dt; S.last = S.t; } else if (S.t - S.last > 0.25) S.seen = 0;
     const shot = !!(r && /shot|long|penalty/.test(r.k) && m.shot && m.shot.live);
-    if (!S.on) { if (r && (S.seen >= (r.k === "through" ? S.P.inT : r.k === "oneonone" ? S.P.inO : r.k === "box" ? 0.2 : IN) || shot) && !(r.k === "long" && Math.abs(atk(m, r.team) - b0(m)) > S.P.long) && (S.t - S.off > GAP || shot || r.k === "penalty")) { S.on = true; S.since = S.t; S.hold = S.t + OUT; S.k = r.k; S.v = r.v; S.team = r.team; S.by = r.by; S.shot = shot; S.n++; S.log.push({ t: m.time, k: r.k, team: r.team, shot }); } return S; }
+    if (!S.on) { if (r && (S.seen >= (r.k === "through" ? S.P.inT : r.k === "oneonone" ? S.P.inO : r.k === "box" ? S.P.bT : IN) || shot) && !(/shot|long/.test(r.k) && r.q < S.P.sq) && (S.t - S.off > GAP || shot || r.k === "penalty")) { S.on = true; S.since = S.t; S.hold = S.t + OUT; S.k = r.k; S.v = r.v; S.team = r.team; S.by = r.by; S.shot = shot; S.n++; S.log.push({ t: m.time, k: r.k, team: r.team, shot }); } return S; }
     const L = S.log[S.log.length - 1]; if (r && r.team === S.team && /penalty|freekick/.test(r.k)) S.since = S.t;
     if (r && r.team === S.team) { if (!(S.shot && !shot)) { if (LV[r.k] > LV[S.k] || S.k === "long") S.k = r.k; } S.v = Math.max(S.v, r.v); if (r.by >= 0) S.by = r.by; if (shot) { S.shot = true; L.shot = true; } S.hold = S.t + (shot ? AFTER : OUT); }
     else if (r) { S.hold = Math.min(S.hold, S.t + 0.3); }                         // the other side has broken away: let go
