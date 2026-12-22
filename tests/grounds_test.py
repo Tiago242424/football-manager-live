@@ -67,6 +67,7 @@ async def main():
             await go("grounds"); await ready(); d = await A.evaluate(DS); lv = await A.evaluate(f"()=>{{{E} return G.lv}}")
             ok("the complex opens in 3D with all five facilities at their levels", d["state"] == "ready" and d["shown"] == "training-0,coaching-1,medical-1,scouting-0,youth-2", str(d))
             SG = "()=>[...document.querySelectorAll('.gwsign')].map(b=>{const r=b.getBoundingClientRect(); return [b.dataset.k, b.querySelectorAll('.gwpips i.on').length, r.left, r.top, r.right, r.bottom, getComputedStyle(b).visibility]})"
+            await A.wait_for_function("()=>[...document.querySelectorAll('.gwsign')].filter(b=>getComputedStyle(b).visibility==='visible'&&b.style.transform).length>=5", timeout=60000)
             sg = await A.evaluate(SG); by = {x[0]: x for x in sg}
             ok("a signpost for every facility and the stadium, with the real level", all(by[k][1] == lv[k] for k in lv) and "stadium" in by, str([(x[0], x[1]) for x in sg]))
             vis = [x for x in sg if x[6] == "visible"]; ov = [(a[0], b[0]) for i, a in enumerate(vis) for b in vis[i + 1:] if a[2] < b[4] and b[2] < a[4] and a[3] < b[5] and b[3] < a[5]]
