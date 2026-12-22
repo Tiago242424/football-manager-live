@@ -55,7 +55,7 @@
 
   /* ---------- options ---------- */
   let opt = null, tab = "display", back = null;
-  const TABS = [["display", "Display"], ["sound", "Sound"], ["match", "Match"], ["controls", "Controls"]].concat([["mods", "Mods"], ["about", "About"]]);
+  const TABS = [["display", "Display"], ["sound", "Sound"], ["match", "Match"], ["controls", "Controls"], ["chat", "Chat"]].concat([["mods", "Mods"], ["about", "About"]]);
   const seg = (k, cur, L) => `<div class="dkseg" role="radiogroup">${L.map(([v, t]) => `<button role="radio" aria-checked="${String(cur) === String(v)}" data-dk="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
   const row = (t, help, c) => `<div class="dkrow"><div><b>${t}</b>${help ? `<p>${help}</p>` : ""}</div>${c}</div>`, onoff = (k, v) => seg(k, v ? 1 : 0, [[1, "On"], [0, "Off"]]);
   const range = (k, v, label) => `<label class="dkrange"><input type="range" min="0" max="100" step="5" value="${v}" data-dk="${k}" aria-label="${label}"><output>${v}</output></label>`;
@@ -67,6 +67,7 @@
     if (tab === "match") return row("Zoom on big chances", "Push moves in slowly, Soft moves less, Cut jumps straight in.", seg("zoomstyle", get("fm-zoomstyle", "push"), [["push", "Push"], ["soft", "Soft"], ["cut", "Cut"]])) + row("Clear kits", "Gives the away side a light or dark shirt when the two are hard to tell apart. Helps with colour blindness.", onoff("clearkits", get("fml-clearkits", "0") === "1"));
     if (tab === "controls") return `<div class="dkkeys"><section><h3>Controller</h3><dl>${PADS.map(([k, t]) => `<div><dt><kbd>${k}</kbd></dt><dd>${t}</dd></div>`).join("")}</dl></section><section><h3>Keyboard</h3><dl>${KEYS.map(([k, t]) => `<div><dt><kbd>${k}</kbd></dt><dd>${t}</dd></div>`).join("")}</dl></section></div>` + row("Controller vibration", "On goals and big chances.", onoff("rumble", get("fml-rumble", "1") === "1"));
     if (tab === "mods") return window.FMods ? FMods.options() : "";   // the shelf itself is js/mods.js
+    if (tab === "chat") return window.FMSafe ? FMSafe.options(row, onoff) : "";   // js/feat-safety.js: word filter, muted and blocked managers, reports
     const b = window.FML_BUILD || {}; return row("Version", esc((b.version || "Web") + (b.rules ? " · rules " + b.rules : "")), "") + row("Report a problem", "Copies the version, the slowest moments and recent errors. No names or messages.", '<button class="dkb" data-dk="copy">Copy report</button>') + row("Credits and licences", "The open-source work inside the game.", '<button class="dkb" data-dk="credits">Show</button>') + (D ? row("Leave the game", "", '<button class="dkb" data-dk="quit">Quit to desktop</button>') : ""); }
   function draw(focus) { if (!opt) return; const a = document.activeElement, key = a && opt.contains(a) && a.dataset.dk ? [a.dataset.dk, a.dataset.v] : null;
     opt.innerHTML = `<div class="dkbox"><header><h2>Options</h2><button class="dkx" data-dk="close" aria-label="Close options">Close</button></header><nav role="tablist" aria-label="Options">${TABS.map(([k, t]) => `<button role="tab" aria-selected="${k === tab}" data-dk="tab" data-v="${k}">${t}</button>`).join("")}</nav><div class="dkbody" role="tabpanel">${body()}</div></div>`;
@@ -75,7 +76,7 @@
   function options(t) { if (opt) return close(); if (t) tab = t; back = document.activeElement; opt = document.createElement("div"); opt.id = "dkopt"; opt.setAttribute("role", "dialog"); opt.setAttribute("aria-modal", "true"); opt.setAttribute("aria-label", "Options"); B.appendChild(opt); draw(true); snd("open"); requestAnimationFrame(() => opt && opt.classList.add("on")); }
   function close() { if (!opt) return; const el = opt; opt = null; el.classList.remove("on"); el.inert = true; snd("close"); setTimeout(() => el.remove(), 170); const t = back && back.isConnected && back !== B ? back : $$('#front [data-o=wsset0], #dkgear').find(vis); if (t) t.focus({ preventScroll: true }); }
   async function act(k, v) {
-    if (k === "tab") { tab = v; draw(true); snd("tab"); return; } if (k === "close") return close(); if (k === "full") return full(v === "1"); if (k === "quit") return D.quit();
+    if (k === "tab") { tab = v; draw(true); snd("tab"); return; } if (k.slice(0, 3) === "sf-" && window.FMSafe) { FMSafe.set(k, v); snd("ok"); return draw(); } if (k === "close") return close(); if (k === "full") return full(v === "1"); if (k === "quit") return D.quit();
     if (k === "zoom") { D.state.zoom = await D.zoom(+v); return draw(); } if (k === "calm") { set("fml-calm", v); H.classList.toggle("calm", v === "1"); window.fmlCalm && window.fmlCalm(v === "1"); return draw(); }
     if (k === "theme") { if (get("fm-theme", "blue") !== v) { const f = front(), t = f && f.classList.contains("fm") && document.createElement("button"); if (t) { t.dataset.o = "theme"; t.hidden = true; f.appendChild(t); t.click(); t.remove(); } else set("fm-theme", v); } return draw(); }
     if (k === "st3q") { set("fm-st3q", v); say("Used from the next match"); return draw(); } if (k === "uisnd") { set("fml-uisnd", v); $$("[data-kf=uisnd]").forEach(b => b.setAttribute("aria-pressed", v === "1")); snd("ok"); return draw(); }
