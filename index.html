@@ -5451,8 +5451,8 @@ window.Tex3D = Tex3D;
 
 // ---------- Stadium: a three.js stadium around the match (loaded only on the match screen; the 2D view stays underneath as the fallback) ----------
 const Stadium = (() => {
-  const LIB = "./vendor/three-0.170.module.min.js";   // pinned
-  const QUAL = { low: { dpr: 1, crowd: 9000, seats: 0, wx: 700, aa: false }, med: { dpr: 1.5, crowd: 26000, seats: 24000, wx: 1600, aa: true }, high: { dpr: 2, crowd: 52000, seats: 60000, wx: 3000, aa: true } };
+  const LIB = "./vendor/three-0.170.module.min.js", KIT = "./js/stadium-kit.js";   // pinned; the kit (js/stadium-*.js) builds the ground, the crowd, the turf and the light
+  const QUAL = { low: { dpr: 1, crowd: 20000, seats: 6000, wx: 1200, aa: false }, med: { dpr: 1.5, crowd: 36000, seats: 20000, wx: 2600, aa: true }, high: { dpr: 2, crowd: 56000, seats: 52000, wx: 5000, aa: true } };
   const SPONSORS = ["MARÉ ALTA ENERGIA", "CORVO AZUL AIR", "PADARIA ESTRELA FRIA", "NORTELHA TELECOM", "GAZETA DESPORTIVA", "VELOCITÁ PNEUS", "BANCO SERRADO", "AGUAS DO PICO VERDE"];
   const rngOf = s => () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const hashS = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
@@ -5483,295 +5483,53 @@ const Stadium = (() => {
   }
 
   // ---- runtime ----
-  let T = null, libP = null, ren = null, scene = null, cam = null, cv = null, st = null, look = null, Ld = null, tmpM = null, last = 0, ms = [], ums = [], disposeList = [];
+  let T = null, Kit3 = null, libP = null, ren = null, scene = null, over = null, cam = null, cv = null, st = null, look = null, last = 0, ms = [], ums = [];
   const OV = { tilt: 76, fov: 30, mgX: 9, mgZ: 9 };   // overhead tactical camera: 76 deg down from the horizontal, framing the pitch plus a strip of stands on every side
-  function lib() { if (T) return Promise.resolve(T); if (!libP) libP = import(LIB).then(m => (T = m)).catch(e => { libP = null; throw e; }); return libP; }
+  function lib() { if (T && Kit3) return Promise.resolve(T); if (!libP) libP = Promise.all([import(LIB), import(KIT)]).then(([m, k]) => { Kit3 = k; return (T = m); }).catch(e => { libP = null; throw e; }); return libP; }
   function timeOfDay() { if (tod) return tod; const h = new Date().getHours(); return h >= 7 && h < 16 ? "day" : h >= 16 && h < 18 ? "dusk" : "night"; }
-  function setLook(o) { if (o) o.walk = window.__walkout || ""; look = o; if (st && st.key !== key(o)) unmount(); }   // o.walk: the fan-protest text from the online room (empty = none)
-  const key = o => o ? [o.short, o.level, stadLv(o), o.bld ? 1 : 0, o.home && o.home.a, o.away && o.away.a, o.wx, o.walk ? 1 : 0, timeOfDay(), quality].join("|") : "";
+  function setLook(o) { if (o) o.walk = window.__walkout || ""; look = o; if (o && enabled && !failed && typeof document !== "undefined" && document.getElementById("c")) lib().catch(() => 0); if (st && st.key !== key(o)) unmount(); }   // o.walk: the fan-protest text from the online room (empty = none)
+  const key = o => o ? [o.short, o.level, stadLv(o), o.bld ? 1 : 0, o.home && o.home.a, o.away && o.away.a, o.wx, o.walk ? 1 : 0, o.fp ? JSON.stringify(o.fp) : "", timeOfDay(), quality].join("|") : "";
   function want() { return enabled && !failed && document.body.classList.contains("inmatch"); }
   function tick(f, ctx) {                      // called by the 2D renderer every frame with the interpolated snapshot; any error turns the 3D view off and the 2D match carries on
-    try { if (!want()) { if (st) unmount(); return; } if (!look) look = { short: "", level: 2, home: { a: ctx.col.home, b: ctx.col["home-ring"] }, away: { a: ctx.col.away, b: ctx.col["away-ring"] }, wx: ctx.wx }; if (!st) return mount(); if (!st.ready) return; const t0 = performance.now(); update(f, ctx); const t1 = performance.now(); ren.render(scene, cam); const d = performance.now() - t0; ms.push(d); ums.push(t1 - t0); if (ms.length > 120) ms.shift(); if (ums.length > 120) ums.shift(); }
+    try { if (!want()) { if (st) unmount(); return; } if (!look) look = { short: "", level: 2, home: { a: ctx.col.home, b: ctx.col["home-ring"] }, away: { a: ctx.col.away, b: ctx.col["away-ring"] }, wx: ctx.wx }; if (!st) return mount(ctx); if (!st.ready) return; const t0 = performance.now(); update(f, ctx); const t1 = performance.now(); st.kit.render(cam, over); const d = performance.now() - t0; ms.push(d); ums.push(t1 - t0); if (ms.length > 120) ms.shift(); if (ums.length > 120) ums.shift(); }
     catch (e) { console.warn("stadium3d off", e); fail(); }
   }
   function fail() { failed = true; unmount(); syncBtn(); }
-  function mount() {
-    if (st) return; const k = key(look); st = { key: k, ready: false };
-    lib().then(() => kitLoad(look)).then(kit => { if (!st || st.key !== k || !want()) return; st.kit = kit; try { create(); } catch (e) { console.warn("stadium3d", e); fail(); } }).catch(e => { console.warn("three.js not loaded", e); fail(); });
+  function mount(ctx) {
+    if (st) return; const k = key(look), m = ctx && ctx.m; st = { key: k, ready: false, t0: performance.now(), kick: !!(m && m.time < 1.5 && m.half === 1) };
+    const mine = st; lib().then(() => { if (st === mine && want()) return create(mine); }).catch(e => { if (st !== mine) return; console.warn("stadium3d", e); fail(); });
   }
   function unmount() {
-    if (scene) scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u.value && u.value.isTexture) u.value.dispose(); m.dispose(); }); });
-    disposeList.forEach(x => x.dispose && x.dispose()); disposeList = [];
+    if (scene) scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); for (const u of Object.values(m.uniforms || m.userData.U || {})) if (u.value && u.value.isTexture) u.value.dispose(); m.dispose(); }); if (o.isLight && o.shadow) o.shadow.dispose(); });
+    if (st && st.dots) { if (st.dots.material.map) st.dots.material.map.dispose(); st.dots.material.dispose(); st.dots.geometry.dispose(); } if (st && st.kit) st.kit.dispose();
     if (ren) { ren.dispose(); ren.forceContextLoss && ren.forceContextLoss(); } if (cv) cv.remove(); if (st && st.ro) removeEventListener("resize", st.ro);
-    skipBtn(false); ren = scene = cam = cv = null; st = null; document.body.classList.remove("st3d"); window.__st3d = { on: false };
+    skipBtn(false); ren = scene = over = cam = cv = null; st = null; document.body.classList.remove("st3d"); window.__st3d = { on: false };
   }
-  const C = c => new T.Color(c);
-  const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
-  // ---- Blender stadium kit (tools/blender/build_stadium.py): one GLB per stadium level 1-5, seat-row anchors in a JSON beside it ----
-  const stadLv = o => Math.max(1, Math.min(5, (o && o.stad) | 0 || ({ 1: 1, 2: 2, 3: 4 })[(o && o.level) | 0] || 2));
-  const kitCache = {}, nearCut = { value: 0 }; let atlasP = null;   // nearCut: the broadcast camera sits in the main stand, so kit geometry above 4 m on the near side (z > 43) is cut; Stadium.nearStand(true) shows it (overhead camera)
-  function glbParse(buf) {   // reads what Blender's glTF exporter writes for the kit: one mesh, one primitive per material, float or normalised colours
-    const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546c67) throw new Error("not a GLB");
-    const jl = dv.getUint32(12, true), js = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), bin = 20 + jl + 8, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
-    const acc = i => { const a = js.accessors[i], v = js.bufferViews[a.bufferView], off = bin + (v.byteOffset || 0) + (a.byteOffset || 0), n = a.count * N[a.type], ct = a.componentType;
-      const arr = ct === 5126 ? new Float32Array(buf.slice(off, off + n * 4)) : ct === 5125 ? new Uint32Array(buf.slice(off, off + n * 4)) : ct === 5123 ? new Uint16Array(buf.slice(off, off + n * 2)) : new Uint8Array(buf.slice(off, off + n));
-      return { arr, size: N[a.type], norm: !!a.normalized }; };
-    return js.meshes[0].primitives.map(p => { const g = new T.BufferGeometry(), A = p.attributes, pos = acc(A.POSITION);
-      g.setAttribute("position", new T.BufferAttribute(pos.arr, 3)); g.setAttribute("normal", new T.BufferAttribute(acc(A.NORMAL).arr, 3));
-      if (A.TEXCOORD_0 != null) g.setAttribute("uv", new T.BufferAttribute(acc(A.TEXCOORD_0).arr, 2));
-      if (A.COLOR_0 != null) { const c = acc(A.COLOR_0); g.setAttribute("color", new T.BufferAttribute(c.arr, c.size, c.norm)); }
-      g.setIndex(new T.BufferAttribute(acc(p.indices).arr, 1)); return { name: js.materials[p.material].name, geo: g }; }); }
-  function atlas() {   // art/3d/tex/stadium-atlas.jpg, 3 x 2 tiles: concrete, seats, roof steel / ad band, pitch-side wall, glass. Missing file: flat colours
-    if (!atlasP) atlasP = new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "art/3d/tex/stadium-atlas.jpg"; }).then(im => Promise.all([Tex3D.load("grass"), Tex3D.load("crowd")]).then(() => im)); return atlasP; }   // the grass and crowd tiles load with the atlas
-  const TILE = { concrete: 0, seats: 1, roof_steel: 2, ad_band: 3, wall: 4, glass: 5 };
-  function kitLoad(o) {
-    const n = stadLv(o), get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return u.endsWith(".json") ? r.json() : r.arrayBuffer(); });
-    const one = u => kitCache[u] || (kitCache[u] = get(u).catch(e => { delete kitCache[u]; throw e; }));
-    return Promise.all([one("art/3d/stadium/level-" + n + ".glb"), one("art/3d/stadium/level-" + n + ".json"), o.bld && n < 5 ? one("art/3d/stadium/construction-" + (n + 1) + ".glb").catch(() => null) : null, atlas(), Promise.all(["corner-flag", "floodlight-head", "adboard-frame"].map(p => one("art/3d/" + p + ".glb").catch(() => null)))])
-      .then(([glb, json, cons, img, props]) => ({ n, glb, json, cons, img, props })).catch(e => { console.warn("stadium kit", e); return null; }); }
-  function kitBuild(kit, o, lit, night, seatList, glows) {   // the stands, roofs and props of the club's level; returns the group (seat rows feed the crowd)
-    const grp = new T.Group(); grp.name = "stadium-kit"; const tex = {};
-    if (kit.img) for (const k in TILE) { const w = kit.img.width / 3, h = kit.img.height / 2, c = document.createElement("canvas"); c.width = c.height = 256; c.getContext("2d").drawImage(kit.img, (TILE[k] % 3) * w, Math.floor(TILE[k] / 3) * h, w, h, 0, 0, 256, 256);
-      const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; tex[k] = t; }
-    const dk = night ? 0.62 : 1, COL = { concrete: 0x9a9ea3, seats: o.home.a, roof_steel: 0xd5dade, glass: 0x9fc4dc, ad_band: 0x1b2430, wall: C(o.home.a).multiplyScalar(0.45), lamp: 0xfffbea, screen: 0x0e1824, crane: 0xf2b21b };
-    const mat = name => { if (name === "lamp") return new T.MeshBasicMaterial({ color: lit ? 0xfffbea : 0xc9cfd5, toneMapped: false });
-      if (name === "screen") return new T.MeshBasicMaterial({ color: C(o.home.a).lerp(new T.Color(0x0e1824), 0.55), toneMapped: false });
-      const m = new T.MeshLambertMaterial({ color: COL[name] != null ? C(COL[name]) : C(0x888888), vertexColors: true });
-      if (name !== "seats" && name !== "lamp") m.color.multiplyScalar(dk);
-      if (tex[name]) { m.map = tex[name]; if (name !== "seats" && name !== "wall") m.color.setScalar(dk); }
-      if (name === "glass") { m.transparent = true; m.opacity = 0.5; m.depthWrite = false; }
-      m.onBeforeCompile = sh => { sh.uniforms.nearCut = nearCut; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vKw;").replace("#include <project_vertex>", "#include <project_vertex>\nvKw = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float nearCut; varying vec3 vKw;").replace("void main() {", "void main() {\nif (nearCut > 0.5 && vKw.z > 43.0 && vKw.y > 4.0) discard;"); };
-      return m; };
-    for (const p of glbParse(kit.glb)) { const ms = new T.Mesh(p.geo, mat(p.name)); ms.name = p.name; grp.add(ms); }
-    // match-day props from art/3d: four corner flags in the club colours, a floodlight head on every mast, advert boards along both touchlines (each model is read once and cloned)
-    if (kit.props) { const PC = { club_primary: o.home.a, club_secondary: o.home.b, pole: 0xe8ecef, rubber: 0x23272c, board_face: 0x16202b, board_frame: 0x39424c, flood_frame: 0x5b636c, flood_can: 0x2c3138, flood_lens: 0xfffbea },
-        put = (buf, spots, nm) => { if (!buf) return; let parts; try { parts = glbParse(buf); } catch (e) { return; } const pg = new T.Group(); pg.name = nm; spots.forEach(([x, y, z, ry]) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-            parts.forEach(p => { const m = p.name === "flood_lens" ? new T.MeshBasicMaterial({ color: lit ? 0xfffbea : 0xc9cfd5, toneMapped: false }) : new T.MeshLambertMaterial({ color: C(PC[p.name] != null ? PC[p.name] : 0x888888).multiplyScalar(p.name === "club_primary" || p.name === "club_secondary" ? 1 : dk) }); const ms = new T.Mesh(p.geo, m); ms.name = p.name; g.add(ms); }); pg.add(g); }); grp.add(pg); };
-      put(kit.props[0], [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => [sx * 52.5, 0, sz * 34, sx * sz * 0.6]), "corner-flags");
-      put(kit.props[1], kit.json.masts.map(m => [m[0], m[1], m[2], Math.atan2(-m[0], -m[2])]), "floodlight-heads");
-      const bd = []; for (let x = -45; x <= 45; x += 6) { if (Math.abs(x) > 14) bd.push([x, 0, -35, 0]); bd.push([x, 0, 35, Math.PI]); } put(kit.props[2], bd, "advert-boards"); }
-    if (kit.cons) { const cg = new T.Group(); cg.name = "construction"; for (const p of glbParse(kit.cons)) { const ms = new T.Mesh(p.geo, mat(p.name)); ms.name = p.name; cg.add(ms); } grp.add(cg); }
-    // seat rows -> the same seat list the procedural stands made: x, y, z, side, position along the row, row, section, tier
-    const AIS = 13; kit.json.rows.forEach((r, ri) => { const L = Math.hypot(r.b[0] - r.a[0], r.b[2] - r.a[2]), n = Math.floor(L / 0.55);
-      for (let c = 0; c < n; c++) { if (c % AIS === AIS - 1) continue; const f = (c + 0.5) / n; seatList.push(r.a[0] + (r.b[0] - r.a[0]) * f, r.a[1], r.a[2] + (r.b[2] - r.a[2]) * f, r.side, f, r.row, Math.floor(c / AIS) + r.tier * 100 + ri * 1000, r.tier); } });
-    if (lit) { for (const m of kit.json.masts) glows.push([m[0] * 0.985, m[1], m[2] * 0.985, m[1] > 30 ? 38 : 28]); for (const s of kit.json.screens) glows.push([s[0], s[1], s[2], 18]); }
-    grp.userData = { level: kit.n, building: !!kit.cons, capacity: kit.json.capacity, rows: kit.json.rows.length };
-    return grp; }
-  function create() {
-    glows = []; flares = []; const Q = QUAL[quality], o = look, sp = spec({ idx: o.idx, short: o.short, level: o.level, a: o.home.a, b: o.home.b }), P = build(sp), R = rngOf(sp.seed ^ 0x51ED), td = timeOfDay(), night = td === "night", dusk = td === "dusk", lit = night || dusk;
-    cv = document.createElement("canvas"); cv.id = "c3d"; cv.setAttribute("aria-hidden", "true"); document.getElementById("c").after(cv);
+  const stadLv = o => Math.max(1, Math.min(5, (o && o.stad) | 0 || ({ 1: 1, 2: 2, 3: 4 })[(o && o.level) | 0] || 2));   // the ground's level 1-5 from the club's facilities; older callers only say 1-3
+  // the club's own choices on the Stadium screen (seat pattern and colours, lettering, net, mowing pattern): read only
+  function clubLook(idx) { try { const O = window.__online, E = O && O.on && idx != null && O._econ && O._econ(Date.now()), L = E && E.par && E.par.look(idx); return L && (L.seat !== "solid" || L.c1 || L.c2 || L.text || L.net !== "classic" || L.pitch !== "stripes") ? { seat: L.seat, c1: L.c1, c2: L.c2, net: L.net, pitch: L.pitch !== "stripes" ? L.pitch : null, text: L.text } : null; } catch (e) { return null; } }
+  function houseOf(o) { try { const O = window.__online, E = O && O.on && o.idx != null && O._econ && O._econ(Date.now()), g = E && E.gateOf && E.gateOf(o.idx, (E.rep || [])[o.idx]); return g && g.fill > 0 ? Math.min(1, g.fill + (o.big ? 0.06 : 0)) : null; } catch (e) { return null; } }   // how full the ground is, from the club's own gate (reputation and ticket prices)
+  async function create(mine) {   // built in short steps so the match keeps running on the flat view until the ground is ready
+    const Q = QUAL[quality], o = look, sp = spec({ idx: o.idx, short: o.short, level: o.level, a: o.home.a, b: o.home.b }), P = build(sp), td = timeOfDay(), night = td === "night", lv = stadLv(o), fp = o.fp || clubLook(o.idx), wear = Math.max(0, Math.min(1, o.wear != null ? o.wear : wearNow()));
+    cv = document.createElement("canvas"); cv.id = "c3d"; cv.style.visibility = "hidden"; cv.setAttribute("aria-hidden", "true"); document.getElementById("c").after(cv);
     ren = new T.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: "high-performance" }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr)); ren.setSize(innerWidth, innerHeight, false);
-    ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = night ? 1.2 : dusk ? 1.0 : 1.1;
-    scene = new T.Scene(); cam = new T.PerspectiveCamera(30, innerWidth / innerHeight, 12, 1600); tmpM = new T.Matrix4();   // near plane well out: the camera is 100 m+ up, and the grass layers must not z-fight
-    const sky = night ? ["#02050c", "#0b1830", "#1b2a44"] : dusk ? ["#1c2550", "#c4664a", "#f2b27a"] : ["#3f7fd0", "#9cc6ef", "#dcecf9"];
-    scene.background = canvasTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, sky[0]); gr.addColorStop(0.55, sky[1]); gr.addColorStop(1, sky[2]); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-    scene.fog = new T.Fog(sky[2], 260, 900);
-    scene.add(new T.HemisphereLight(night ? 0x9fb6ff : 0xffffff, night ? 0x10180f : 0x5d7448, night ? 0.9 : dusk ? 1.0 : 1.4));
-    const key3 = new T.DirectionalLight(night ? 0xfff4dc : dusk ? 0xffc690 : 0xfff6e8, night ? 2.3 : dusk ? 1.3 : 2.2); key3.position.set(night ? 0 : -120, night ? 200 : dusk ? 40 : 160, night ? 40 : 80); scene.add(key3);
-    const std = (c, x) => new T.MeshLambertMaterial(Object.assign({ color: c }, x || {}));
-    const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); scene.add(m); return m; };
-    // every repeated box (aisles, vomitories, fascias, trusses, lamps, dugouts) goes into one InstancedMesh per material
-    const boxes = {}, eu = new T.Euler(), qu = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3();
-    const box = (mat, p, s, ry, rx) => { (boxes[mat.uuid] = boxes[mat.uuid] || { mat, l: [] }).l.push([p, s, ry || 0, rx || 0]); };
-    const wet = o.wx === "rain", snow = o.wx === "snow", wear = Math.max(0, Math.min(1, o.wear != null ? o.wear : wearNow()));
-    add(new T.PlaneGeometry(1400, 1400), std(night ? 0x16301a : 0x2c5a2b), 0, -0.15, 0).rotation.x = -Math.PI / 2;
-    // pitch: the club's mowing pattern, lines, and worn goal mouths late in the season
-    const pt = canvasTex(1260, 816, (g, w, h) => { const s = 10, ox = 75, oy = 68; const A = snow ? "#dfe7ec" : wet ? "#2f6b33" : "#3f8a3c", B = snow ? "#cfd9e0" : wet ? "#2a602e" : "#357a34"; g.fillStyle = A; g.fillRect(0, 0, w, h); g.fillStyle = B;
-      const mw = sp.mow, nS = mw === "wide" ? 12 : 18;
-      if (mw === "checks") { for (let i = 0; i < 18; i++) for (let j = 0; j < 12; j++) if ((i + j) % 2) g.fillRect(i * w / 18, j * h / 12, w / 18 + 1, h / 12 + 1); }
-      else if (mw === "diag") { g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); for (let x = -h; x < w + h; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 60, 0); g.lineTo(x + 60 - h * 0.6, h); g.lineTo(x - h * 0.6, h); g.fill(); } g.restore(); }
-      else if (mw === "rings") { for (let i = 0; i < nS; i++) if (i % 2) g.fillRect(i * w / nS, 0, w / nS + 1, h); g.globalCompositeOperation = "source-over"; for (let r = 14; r > 0; r--) { g.fillStyle = r % 2 ? A : B; g.beginPath(); g.arc(w / 2, h / 2, r * 16, 0, 7); g.fill(); } }
-      else for (let i = 0; i < nS; i++) if (i % 2) g.fillRect(i * w / nS, 0, w / nS + 1, h);
-      { const gi = Tex3D.img("grass"); if (gi) { g.save(); g.globalCompositeOperation = "overlay"; g.globalAlpha = snow ? 0.12 : wet ? 0.5 : 0.62; g.scale(0.3, 0.3); g.fillStyle = g.createPattern(gi, "repeat"); g.fillRect(0, 0, w / 0.3, h / 0.3); g.restore(); } }   // art/3d/tex/src/grass.jpg over the mowing stripes (overlay: the stripes keep their light and dark)
-      // subtle grain so the grass is not flat plastic
-      const rg = rngOf(sp.seed ^ 77); for (let i = 0; i < 9000; i++) { g.fillStyle = rg() < 0.5 ? "rgba(0,0,0,.05)" : "rgba(255,255,255,.04)"; g.fillRect(rg() * w, rg() * h, 2, 2); }
-      if (wear > 0.05 && !snow) { for (const e of [0, 1]) { const gx = ox + (e ? 105 - 6 : 6) * s, gy = oy + 34 * s; const gr = g.createRadialGradient(gx, gy, 4, gx, gy, 95); const c = wet ? "92,70,42" : "142,120,78"; gr.addColorStop(0, `rgba(${c},${0.85 * wear})`); gr.addColorStop(0.5, `rgba(${c},${0.45 * wear})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.save(); g.translate(gx, gy); g.scale(0.8, 1.15); g.translate(-gx, -gy); g.beginPath(); g.arc(gx, gy, 95, 0, 7); g.fill(); g.restore();
-          for (let i = 0; i < 160 * wear; i++) { g.fillStyle = `rgba(${c},${0.18 * wear})`; g.beginPath(); g.arc(gx + (rg() - 0.5) * 110, gy + (rg() - 0.5) * 170, 1 + rg() * 3, 0, 7); g.fill(); } }
-        const cx = ox + 52.5 * s, cy = oy + 34 * s, gr = g.createRadialGradient(cx, cy, 2, cx, cy, 60); gr.addColorStop(0, `rgba(142,120,78,${0.4 * wear})`); gr.addColorStop(1, "rgba(142,120,78,0)"); g.fillStyle = gr; g.fillRect(cx - 60, cy - 60, 120, 120); }
-      g.strokeStyle = snow ? "rgba(60,90,140,.8)" : "rgba(255,255,255,.9)"; g.lineWidth = 1.3; const L = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(ox + x1 * s, oy + y1 * s); g.lineTo(ox + x2 * s, oy + y2 * s); g.stroke(); };
-      g.strokeRect(ox, oy, 105 * s, 68 * s); L(52.5, 0, 52.5, 68); g.beginPath(); g.arc(ox + 52.5 * s, oy + 34 * s, 9.15 * s, 0, 7); g.stroke();
-      for (const e of [0, 1]) { const x0 = e ? 105 - 16.5 : 0, x1 = e ? 105 - 5.5 : 0; g.strokeRect(ox + x0 * s, oy + (34 - 20.16) * s, 16.5 * s, 40.32 * s); g.strokeRect(ox + x1 * s, oy + (34 - 9.16) * s, 5.5 * s, 18.32 * s);
-        g.beginPath(); g.arc(ox + (e ? 94 : 11) * s, oy + 34 * s, 9.15 * s, e ? Math.PI - 0.93 : -0.93, e ? Math.PI + 0.93 : 0.93); g.stroke(); g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(ox + (e ? 94 : 11) * s, oy + 34 * s, 2, 0, 7); g.fill(); }
-      g.beginPath(); g.arc(ox + 52.5 * s, oy + 34 * s, 2.5, 0, 7); g.fill(); });
-    pt.anisotropy = 8; const pitch = add(new T.PlaneGeometry(126, 81.6), new T.MeshLambertMaterial({ map: pt })); pitch.rotation.x = -Math.PI / 2; pitch.position.y = 0.01;
-    // goals: posts and a mesh net (a grid shader) that ripples where the ball hits it
-    const white = std(0xffffff), nets = [];
-    for (const s of [-1, 1]) { const gx = s * 52.5; for (const z of [-3.66, 3.66]) add(new T.CylinderGeometry(0.07, 0.07, 2.44, 8), white, gx, 1.22, z);
-      const bar = add(new T.CylinderGeometry(0.07, 0.07, 7.32, 8), white, gx, 2.44, 0); bar.rotation.x = Math.PI / 2;
-      const nu = { amp: { value: 0 }, t: { value: 0 }, hit: { value: new T.Vector2(0, 1.2) }, s: { value: s }, light: { value: night ? 0.8 : 1 } };
-      const nm = new T.ShaderMaterial({ uniforms: nu, transparent: true, depthWrite: false, side: T.DoubleSide,
-        vertexShader: "uniform float amp, t, s; uniform vec2 hit; varying vec2 vU; void main(){ vU = uv; vec4 w = modelMatrix * vec4(position, 1.); float d = distance(w.zy, hit); float k = amp * exp(-d * d / 3.) * (0.6 + 0.4 * sin(d * 5. - t * 14.)); w.x += s * k * 0.9; gl_Position = projectionMatrix * viewMatrix * w; }",
-        fragmentShader: "uniform float light; varying vec2 vU; void main(){ vec2 g = abs(fract(vU) - 0.5); float l = step(0.42, max(g.x, g.y)); if (l < 0.5) discard; gl_FragColor = vec4(vec3(0.95) * light, 0.55); }" });
-      const back = add(new T.PlaneGeometry(7.32, 2.44, 24, 8), nm, gx + s * 2, 1.22, 0); back.rotation.y = Math.PI / 2; back.geometry.attributes.uv.array.forEach((v, i, a) => (a[i] = v * (i % 2 ? 2.44 : 7.32) / 0.14));
-      const top = add(new T.PlaneGeometry(2, 7.32, 6, 24), nm, gx + s, 2.44, 0); top.rotation.x = -Math.PI / 2; top.geometry.attributes.uv.array.forEach((v, i, a) => (a[i] = v * (i % 2 ? 7.32 : 2) / 0.14));
-      for (const z of [-3.66, 3.66]) { const sd = add(new T.PlaneGeometry(2, 2.44, 6, 8), nm, gx + s, 1.22, z); sd.geometry.attributes.uv.array.forEach((v, i, a) => (a[i] = v * (i % 2 ? 2.44 : 2) / 0.14)); }
-      nets.push(nu); }
-    // LED boards: a canvas of fictional sponsors, scrolled through the texture offset
-    const BP = typeof Broadcast !== "undefined" ? Broadcast.cur : null, SPL = BP && Broadcast.sponsors.length ? Broadcast.sponsors.concat(SPONSORS) : SPONSORS; const led = canvasTex(2048, 64, (g, w, h) => { let x = 0, i = 0; while (x < w) { const t = SPL[i % SPL.length], bgc = BP ? (i % 2 ? BP.led[1] : BP.led[0]) : i % 2 ? o.home.a : "#0c1118"; g.font = "800 38px Barlow, system-ui, sans-serif"; const tw = g.measureText(t).width + 80; g.fillStyle = bgc; g.fillRect(x, 0, tw, h); g.fillStyle = BP ? (i % 2 ? BP.led[0] : BP.led[2]) : i % 2 ? o.home.b : "#f5f7fa"; g.textBaseline = "middle"; g.fillText(t, x + 40, h / 2 + 2); x += tw; i++; } });
-    const goalT = [0, 1].map(v => { const t2 = canvasTex(1024, 64, (g, w, h) => { g.fillStyle = v ? "#ffffff" : o.home.a; g.fillRect(0, 0, w, h); g.fillStyle = v ? o.home.a : o.home.b; g.font = "900 44px Barlow, system-ui, sans-serif"; g.textBaseline = "middle"; for (let x = 20; x < w; x += 200) g.fillText(BP ? BP.word : "GOLO", x, h / 2 + 2); }); t2.wrapS = T.RepeatWrapping; t2.repeat.set(2, 1); return t2; });
-    led.wrapS = T.RepeatWrapping; led.repeat.set(2, 1); const ledM = new T.MeshBasicMaterial({ map: led, toneMapped: false }), ledDark = std(0x15181c);
-    for (const [x, z, ry, len] of [[0, -37.5, 0, 110], [0, 37.5, 0, 110], [-57, 0, Math.PI / 2, 72], [57, 0, -Math.PI / 2, 72]]) { const b = add(new T.BoxGeometry(len, 1.3, 0.2), [ledDark, ledDark, ledDark, ledDark, ledM, ledDark], x, 0.5, z); b.rotation.order = "YXZ"; b.rotation.y = ry; b.rotation.x = -0.95; }   // tilted back like a pitch-side carpet board, so the face (and the GOLO flash) reads from the overhead camera   // the near board faces the camera too, so its words are never upside down
-    // ring of sponsor boards between tiers: a second, slower scrolling copy of the LED canvas
-    const ring = led.clone(); ring.needsUpdate = true; ring.repeat.set(3, 1); const ringM = new T.MeshBasicMaterial({ map: ring, toneMapped: false, color: lit ? 0xffffff : 0xdddddd });
-    // stands: stepped concrete, fascia with a club band, stair aisles every 12 seats, vomitories, seats as one InstancedMesh
-    const conc = std(night ? 0x4b525a : 0x8d9399), concL = std(night ? 0x5c636b : 0xaeb3b8), concD = std(night ? 0x30353b : 0x6c7278), band = std(C(o.home.a)), bandB = std(C(o.home.b)), steel = std(night ? 0x2a2f36 : 0x4a525c), steelL = std(night ? 0x5a626c : 0x9aa3aa);
-    const lamp = new T.MeshBasicMaterial({ color: lit ? 0xfffbea : 0xc9cfd5, toneMapped: false }), vomM = std(0x0b0d10);
-    const seatA = C(o.home.a), seatB = C(o.home.b), seatGeo = new T.BoxGeometry(0.46, 0.38, 0.42), seatMax = Math.min(P.seats, Q.seats);
-    const seatsI = seatMax ? new T.InstancedMesh(seatGeo, new T.MeshLambertMaterial(), seatMax) : null; let si = 0; const seatList = [];
-    const place = (sd, x, y, d) => { const k = sd.k; return k === "S" ? [x, y, sd.front + d] : k === "N" ? [-x, y, -(sd.front + d)] : k === "W" ? [-(sd.front + d), y, x] : [sd.front + d, y, -x]; };
-    const AISLE = 13;   // 12 seats then a stair aisle
-    if (st.kit) { const kg = kitBuild(st.kit, o, lit, night, seatList, glows); scene.add(kg); window.__st3kit = kg.userData; } else {   // no kit file: the procedural stands
-    for (const sd of P.stands) {   // all four stands: the overhead camera sees every side of the ground
-      const rotY = { S: 0, N: Math.PI, W: -Math.PI / 2, E: Math.PI / 2 }[sd.k];
-      sd.tiers.forEach((t, ti) => {
-        const sh = new T.Shape(); sh.moveTo(t.d0, 0); sh.lineTo(t.d0, t.y0); for (let r = 0; r < t.rows; r++) { sh.lineTo(t.d0 + r * P.row, t.y0 + (r + 1) * t.rise); sh.lineTo(t.d0 + (r + 1) * P.row, t.y0 + (r + 1) * t.rise); }
-        sh.lineTo(t.d0 + t.depth, t.y0 + t.rows * t.rise + 1.4); sh.lineTo(t.d0 + t.depth + 0.6, t.y0 + t.rows * t.rise + 1.4); sh.lineTo(t.d0 + t.depth + 0.6, 0); sh.closePath();
-        const geo = new T.ExtrudeGeometry(sh, { depth: sd.len, bevelEnabled: false, steps: 1 }); geo.translate(0, 0, -sd.len / 2); geo.rotateY(-Math.PI / 2);
-        const mesh = new T.Mesh(geo, conc); mesh.rotation.y = rotY; mesh.position.copy(new T.Vector3(...place(sd, 0, 0, 0))); scene.add(mesh);
-        // fascia: a concrete lip with a club-colour band; between tiers it carries the sponsor ring instead
-        const fy = t.y0 + 0.2, fd = t.d0 - 0.25;
-        box(concD, place(sd, 0, fy - 0.55, fd), [sd.len, 1.5, 0.5], rotY);
-        if (ti === 0) { box(band, place(sd, 0, fy + 0.05, fd - 0.27), [sd.len, 0.32, 0.06], rotY); box(bandB, place(sd, 0, fy - 0.25, fd - 0.27), [sd.len, 0.08, 0.06], rotY); }
-        else { const rm = add(new T.PlaneGeometry(sd.len, 1.25), ringM, ...place(sd, 0, fy - 0.45, fd - 0.27)); rm.rotation.y = rotY + Math.PI; }
-        // stair aisles on the rake, light concrete
-        const rake = Math.atan2(t.rise, P.row), slope = t.depth / Math.cos(rake);
-        for (let c = AISLE - 1; c < sd.seatsPerRow; c += AISLE) { const x = -sd.len / 2 + (c + 0.5) * P.seat; box(concL, place(sd, x, t.y0 + t.rows * t.rise / 2 + 0.12, t.d0 + t.depth / 2), [P.seat * 0.95, 0.08, slope], rotY, -rake); }
-        const v0 = Math.floor(t.rows * 0.4), vom = (r, c) => r >= v0 && r < v0 + 4 && c % 40 >= 19 && c % 40 < 22;
-        for (let c0 = 19; c0 + 3 < sd.seatsPerRow; c0 += 40) { const x = -sd.len / 2 + (c0 + 1.5) * P.seat; box(vomM, place(sd, x, t.y0 + v0 * t.rise + 1.2, t.d0 + (v0 + 2) * P.row), [3 * P.seat, 1.0, 4 * P.row], rotY); }
-        for (let r = 0; r < t.rows; r++) for (let c = 0; c < sd.seatsPerRow; c++) { if (vom(r, c) || c % AISLE === AISLE - 1) continue; const x = -sd.len / 2 + (c + 0.5) * P.seat, y = t.y0 + (r + 1) * t.rise, d = t.d0 + r * P.row + 0.35;
-          const pos = place(sd, x, y, d); seatList.push(pos[0], pos[1], pos[2], sd.k === "W" ? 1 : sd.k === "E" ? 2 : 0, c / sd.seatsPerRow, r, Math.floor(c / AISLE) + ti * 100, ti);
-          if (seatsI && si < seatMax) { tmpM.makeRotationY(rotY); tmpM.setPosition(pos[0], pos[1] + 0.19, pos[2]); seatsI.setMatrixAt(si, tmpM); seatsI.setColorAt(si, (Math.floor(c / 12) + r) % 7 === 0 ? seatB : seatA); si++; } }
-      });
-      const wall = add(new T.BoxGeometry(sd.len, sd.top, 0.8), std(C(o.home.a).multiplyScalar(0.55)), ...place(sd, 0, sd.top / 2, sd.depth + 1)); wall.rotation.y = rotY;
-      const roofOn = sp.roof === "full" || (sp.roof === "partial" && (sd.k === "S" || sd.k === "N"));
-      if (roofOn) { const rd = sd.depth * 0.42 + 3, ry = sd.top + 4, front = sd.depth + 1 - rd + 0.4, rTop = new T.MeshLambertMaterial({ color: night ? 0x2a3038 : 0xd9dee3 }), rUnder = std(night ? 0x1c2128 : 0x3b434d);
-        const roof = add(new T.BoxGeometry(sd.len + 4, 0.6, rd), [rTop, rTop, rTop, rUnder, rTop, rTop], ...place(sd, 0, ry, sd.depth + 1 - rd / 2 + 0.4)); roof.rotation.y = rotY;
-        box(band, place(sd, 0, ry + 0.6, front), [sd.len + 4, 2.6, 0.5], rotY); box(bandB, place(sd, 0, ry - 0.55, front - 0.27), [sd.len + 4, 0.18, 0.06], rotY);
-        // steel trusses under the roof: a rafter every 7 m, a front chord and diagonal braces
-        for (let x = -sd.len / 2; x <= sd.len / 2 + 0.1; x += 7) { box(steel, place(sd, x, ry - 0.9, sd.depth + 1 - rd / 2 + 0.4), [0.35, 1.2, rd - 0.4], rotY);
-          box(steelL, place(sd, x + 3.5, ry - 1.0, front + rd * 0.3), [0.15, 0.15, rd * 0.55], rotY + 0.5); }
-        box(steel, place(sd, 0, ry - 1.4, front + 0.8), [sd.len + 2, 0.3, 0.3], rotY); box(steel, place(sd, 0, ry - 1.4, front + rd * 0.5), [sd.len + 2, 0.25, 0.25], rotY);
-        // roof-edge lights: a row of lamps along the leading edge, lit at dusk and at night
-        for (let x = -sd.len / 2 + 2; x < sd.len / 2; x += 3) box(lamp, place(sd, x, ry - 0.7, front + 0.6), [1.1, 0.35, 0.5], rotY);
-        if (lit) for (let i = -3; i <= 3; i++) glows.push([...place(sd, i * sd.len / 7, ry - 0.7, front), 6]);
-        if (sp.floodlights === "roofline") { box(lamp, place(sd, 0, ry - 0.2, front - 0.3), [sd.len, 0.7, 0.5], rotY); if (lit) for (let i = -3; i <= 3; i++) glows.push([...place(sd, i * sd.len / 7, ry - 0.2, front - 0.4), 16]); } }
-    }
-    { const N = P.stands.find(x => x.k === "N"), Wd = P.stands.find(x => x.k === "W"), hgt = Math.min(N.top, Wd.top);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new T.BoxGeometry(Wd.depth + 2, hgt, N.depth + 2), std(C(o.home.a).multiplyScalar(0.4)), sx * (Wd.front + Wd.depth / 2 + 1), hgt / 2, sz * (N.front + N.depth / 2 + 1)); }
-    if (seatsI) { seatsI.count = si; seatsI.instanceMatrix.needsUpdate = true; if (seatsI.instanceColor) seatsI.instanceColor.needsUpdate = true; scene.add(seatsI); }
-    // corner floodlight pylons: a tapered steel mast, a lamp frame with a grid of lamp heads facing the centre spot
-    for (const [x, z] of P.masts) { add(new T.CylinderGeometry(0.6, 1.4, P.mastH, 4), steelL, x, P.mastH / 2, z);
-      const yaw = Math.atan2(-x, -z), cx = Math.cos(yaw), sx = Math.sin(yaw), at = (u, v, w) => [x + u * cx + w * sx, P.mastH + v, z - u * sx + w * cx];
-      box(steel, at(0, 0.5, -0.4), [11, 7.2, 0.5], yaw, 0.35);
-      for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) box(lamp, at(-4.5 + i * 1.8, -2.3 + j * 1.75 + 0.5, 0.1 - (j - 1.5) * 0.6), [1.35, 1.25, 0.3], yaw, 0.35);
-      glows.push([x * 0.985, P.mastH + 0.5, z * 0.985, 38]); }
-    window.__st3kit = null; }
-    // dugouts on the far touchline
-    const perspex = new T.MeshLambertMaterial({ color: 0xbfd7ea, transparent: true, opacity: 0.35, depthWrite: false });
-    const dugouts = [-8, 8].map((dx, i) => { const z = -36.3; box(concD, [dx, 0.1, z - 0.7], [6.4, 0.2, 1.8]); box(steel, [dx, 1.1, z - 1.45], [6.4, 2.2, 0.15]); box(i ? std(C(o.away.a)) : band, [dx, 0.45, z - 0.95], [6, 0.45, 0.6]); box(perspex, [dx, 2.25, z - 0.6], [6.4, 0.08, 1.9]); for (const e of [-1, 1]) box(perspex, [dx + e * 3.2, 1.15, z - 0.6], [0.08, 2.1, 1.8]); return [dx, z]; });
-    // flush the instanced boxes: one draw call per material
-    for (const { mat, l } of Object.values(boxes)) { const I = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, l.length);
-      l.forEach(([p, s, ry, rx], i) => { eu.set(rx, ry, 0, "YXZ"); qu.setFromEuler(eu); tmpM.compose(v3.set(...p), qu, s3.set(...s)); I.setMatrixAt(i, tmpM); }); I.instanceMatrix.needsUpdate = true; if (mat.transparent) I.renderOrder = 2; scene.add(I); }
-    // floodlight glow: additive sprites (the cheap bloom)
-    if (lit) { const gt = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,250,230,1)"); gr.addColorStop(0.18, "rgba(255,240,200,.65)"); gr.addColorStop(1, "rgba(255,230,180,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
-      const gm = new T.SpriteMaterial({ map: gt, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: night ? 0.95 : 0.6, toneMapped: false, fog: false });
-      for (const p of glows) { const s = new T.Sprite(gm); s.position.set(p[0], p[1], p[2]); s.scale.setScalar(p[3]); scene.add(s); }
-      if (night) { const streak = canvasTex(256, 16, g => { const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgba(150,190,255,0)"); gr.addColorStop(0.5, "rgba(210,225,255,.9)"); gr.addColorStop(1, "rgba(150,190,255,0)"); g.fillStyle = gr; g.fillRect(0, 6, 256, 4); });
-        const sm = new T.SpriteMaterial({ map: streak, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.7, toneMapped: false, fog: false }); for (const p of glows) if (p[3] > 30) { const s = new T.Sprite(sm); s.position.set(p[0], p[1], p[2]); s.scale.set(90, 3, 1); scene.add(s); }
-        const rg2 = canvasTex(128, 128, g => { const gr = g.createRadialGradient(64, 64, 30, 64, 64, 62); gr.addColorStop(0, "rgba(120,200,255,0)"); gr.addColorStop(0.75, "rgba(160,220,255,.35)"); gr.addColorStop(1, "rgba(160,220,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
-        flares = [0.35, 0.7, 1.1].map((k, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: i === 1 ? gt : rg2, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.3, toneMapped: false, fog: false })); s.userData.k = k; s.visible = false; scene.add(s); return s; }); } }
-    // crowd: ONE instanced draw call of billboards cut from a 4-pose silhouette atlas (standing, scarf held up, arms folded, arms up)
-    const crowdBuilt = crowdBuild(o, sp, P, seatList, Q, R, dugouts);
-    scene.add(crowdBuilt.mesh);
-    if (o.walk && crowdBuilt.bn) {   // fan walkout: a protest banner hung over the home end stand's front rail, facing the pitch
-      const [bx, by, bz] = crowdBuilt.bn, tx = canvasTex(1024, 128, (c, w, h) => { c.fillStyle = "#1a0b0b"; c.fillRect(0, 0, w, h); c.fillStyle = "#c62828"; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10); c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; let fs = 54; c.font = "800 " + fs + "px system-ui"; const t = o.walk.toUpperCase(); while (c.measureText(t).width > w - 40 && fs > 18) c.font = "800 " + (--fs) + "px system-ui"; c.fillText(t, w / 2, h / 2 + 2); });
-      const ban = new T.Mesh(new T.PlaneGeometry(36, 4.5), new T.MeshBasicMaterial({ map: tx, side: T.DoubleSide, toneMapped: false, fog: false })), d = Math.hypot(bx, bz) || 1;
-      ban.position.set(bx - bx / d * 0.5, by + 2.4, bz - bz / d * 0.5); ban.lookAt(0, by + 2.4, 0); ban.rotateX(-0.95); ban.userData.walkBanner = true; scene.add(ban); }
-    // weather: rain streaks or snow flakes, animated in the vertex shader (no per-frame CPU work)
-    let wxU = null; if (wet || snow) { const n = Q.wx, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (R() - 0.5) * 140; p[i * 3 + 1] = R() * 40; p[i * 3 + 2] = (R() - 0.5) * 100; }
-      const g2 = new T.BufferGeometry(); g2.setAttribute("position", new T.BufferAttribute(p, 3)); wxU = { t: { value: 0 }, sp: { value: snow ? 2.2 : 26 }, sz: { value: innerHeight * (snow ? 0.22 : 0.6) }, cx: { value: 0 } };
-      const wxP = new T.Points(g2, new T.ShaderMaterial({ uniforms: wxU, transparent: true, depthWrite: false,
-        vertexShader: "uniform float t, sp, sz, cx; void main(){ vec3 p=position; p.y=mod(p.y - t*sp, 40.); p.x += cx + " + (snow ? "sin(t*0.7+position.z)*1.5" : "0.") + "; vec4 mv=modelViewMatrix*vec4(p,1.); gl_PointSize=sz/(-mv.z); gl_Position=projectionMatrix*mv; }",
-        fragmentShader: snow ? "void main(){ float d=length(gl_PointCoord-0.5); if(d>0.5) discard; gl_FragColor=vec4(1.,1.,1.,0.9*(1.-d*2.)); }" : "void main(){ vec2 q=gl_PointCoord-0.5; if(abs(q.x)>0.05) discard; gl_FragColor=vec4(0.85,0.9,1.,1.3*(0.5-abs(q.y))); }" }));
-      wxP.frustumCulled = false; scene.add(wxP); }
-    // the match itself: the Classic 2D discs, ball, officials and names, drawn by the 2D renderer into a transparent canvas laid flat on the grass (so 2D and 3D always match)
-    const dots = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false, color: night ? 0xf2f2f2 : 0xffffff }));
-    dots.matrixAutoUpdate = false; dots.renderOrder = 4; dots.frustumCulled = false; dots.visible = false; scene.add(dots);
-    st = Object.assign(st, { ready: true, P, sp, ledT: led, ringT: ring, ledM, goalT, glows: glows.slice(), intro: -1, tifoT: 0, crowd: crowdBuilt.mesh, crowdU: crowdBuilt.u, wxU, nets, dots, dotsK: "", jump: 0, lastScore: null, fit: null, mode: "intro",
-      rz: () => { if (!ren) return; ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; st.fit = null; cam.updateProjectionMatrix(); } });
-    st.ro = st.rz; addEventListener("resize", st.ro); document.body.classList.add("st3d");
-    let calls = 0; scene.traverse(x => { if (x.isMesh || x.isPoints || x.isSprite) calls++; });
-    window.__st3d = { bn: crowdBuilt.bn, on: true, hash: P.hash, spec: sp, quality, tod: td, wx: o.wx || "clear", crowd: crowdBuilt.n, walk: !!(o.walk && crowdBuilt.bn), crowdDraws: scene.children.filter(x => x.userData.crowd).length, seats: si, tifo: false, objects: calls, wear, mow: sp.mow };
-  }
-  // ---- crowd ----
-  function crowdAtlas() {   // 4 poses, 64x128 each; R = shirt, G = skin, B = scarf, black = hair / trousers
-    return canvasTex(256, 128, g => {
-      const fig = (i, pose) => { const X = i * 64 + 32; g.save();
-        g.fillStyle = "#000"; g.fillRect(X - 13, 82, 26, 46);                      // trousers
-        g.fillStyle = "#f00"; g.beginPath(); g.moveTo(X - 17, 90); g.lineTo(X - 16, 50); g.quadraticCurveTo(X, 40, X + 16, 50); g.lineTo(X + 17, 90); g.fill();   // shirt
-        g.fillStyle = "#0f0"; g.beginPath(); g.ellipse(X, 32, 10, 12, 0, 0, 7); g.fill(); g.fillStyle = "#000"; g.beginPath(); g.ellipse(X, 25, 10.5, 7, 0, Math.PI, 0); g.fill();   // head + hair
-        g.lineCap = "round"; g.lineWidth = 9; g.strokeStyle = "#f00";
-        const arm = (sx, ex, ey, hx, hy) => { g.strokeStyle = "#f00"; g.beginPath(); g.moveTo(X + sx * 14, 54); g.lineTo(ex, ey); g.stroke(); g.strokeStyle = "#0f0"; g.lineWidth = 7; g.beginPath(); g.moveTo(ex, ey); g.lineTo(hx, hy); g.stroke(); g.lineWidth = 9; };
-        if (pose === 0) { arm(-1, X - 20, 72, X - 20, 88); arm(1, X + 20, 72, X + 20, 88); }
-        if (pose === 1) { arm(-1, X - 22, 36, X - 24, 14); arm(1, X + 22, 36, X + 24, 14); g.fillStyle = "#00f"; g.fillRect(X - 30, 4, 60, 11); g.fillStyle = "#000"; for (let k = -24; k < 30; k += 12) g.fillRect(X + k, 4, 5, 11); }   // scarf held up, two-tone
-        if (pose === 2) { g.fillStyle = "#00f"; g.fillRect(X - 9, 46, 18, 30); arm(-1, X - 12, 66, X + 10, 64); arm(1, X + 12, 70, X - 10, 70); }   // scarf round the neck, arms folded
-        if (pose === 3) { arm(-1, X - 18, 34, X - 14, 10); arm(1, X + 18, 34, X + 14, 10); }
-        g.restore(); };
-      for (let i = 0; i < 4; i++) fig(i, i); });
-  }
-  function crowdBuild(o, sp, P, seatList, Q, R, dugouts) {
-    const S = 8, total = seatList.length / S, level = sp.level, home = C(o.home.a), hb = C(o.home.b), away = C(o.away.a), ab = C(o.away.b || o.away.a), neut = ["#2b2f36", "#e9e4da", "#3a4a63", "#6b5a4a", "#1d2228"].map(C);
-    const rs = rngOf(sp.seed ^ 0xC0DE), secCache = {}, noise = (a, b) => { const h = hashS(a + ":" + b + ":" + sp.seed); return (h % 1000) / 1000; };
-    const smooth = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, a = noise(xi, yi), b = noise(xi + 1, yi), c = noise(xi, yi + 1), d = noise(xi + 1, yi + 1), u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
-    const fillOf = side => side === 1 ? 1 : side === 2 ? (level === 1 ? 0.7 : 0.88) : level === 1 ? 0.82 : level === 2 ? 0.95 : 1;
-    const pick = [];
-    for (let i = 0; i < total; i++) { const j = i * S, side = seatList[j + 3], f = fillOf(side); if (f >= 1) { pick.push(i); continue; }
-      const nz = smooth(seatList[j + 4] * 18 + side * 50, seatList[j + 5] / 5 + seatList[j + 7] * 20);   // clustered gaps: whole patches empty, never salt and pepper
-      if (nz < f * 1.08 - 0.04) pick.push(i); }
-    if (o.walk) for (let k = pick.length - 1; k >= 0; k--) if (seatList[pick[k] * S + 3] !== 2 && noise(pick[k], 77) > 0.35) pick.splice(k, 1);   // fan walkout: the home stands are mostly empty
-    let bn = null; { let y0 = 1e9; for (let i = 0; i < total; i++) if (seatList[i * S + 3] === 1) y0 = Math.min(y0, seatList[i * S + 1]); if (y0 < 1e9) { let sx = 0, sz = 0, n1 = 0; for (let i = 0; i < total; i++) if (seatList[i * S + 3] === 1 && seatList[i * S + 1] < y0 + 1.5) { sx += seatList[i * S]; sz += seatList[i * S + 2]; n1++; } bn = [sx / n1, y0, sz / n1]; } }
-    const cap = Q.crowd, stride = Math.max(1, Math.ceil(pick.length / cap)), list = stride > 1 ? pick.filter((_, i) => i % stride === 0) : pick, nB = dugouts.length * 5, n = list.length + nB;
-    const off = new Float32Array(n * 4), col = new Float32Array(n * 3), scarf = new Float32Array(n * 3), tc = new Float32Array(n * 4), tifoIdx = [];
-    const tmp = new T.Color();
-    list.forEach((si, i) => { const j = si * S, side = seatList[j + 3], sec = side + ":" + seatList[j + 6];
-      let sc = secCache[sec]; if (!sc) { const r = rs(); sc = secCache[sec] = side === 2 ? [away, ab, 0.25] : side === 1 ? [r < 0.75 ? home : hb, r < 0.75 ? hb : home, 0.3] : r < 0.55 ? [home, hb, 0.16] : r < 0.8 ? [hb, home, 0.14] : [home, neut[0], 0.1]; }
-      const r = R(), c = r < 0.68 ? sc[0] : r < 0.86 ? sc[1] : neut[Math.floor(R() * neut.length)]; tmp.copy(c).multiplyScalar(0.85 + R() * 0.25);
-      off[i * 4] = seatList[j]; off[i * 4 + 1] = seatList[j + 1] - 0.15; off[i * 4 + 2] = seatList[j + 2];
-      const pr = R(), pose = pr < sc[2] ? 1 : pr < sc[2] + 0.2 ? 2 : 0; off[i * 4 + 3] = pose;
-      col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b; const sf = R() < 0.5 ? sc[1] : sc[0]; scarf[i * 3] = sf.r; scarf[i * 3 + 1] = sf.g; scarf[i * 3 + 2] = sf.b;
-      tc[i * 4 + 3] = -1; if (side === 1) { tifoIdx.push([i, seatList[j + 4], seatList[j + 1]]); tc[i * 4 + 3] = seatList[j + 4]; } });
-    // the two benches: five people in tracksuits each
-    dugouts.forEach(([dx, z], d) => { for (let k = 0; k < 5; k++) { const i = list.length + d * 5 + k, c = d ? away : home; off[i * 4] = dx - 2.4 + k * 1.2; off[i * 4 + 1] = 0.05; off[i * 4 + 2] = z - 0.9; off[i * 4 + 3] = 2; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; scarf[i * 3] = c.r; scarf[i * 3 + 1] = c.g; scarf[i * 3 + 2] = c.b; tc[i * 4 + 3] = -1; } });
-    const g = new T.InstancedBufferGeometry(); const base = new T.PlaneGeometry(0.74, 1.42); base.translate(0, 0.71, 0); g.index = base.index; g.setAttribute("position", base.attributes.position); g.setAttribute("uv", base.attributes.uv);
-    g.setAttribute("aOff", new T.InstancedBufferAttribute(off, 4)); g.setAttribute("aCol", new T.InstancedBufferAttribute(col, 3)); g.setAttribute("aScarf", new T.InstancedBufferAttribute(scarf, 3)); g.setAttribute("aTc", new T.InstancedBufferAttribute(tc, 4)); g.instanceCount = n;
-    const u = { map: { value: crowdAtlas() }, grain: { value: window.__noTex3D ? Tex3D.tex(T, "__none", "detail") : Tex3D.tex(T, "crowd", "detail") }, t: { value: 0 }, jump: { value: 0 }, rev: { value: 0 }, ton: { value: 0 }, light: { value: timeOfDay() === "night" ? 0.92 : timeOfDay() === "dusk" ? 0.9 : 1.05 }, wid: { value: stride > 1 ? Math.min(2, stride) : 1 } };
-    const mesh = new T.Mesh(g, new T.ShaderMaterial({ uniforms: u,
-      vertexShader: `attribute vec4 aOff, aTc; attribute vec3 aCol, aScarf; uniform float t, jump, rev, ton, wid; varying vec2 vU, vH; varying vec3 vC, vS, vK; varying float vT;
-        void main(){ vH = aOff.xz * 0.37; float ph = fract(sin(dot(aOff.xz, vec2(12.9898, 78.233))) * 43758.5453) * 6.283; float pose = floor(aOff.w);
-          float k = aTc.w < 0. ? 0. : ton * smoothstep(aTc.w - 0.08, aTc.w, rev); vT = k;
-          float up = step(0.35, jump) * step(0.3, fract(ph * 3.1)); if (up > 0.5 && pose != 1.) pose = 3.;
-          vU = vec2((pose + uv.x) / 4., uv.y); vC = aCol; vS = aScarf; vK = mix(vec3(0.93, 0.76, 0.62), vec3(0.45, 0.3, 0.2), fract(ph * 7.3));
-          if (k > 0.5) { vC = aTc.rgb * (0.86 + 0.14 * sin(t * 3. - aTc.w * 24. - aOff.y)); }
-          vec3 toC = cameraPosition - aOff.xyz; vec3 r = normalize(vec3(toC.z, 0., -toC.x)); vec3 upV = normalize(mix(vec3(0., 1., 0.), normalize(cross(normalize(toC), r)), 0.75));
-          float sway = sin(t * 1.3 + ph) * 0.05, bob = (0.03 + jump * 0.5) * max(0., sin(t * (2.6 + jump * 6.) + ph));
-          vec3 p = aOff.xyz + r * (position.x * (k > 0.5 ? 1.0 : wid) + sway * position.y) + upV * (position.y * (k > 0.5 ? 0.7 : 1.) + bob * (1. - k) + k * 0.5);
-          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-      fragmentShader: `uniform sampler2D map, grain; uniform float light; varying vec2 vU, vH; varying vec3 vC, vS, vK; varying float vT;
-        void main(){ if (vT > 0.5) { gl_FragColor = vec4(vC * light, 1.); return; } vec4 c = texture2D(map, vU); if (c.a < 0.5) discard;
-          vec3 o = vC * c.r + vK * c.g + vS * c.b + vec3(0.07, 0.07, 0.08) * (1. - max(c.r, max(c.g, c.b)));
-          float shade = (0.86 + 0.14 * vU.y) * (0.5 + 0.6 * texture2D(grain, vU * 1.7 + vH).r); gl_FragColor = vec4(o * light * shade, 1.); }` }));
-    mesh.frustumCulled = false; mesh.userData.crowd = true;
-    if (tifoIdx.length) { const ys = tifoIdx.map(q => q[2]), y0 = Math.min(...ys), y1 = Math.max(...ys), TW = 128, TH = 48, at = g.attributes.aTc;
-      const paint = img => { const c = document.createElement("canvas"); c.width = TW; c.height = TH; const gg = c.getContext("2d"); gg.fillStyle = o.home.a; gg.fillRect(0, 0, TW, TH); gg.fillStyle = o.home.b; for (let x = -TH; x < TW; x += 16) { gg.beginPath(); gg.moveTo(x, TH); gg.lineTo(x + 6, TH); gg.lineTo(x + 6 + TH, 0); gg.lineTo(x + TH, 0); gg.fill(); }
-        if (img) { gg.fillStyle = o.home.a; gg.fillRect(TW / 2 - 26, 0, 52, TH); gg.drawImage(img, TW / 2 - 21, 2, 42, TH - 4); } else { gg.fillStyle = o.home.a; gg.fillRect(8, 12, TW - 16, 24); gg.fillStyle = o.home.b; gg.font = "900 22px system-ui"; gg.textAlign = "center"; gg.textBaseline = "middle"; gg.fillText((o.short || "").toUpperCase(), TW / 2, 25); }
-        const d = gg.getImageData(0, 0, TW, TH).data; for (const [i, uu, y] of tifoIdx) { const px = Math.min(TW - 1, Math.floor((1 - uu) * TW)), py = Math.min(TH - 1, Math.floor((1 - (y - y0) / Math.max(1, y1 - y0)) * TH)), kk = (py * TW + px) * 4; tc[i * 4] = (d[kk] / 255) ** 2.2; tc[i * 4 + 1] = (d[kk + 1] / 255) ** 2.2; tc[i * 4 + 2] = (d[kk + 2] / 255) ** 2.2; }
-        at.needsUpdate = true; };
-      paint(null); if (o.crest) { const img = new Image(); img.onload = () => { if (!st || st.crowd !== mesh) return; paint(img); st.tifo = true; if (window.__st3d) window.__st3d.tifo = true; }; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o.crest); } }
-    return { mesh, u, n, bn };
+    ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = night ? 1.2 : td === "dusk" ? 1.15 : 1.3; const myRen = ren, dead = () => st !== mine;
+    cam = new T.PerspectiveCamera(30, innerWidth / innerHeight, 8, 1600);
+    const BP = typeof Broadcast !== "undefined" ? Broadcast.cur : null, SPL = BP && Broadcast.sponsors.length ? Broadcast.sponsors.concat(SPONSORS) : SPONSORS;
+    let kit; try { if (document.fonts && document.fonts.load) await document.fonts.load("800 40px 'Barlow Condensed'").catch(() => 0); kit = await Kit3.make(T, ren, { look: o, spec: sp, lv, quality, Q, tod: td, wx: o.wx || "clear", wear, bp: BP, sponsors: SPL, fp, fill: o.fill || houseOf(o), pitch: fp && fp.pitch, reduce: reduceM, dead }); } catch (e) { if (dead()) { myRen.dispose(); myRen.forceContextLoss && myRen.forceContextLoss(); return; } throw e; }
+    if (dead()) { kit.dispose(); return; }
+    scene = kit.scene; over = new T.Scene();
+    // the match itself: the Classic 2D discs, ball, officials and names, drawn by the 2D renderer into a transparent canvas laid flat on the grass (so 2D and 3D always match). It is drawn after the picture is graded, so the kit colours stay exact
+    const dots = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, color: night ? 0xf2f2f2 : 0xffffff })); dots.matrixAutoUpdate = false; dots.frustumCulled = false; dots.visible = false; over.add(dots);
+    if (ren.compileAsync) { const c0 = cam.clone(); c0.position.set(0, 160, 40); c0.lookAt(0, 0, 0); c0.updateMatrixWorld(); await ren.compileAsync(scene, c0).catch(() => 0); if (dead()) { kit.dispose(); return; } }
+    st = Object.assign(st, { ready: true, kit, P, sp, intro: -1, nets: kit.nets, dots, dotsK: "", evN: null, lastScore: null, fit: null, rp: 0, mode: "intro", fresh: performance.now(),
+      rz: () => { if (!ren) return; ren.setSize(innerWidth, innerHeight, false); kit.resize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; st.fit = null; cam.updateProjectionMatrix(); } });
+    st.ro = st.rz; addEventListener("resize", st.ro); document.body.classList.add("st3d"); cv.style.visibility = ""; if (kit.info.staff) void 0;
+    window.__st3kit = { level: lv, family: kit.info.fam, building: !!o.bld, capacity: kit.info.capacity, rows: kit.plan.runs.reduce((n, q) => n + q.tiers.reduce((a, t) => a + t.rows, 0), 0), info: kit.info };
+    window.__st3d = { bn: kit.info.bn, on: true, hash: P.hash, spec: sp, quality, tod: td, wx: o.wx || "clear", crowd: kit.info.crowd, walk: !!(o.walk && kit.info.bn), crowdDraws: kit.info.crowdDraws, seats: kit.info.seats, tifo: !!kit.info.tifo, objects: kit.info.objects, wear, mow: sp.mow };
   }
   function wearNow() { const mo = new Date().getMonth(); return [0.55, 0.65, 0.75, 0.85, 0.95, 0.2, 0.1, 0.05, 0.12, 0.22, 0.33, 0.44][mo]; }   // Aug fresh, May worn
-  let glows = [], flares = []; const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // ---- overhead camera: fit the pitch (plus a small margin) into the screen between the score bar and the dock, so the stands show round all four edges ----
   function fitOverhead() {
     const Wd = innerWidth, Hd = innerHeight, portrait = Hd > Wd, t = OV.tilt * Math.PI / 180, top = portrait ? 104 : 66, bot = portrait ? 118 : 96;
@@ -5784,9 +5542,11 @@ const Stadium = (() => {
     const ppm = (b[1] - b[0]) * Wd / 2 / (2 * (portrait ? hz : hx));   // screen pixels per metre across the pitch
     st.fit = { pos: cam.position.clone(), dy, ppm, portrait, D: hi, w: Wd, h: Hd };
   }
-  function applyOverhead(k, V) {                 // k: 0..1, how far the view offset has come in (the intro eases it in as it lands); V: { x, y, z } the chance camera's window on the picture, in pixels of the full view
-    const F = st.fit; cam.position.copy(F.pos); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.fov = OV.fov; cam.aspect = F.w / F.h;
-    if (V && V.z > 1.001) cam.setViewOffset(F.w, F.h, V.x - F.w / V.z / 2, V.y - F.dy - F.h / V.z / 2, F.w / V.z, F.h / V.z);
+  function applyOverhead(k, V, low) {            // k: 0..1, how far the view offset has come in (the intro eases it in as it lands); V: { x, y, z } the chance camera's window on the picture, in pixels of the full view; low: 0..1, how far a replay has come down from the roof
+    const F = st.fit; let vx = V ? V.x : 0, vy = V ? V.y : 0; cam.position.copy(F.pos); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.fov = OV.fov; cam.aspect = F.w / F.h;
+    if (V && low > 0.001 && !F.portrait) { flat(0, 0); const inv = F.iv || (F.iv = F.vp.clone().invert()), a = new T.Vector3(vx / F.w * 2 - 1, 1 - vy / F.h * 2, -1).applyMatrix4(inv), b = new T.Vector3(vx / F.w * 2 - 1, 1 - vy / F.h * 2, 1).applyMatrix4(inv), t = a.y / (a.y - b.y), g = a.lerp(b, t);   // the grass under the middle of the window stays in the middle while the camera leans down
+      const tl = (OV.tilt - 13 * low) * Math.PI / 180, D = F.D * (1 - 0.06 * low); cam.position.set(0, Math.sin(tl) * D, Math.cos(tl) * D); cam.lookAt(0, 0, 0); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); g.project(cam); vx = (g.x + 1) / 2 * F.w; vy = (1 - g.y) / 2 * F.h + F.dy; }
+    if (V && V.z > 1.001) cam.setViewOffset(F.w, F.h, vx - F.w / V.z / 2, vy - F.dy - F.h / V.z / 2, F.w / V.z, F.h / V.z);
     else if (Math.abs(F.dy * k) > 0.5) cam.setViewOffset(F.w, F.h, 0, -F.dy * k, F.w, F.h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
   function flat(x, y) {                       // where a pitch point sits on the unzoomed picture (the chance camera frames in these pixels)
     const F = st.fit; if (!F.vp) { applyOverhead(1); cam.updateMatrixWorld(); F.vp = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.v = new T.Vector3(); }
@@ -5803,46 +5563,40 @@ const Stadium = (() => {
       D.matrix.makeBasis(ex.multiplyScalar(w), ey.multiplyScalar(h), new T.Vector3(0, 1, 0)); D.matrix.setPosition(0, 0.12, 0); D.matrixWorldNeedsUpdate = true; }
     else D.material.map.needsUpdate = true;
     D.visible = true; }
+  const room = () => window.__online && window.__online.on ? window.__online : null, canHold = () => room() ? !!room().canHold : true, waiting = () => !!(room() && room().holding), INTRO = 3.7;   // the flight over the roof only where the view may wait for it (or while both managers are still getting ready)
+  const holding = () => !!(st && st.kick && !reduceM && want() && canHold() && (st.ready ? st.intro > 0 || st.intro < 0 && performance.now() - st.fresh < 400 : performance.now() - st.t0 < 3000));   // the view waits for the ground and its flight at kick-off, never longer than a few seconds, and never in a match that runs on a live clock
   function update(f, ctx) {
-    const now = performance.now(), dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; const m = ctx.m, tS = now / 1000;
-    st.ledT.offset.x = (st.ledT.offset.x + dt * 0.035) % 1; st.ringT.offset.x = (st.ringT.offset.x - dt * 0.012) % 1; st.crowdU.t.value = tS;
-    // goals: the crowd jumps, the boards flash GOLO and the net ripples, all seen from above
+    const now = performance.now(), dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; const m = ctx.m, tS = now / 1000, K = st.kit;
+    // the crowd reacts to what is on screen: the score shown, the ball shown, and shots only once they are over. e.out is never read here (it knows the end of a shot when it is struck)
     if (m && m.score) { const sc = m.score[0] + m.score[1]; if (st.lastScore != null && sc > st.lastScore) goal(m.score[1] > (st.lastSc1 || 0) ? 1 : 0, f.b[0] > 52.5 ? 1 : -1, f.b[1] - 34, f.b[2] || 1); st.lastScore = sc; st.lastSc1 = m.score[1]; }
-    st.jump = Math.max(0, st.jump - dt * 0.12); st.crowdU.jump.value = st.jump;
-    for (const nu of st.nets) { nu.t.value = tS; nu.amp.value = Math.max(0, nu.amp.value - dt * 0.45); }
-    if (st.wxU) st.wxU.t.value = tS;
-    const pre = !!(m && m.time === 0 && m.half === 1); st.tifoT = pre ? st.tifoT + dt : Math.max(0, Math.min(st.tifoT, 4) - dt * 2); st.crowdU.rev.value = Math.min(1.2, st.tifoT / 3); st.crowdU.ton.value = pre ? 1 : Math.min(1, st.tifoT / 4);
-    const flash = st.jump > 0.55; st.ledM.map = flash ? st.goalT[Math.floor(now / 160) % 2] : st.ledT; if (flash) st.goalT.forEach(t2 => (t2.offset.x = st.ledT.offset.x));
+    const danger = [0, 0]; if (m && f.b) { const h2 = m.half !== 1, atk0 = h2 ? 0 : 105; [atk0, 105 - atk0].forEach((gx, t) => { const d = Math.hypot(gx - f.b[0], (34 - f.b[1]) * 0.8); danger[t] = d < 38 ? Math.min(1, (38 - d) / 26) ** 1.6 : 0; }); }
+    if (m && m.events && !ctx.replay) { if (st.evN == null || st.evN > m.events.length) st.evN = m.events.length; while (st.evN < m.events.length) { const e = m.events[st.evN++]; if (e.type === "save" || e.type === "block") K.miss(1 - e.team); } }
+    const pre = !!(m && m.half === 1 && (m.time < 0.5 || st.intro > 0)); K.update(dt, tS, { pre, danger, lead: m && m.score ? m.score[0] - m.score[1] : 0, minute: m ? m.time / 60 + (m.half === 2 && m.time < 2700 ? 45 : 0) : 0, players: f.pl.filter(q => !q[6]) });
     if (!st.fit || st.fit.w !== innerWidth || st.fit.h !== innerHeight) fitOverhead();
     const V = ctx.zoom && !(st.intro > 0) && !(st.intro < 0) ? ctx.zoom(flat, st.fit.w, st.fit.h) : null; st.zoom = V ? V.z : 1;
     dotsLayer(ctx);
-    // camera: the 8-second orbit before kick-off lands on the overhead view; then it holds still, like a tactical camera in the roof
-    if (st.intro < 0) { st.intro = pre && !reduceM ? 8 : 0; if (st.intro) skipBtn(true); }
-    if (st.intro > 0) { st.intro = Math.max(0, st.intro - dt); const e = 1 - st.intro / 8, F = st.fit, a = (F.portrait ? 0 : Math.PI / 2) - (1 - e) * 2.4, end = F.pos, R0 = Math.hypot(end.x, end.z), H0 = end.y;
-      const s = e < 0.55 ? 0 : (e - 0.55) / 0.45, s2 = s * s * (3 - 2 * s), rad = 175 - 40 * e, hgt = 55 + 20 * e;
-      const px = Math.cos(a) * rad, pz = Math.sin(a) * rad, ty = 6 * (1 - s2); applyOverhead(s2);
-      cam.position.set(px + (end.x - px) * s2, hgt + (H0 - hgt) * s2, pz + (end.z - pz) * s2); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); st.mode = "intro"; if (!st.intro) skipBtn(false); void R0; }
-    else { applyOverhead(1, V); st.mode = "overhead"; }
+    // camera: before kick-off a short flight from the street over the roof lands on the overhead view; then it holds still, like a tactical camera in the roof. A replay leans the zoomed view down a little
+    if (st.intro < 0 && !document.body.classList.contains("wlpreon")) { st.intro = m && m.half === 1 && m.time < 1.5 && !reduceM && (canHold() || waiting()) ? INTRO : 0; if (st.intro) skipBtn(true); }
+    if (st.intro > 0) { st.intro = Math.max(0, st.intro - dt * (!canHold() && !waiting() ? 3 : 1)); const e = 1 - st.intro / INTRO, F = st.fit, end = F.pos, s = e * e * (3 - 2 * e), s2 = s * s * (3 - 2 * s), L = Kit3.flight(K.plan, e, s, end); applyOverhead(s2); cam.position.set(L[0], L[1], L[2]); cam.fov = L[6]; cam.updateProjectionMatrix(); cam.up.set(0, 1, 0); cam.lookAt(L[3], L[4], L[5]); cam.updateMatrixWorld(); st.dots.material.opacity = Math.max(0, (e - 0.72) / 0.28); st.mode = "intro"; if (!st.intro) { skipBtn(false); st.dots.material.opacity = 1; } }
+    else { st.dots.material.opacity = 1; const want = ctx.replay && V && V.z > 1.15 && !reduceM ? Math.min(1, (V.z - 1.15) / 0.6) : 0; st.rp += (want - st.rp) * (1 - Math.exp(-dt * (want > st.rp ? 2.6 : 5))); if (st.rp < 0.004 && !want) st.rp = 0; applyOverhead(1, V, st.rp); st.mode = "overhead"; }
     if (window.__st3d) window.__st3d.mode = st.mode;
-    if (flares.length) { cam.updateMatrixWorld(); let hit = null; for (const p of st.glows) { if (p[3] < 30) continue; const v = new T.Vector3(p[0], p[1], p[2]).project(cam); if (v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95) { hit = v; break; } }
-      for (const f2 of flares) { f2.visible = !!hit; if (hit) { const w = new T.Vector3(-hit.x * f2.userData.k, -hit.y * f2.userData.k, 0.2).unproject(cam), dd = w.distanceTo(cam.position); f2.position.copy(w); f2.scale.setScalar(dd * (0.06 + 0.05 * f2.userData.k)); } } }
   }
   function goal(team, side, z, y) {
-    if (!st) return; st.jump = 1; const nu = st.nets[side > 0 ? 1 : 0]; if (nu) { nu.amp.value = 1; nu.hit.value.set(Math.max(-3.4, Math.min(3.4, z || 0)), Math.max(0.3, Math.min(2.2, y || 1))); }
+    if (!st || !st.kit) return; st.kit.goal(team, side, z, y);
     if (typeof Broadcast !== "undefined" && !document.getElementById("bcgl")?.classList.contains("on")) { const m = window.__fm && window.__fm.m; try { Broadcast.goal(team, "", m ? m.score.join("–") : ""); } catch (e) {} }   // a glass GOAL banner (the usual one, if the match has not shown it already)
   }
-  function skipBtn(on) { let b = document.getElementById("st3skip"); if (!on) { if (b) b.remove(); return; } if (b) return; b = document.createElement("button"); b.id = "st3skip"; b.textContent = "Skip intro"; b.onclick = () => { if (st) st.intro = 0; skipBtn(false); }; document.body.appendChild(b); }
+  function skipBtn(on) { let b = document.getElementById("st3skip"); if (!on) { if (b) b.remove(); return; } if (b || document.querySelector("#intro.on .iskip")) return; b = document.createElement("button"); b.id = "st3skip"; b.textContent = "Skip intro"; b.onclick = () => { if (st) st.intro = 0; skipBtn(false); }; document.body.appendChild(b); }
   // ---- dock buttons: 3D stadium on/off (Classic 2D) and the quality setting ----
   function syncBtn() { const b = document.getElementById("st3b"), q = document.getElementById("st3q"); if (b) { b.textContent = enabled && !failed ? "Stadium" : "Classic 2D"; b.setAttribute("aria-pressed", String(enabled && !failed)); b.disabled = failed; if (failed) b.title = "3D is not available on this device"; }
     if (q) { q.textContent = quality[0].toUpperCase() + quality.slice(1); q.hidden = !(enabled && !failed); } }
   function toggle(v) { enabled = v == null ? !enabled : !!v; try { localStorage.setItem("fm-st3d", enabled ? "1" : "0"); } catch (e) {} if (!enabled) unmount(); syncBtn(); }
   function setQuality(q) { if (!QUAL[q]) q = { low: "med", med: "high", high: "low" }[quality]; quality = q; try { localStorage.setItem("fm-st3q", q); } catch (e) {} unmount(); syncBtn(); }
-  return { nearStand: v => { nearCut.value = v ? 0 : 1; }, spec, build, tick, setLook, toggle, setQuality, syncBtn, unmount, setTime: v => { tod = v; unmount(); }, setWeather: w => { if (look) look = Object.assign({}, look, { wx: w }); unmount(); }, get look() { return look; }, get on() { return !!(st && st.ready); }, get enabled() { return enabled; }, get quality() { return quality; }, get failed() { return failed; }, get frameMs() { return ms.slice(); }, get updateMs() { return ums.slice(); },
-    goal: (team, side) => { if (st && st.ready) goal(team | 0, side || 1, 0.5, 1.4); }, setWear: w => { if (look) look = Object.assign({}, look, { wear: w }); unmount(); }, setQualityTo: q => setQuality(q), skipIntro: () => { if (st) st.intro = 0; skipBtn(false); },
-    get mode() { return st ? st.mode : null; }, get zoom() { return st && st.zoom || 1; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; },
+  return { nearStand: () => {}, spec, build, tick, setLook, toggle, setQuality, syncBtn, unmount, setTime: v => { tod = v; unmount(); }, setWeather: w => { if (look) look = Object.assign({}, look, { wx: w }); unmount(); }, get look() { return look; }, get on() { return !!(st && st.ready); }, get enabled() { return enabled; }, get quality() { return quality; }, get failed() { return failed; }, get frameMs() { return ms.slice(); }, get updateMs() { return ums.slice(); },
+    goal: (team, side) => { if (st && st.ready) goal(team | 0, side || 1, 0.5, 1.4); }, setWear: w => { if (look) look = Object.assign({}, look, { wear: w }); unmount(); }, setQualityTo: q => setQuality(q), skipIntro: () => { if (st) st.intro = 0; skipBtn(false); }, flyIn: () => { if (st && st.ready && !reduceM) { st.intro = INTRO; skipBtn(true); } },
+    get holding() { return holding(); }, get mode() { return st ? st.mode : null; }, get zoom() { return st && st.zoom || 1; }, get stats() { return ren ? { calls: ren.info.render.calls, triangles: ren.info.render.triangles } : null; },
     get camera() { if (!cam || !st || !st.fit) return null; const d = new T.Vector3(); cam.getWorldDirection(d); return { tilt: Math.asin(-d.y) * 180 / Math.PI, fov: cam.fov, pos: cam.position.toArray(), ppm: st.fit.ppm, portrait: st.fit.portrait, offset: cam.view && cam.view.enabled ? cam.view.offsetY : 0 }; },
     project: (x, y) => { if (!cam) return null; cam.updateMatrixWorld(); const v = new T.Vector3(x - 52.5, 0.06, y - 34).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
-    get runners() { let n = 0; if (scene) scene.traverse(o => { if (o.isInstancedMesh && o.geometry && o.geometry.type !== "BoxGeometry" && !o.userData.crowd) n++; }); return n; },
+    get runners() { let n = 0; if (scene) scene.traverse(o => { if (o.isInstancedMesh && o.geometry && o.geometry.type !== "BoxGeometry" && !o.userData.crowd && !o.userData.scenery) n++; }); return n; },
     get dots() { return st && st.dots ? { visible: st.dots.visible, k: st.dotsK } : null; } };
 })();
 if (typeof window !== "undefined") window.Stadium = Stadium;
@@ -6768,7 +6522,7 @@ window.XRay = XRay;
     if (wxShift && !wxShift.done && m && m.time / 60 >= wxShift.at) { wxShift.done = true; wx = wxShift.to; try { say(wxShift.to === "rain" ? "The rain arrives. The turf will cut up." : "The rain clears."); } catch (e) {} }
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
     if (typeof Online !== "undefined" && Online.pump()) { acc = Online.alpha * DT; } else if (!paused && m.phase !== "full" && !bcHold()) { acc += dt * speed * czEase(now); let n = 0; while (acc >= DT && n < 400) { prev = snap(); m.step(); track(); acc -= DT; n++; } if (n === 400) acc = 0; }
-    draw(paused ? 1 : acc / DT); if (lastF) Stadium.tick((replay && lastF) || liveF || lastF, { col, m, wx, layer: layer3d, zoom: czView3 }); /* during a replay the 3D ball and players follow the replay too */ if (typeof XRay !== "undefined") try { XRay.frame(m); } catch (e) {} weather(); hud(); checkFT(); coach(); requestAnimationFrame(frame);
+    draw(paused ? 1 : acc / DT); if (lastF) Stadium.tick((replay && lastF) || liveF || lastF, { col, m, wx, layer: layer3d, zoom: czView3, replay: !!replay }); /* during a replay the 3D ball and players follow the replay too */ if (typeof XRay !== "undefined") try { XRay.frame(m); } catch (e) {} weather(); hud(); checkFT(); coach(); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
@@ -15187,10 +14941,10 @@ window.XRay = XRay;
     const r = document.documentElement.style; r.setProperty("--home", home.a); r.setProperty("--home-ring", home.b); r.setProperty("--away", away.a); r.setProperty("--away-ring", away.b);
     col.home = home.a; col["home-ring"] = home.b; col.away = away.a; col["away-ring"] = away.b; col["home-num"] = home.n || ""; col["away-num"] = away.n || ""; col["home-gk"] = home.g || ""; col["away-gk"] = away.g || ""; crowdCols = [home.a, home.b]; awayCrowd = [away.a]; wxShift = WXShift.plan(weatherName || "clear", (homeShort || "") + home.a + away.a); wx = weatherName || "clear"; flakes = []; bg = null; wxChip();
     if (homeShort) loadStadium(homeShort, stadiumLevel || 2);
-    try { let idx, crest = "", big = (stadiumLevel || 2) >= 3; const O = window.__online, Wd = O && O.on && O._world && O._world();   // the 3D stadium: club index for the spec, crest for the tifo
-      if (Wd) { const i = Wd.clubs.findIndex(c => c.short === homeShort); if (i >= 0) { idx = i; const C = Wd.clubs[i], sd = (O.state && O.state.seed) || 0; crest = Badge.svg(Object.assign({ name: C.name, a: home.a, b: home.b, year: 1890 + (sd + i * 17) % 70, seed: sd, idx: i }, (window.FMSoc && FMSoc.crestSpec(i)) || {}), 128); } big = big || !!(O.ctx && O.ctx.cup); }
+    try { let idx, crest = "", cname = "", big = (stadiumLevel || 2) >= 3; const O = window.__online, Wd = O && O.on && O._world && O._world();   // the 3D stadium: club index for the spec, crest for the tifo
+      if (Wd) { const i = Wd.clubs.findIndex(c => c.short === homeShort); if (i >= 0) { idx = i; const C = Wd.clubs[i], sd = (O.state && O.state.seed) || 0; cname = C.name || ""; crest = Badge.svg(Object.assign({ name: C.name, a: home.a, b: home.b, year: 1890 + (sd + i * 17) % 70, seed: sd, idx: i }, (window.FMSoc && FMSoc.crestSpec(i)) || {}), 128); } big = big || !!(O.ctx && O.ctx.cup); }
       try { if (window.Broadcast && Broadcast.setSponsors(idx != null && window.FMBiz ? FMBiz.names(idx).concat(window.FMPar ? FMPar.names(idx) : []) : []) && Stadium.on) Stadium.unmount(); } catch (e) {}   // signed sponsors on the LED boards
-      Stadium.setLook({ idx, short: homeShort || "", level: stadiumLevel || 2, stad: stad ? stad.lvl : 0, bld: !!(stad && stad.q), home, away, wx, crest, big }); } catch (e) { console.warn("stadium3d look", e); }
+      Stadium.setLook({ idx, short: homeShort || "", level: stadiumLevel || 2, stad: stad ? stad.lvl : 0, bld: !!(stad && stad.q), home, away, wx, crest, big, name: cname }); } catch (e) { console.warn("stadium3d look", e); }
   }
 
 
@@ -15284,7 +15038,7 @@ window.XRay = XRay;
   const bcOnline = () => typeof Online !== "undefined" && Online.on;
   const bcSkip = () => typeof Online !== "undefined" && Online.on ? Online.fast : VS.ff > 0.5;   // quiet play is being skipped
   const bcCanHold = () => typeof Online !== "undefined" && Online.on ? Online.canHold : true;
-  function bcHold() { const t = performance.now(); return (typeof XRay !== "undefined" && XRay.holding()) || !!(replay && replay.hold) || !!(celeb && celeb.long && t - celeb.t0 > 2500) || !!(BC.rmHold && t > BC.rmHold[0] && t < BC.rmHold[1]) || !!(GF && GF.hold && t > GF.t0 + 2200 && t < GF.until); }                         // a replay is on screen and the match view waits for it
+  function bcHold() { const t = performance.now(); return (typeof XRay !== "undefined" && XRay.holding()) || (typeof Stadium !== "undefined" && Stadium.holding) || !!(replay && replay.hold) || !!(celeb && celeb.long && t - celeb.t0 > 2500) || !!(BC.rmHold && t > BC.rmHold[0] && t < BC.rmHold[1]) || !!(GF && GF.hold && t > GF.t0 + 2200 && t < GF.until); }                         // a replay is on screen and the match view waits for it
   function bcDirect(f, rp, nowT, tz, setP) {        // per-shot direction: high and wide for the build-up, push in through the final third, tight on the strike
     const out = { z: tz, lx: null, ly: null, roll: 0, k: 1, hold: false }; if (rm || !pr) return out;
     const bx = f.b[0], by = f.b[1], gx = goalSide(bx), dG = Math.hypot(gx - bx, (PITCH.h / 2 - by) * 0.6), reel = typeof Online !== "undefined" && Online.zoom > 0, sa = BC.shot ? (nowT - BC.shot.t0) / 1000 : 9;
