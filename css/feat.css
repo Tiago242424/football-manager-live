@@ -25,6 +25,10 @@
 .ffb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.2);border-radius:3px;background:#17191c;color:#f1f3f4;font:600 16px/1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em;cursor:pointer;transition:background .14s,transform .12s}
 .ffb:hover{background:#26292d}.ffb:active{transform:translateY(1px)}.ffb:focus-visible,.np-turn:focus-visible{outline:3px solid #fff;outline-offset:2px}.ffb i{font-style:normal;opacity:.6;font-variant-numeric:tabular-nums}.ffb[disabled]{opacity:.45;cursor:default}
 
+/* the game's own button rules set a height, a radius and one line of text: the things below are objects, not buttons of that kind */
+.ffov button:not(.ffb),.front.fm .sc-book button,.front.fm .sb-mini,.front.fm .np-copy{height:auto;white-space:normal;letter-spacing:0;text-transform:none;border-radius:0;max-width:none}
+.ffov .np-rack button,.ffov .hb li button,.ffov .hb-cards li button,.ffov .hb-rec li button{min-height:0;box-shadow:none}
+
 /* ---------- The Sunday Whistle ---------- */
 .ffov.np{background:#16110d;display:grid;grid-template-rows:auto 1fr}
 .np-room{position:absolute;inset:-30px;background:url("../art/room-office.webp") 50% 60%/cover;filter:blur(11px) brightness(.5) saturate(.8)}
@@ -44,7 +48,7 @@
 .np-press{position:absolute;z-index:5;left:50%;top:44%;translate:-50% -50%;width:340px;display:grid;gap:10px;justify-items:center;text-align:center}
 .np-press[hidden]{display:none}.np-press b{font:700 34px/1 "Libre Caslon Condensed",serif}.np-press span{color:#d8cfc5}.np-press>i{width:100%;height:4px;background:rgba(255,255,255,.18);overflow:hidden}.np-press u{display:block;height:100%;background:#efd6c2;transform:scaleX(0);transform-origin:0 0;transition:transform .4s}
 .np-rack{position:absolute;z-index:8;right:18px;top:62px;width:340px;max-height:min(70vh,620px);overflow:auto;background:#efd6c2;color:#1b1613;box-shadow:0 18px 50px rgba(0,0,0,.6);scrollbar-width:thin}
-.np-rack button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(27,22,19,.35);background:none;color:inherit;padding:11px 16px 12px;cursor:pointer}.np-rack small{display:block;font:600 12px/1.3 "Libre Franklin",sans-serif;opacity:.75}.np-rack b{font:700 23px/1.08 "Libre Caslon Condensed",serif;letter-spacing:-.005em}.np-rack button:hover,.np-rack button:focus-visible{background:#e4c4ab;outline:0}.np-rack .on{box-shadow:inset 5px 0 #1b1613}
+.np-rack button{display:block;width:100%;height:auto!important;min-height:64px;border-radius:0;text-align:left;border:0;border-bottom:1px solid rgba(27,22,19,.35);background:none;color:inherit;padding:11px 16px 12px;cursor:pointer}.np-rack small{display:block;font:600 12px/1.3 "Libre Franklin",sans-serif;opacity:.75}.np-rack b{font:700 23px/1.08 "Libre Caslon Condensed",serif;letter-spacing:-.005em}.np-rack button:hover,.np-rack button:focus-visible{background:#e4c4ab;outline:0}.np-rack .on{box-shadow:inset 5px 0 #1b1613}
 
 .npg{--ink:#1b1613;--spot:#1f4a35;position:relative;overflow:hidden;background-color:#efd6c2;background-image:linear-gradient(90deg,rgba(60,30,10,.16),rgba(60,30,10,0) 5%,rgba(60,30,10,0) 97%,rgba(60,30,10,.08)),linear-gradient(180deg,rgba(60,30,10,0) 49.2%,rgba(60,30,10,.13) 50%,rgba(255,240,225,.22) 50.4%,rgba(60,30,10,0) 51.6%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .1 0 0 0 .34 -.06'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink)}
 .npg:nth-child(odd){background-image:linear-gradient(90deg,rgba(60,30,10,.2),rgba(60,30,10,0) 6%),linear-gradient(180deg,rgba(60,30,10,0) 49.2%,rgba(60,30,10,.13) 50%,rgba(255,240,225,.22) 50.4%,rgba(60,30,10,0) 51.6%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .1 0 0 0 .34 -.06'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -61,8 +65,8 @@
 .np-ear{display:flex;justify-content:space-between;font:600 11.5px/1 "Libre Franklin",sans-serif;padding-bottom:6px}.np-ear span{flex:1}.np-ear span:nth-child(2){text-align:center}.np-ear span:nth-child(3){text-align:right}
 .np-mast h1{font-size:84px;line-height:.86;text-align:center;white-space:nowrap;letter-spacing:-.018em;padding:12px 0 19px;border-top:1px solid var(--ink)}
 .np-sky{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;background:var(--spot);color:#f6e2d1;flex:none}.np-sky>div{display:flex;align-items:center;gap:9px;padding:6px 12px;min-width:0;border-left:1px solid rgba(246,226,209,.4)}.np-sky>div:first-child{border:0}.np-sky b{display:block;font:700 18px/1.05 "Libre Caslon Condensed",serif}.np-sky small{font:600 11px/1.4 "Libre Franklin",sans-serif;opacity:.86}
-.np-h1{line-height:.95;padding:14px 0 15px;flex:none}.np-h1.b{padding-top:10px}
-.np-deck{font:italic 400 23px/1.14 "Libre Caslon Condensed",serif;padding-bottom:11px;flex:none;text-wrap:pretty}
+.np-h1{line-height:1.02;padding:9px 0 12px;flex:none}.np-h1.b{padding-top:6px}
+.np-deck{font:italic 400 23px/1.18 "Libre Caslon Condensed",serif;padding-bottom:11px;flex:none;text-wrap:pretty}
 .np-fg{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 188px;gap:20px;border-top:1px solid var(--ink);padding-top:11px}
 .np-fl{display:flex;flex-direction:column;min-height:0;overflow:hidden}.np-side{border-left:1px solid rgba(27,22,19,.45);padding-left:14px;min-height:0;overflow:hidden}
 .np-side h4{padding-top:0;border:0}.np-side h4.b{border-top:3px solid var(--ink);padding-top:7px;margin-top:16px}.np-top5 li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(27,22,19,.28);font-size:14px}.np-top5 b{font:700 16px/1 "Libre Caslon Condensed",serif}
@@ -77,7 +81,7 @@
 .np-res li{display:grid;grid-template-columns:1fr auto 1fr;gap:0 6px;padding:3px 0 4px;border-bottom:1px solid rgba(27,22,19,.28);line-height:1.12;font-size:13px}.np-res li span:last-of-type{text-align:right}.np-res b{font:700 15px/1 "Libre Caslon Condensed",serif}.np-res small{font-size:10.8px;line-height:1.2;opacity:.85;padding-top:2px}.np-res small:last-child{text-align:right}
 .np-fol{display:flex;justify-content:space-between;align-items:baseline;font:600 11.5px/1 "Libre Franklin",sans-serif;padding-bottom:7px;border-bottom:1px solid var(--ink);flex:none}.np-fol span{flex:1}.np-fol span:last-child{text-align:right}.np-fol b{font:700 17px/1 "Libre Caslon Condensed",serif}
 .np-kick{font:700 46px/1 "Libre Caslon Condensed",serif;letter-spacing:-.018em;border-bottom:5px solid var(--ink);padding:8px 0 5px;margin-bottom:11px;flex:none}
-.np-rep{flex:none}.np-rep h3{font-size:39px;line-height:.96;padding:0 0 7px}.np-rep .np-score{margin-bottom:8px}
+.np-rep{flex:none}.np-rep h3{font-size:39px;line-height:1.04;padding:0 0 9px}.np-rep .np-score{margin-bottom:8px}
 .np-r{border:0;border-top:1px solid var(--ink);width:100%;margin:13px 0 11px;flex:none}
 .np-wg{display:grid;grid-template-columns:1.22fr 1fr;gap:18px;align-items:start}
 .np-gfx{border:1px solid var(--ink);padding:6px 7px 6px}.np-dia{display:block;width:100%;height:auto}
