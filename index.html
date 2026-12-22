@@ -6571,9 +6571,9 @@ window.XRay = XRay;
     if (!replay && (!REC.length || nowT - REC[REC.length - 1].t > 33)) { REC.push(BC.dive ? bcKeeper(live, nowT) : live); while (REC.length && nowT - REC[0].t > 9000) REC.shift(); }
     let f = duelPose(bcKeeper(converge(live, nowT), nowT), nowT), rp = null; liveF = f;   // the stadium's pitch layer always shows live play (it has no replays)
     if (replay) { const F = replay.frames, t0r = F[0].t, span = F[F.length - 1].t - t0r, tt = t0r + (nowT - replay.t0) * replay.rate; let k = replay.k || 0; while (k + 1 < F.length && F[k + 1].t <= tt) k++; replay.k = k;   // played by recorded time, so a slow device replays at the same pace
-      if (tt > t0r + span || !span) { if (replay.gf) gfxRestart(); replay = null; } else { f = F[k]; rp = (tt - t0r) / span; } }
+      if (tt > t0r + span || !span) { if (replay.gf) gfxRestart(); replay = null; } else { f = F[k]; rp = (tt - t0r) / span; if (!replay.out && CZ.style !== "track" && (t0r + span - tt) / replay.rate < STING + 30) { replay.out = true; czSting(replay.gf && GF ? GF.team : null); } } }   // and out of it, covered
     lastF = f;   // the 3D stadium reads this snapshot
-    if ((rp != null) !== !!CZ.rp) { CZ.rp = rp != null; L3.want = VS.want = true; CZ.snap2 = CZ.snap3 = true; }   // into and out of a replay: a clean cut that dissolves, the camera already in place
+    if ((rp != null) !== !!CZ.rp) { CZ.rp = rp != null; if (CZ.style === "track" || rm) L3.want = VS.want = true; CZ.snap2 = CZ.snap3 = true; }   // into and out of a replay: a clean cut that dissolves, the camera already in place
     czFrame(f, rp, nowT); const cut2 = classic && !document.body.classList.contains("st3d") ? czCut(VS, cv) : 0;
     if (!rp) f.pl.forEach((q, i) => { phase[i] = (phase[i] || 0) + Math.hypot(q[2], q[3]) * dt * 2.2 * Math.min(4, speed); });
     else f.pl.forEach((q, i) => { phase[i] = (phase[i] || 0) + Math.hypot(q[2], q[3]) * dt * 1.4; });
@@ -15353,7 +15353,7 @@ window.XRay = XRay;
   // ---------- the chance camera (js/chancecam.js decides when and where; both flat views move here: 2D classic and the 3D stadium's overhead) ----------
   // Off with the setting, with reduced motion, and whenever play runs too fast to follow. Reads only; the match never knows.
   var CZ = { S: ChanceCam.create(), c2: ChanceCam.camera(), c3: ChanceCam.camera(), aim: null, V: null, V3: null, pace: 1, tk: -1, t: 0, m: null, ready: false, user: true, clip: null, inset: { l: 0, r: 0 }, vg: 0, vgE: null, struck: 0 };
-  try { CZ.user = localStorage.getItem("fm-zoom") !== "0"; } catch (e) {} window.__zoomOff = !CZ.user;
+  CZ.style = "push"; try { CZ.user = localStorage.getItem("fm-zoom") !== "0"; const st = localStorage.getItem("fm-zoomstyle"); if (/^(push|soft|cut|track)$/.test(st || "")) CZ.style = st; } catch (e) {} window.__zoomOff = !CZ.user;
   function czLive() { return CZ.user && !rm && document.body.classList.contains("inmatch") && (!bcOnline() || !!Online.zoom || Online.level === "full" || !Online.canHold) && CZ.pace < 4.7; }
   function czFrame(f, rp, nowT) {                    // once a frame: what is the camera looking at?
     const dt = Math.min(0.25, (nowT - (CZ.t || nowT)) / 1000); CZ.t = nowT; CZ.dt = dt; CZ.f = f; if (CZ.m !== m) { CZ.m = m; CZ.tk = m.tick; CZ.pace = 1; CZ.clip = null; CZ.S = ChanceCam.create(); CZ.S.m = m; }
@@ -15362,8 +15362,7 @@ window.XRay = XRay;
     const S = CZ.S, sinceG = BC.goalT ? nowT - BC.goalT : 1e9; let aim = null;
     if (!CZ.user || rm) aim = null;
     else if (rp != null) aim = { v: 1, f, gx: replay && replay.gx != null ? replay.gx : goalSide(f.b[0]), by: -1 };                                             // a replay: the same close view
-    else if (live && GF && sinceG < 2300) aim = { v: 1, f, gx: BC.goalX, by: -1 };                                                                       // the ball in the net
-    else if (live && GF && celeb && VS.conv && f.pl[VS.conv.id]) { const q = f.pl[VS.conv.id]; aim = { v: 0.55, f: { pl: f.pl, b: [q[0], q[1], 0] }, gx: BC.goalX, by: -1 }; }   // the scorer and his team-mates
+    else if (live && GF) aim = { v: 1, f, gx: BC.goalX, by: -1 };                                                                       // the ball in the net
     else if (S.on && live) aim = { v: S.v, f, gx: null, by: S.by };
     CZ.aim = aim; if (!!aim !== CZ.cls) { CZ.cls = !!aim; document.body.classList.toggle("czon", CZ.cls); }
     // the edges darken a little on the big ones: a penalty, one on one with the keeper
@@ -15372,7 +15371,13 @@ window.XRay = XRay;
   function czView(k, map, w, h) {                    // the window on the picture for one of the flat views, moved smoothly toward its aim
     const c = CZ[k], A = CZ.aim, ph = Math.min(w, h) < 600, up = h > w, unit = Math.abs(map(PITCH.w, 0)[up ? 1 : 0] - map(0, 0)[up ? 1 : 0]) / PITCH.w; let t = null;
     if (A) { const I = CZ.inset; t = ChanceCam.frame({ m, team: 0, by: A.by, v: A.v }, map, w, h, A.f, { gx: A.gx != null ? A.gx : ChanceCam.atk(m, CZ.S.team), max: ph ? 2 : 2.15, pad: unit * 3, l: 14 + (ph ? 0 : I.l), r: 14 + (ph ? 0 : I.r), t: ph ? (up ? 124 : 56) : 62, b: ph ? (up ? 160 : 70) : 90 }); if (t.z < 1.08) t = null; }
-    const sn = k === "c3" ? "snap3" : "snap2"; if (CZ[sn]) { CZ[sn] = false; const u = t || { x: w / 2, y: h / 2, z: 1 }; Object.assign(c, { x: u.x, y: u.y, l: Math.log(u.z), z: u.z, vx: 0, vy: 0, vl: 0, init: true }); }
+    const sn = k === "c3" ? "snap3" : "snap2", sn0 = CZ[sn]; if (CZ[sn]) { CZ[sn] = false; const u = t || { x: w / 2, y: h / 2, z: 1 }; Object.assign(c, { x: u.x, y: u.y, l: Math.log(u.z), z: u.z, vx: 0, vy: 0, vl: 0, init: true }); }
+    if (CZ.style !== "track") {                       // the clean move (push) or the television cut (cut)
+      const o = CZ[k + "p"] || (CZ[k + "p"] = ChanceCam.pushCam()), gx = A ? (A.gx != null ? A.gx : ChanceCam.atk(m, CZ.S.team)) : null, turn = A && o.side != null && o.side !== gx && o.l > 0.02;   // a break to the other end: finish pulling out first
+      const q = A && !turn ? ChanceCam.shot2(o, map, w, h, { h: CZ.style === "soft" ? 66 : A.v >= 0.8 ? 46 : 52, min: 1.3, max: CZ.style === "soft" ? 1.65 : ph ? 2.1 : 2.4, u: unit, gx, ball: [Math.max(0, Math.min(PITCH.w, A.f.b[0])), A.f.b[1]], l: 14, r: 14, t: ph && up ? 124 : 56, b: ph && up ? 120 : 64 }) : null;
+      if (sn0) { o.l = q ? Math.log(q.z) : 0; o.vl = 0; if (!q) { o.want = null; o.F = null; } }
+      if (CZ.style === "cut" && !sn0 && !!q !== !!o.T) (k === "c3" ? L3 : VS).want = true;
+      if (CZ.dt > 0 || sn0) ChanceCam.push(o, q, w, h, CZ.dt || 0.001, CZ.style); return { z: o.z, x: o.x || w / 2, y: o.y || h / 2 }; }
     if (CZ.dt > 0) ChanceCam.move(c, t, w, h, CZ.dt); const mg = (k === "c3" ? 9 : 5.2), p = map(-mg, -mg), q = map(PITCH.w + mg, PITCH.h + mg), z = c.z; return ChanceCam.view(c, w, h, [Math.min(p[0], q[0]), Math.min(p[1], q[1]) - (ph && up ? 116 : 46) / z, Math.max(p[0], q[0]), Math.max(p[1], q[1]) + (ph && up ? 160 : 66) / z]); }
   const czView3 = (map, w, h) => (CZ.V3 = czView("c3", map, w, h));
   function czSharp(b, snowy, wet) {                  // a second, finer copy of the painted pitch for the zoomed view, made in a quiet moment so nothing hitches when the camera leans in
@@ -15392,9 +15397,16 @@ window.XRay = XRay;
     return Math.max(0.05, Math.min(0.85, 0.1 + 0.32 * dng + mood + sw)); }
   function czKeep(kind, from, to, gx, label) {       // the last goal or big chance, kept for the Replay button (R)
     const frames = REC.filter(fr => fr.t >= from && fr.t <= to); if (frames.length >= 8) CZ.clip = { m, kind, frames, gx, label, at: performance.now() }; }
-  function czReplay() { const C = CZ.clip; if (!C || C.m !== m || replay || paused || m.phase === "full" || !bcCanHold()) return false; replay = { frames: C.frames, t0: performance.now(), rate: 0.5, kind: C.kind, hold: true, gx: C.gx, label: C.label }; return true; }
+  // ---- the replay wipe: a slanted sheet in the club's colour crosses the screen and the picture changes while it is covered (television's way in and out of a replay) ----
+  const STING = 230; function czSting(team, fn) { if (rm || document.hidden || !document.body.animate) { if (fn) fn(); return; }
+    let el = bcEl("czsting"); if (!el) { el = document.createElement("div"); el.id = "czsting"; el.setAttribute("aria-hidden", "true"); el.innerHTML = "<i></i><i></i><i></i>"; document.body.appendChild(el); }
+    el.style.setProperty("--k", team === 1 ? col.away : team === 0 ? col.home : "#11181f"); el.classList.add("on"); const E = "cubic-bezier(.65,0,.35,1)", D = STING * 2 + 90;
+    [...el.children].forEach((c, i) => { c.getAnimations().forEach(a => a.cancel()); c.animate([{ transform: "translateX(-135%) skewX(-14deg)" }, { transform: "translateX(0) skewX(-14deg)", offset: 0.42 }, { transform: "translateX(0) skewX(-14deg)", offset: 0.58 }, { transform: "translateX(135%) skewX(-14deg)" }], { duration: D, delay: [0, 16, 24][i], easing: E, fill: "both" }); });
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), D + 80); if (fn) setTimeout(fn, STING + 40); }
+  function czStart(r, team) { if (CZ.style === "track") { replay = r; return; } const m0 = m; czSting(team, () => { if (m !== m0 || replay || m.phase === "full") return; r.t0 = performance.now(); replay = r; }); }   // into a replay
+  function czReplay() { const C = CZ.clip; if (!C || C.m !== m || replay || paused || m.phase === "full" || !bcCanHold()) return false; czStart({ frames: C.frames, t0: performance.now(), rate: 0.5, kind: C.kind, hold: true, gx: C.gx, label: C.label }, C.gx == null ? null : C.gx === ChanceCam.atk(m, 0) ? 0 : 1); return true; }
   const czApi = { get S() { return CZ.S; }, get V() { return document.body.classList.contains("st3d") ? CZ.V3 : CZ.V; }, get aim() { return CZ.aim; }, get pace() { return CZ.pace; }, get cuts() { return CZ.cutN || 0; }, get clip() { return CZ.clip && CZ.clip.m === m ? CZ.clip : null; }, get canReplay() { return !!(CZ.clip && CZ.clip.m === m && !replay && m.phase !== "full" && bcCanHold()); }, get replaying() { return !!replay; }, get moment() { return !!GF; },
-    replay: czReplay, inset(l, r) { CZ.inset = { l, r }; }, at(x, y) { if (document.body.classList.contains("st3d")) return null; const V = CZ.V || { x: W / 2, y: H / 2, z: 1 }; return [(X(x, y) - V.x) * V.z + W / 2, (Y(x, y) - V.y) * V.z + H / 2]; }, get on() { return CZ.user; }, set(v) { CZ.user = !!v; window.__zoomOff = !v; try { localStorage.setItem("fm-zoom", v ? "1" : "0"); } catch (e) {} if (v) bg = null; } };
+    replay: czReplay, inset(l, r) { CZ.inset = { l, r }; }, at(x, y) { if (document.body.classList.contains("st3d")) return null; const V = CZ.V || { x: W / 2, y: H / 2, z: 1 }; return [(X(x, y) - V.x) * V.z + W / 2, (Y(x, y) - V.y) * V.z + H / 2]; }, get on() { return CZ.user; }, get style() { return CZ.style; }, setStyle(v) { CZ.style = v; try { localStorage.setItem("fm-zoomstyle", v); } catch (e) {} }, set(v) { CZ.user = !!v; window.__zoomOff = !v; try { localStorage.setItem("fm-zoom", v ? "1" : "0"); } catch (e) {} if (v) bg = null; } };
 
   // ---------- broadcast layer: shot direction, replays, goal moment, tension graphics and procedural sound ----------
   // Presentation only: everything here reads the match (state and events) and never writes to it, so results and hashes cannot change.
@@ -15511,9 +15523,9 @@ window.XRay = XRay;
     if (window.gameNotify) try { gameNotify({ tone: ME < 0 ? "info" : tm === ME ? "good" : "bad", title: (own ? "Own goal · " + NAMES[1 - tm] : "GOAL · " + (sur(e.name) || NAMES[tm])) + " " + min + "'", body: `${NAMES[0]} ${m.score[0]}–${m.score[1]} ${NAMES[1]}` + (e.assist && !own ? " · assist " + sur(e.assist) : ""), group: "goal", ms: 6000 }); } catch (x) {}
     setTimeout(() => czKeep("goal", GF && GF.e === e ? GF.t0 - 4600 : nowT - 4600, nowT + 1100, BC.goalX, (own ? "Own goal" : sur(e.name) || NAMES[tm]) + " " + min + "'"), 1300);
     if (window.Immerse) Immerse.goal(m, e, { gx: BC.goalX, hold, rm });
-    if (!rm && hold) setTimeout(() => gfxReplay(e), 4500); }
-  function gfxReplay(e) { if (!GF || GF.e !== e || !m || m.phase === "full" || replay) return; const g0 = GF.t0, frames = REC.filter(fr => fr.t >= g0 - 4600 && fr.t <= g0 + 1100); if (frames.length < 8) return;
-    replay = { frames, t0: performance.now(), rate: 0.5, kind: "goal", hold: bcCanHold(), gf: true, gx: BC.goalX }; GF.rp = true; }   // the build-up and the finish again, at half speed
+    if (!rm && hold) setTimeout(() => { if (CZ.style === "track") gfxReplay(e); else czSting(tm, () => gfxReplay(e)); }, CZ.style === "track" ? 4500 : 4230); }
+  function gfxReplay(e) { if (!GF || GF.e !== e || !m || m.phase === "full" || replay) return; const g0 = GF.t0, frames = REC.filter(fr => fr.t >= g0 - (CZ.style === "track" ? 4600 : 3300) && fr.t <= g0 + 900); if (frames.length < 8) return;
+    replay = { frames, t0: performance.now(), rate: CZ.style === "track" ? 0.5 : 0.55, kind: "goal", hold: bcCanHold(), gf: true, gx: BC.goalX }; GF.rp = true; }   // the build-up and the finish again, at half speed
   function gfxRestart() { if (!GF) return; const tm = GF.team; GF = null; if (m && m.phase !== "full") { bcFlash("Kick-off · " + NAMES[1 - tm], 1 - tm); bcWhistle(0.3); } }
   function gfxCap(text, who, team, xg, kind) {       // a shot's outcome, read like WLF's event pop-ups: Saved / Blocked / Off the post / Wide / Over the bar
     let el = bcEl("shcap"); if (!el) { el = document.createElement("div"); el.id = "shcap"; el.className = "shcap"; el.setAttribute("role", "status"); document.body.appendChild(el); }
@@ -15558,7 +15570,7 @@ window.XRay = XRay;
     if (BC.shot && performance.now() - BC.shot.t0 < 1600) v = Math.max(v, Math.min(1, 0.6 + BC.shot.xg)); if (BC.skip || replay) v *= 0.3; BC.dng = v;
     if (BC.mur && AC) BC.mur.gain.setTargetAtTime(muted ? 0 : v * 0.55, AC.currentTime, 0.4); return v; }
   // ---- events: the camera, the graphics and the sound react to what the engine logged ----
-  function bcReplay(kind, fromT) { if (rm || replay || celeb || !bcCanHold()) return; const nowT = performance.now(), frames = REC.filter(fr => fr.t >= fromT); if (frames.length < 8) return; czKeep(kind, fromT, nowT, null, kind === "save" ? "The save" : "So close"); replay = { frames, t0: nowT, rate: 0.5, kind, hold: true }; }
+  function bcReplay(kind, fromT) { if (rm || replay || celeb || !bcCanHold()) return; const nowT = performance.now(), frames = REC.filter(fr => fr.t >= fromT); if (frames.length < 8) return; czKeep(kind, fromT, nowT, null, kind === "save" ? "The save" : "So close"); czStart({ frames, t0: nowT, rate: 0.5, kind, hold: true }, null); }
   function bcEvent(e) {
     if (!m) return; if (BC.m !== m) { BC.m = m; BC.xgSeen = m.stats.xg.slice(); BC.recent = []; BC.shots = [[], []]; BC.fouls = -1; BC.addKey = ""; }
     const nowT = performance.now(), fresh = m.time - e.t < 3 && !bcSkip() && (speed <= 8 || bcOnline());

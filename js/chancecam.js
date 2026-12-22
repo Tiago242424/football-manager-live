@@ -66,6 +66,27 @@
   // the window that is shown: never past the edge of the picture, and as it closes in, no further past the pitch than a little (E: the pitch's edges on screen, [x0, y0, x1, y1])
   function view(c, W, H, E) { const w = W / c.z, h = H / c.z, k = clamp((c.z - 1) / 0.45, 0, 1), u = k * k * (3 - 2 * k), fit = (v, a, b, s) => b - a <= s ? (a + b) / 2 : clamp(v, a + s / 2, b - s / 2), e = E || [0, 0, W, H], L = (a, b) => a + (b - a) * u;
     return { z: c.z, x: fit(c.x, L(0, Math.max(0, e[0])), L(W, Math.min(W, e[2])), w), y: fit(c.y, L(0, Math.max(0, e[1])), L(H, Math.min(H, e[3])), h) }; }
-  const api = { read, create, step, frame, camera, move, view, atk, LV };
+  // ---- the clean move: one straight line in, one straight line out ----
+  // The window shrinks toward a single fixed point (a homothety), so every spot on the pitch travels in a straight line on screen and one number, how close we are, drives
+  // zoom and slide together: they can never drift apart. The window is always inside the whole picture, so nothing has to be clamped on the way.
+  // Ideas read before writing it (no code copied): d3-interpolate's zoom (ISC), Phaser's camera dead zone, phantom-camera's framed mode, camera-controls and maath's smooth damp (MIT).
+  // o: { h: metres of pitch to show across the short side of the play, min, max, l, r, t, b: clear edges in px, u: px per metre, gx, ball: [x, y] }
+  function shot2(c, map, W, H, o) {
+    const g = map(o.gx, CY), e = map(o.gx - (o.gx ? 10 : -10), CY), L = Math.hypot(e[0] - g[0], e[1] - g[1]) || 1, n = [(e[0] - g[0]) / L, (e[1] - g[1]) / L], a = [-n[1], n[0]];   // n: from the goal into the pitch; a: along the goal line
+    const long = Math.abs(n[0]) > 0.5, z = clamp((long ? H : W) / (o.h * o.u), o.min, o.max), w = W / z, h = H / z, half = (Math.abs(n[0]) * w + Math.abs(n[1]) * h) / 2, side = (Math.abs(a[0]) * w + Math.abs(a[1]) * h) / 2;
+    const edge = long ? (n[0] < 0 ? o.r : o.l) : (n[1] < 0 ? o.b : o.t), m = 4 * o.u + edge / z, b = map(o.ball[0], o.ball[1]), off = (b[0] - g[0]) * a[0] + (b[1] - g[1]) * a[1];
+    const room = Math.max(0, side - (long ? Math.max(o.t, o.b) : 14) / z - 6 * o.u), dz = side * 0.3;    // the goal always stays in; inside the dead zone the picture does not move at all
+    if (c.side !== o.gx || c.want == null) { c.side = o.gx; c.want = clamp(off * 0.5, -room, room); c.lean = c.want; c.vlean = 0; }
+    else if (Math.abs(off - c.want) > side - dz) c.want = clamp(off - Math.sign(off - c.want) * (side - dz), -room, room);
+    const ox = long ? 0 : (o.r - o.l) / 2 / z, oy = long ? (o.b - o.t) / 2 / z : 0; return { z, x: g[0] + n[0] * (half - m) + a[0] * c.lean + ox, y: g[1] + n[1] * (half - m) + a[1] * c.lean + oy }; }
+  function pushCam() { return { l: 0, vl: 0, z: 1, x: 0, y: 0, F: null, side: null, want: null, lean: 0, vlean: 0, T: 0, lt: 0 }; }
+  // t: the framing from shot2 or null (whole pitch); style "push" glides, "cut" is already there and creeps
+  function push(c, t, W, H, dt, style) {
+    const hw = W / 2, hh = H / 2;
+    if (t) { const w = W / t.z, h = H / t.z, tx = clamp(t.x, w / 2, W - w / 2), ty = clamp(t.y, h / 2, H - h / 2), k = 1 - 1 / t.z; c.F = [(tx - hw / t.z) / k, (ty - hh / t.z) / k]; c.lt = Math.log(t.z); if (c.want != null) damp(c, "lean", c.want, 0.7, 260, dt); }
+    if (style === "cut") { if (t && !c.T) { c.T = 1; c.l = c.lt - 0.09; } else if (t) c.l = Math.min(c.lt, c.l + dt * 0.03); else { c.T = 0; c.l = 0; } c.vl = 0; }
+    else for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) damp(c, "l", t ? c.lt : 0, t ? 0.62 : 0.95, 2.2, dt / n);
+    if (!t && c.l < 0.002) { c.l = c.vl = 0; c.want = null; c.F = null; } c.z = Math.exp(Math.max(0, c.l)); const F = c.F || [hw, hh]; c.x = F[0] + (hw - F[0]) / c.z; c.y = F[1] + (hh - F[1]) / c.z; return c; }
+  const api = { read, create, step, frame, camera, move, view, atk, LV, shot2, pushCam, push };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ChanceCam = api;
 })(typeof window !== "undefined" ? window : globalThis);
