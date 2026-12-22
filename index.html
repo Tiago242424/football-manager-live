@@ -6185,7 +6185,7 @@ window.XRay = XRay;
   // moving to, computed from his drawn position, so the two share one interpolation and one glide and can never drift apart.
   // A first touch, a tackle and a release are blended through one decaying offset, so the ball never snaps.
   function glueBall(f, pl, fx, fy, dt, ffNow) {
-    if (VS.net) { const N = VS.net, u = (performance.now() - N.t) / 260, live = m.phase === "dead" && m.tick - N.tk < 400; if (!live || performance.now() - N.t > 4600) VS.net = null; else { const k = Math.min(1, u), e = 1 - (1 - k) * (1 - k); return [N.x0 + (N.x1 - N.x0) * e, N.y, N.z * (1 - 0.6 * e)]; } }   // ball in the back of the net until the restart
+    if (VS.net) { const N = VS.net, u = (performance.now() - N.t) / 260, live = m.phase === "dead" && m.tick - N.tk < 400; if (!live || performance.now() - N.t > (GF ? 9000 : 4600)) VS.net = null; else { const k = Math.min(1, u), e = 1 - (1 - k) * (1 - k); return [N.x0 + (N.x1 - N.x0) * e, N.y, N.z * (1 - 0.6 * e)]; } }   // ball in the back of the net until the restart
     if (m.engine >= 9 && !(!m.owner && m.held)) {   // engine 9 moves the ball in real touches: keep the touch rhythm but draw it close to the carrier's feet
       const c9 = m.owner && pl[m.owner.id] && !pl[m.owner.id][6] ? pl[m.owner.id] : null, A9 = VS.at, G9 = VS.g9 || (VS.g9 = { id: -2, o: [0, 0, 0, 0], ux: 1, uy: 0, pop: 0 }), id9 = c9 ? m.owner.id : -1; let tx9 = fx, ty9 = fy, bz9 = f.b[2];
       if (c9) { const ex = fx - c9[0], ey = fy - c9[1], d9 = Math.hypot(ex, ey), sp9 = Math.hypot(c9[2], c9[3]);   // never under the disc (0.62 m out at least), never more than 1.35 m away
@@ -15365,15 +15365,15 @@ window.XRay = XRay;
     else if (live && GF && sinceG < 2300) aim = { v: 1, f, gx: BC.goalX, by: -1 };                                                                       // the ball in the net
     else if (live && GF && celeb && VS.conv && f.pl[VS.conv.id]) { const q = f.pl[VS.conv.id]; aim = { v: 0.55, f: { pl: f.pl, b: [q[0], q[1], 0] }, gx: BC.goalX, by: -1 }; }   // the scorer and his team-mates
     else if (S.on && live) aim = { v: S.v, f, gx: null, by: S.by };
-    CZ.aim = aim;
+    CZ.aim = aim; if (!!aim !== CZ.cls) { CZ.cls = !!aim; document.body.classList.toggle("czon", CZ.cls); }
     // the edges darken a little on the big ones: a penalty, one on one with the keeper
     const want = aim && rp == null && S.on && !GF ? (S.k === "penalty" || S.k === "oneonone" ? 0.85 : 0.3 * S.v) : 0; CZ.vg += (want - CZ.vg) * (1 - Math.exp(-dt * (want > CZ.vg ? 3 : 2.2)));
     const o = Math.round(CZ.vg * 50) / 50; if (o !== CZ.vgO) { CZ.vgO = o; let el = CZ.vgE; if (!el) { el = CZ.vgE = document.createElement("div"); el.id = "czvig"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el); } el.style.opacity = o; el.style.visibility = o > 0 ? "visible" : "hidden"; } }
   function czView(k, map, w, h) {                    // the window on the picture for one of the flat views, moved smoothly toward its aim
     const c = CZ[k], A = CZ.aim, ph = Math.min(w, h) < 600, up = h > w, unit = Math.abs(map(PITCH.w, 0)[up ? 1 : 0] - map(0, 0)[up ? 1 : 0]) / PITCH.w; let t = null;
-    if (A) { const I = CZ.inset; t = ChanceCam.frame({ m, team: 0, by: A.by, v: A.v }, map, w, h, A.f, { gx: A.gx != null ? A.gx : ChanceCam.atk(m, CZ.S.team), max: ph ? 2 : 2.15, pad: unit * 3, l: 14 + (ph ? 0 : I.l), r: 14 + (ph ? 0 : I.r), t: ph ? 60 : 62, b: ph ? 110 : 90 }); if (t.z < 1.08) t = null; }
+    if (A) { const I = CZ.inset; t = ChanceCam.frame({ m, team: 0, by: A.by, v: A.v }, map, w, h, A.f, { gx: A.gx != null ? A.gx : ChanceCam.atk(m, CZ.S.team), max: ph ? 2 : 2.15, pad: unit * 3, l: 14 + (ph ? 0 : I.l), r: 14 + (ph ? 0 : I.r), t: ph ? (up ? 124 : 56) : 62, b: ph ? (up ? 160 : 70) : 90 }); if (t.z < 1.08) t = null; }
     const sn = k === "c3" ? "snap3" : "snap2"; if (CZ[sn]) { CZ[sn] = false; const u = t || { x: w / 2, y: h / 2, z: 1 }; Object.assign(c, { x: u.x, y: u.y, l: Math.log(u.z), z: u.z, vx: 0, vy: 0, vl: 0, init: true }); }
-    if (CZ.dt > 0) ChanceCam.move(c, t, w, h, CZ.dt); const mg = (k === "c3" ? 9 : 5.2), p = map(-mg, -mg), q = map(PITCH.w + mg, PITCH.h + mg), z = c.z; return ChanceCam.view(c, w, h, [Math.min(p[0], q[0]), Math.min(p[1], q[1]) - 46 / z, Math.max(p[0], q[0]), Math.max(p[1], q[1]) + 66 / z]); }
+    if (CZ.dt > 0) ChanceCam.move(c, t, w, h, CZ.dt); const mg = (k === "c3" ? 9 : 5.2), p = map(-mg, -mg), q = map(PITCH.w + mg, PITCH.h + mg), z = c.z; return ChanceCam.view(c, w, h, [Math.min(p[0], q[0]), Math.min(p[1], q[1]) - (ph && up ? 116 : 46) / z, Math.max(p[0], q[0]), Math.max(p[1], q[1]) + (ph && up ? 160 : 66) / z]); }
   const czView3 = (map, w, h) => (CZ.V3 = czView("c3", map, w, h));
   function czSharp(b, snowy, wet) {                  // a second, finer copy of the painted pitch for the zoomed view, made in a quiet moment so nothing hitches when the camera leans in
     if (!CZ.user || rm) return; const dpr = Math.min(devicePixelRatio || 1, 2.5), k = Math.min(2, Math.sqrt(6e6 / (W * H * dpr * dpr))); if (k < 1.25) return;
