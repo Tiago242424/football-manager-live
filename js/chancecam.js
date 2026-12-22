@@ -30,7 +30,7 @@
       return null; }
     const pn = m.pending;
     if (pn && pn.to != null && m.players[pn.to]) { const r = m.players[pn.to], gx = atk(m, pn.team), tx = pn.tx != null ? pn.tx : r.x, ty = pn.ty != null ? pn.ty : r.y, dx = Math.abs(gx - tx);
-      if (/cross/.test(pn.kind || "")) { let n = 0; for (const q of m.players) if (!q.off && q.team === pn.team && q.id !== pn.from && Math.abs(gx - q.x) < 17 && Math.abs(q.y - CY) < 13) n++; return n >= 4 && dx < 15 && Math.abs(ty - CY) < 11 ? mk("cross", pn.team, pn.to) : null; }
+      if (/cross|corner/.test(pn.kind || "")) { let n = 0; for (const q of m.players) if (!q.off && q.team === pn.team && q.id !== pn.from && Math.abs(gx - q.x) < 17 && Math.abs(q.y - CY) < 13) n++; return n >= (pn.kind === "corner" ? 5 : 4) && dx < 15 && Math.abs(ty - CY) < 11 ? mk("cross", pn.team, pn.to) : null; }
       if (dx < P.tDx && dx > 3 && Math.abs(ty - CY) < P.tDy && Math.hypot(r.vx || 0, r.vy || 0) >= P.tRun && Math.abs(gx - m.players[pn.from].x) > dx + 7) { let line = 0, near = 9; for (const q of m.players) { if (q.off || q.team === pn.team || q.role === "GK" && !P.gk) continue; if (q.role !== "GK" && Math.abs(gx - q.x) < dx - 0.5 && Math.abs(q.y - ty) < 14) line++; near = Math.min(near, Math.hypot(q.x - tx, q.y - ty)); }
         if (line === 0 && near > Math.max(P.tNear, Math.hypot(r.x - tx, r.y - ty) * 0.8)) return mk("through", pn.team, pn.to); } }
     return null; }

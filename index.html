@@ -15354,7 +15354,7 @@ window.XRay = XRay;
   // Off with the setting, with reduced motion, and whenever play runs too fast to follow. Reads only; the match never knows.
   var CZ = { S: ChanceCam.create(), c2: ChanceCam.camera(), c3: ChanceCam.camera(), aim: null, V: null, V3: null, pace: 1, tk: -1, t: 0, m: null, ready: false, user: true, clip: null, inset: { l: 0, r: 0 }, vg: 0, vgE: null, struck: 0 };
   try { CZ.user = localStorage.getItem("fm-zoom") !== "0"; } catch (e) {} window.__zoomOff = !CZ.user;
-  function czLive() { return CZ.user && !rm && (!bcOnline() || !!Online.zoom || Online.level === "full" || !Online.canHold) && CZ.pace < 4.7; }
+  function czLive() { return CZ.user && !rm && document.body.classList.contains("inmatch") && (!bcOnline() || !!Online.zoom || Online.level === "full" || !Online.canHold) && CZ.pace < 4.7; }
   function czFrame(f, rp, nowT) {                    // once a frame: what is the camera looking at?
     const dt = Math.min(0.25, (nowT - (CZ.t || nowT)) / 1000); CZ.t = nowT; CZ.dt = dt; CZ.f = f; if (CZ.m !== m) { CZ.m = m; CZ.tk = m.tick; CZ.pace = 1; CZ.clip = null; CZ.S = ChanceCam.create(); CZ.S.m = m; }
     const dk = m.tick - CZ.tk; CZ.tk = m.tick; const held = paused || bcHold(); if (dt > 0 && !held) CZ.pace += (Math.min(60, Math.max(0, dk) / 50 / dt) - CZ.pace) * (1 - Math.exp(-dt * 6));
@@ -15381,7 +15381,7 @@ window.XRay = XRay;
       const c = document.createElement("canvas"); c.width = Math.round(W * dpr * k); c.height = Math.round(H * dpr * k); const real = g, q = c.getContext("2d"); q.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); g = q; try { cPitch(snowy, wet); b.z = c; } finally { g = real; } };
     setTimeout(go, 1200); }
   // ---- a jump in time dissolves (0.32 s) and says where the match has got to ----
-  function czSkip(sec) { CZ.cutN = (CZ.cutN || 0) + 1; L3.want = VS.want = true; if (sec > 45 && window.Immerse && !paused) Immerse.skipped(m); }
+  function czSkip(sec) { CZ.cutN = (CZ.cutN || 0) + 1; if (!document.body.classList.contains("inmatch")) return; L3.want = VS.want = true; if (sec > 45 && window.Immerse && !paused) Immerse.skipped(m); }
   function czCut(o, src) {                           // keeps the last picture when a cut is asked for; returns how much of it still shows
     if (o.want) { o.want = false; if (src && src.width) { if (!o.cut) o.cut = document.createElement("canvas"); if (o.cut.width !== src.width || o.cut.height !== src.height) { o.cut.width = src.width; o.cut.height = src.height; } const k = o.cut.getContext("2d"); k.clearRect(0, 0, o.cut.width, o.cut.height); k.drawImage(src, 0, 0); o.cutT = performance.now(); } }
     if (!o.cutT) return 0; const a = (performance.now() - o.cutT) / 320; if (a >= 1 || o.cut.width !== src.width || o.cut.height !== src.height) { o.cutT = 0; return 0; } return (1 - a) * (1 - a) * (1 + 2 * a); }
