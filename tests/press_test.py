@@ -59,7 +59,7 @@ async def main():
             await A.keyboard.press("Escape"); await A.wait_for_timeout(600); ok(f"no text runs into other text at {w}x{h}", not bad, "; ".join(dict.fromkeys(bad))[:600])
         ok("no page errors without WebGL", not g.errs, str(g.errs[:3]))
     # ---- with WebGL and calm motion: the room is built, used and thrown away
-    async with game(1470, 920, gl=True, init=(FAST,)) as g:
+    async with game(*((1470, 920) if OUT else (1000, 640)), gl=True, init=(FAST,)) as g:
         A = g.A; pic = lambda n: g.shot(f"{OUT}/{n}.png") if OUT else asyncio.sleep(0); await A.evaluate(START); await A.evaluate(PLAY, [2, 1]); await openp(g); await A.wait_for_function("()=>FMPress.cur.room", timeout=120000); await A.wait_for_timeout(1500); await pic("0-board"); s = await A.evaluate("()=>{const r=FMPress.cur.room.stats,c=document.querySelector('#prs canvas').getBoundingClientRect();window.__cv=document.querySelector('#prs canvas');window.__R=FMPress.cur.room;return [r.people,r.calls,r.tris,c.top,c.height,__cv.height,document.elementsFromPoint(700,20).slice(0,5).map(e=>e.tagName+'.'+e.className)]}"); print("     room:", s); ok("the room is built and full", s[0] >= 40 and s[3] == 0, str(s))
         names = []
         for k in range(await A.evaluate("()=>FMPress.cur.Q.length")):
