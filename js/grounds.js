@@ -6,7 +6,7 @@
   const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
   const HERE = (document.currentScript && document.currentScript.src || location.href).replace(/js\/grounds\.js.*$/, ""), KEYS = ["training", "coaching", "medical", "scouting", "youth"];
-  const quality = () => { const q = store("fm-st3q"); return q === "low" || q === "med" ? q : "high"; }, season = t => ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"][new Date(t).getMonth()];
+  const quality = () => window.GFX ? GFX.level() : "high", season = t => ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"][new Date(t).getMonth()];
   const byClock = t => { const h = new Date(t).getHours(); return h >= 6 && h < 10 ? "morning" : h >= 10 && h < 16 ? "day" : h >= 16 && h < 19 ? "dusk" : "night"; };
   const UI = { time: null, rain: false, fund: "bank", view: "out" }; let live = null;   // live: { kind, host, H (3D handle), D (last data) }
   let gl = null; const webgl = () => { if (gl !== null) return gl; try { const c = document.createElement("canvas"), x = c.getContext("webgl2"); gl = !!x; const e = x && x.getExtension("WEBGL_lose_context"); if (e) e.loseContext(); } catch (e) { gl = false; } return gl; };

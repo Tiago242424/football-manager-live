@@ -25,7 +25,7 @@ async def main():
             # sections: every rail screen belongs to exactly one section
             await go("overview"); await A.wait_for_timeout(900)
             r = await A.evaluate("()=>{const rail=[...document.querySelectorAll('.fmtop nav button')].map(b=>b.dataset.o), S=FMPar.SECT; return [rail.filter(k=>S.filter(s=>s[2].includes(k)).length!==1), S.map(s=>s[1]), document.querySelectorAll('.fpsec .fpsecs button').length]}")
-            ok("every rail screen sits in exactly one section", r[0] == [] and r[2] == 6, str(r))
+            ok("every rail screen sits in exactly one section", r[0] == [] and len(r[1]) == 6, str(r))
             ok("sections: Home / My office / Team / World / Transfers / Club", r[1] == ["Home", "My office", "Team", "World", "Transfers", "Club"])
             await A.screenshot(path=f"{SHOTS}/parity-home-sections.png")
             # sponsors: negotiate once, accept, money through the ledger

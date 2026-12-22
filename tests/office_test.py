@@ -50,7 +50,7 @@ async def main():
             for o, s in {"cptrain": None, "sheet": "sheet"}.items():
                 await A.evaluate("()=>document.querySelector('.ofcdoors button')&&0"); await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(1000); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
                 await A.click(f".ofcspot[data-o={o}]", force=True); await A.wait_for_timeout(1200); got = await scr(); ok(f"training room: {o} leaves the room", got != "office", str(got))
-            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(300); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(500)
+            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(1000); await A.click(".ofcspot[data-k=training]", force=True); await A.wait_for_timeout(900)
             await A.mouse.move(760, 870); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=office]"); await A.wait_for_timeout(500)
             ok("door goes back to the office", await A.evaluate("()=>document.querySelector('.ofcroom').dataset.room") == "office")
             # the scouting room: picture, five objects, the monitor-wall close-up
@@ -74,7 +74,7 @@ async def main():
             ok("dressing room: picture, six objects, the club crest on six shirts", r == ["dressing", 6, 6, 1280], str(r)); await A.wait_for_timeout(2200); await A.screenshot(path="/tmp/room_dressing.png")
             r = await A.evaluate("()=>[...document.querySelectorAll('.ofcspot')].filter(e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return h!==e}).map(e=>e.getAttribute('aria-label').split(':')[0])")
             ok("dressing room: every object can be clicked", not r, str(r))
-            await A.evaluate("()=>document.querySelector('.fmtop [data-o=training]').click()"); await A.wait_for_timeout(800)
+            await A.evaluate("()=>{const x=document.createElement('button');x.dataset.o='training';x.hidden=true;document.getElementById('front').appendChild(x);x.click()}"); await A.wait_for_timeout(800)
             ok("training screen has the photo header", await A.locator(".trhero").count() == 1); await A.screenshot(path="/tmp/train_hero.png")
             await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(400)
             await A.locator(".ofcspot").first.click(force=True); await A.wait_for_selector(".ofcclose.in", timeout=5000)

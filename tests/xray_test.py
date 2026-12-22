@@ -64,6 +64,7 @@ async def main():
             r = await A.evaluate("()=>{const e=document.getElementById('xray'), cs=getComputedStyle(e); return [e.classList.contains('on'), (cs.backdropFilter||cs.webkitBackdropFilter||'').includes('blur'), !!e.querySelector('#xrnet line'), !!e.querySelector('#xrheat rect'), e.querySelectorAll('.xrgr path').length, getComputedStyle(e.querySelector('.tn')).fontVariantNumeric]}")
             ok("glass panel with pass network, sprint heatmap and two xG race lines", r[0] and r[1] and r[2] and r[3] and r[4] == 2 and "tabular" in r[5], str(r))
             # overlays toggle (2D)
+            await A.evaluate("()=>{const r=document.getElementById('rvl'); if(r){const b=[...r.querySelectorAll('button')].filter(b=>b.offsetParent).pop(); b&&b.click(); r.remove()}}")   # the welcome screen: this test walks past it
             await A.evaluate("()=>Stadium.toggle(false)"); await A.wait_for_timeout(500)
             r0 = await A.evaluate("()=>XRay.overlays")
             await A.click("[data-xro=ctrl]"); await A.click("[data-xro=shape]"); await A.wait_for_timeout(800)

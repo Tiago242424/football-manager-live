@@ -88,7 +88,7 @@
     const person = id => { const p = BK().PEOPLE[id]; return Object.assign({ id }, p, { outlet: fill(p.outlet, x), flag: fill(p.flag, x) }); };
 
     /* ---- the room, or the photograph of one */
-    async function build() { const low = (() => { try { const v = localStorage.getItem("fm-st3q"); return v === "low" || v === "0"; } catch (e) { return false; } })(); let url = null;
+    async function build() { const low = (() => { try { return window.GFX ? GFX.level() === "low" : false; } catch (e) { return false; } })(); let url = null;
       try { const t = D.createElement("canvas"), g = t.getContext("webgl2"); if (!g || window.__noGL) throw new Error("no webgl"); const lose = g.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
         const cs = A.crest(A.club, 256), im = /<img[^>]+src="([^"]+)"/.exec(cs); url = im ? im[1].replace(/&amp;/g, "&") : URL.createObjectURL(new Blob([cs.replace("<svg ", /xmlns=/.test(cs) ? "<svg " : '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: "image/svg+xml" }));
         const names = []; try { if (window.__sponsorNames) names.push(...__sponsorNames(A.club)); } catch (e) {} for (const k of ["biz", "par"]) try { const v = x.ec[k]; (v && v.names ? v.names(A.club) : []).forEach(n => names.push(String(n).toUpperCase())); } catch (e) {}

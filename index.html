@@ -2147,6 +2147,7 @@
 <script src="js/icons.js"></script>
 <script src="js/goalread.js"></script>
 <script src="js/chancecam.js"></script>
+<script src="js/gfx.js"></script>
 <script src="launch.js"></script>
 <script src="config.js"></script>
 <script src="build.js"></script>
@@ -5452,12 +5453,12 @@ window.Tex3D = Tex3D;
 // ---------- Stadium: a three.js stadium around the match (loaded only on the match screen; the 2D view stays underneath as the fallback) ----------
 const Stadium = (() => {
   const LIB = "./vendor/three-0.170.module.min.js", KIT = "./js/stadium-kit.js";   // pinned; the kit (js/stadium-*.js) builds the ground, the crowd, the turf and the light
-  const QUAL = { low: { dpr: 1, crowd: 20000, seats: 6000, wx: 1200, aa: false }, med: { dpr: 1.5, crowd: 36000, seats: 20000, wx: 2600, aa: true }, high: { dpr: 2, crowd: 56000, seats: 52000, wx: 5000, aa: true } };
+  const QUAL = { low: { dpr: 1, crowd: 11500, seats: 5000, wx: 1200, aa: false }, med: { dpr: 1.5, crowd: 36000, seats: 20000, wx: 2600, aa: true }, high: { dpr: 2, crowd: 56000, seats: 52000, wx: 5000, aa: true } };
   const SPONSORS = ["MARÉ ALTA ENERGIA", "CORVO AZUL AIR", "PADARIA ESTRELA FRIA", "NORTELHA TELECOM", "GAZETA DESPORTIVA", "VELOCITÁ PNEUS", "BANCO SERRADO", "AGUAS DO PICO VERDE"];
   const rngOf = s => () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const hashS = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
   let quality = "med", enabled = true, failed = false, tod = null;
-  try { const q = localStorage.getItem("fm-st3q"); if (QUAL[q]) quality = q; else if (Math.min(screen.width, screen.height) < 600) quality = "low"; enabled = localStorage.getItem("fm-st3d") !== "0"; if (localStorage.getItem("fm-st3d-v") !== "td") { enabled = true; localStorage.setItem("fm-st3d", "1"); localStorage.setItem("fm-st3d-v", "td"); } } catch (e) {}   // the overhead Stadium view is the default for everyone once; Classic 2D stays one tap away
+  try { const q = localStorage.getItem("fm-st3q"); if (QUAL[q]) quality = q; else if (window.GFX) quality = GFX.level(); else if (Math.min(screen.width, screen.height) < 600) quality = "low"; enabled = localStorage.getItem("fm-st3d") !== "0"; if (localStorage.getItem("fm-st3d-v") !== "td") { enabled = true; localStorage.setItem("fm-st3d", "1"); localStorage.setItem("fm-st3d-v", "td"); } } catch (e) {}   // the overhead Stadium view is the default for everyone once; Classic 2D stays one tap away
 
   // ---- spec: one deterministic stadium per club (club index + ground level from the Infrastructure skill) ----
   function spec(o) {
@@ -5491,12 +5492,12 @@ const Stadium = (() => {
   const key = o => o ? [o.short, o.level, stadLv(o), o.bld ? 1 : 0, o.home && o.home.a, o.away && o.away.a, o.wx, o.walk ? 1 : 0, o.fp ? JSON.stringify(o.fp) : "", timeOfDay(), quality].join("|") : "";
   function want() { return enabled && !failed && document.body.classList.contains("inmatch"); }
   function tick(f, ctx) {                      // called by the 2D renderer every frame with the interpolated snapshot; any error turns the 3D view off and the 2D match carries on
-    try { if (!want()) { if (st) unmount(); return; } if (!look) look = { short: "", level: 2, home: { a: ctx.col.home, b: ctx.col["home-ring"] }, away: { a: ctx.col.away, b: ctx.col["away-ring"] }, wx: ctx.wx }; if (!st) return mount(ctx); if (!st.ready) return; const t0 = performance.now(); update(f, ctx); const t1 = performance.now(); st.kit.render(cam, over); const d = performance.now() - t0; ms.push(d); ums.push(t1 - t0); if (ms.length > 120) ms.shift(); if (ums.length > 120) ums.shift(); }
+    try { if (!want()) { if (st) unmount(); return; } if (!look) look = { short: "", level: 2, home: { a: ctx.col.home, b: ctx.col["home-ring"] }, away: { a: ctx.col.away, b: ctx.col["away-ring"] }, wx: ctx.wx }; if (!st) return mount(ctx); if (!st.ready) return; const t0 = performance.now(); update(f, ctx); const t1 = performance.now(); st.kit.render(cam, over); const d = performance.now() - t0; if (st.gfx) { const r = document.hidden ? 0 : st.gfx.frame(t0); if (r && r < ren.getPixelRatio()) { ren.setPixelRatio(r); st.rz(); } } ms.push(d); ums.push(t1 - t0); if (ms.length > 120) ms.shift(); if (ums.length > 120) ums.shift(); }
     catch (e) { console.warn("stadium3d off", e); fail(); }
   }
   function fail() { failed = true; unmount(); syncBtn(); }
   function mount(ctx) {
-    if (st) return; const k = key(look), m = ctx && ctx.m; st = { key: k, ready: false, t0: performance.now(), kick: !!(m && m.time < 1.5 && m.half === 1) };
+    if (st) return; if (window.GFX) quality = GFX.level(); const k = key(look), m = ctx && ctx.m; st = { key: k, ready: false, t0: performance.now(), kick: !!(m && m.time < 1.5 && m.half === 1) };
     const mine = st; lib().then(() => { if (st === mine && want()) return create(mine); }).catch(e => { if (st !== mine) return; console.warn("stadium3d", e); fail(); });
   }
   function unmount() {
@@ -5512,7 +5513,7 @@ const Stadium = (() => {
   async function create(mine) {   // built in short steps so the match keeps running on the flat view until the ground is ready
     const Q = QUAL[quality], o = look, sp = spec({ idx: o.idx, short: o.short, level: o.level, a: o.home.a, b: o.home.b }), P = build(sp), td = timeOfDay(), night = td === "night", lv = stadLv(o), fp = o.fp || clubLook(o.idx), wear = Math.max(0, Math.min(1, o.wear != null ? o.wear : wearNow()));
     cv = document.createElement("canvas"); cv.id = "c3d"; cv.style.visibility = "hidden"; cv.setAttribute("aria-hidden", "true"); document.getElementById("c").after(cv);
-    ren = new T.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: "high-performance" }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr)); ren.setSize(innerWidth, innerHeight, false);
+    ren = new T.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: "high-performance" }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr)); ren.setSize(innerWidth, innerHeight, false); if (window.GFX) st.gfx = GFX.watch(ren.getPixelRatio());
     ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = night ? 1.2 : td === "dusk" ? 1.15 : 1.3; const myRen = ren, dead = () => st !== mine;
     cam = new T.PerspectiveCamera(30, innerWidth / innerHeight, 8, 1600);
     const BP = typeof Broadcast !== "undefined" ? Broadcast.cur : null, SPL = BP && Broadcast.sponsors.length ? Broadcast.sponsors.concat(SPONSORS) : SPONSORS;
@@ -14008,11 +14009,12 @@ window.XRay = XRay;
       const cx = (sp[0] + sp[2] / 2) / 100 * W - W / 2, cy = (sp[1] + sp[3] / 2) / 100 * H - H / 2, s = Math.max(1.3, Math.min(2.4, (phone ? 0.5 : 0.32) * Rw / Math.max(1, sp[2] / 100 * W))), onRight = sp[0] + sp[2] / 2 > 62, ox = phone ? 0 : (onRight ? 1 : -1) * Rw * 0.22, oy = phone ? -Rh * 0.12 : 0;
       const mx = Math.max(0, (W * s - Rw) / 2), my = Math.max(0, (H * s - Rh) / 2), tx = Math.max(-mx, Math.min(mx, ox - cx * s)), ty = Math.max(-my, Math.min(my, oy - cy * s));   // never pan past the picture's edge
       st.style.transform = `translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${s})`; el.classList.add("zoomed");
-      let p = el.querySelector(".ofcclose"); if (!p) { p = document.createElement("section"); p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "false"); el.appendChild(p); }
+      let p = el.querySelector(".ofcclose"); if (p) clearTimeout(p.__bye);   // opened again while it was still closing: keep it
+      if (!p) { p = document.createElement("section"); p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "false"); el.appendChild(p); }
       let sh = el.querySelector(".ofcshade"); if (!sh) { sh = document.createElement("div"); sh.className = "ofcshade"; sh.dataset.o = "closeback"; sh.setAttribute("aria-hidden", "true"); el.appendChild(sh); }
       p.className = "ofcclose " + CLOSE[id](roomCtx()).cls + (onRight && !phone ? " left" : ""); p.setAttribute("aria-label", sp[6]); p.innerHTML = closeHtml(id); requestAnimationFrame(() => p.classList.add("in")); const f = p.querySelector(".cgo, .cx"); f && f.focus({ preventScroll: true }); Model3D.scan(p); }
     function closeRefresh() { const p = frontEl.querySelector(".ofcclose"); if (p && closeK) { const y = p.querySelector(".cbody").scrollTop, m3 = p.querySelectorAll(".m3d[data-state=ready]"); p.innerHTML = closeHtml(closeK); Model3D.scan(p, m3); p.querySelector(".cbody").scrollTop = y; } }
-    function closeBack() { const el = frontEl.querySelector(".ofcroom"); closeK = null; drillSel = -1; if (!el) return; const st = el.querySelector(".ofcstage"), p = el.querySelector(".ofcclose"), sh = el.querySelector(".ofcshade"); sh && sh.remove(); st.style.transform = ""; el.classList.remove("zoomed"); if (p) { p.classList.remove("in"); setTimeout(() => { p.querySelectorAll(".m3d").forEach(e => Model3D.hide(e)); p.remove(); }, 260); } }   // free the WebGL contexts now, not on the viewer's next frame
+    function closeBack() { const el = frontEl.querySelector(".ofcroom"); closeK = null; drillSel = -1; if (!el) return; const st = el.querySelector(".ofcstage"), p = el.querySelector(".ofcclose"), sh = el.querySelector(".ofcshade"); sh && sh.remove(); st.style.transform = ""; el.classList.remove("zoomed"); if (p) { p.classList.remove("in"); clearTimeout(p.__bye); p.__bye = setTimeout(() => { p.querySelectorAll(".m3d").forEach(e => Model3D.hide(e)); p.remove(); }, 260); } }   // free the WebGL contexts now, not on the viewer's next frame
     addEventListener("keydown", e => { if (e.key === "Escape" && closeK && frontEl.querySelector(".ofcclose")) closeBack(); });
     // ================= immersion and motion: room dolly, close-up parallax, training impact scene, glass notes, UI sounds =================
     const IMM = (() => {
@@ -15437,6 +15439,6 @@ window.XRay = XRay;
 </script>
 <script src="wlfmatch.js"></script>
 <script src="js/immerse.js"></script>
-<link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css"><link rel="stylesheet" href="css/start.css"><link rel="stylesheet" href="css/motion.css"><link rel="stylesheet" href="css/desk.css"><link rel="stylesheet" href="css/grounds.css"><link rel="stylesheet" href="css/feat.css"><link rel="stylesheet" href="css/press.css"><link rel="stylesheet" href="css/kits.css"><link rel="stylesheet" href="css/mods.css"><link rel="stylesheet" href="css/frame.css"><script src="vendor/anime.min.js" defer></script><script src="vendor/shifty.js" defer></script><script src="vendor/ola.min.js" defer></script><script src="vendor/motion-mini.js" defer></script><script src="js/polish.js" defer></script><script src="js/ui27.js" defer></script><script src="js/buttons.js" defer></script><script src="js/ui30.js" defer></script><script src="js/round.js" defer></script><script src="js/motion.js" defer></script><script src="js/desk.js" defer></script><script src="js/grounds.js" defer></script><script src="js/feat-core.js" defer></script><script src="js/feat-text.js" defer></script><script src="js/feat-paper.js" defer></script><script src="js/feat-scout.js" defer></script><script src="js/feat-story.js" defer></script><script src="js/feat-safety.js" defer></script><script src="js/press-bank.js" defer></script><script src="js/press.js" defer></script><script src="js/kits3d.js" defer></script><script src="js/kits.js" defer></script><script src="js/mods-zip.js" defer></script><script src="js/mods-check.js" defer></script><script src="js/mods-ug.js" defer></script><script src="js/mods-look.js" defer></script><script src="js/mods.js" defer></script><script src="js/clubtheme.js" defer></script><script src="js/frame.js" defer></script>
+<link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css"><link rel="stylesheet" href="css/start.css"><link rel="stylesheet" href="css/motion.css"><link rel="stylesheet" href="css/desk.css"><link rel="stylesheet" href="css/grounds.css"><link rel="stylesheet" href="css/feat.css"><link rel="stylesheet" href="css/press.css"><link rel="stylesheet" href="css/kits.css"><link rel="stylesheet" href="css/mods.css"><link rel="stylesheet" href="css/frame.css"><link rel="stylesheet" href="css/matchday.css"><script src="vendor/anime.min.js" defer></script><script src="vendor/shifty.js" defer></script><script src="vendor/ola.min.js" defer></script><script src="vendor/motion-mini.js" defer></script><script src="js/polish.js" defer></script><script src="js/ui27.js" defer></script><script src="js/buttons.js" defer></script><script src="js/ui30.js" defer></script><script src="js/round.js" defer></script><script src="js/motion.js" defer></script><script src="js/desk.js" defer></script><script src="js/grounds.js" defer></script><script src="js/feat-core.js" defer></script><script src="js/feat-text.js" defer></script><script src="js/feat-paper.js" defer></script><script src="js/feat-scout.js" defer></script><script src="js/feat-story.js" defer></script><script src="js/feat-safety.js" defer></script><script src="js/press-bank.js" defer></script><script src="js/press.js" defer></script><script src="js/kits3d.js" defer></script><script src="js/kits.js" defer></script><script src="js/mods-zip.js" defer></script><script src="js/mods-check.js" defer></script><script src="js/mods-ug.js" defer></script><script src="js/mods-look.js" defer></script><script src="js/mods.js" defer></script><script src="js/clubtheme.js" defer></script><script src="js/frame.js" defer></script>
 </body>
 </html>
