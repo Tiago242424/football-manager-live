@@ -208,6 +208,12 @@
     l_keeper: ["Sir, #k# made #sv# saves. I made none, and I was asleep by the second half. We all do what we can.", "Sir, give #k# a statue. #sv# saves! He can have the spot where the fountain never worked."],
     l_long: ["Sir, #p# scored from #d# metres. I cannot see that far.", "Sir, a goal from #d# metres by #p#, and I had bent down to tie my shoe."],
     l_reply: ["(Thank you. Ed.)", "(We have passed this on. Ed.)", "(Duly noted. Ed.)", "(This correspondence is now closed. Ed.)", "(Our sympathies. Ed.)", "(We only print them. Ed.)"],
+    /* ---- the match to watch ---- */
+    p_head: ["The one to watch", "Circle this one", "Next stop", "Do not make plans"],
+    p_watch: ["#H# are #ph.ordw#, #A# are #pa.ordw#, and they meet at #V# #wh#.", "#wh.cap#, #H# (#ph.ordw#) receive #A# (#pa.ordw#) at #V#.", "If you see only one match, make it #H# against #A#, #wh#: #ph.ordw# against #pa.ordw#."],
+    p_derby: ["It is a derby, so ignore the table.", "It is a derby. The form book stays at home."],
+    p_form: ["#T# have taken #pp# from their last #k#.", "#pp.cap# from #k# is what #T# bring with them.", "The recent form of #T# reads #pp# from #k#."],
+    p_last: ["The last time they met it finished #sc#.", "Their last meeting ended #sc#."],
     /* captions */
     c_match: ["Lights on at #V#, where #W# won #sc#.", "#V#, scene of the week's biggest story.", "Where it happened: #V#.", "The stage was #V#. The points went to #W#."],
     c_draw: ["#V#, where neither side would give way.", "Lights on at #V# for a #sc# draw."],
