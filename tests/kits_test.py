@@ -56,7 +56,8 @@ async def main():
             r = await A.evaluate("()=>{const t=document.querySelector('.kbig').innerHTML;return [t.includes('#aa2233'), t.includes('M72 24 L100 58')]}")
             ok("re-derived from the events the kit comes back (colour and V neck)", r == [True, True], str(r))
             # the office jacket opens the editor
-            await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(500)
+            await A.evaluate("()=>document.querySelector('.fmtop [data-o=office]').click()");   # the old bar is there but hidden behind the new one
+            await A.mouse.move(800, 450); await A.wait_for_timeout(500)
             await A.evaluate("()=>[...document.querySelectorAll('.ofcspot')].find(e=>e.getAttribute('aria-label').startsWith('Jacket')).click()"); await A.wait_for_timeout(600)
             ok("office jacket opens Kits & crest", await A.locator(".kroom").count() == 1)
             # a match uses the saved kit

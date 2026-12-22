@@ -60,14 +60,18 @@ async def main():
             await A.evaluate("()=>document.querySelector('.fmtop [data-o=club]').click()"); await A.mouse.move(800, 450); await A.wait_for_timeout(700)
             await A.click(".fmsub [data-o=kits]"); await A.wait_for_timeout(500); await A.click("[data-o=ksel][data-k=crest]"); await A.wait_for_timeout(400)
             ok("the studio opens in Club, Kits & crest: live crest on the stage, tools, export", await A.locator(".kroom.cst .cststage > svg[data-crest]").count() == 1 and await A.locator(".csttools button").count() == 4 and await A.locator(".cstexp button").count() == 4)
+            async def walk(o):   # to the end of the stack: a club that already had the shape or pattern picked here has one step fewer
+                for _ in range(4):
+                    if await A.locator(f"[data-o={o}]").is_disabled(): break
+                    await A.click(f"[data-o={o}]")
             sig0 = await A.locator(".cststage > svg").get_attribute("data-crest")
             await A.click(".ktabs [data-k=shape]"); n_shapes = await A.locator(".ktile").count(); await A.click(".ktile[data-v=heater]")
             await A.click(".ktabs [data-k=pattern]"); n_pats = await A.locator(".ktile").count(); await A.click(".ktile[data-v=plain]")
             await A.click(".ktabs [data-k=emblem]"); n_emb = await A.locator(".ktile").count(); await A.click(".ktile[data-v=lion]"); await A.screenshot(path="/tmp/crest_studio_emblems.png")
             ok("shape, pattern and emblem grids drive the live crest", n_shapes >= 12 and n_pats >= 12 and n_emb >= 25 and await A.locator(".cststage > svg").get_attribute("data-crest") == "heater|plain|lion", f"{n_shapes} shapes, {n_pats} patterns, {n_emb} emblems")
-            await A.click("[data-o=cundo]"); a1 = await A.locator(".cststage > svg").get_attribute("data-crest"); await A.click("[data-o=cundo]"); await A.click("[data-o=cundo]"); a2 = await A.locator(".cststage > svg").get_attribute("data-crest")
+            await A.click("[data-o=cundo]"); a1 = await A.locator(".cststage > svg").get_attribute("data-crest"); await walk("cundo"); a2 = await A.locator(".cststage > svg").get_attribute("data-crest")
             dis = await A.locator("[data-o=cundo]").is_disabled(); saved_lbl = await A.locator(".klist button.on small").inner_text()
-            await A.click("[data-o=credo]"); await A.click("[data-o=credo]"); await A.click("[data-o=credo]"); a3 = await A.locator(".cststage > svg").get_attribute("data-crest")
+            await walk("credo"); a3 = await A.locator(".cststage > svg").get_attribute("data-crest")
             ok("undo walks back to the saved crest (and marks it saved again), redo returns", a1.endswith("|plain|" + sig0.split("|")[2]) and a2 == sig0 and dis and saved_lbl == "Saved" and a3 == "heater|plain|lion", f"{a1} / {a2} / {a3}")
             await A.keyboard.press("Control+z"); k1 = await A.locator(".cststage > svg").get_attribute("data-crest"); await A.keyboard.press("Control+Shift+z"); k2 = await A.locator(".cststage > svg").get_attribute("data-crest")
             ok("Ctrl Z and Ctrl Shift Z do the same", k1 != "heater|plain|lion" and k2 == "heater|plain|lion", f"{k1} / {k2}")
