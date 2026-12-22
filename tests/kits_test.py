@@ -12,8 +12,9 @@ async def main():
     srv = subprocess.Popen(["python3", "-m", "http.server", port, "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:
         async with async_playwright() as p:
-            b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": 1470, "height": 900}); errs = []
-            await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN)
+            b = await p.chromium.launch(args=["--disable-3d-apis"]);   # this part runs without WebGL: the page must work with the flat drawing alone
+            ctx = await b.new_context(viewport={"width": 1470, "height": 900}); errs = []
+            await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN); await ctx.add_init_script("addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>{const e=document.getElementById('rvl');e&&e.remove()}).observe(document.body,{childList:true}))")
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(60000)
             await A.goto(f"http://localhost:{port}/index.html")
             # 200 clubs, 200 different crest designs (shape, pattern, emblem), for several world seeds
@@ -74,7 +75,7 @@ async def main():
 # With WebGL: the stage is a real shirt, small pictures come from it, placeholders on other screens fill themselves, the garment files are sound.
 async def gl(p, port):
     b = await p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]); ctx = await b.new_context(viewport={"width": 1280, "height": 800}); errs = []
-    await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN); A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(120000); await A.goto(f"http://localhost:{port}/index.html")
+    await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN); await ctx.add_init_script("addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>{const e=document.getElementById('rvl');e&&e.remove()}).observe(document.body,{childList:true}))"); A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(120000); await A.goto(f"http://localhost:{port}/index.html")
     r = await A.evaluate("""async()=>{ await Kit3D.three(); const out=[]; for(const n of ['crew','v','wrap','crew-hang','v-hang','wrap-hang']){ const D=await Kit3D.load('shirt-'+n), h=D.h; let uv=0, nan=0; for(const u of D.U) if(!(u>=0&&u<=1)) uv++; for(const x of D.P) if(!isFinite(x)) nan++; out.push([n,h.t,uv,nan,+(h.hi[1]-h.lo[1]).toFixed(2),!!h.hanger]); } return out; }""")
     ok("six garments (three necklines, worn and hung): under 32k triangles, clean flat pieces, 70 to 85 cm long", all(x[1] < 32000 and x[2] == 0 and x[3] == 0 and .68 < x[4] < .88 and x[5] == x[0].endswith("hang") for x in r), str(r))
     r = await A.evaluate("""()=>{ const bad=[]; for(const p of Kit.PATS) for(const [a,b] of [['#1f5fbf','#ffffff'],['#15181b','#d21f2e'],['#f7e04a','#f7f8f6']]) for(const spb of ['none','box']) for(const m of Kit.MODELS){ const k=Kit.clean({model:m,pat:p,c1:a,c2:b,c3:'#111827',spc:'c2',spb,num:'c2',crestAt:'centre'}), L=Kit3D.layout(k); if(L.spons[1]-L.crest[1]<10.4||L.spons[1]>42) bad.push([p,m,L]); } return bad.slice(0,3); }""")

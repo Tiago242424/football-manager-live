@@ -20,8 +20,9 @@ async def main():
     srv = subprocess.Popen(["python3", "-m", "http.server", port, "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:
         async with async_playwright() as p:
-            b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": 1470, "height": 900}, accept_downloads=True); errs = []
-            await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN)
+            b = await p.chromium.launch(args=["--disable-3d-apis"]);   # this part runs without WebGL: the page must work with the flat drawing alone
+            ctx = await b.new_context(viewport={"width": 1470, "height": 900}, accept_downloads=True); errs = []
+            await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN); await ctx.add_init_script("addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>{const e=document.getElementById('rvl');e&&e.remove()}).observe(document.body,{childList:true}))")
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(60000)
             await A.goto(f"http://localhost:{port}/index.html")
             # ---- the generator

@@ -50,3 +50,4 @@
 @media (max-width: 1000px) { .front.fm .kroom.k3 { --k3-dock: 100%; } .front.fm .k3dock.kctl { width: 100%; } .front.fm .k3rail.klist, .k3cam:not(.cst), .front.fm .k3top { display: none; } }
 .wpshirt { flex: none; margin: -10px 0; } .wpshirt [data-kit3d] { display: grid; }
 .front.fm .kroom.k3 .bt-glow::before { display: none !important; }
+.k3host::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 300px; background: linear-gradient(90deg, rgba(16,19,22,.74), rgba(16,19,22,.5) 55%, rgba(16,19,22,0)); pointer-events: none; } .k3launch .k3host::after { display: none; }
