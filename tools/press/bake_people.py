@@ -274,6 +274,7 @@ for name, bd, clothes, hair, pose, tris in CAST:
         F = cf[..., 0]
         if isH and im is not None: a = texcol(im, uv[vi], .8, True)[:, 3]; F = F[(a[F].mean(1) > 95)]
         c3 = col[:, :3].copy()
+        if isS: c3 = np.clip(c3.mean(1), 20, 70)[:, None] * np.array([[.62, .56, .52]])      # plain dark leather
         if not isH and not isS:      # tops become a grey with their folds and stripes, tinted later; jeans keep their denim; the shirt print goes
             r_, b_ = c3[:, 0] + 1, c3[:, 2] + 1; waist = cv[:, 1] < V[SK["joints"][SK["bones"]["spine04"]["head"]]].mean(0)[1]; jk, tee, sh = "suit05" in path, "suit02" in path or "female_casualsuit01" in path, "male_casualsuit01/" in path
             low = (b_ / r_ > 1.2) & waist if jk else waist & (b_ / r_ < 2.7) & (r_ > 40) if tee else waist & (cv[:, 1] < np.median(cv[waist][:, 1]) + 3.2) if sh else np.zeros(len(c3), bool); up_ = ~low; lum = c3 @ np.array([.3, .55, .15])
