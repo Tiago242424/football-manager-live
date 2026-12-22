@@ -1,0 +1,67 @@
+/* motion.css: one motion system for every menu (desktop). Driven by js/motion.js, loaded last.
+   Rules: the bars never move, only the page does; left and right mean along the menu, closer means deeper; under 260 ms for anything done often;
+   transform, opacity and clip-path only; everything can be interrupted; nothing moves under prefers-reduced-motion.
+   Timings and distances start from transitions.dev's shared scale (Jakub Antalik, used under its licence); the rest is ours. */
+:root { --mo-out: cubic-bezier(.22, 1, .36, 1); --mo-inout: cubic-bezier(.65, 0, .35, 1); --mo-quick: 140ms; --mo-fast: 240ms; --mo-slow: 420ms; --mo-dx: 0px; --mo-sy: 0px; --mo-club: #1f5fbf; }
+
+/* ---- page changes: the bars stay put, the page moves (View Transitions) ---- */
+html.mo-nav #front.fm > .fw { view-transition-name: mo-page; }
+html.mo-nav #front.fm .fmtop { view-transition-name: mo-top; }
+html.mo-nav #front.fm .fpsec { view-transition-name: mo-sub; }
+html.mo-nav #front.fm .fmticker { view-transition-name: mo-tick; } html.mo-nav #front.fm .fldock { view-transition-name: mo-dock; }
+html.mo-nav::view-transition { pointer-events: none; }   /* a click during a change goes to the page, never to the picture of it */
+html.mo-nav::view-transition-group(*) { animation-duration: 0s; }
+html.mo-nav::view-transition-old(mo-top), html.mo-nav::view-transition-old(mo-tick), html.mo-nav::view-transition-old(mo-dock) { display: none; }
+html.mo-nav::view-transition-new(mo-top), html.mo-nav::view-transition-new(mo-tick), html.mo-nav::view-transition-new(mo-dock) { animation: none; }
+html.mo-nav::view-transition-old(mo-sub) { animation: mo-out var(--mo-quick) linear both; } html.mo-nav::view-transition-new(mo-sub) { animation: mo-in var(--mo-fast) var(--mo-out) both; }
+html.mo-nav::view-transition-old(root), html.mo-nav::view-transition-new(root) { animation: mo-in 320ms linear both; } html.mo-nav::view-transition-old(root) { animation-name: mo-out; }   /* the place behind the page cross-fades slowly */
+html.mo-nav::view-transition-image-pair(mo-page) { isolation: auto; }
+html.mo-nav::view-transition-old(mo-page), html.mo-nav::view-transition-new(mo-page) { height: auto; width: 100%; mix-blend-mode: normal; }
+html.mo-nav::view-transition-old(mo-page) { animation: mo-pageout var(--mo-quick) var(--mo-out) both; }
+html.mo-nav::view-transition-new(mo-page) { animation: mo-pagein var(--mo-fast) var(--mo-out) both; }
+@keyframes mo-out { to { opacity: 0; } } @keyframes mo-in { from { opacity: 0; } }
+@keyframes mo-pageout { from { opacity: 1; transform: translate(0, calc(var(--mo-sy) * -1)); } to { opacity: 0; transform: translate(calc(var(--mo-dx) * -.6), calc(var(--mo-sy) * -1)); } }
+@keyframes mo-pagein { from { opacity: 0; transform: translateX(var(--mo-dx)); } to { opacity: 1; transform: none; } }
+html.mo-nav[data-mo=tab]::view-transition-new(mo-page) { animation-duration: 160ms; animation-delay: 0ms; }
+html.mo-nav[data-mo=deep]::view-transition-old(mo-page) { animation-name: mo-deepout; } html.mo-nav[data-mo=deep]::view-transition-new(mo-page) { animation-name: mo-deepin; animation-duration: 300ms; }
+html.mo-nav[data-mo=up]::view-transition-old(mo-page) { animation-name: mo-upout; } html.mo-nav[data-mo=up]::view-transition-new(mo-page) { animation-name: mo-upin; }
+@keyframes mo-deepout { from { transform: translateY(calc(var(--mo-sy) * -1)); } to { opacity: 0; transform: translateY(calc(var(--mo-sy) * -1)) scale(1.015); } }
+@keyframes mo-deepin { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes mo-upout { from { transform: translateY(calc(var(--mo-sy) * -1)); } to { opacity: 0; transform: translateY(calc(var(--mo-sy) * -1)) scale(.985); } }
+@keyframes mo-upin { from { opacity: 0; transform: scale(1.012); } }
+html.mo-nav #front.fm.vtin > * { animation: none !important; }   /* one animation per change */
+html.mo-nav::view-transition-group(pl-hero) { animation-duration: 320ms; animation-timing-function: var(--mo-out); }
+
+/* ---- the big moments: a slanted sheet in the club's colour (the same one as the replay) ---- */
+#mowipe { position: fixed; inset: 0; z-index: 9500; overflow: hidden; pointer-events: none; visibility: hidden; } #mowipe.on { visibility: visible; pointer-events: auto; }
+#mowipe i { position: absolute; top: -4%; bottom: -4%; left: -22%; width: 144%; transform: translateX(-135%) skewX(-14deg); background: #0b1016; }
+#mowipe i:nth-child(2) { background: color-mix(in srgb, var(--mo-club) 45%, #fff); } #mowipe i:nth-child(3) { background: linear-gradient(100deg, color-mix(in srgb, var(--mo-club) 78%, #000), var(--mo-club)); }
+#mowipe b { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; opacity: 0; color: #fff; font: italic 900 clamp(30px, 4.4vw, 64px)/1 var(--wl-font, system-ui); letter-spacing: -.01em; text-transform: uppercase; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+#mowipe b svg { width: 92px; height: 92px; } #mowipe b small { font: 700 14px/1 var(--wl-font, system-ui); letter-spacing: .02em; text-transform: none; opacity: .85; }
+
+@media (min-width: 761px) {
+  #front.fm .mnside, #front.fm .u27-bf { animation: none !important; }   /* the page has already arrived; panels do not arrive again */
+  /* ---- places: each section sits in its own room again, dark enough that the page stays the subject ---- */
+  html #front.front.fm.feel:not(.light) > .fmscene.feel:not(.room), html #front.front.fm.feel:not(.light) > .fmscene.feel:not(.room) * { visibility: visible !important; }
+  html #front.front.fm.feel:not(.light) > .fmscene.feel:not(.room)::after { content: ""; position: absolute; inset: 0; z-index: 9; visibility: visible !important; background: linear-gradient(180deg, rgba(14,17,20,.38) 0, rgba(14,17,20,.55) 30%, rgba(16,19,22,.86) 72%, rgba(18,21,24,.95) 100%); }
+  html #front.front.fm.feel:not(.light) { --wl-panel: rgba(24,28,32,.9); --wl-panel-2: rgba(32,37,42,.92); }
+  html #front.front.fm.feel:not(.light) .fsclock { display: none; }
+
+  /* ---- the bars keep one place and one width on every screen ---- */
+  .front.fm:not(.wide) .fw { max-width: 1680px; } .front.fm:not(.wide) .fw > :not(.fmtop):not(.fpsec):not(.fmticker):not(.fldock):not(.ofcroom):not(.ofcstage) { width: 100%; max-width: 1200px; margin-inline: auto; }
+  html .front.fm:not(.wide) .fmtop, html .front.fm:not(.wide) .fpsec { margin-inline: 0; }
+  html .front.fm .ofcroom { inset: 0; }                /* the old side rail is gone: the room fills the window */
+  .u27-khint { display: none !important; }            /* the search box in the bar already does this; one control, one place */
+
+  /* ---- touch: hover is instant, press gives way, release springs back ---- */
+  #front.fm .mo-tile { transition: transform 180ms var(--mo-out), box-shadow 180ms var(--mo-out), border-color 180ms linear; }
+  @media (hover: hover) { #front.fm .mo-tile:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.22) !important; box-shadow: 0 10px 26px rgba(0,0,0,.34) !important; } #front.fm .mo-tile:active { transform: scale(.985); transition-duration: 90ms; } }
+}
+#moring { position: fixed; left: 0; top: 0; z-index: 9400; pointer-events: none; border: 2px solid var(--wl-acc, #2fd673); border-radius: 8px; box-shadow: 0 0 0 4px rgba(47,214,115,.16); opacity: 0; transition: transform 170ms var(--mo-out), width 170ms var(--mo-out), height 170ms var(--mo-out), opacity 120ms linear; } #moring.on { opacity: 1; }
+html.mo-keys #front :focus-visible { outline-color: transparent !important; }
+
+/* squad reveal: same colours as the rest of the game */
+.rvsum .go { background: var(--wl-acc, #2fd673) !important; color: #04130a !important; font-weight: 800 !important; } .rvbt button { border-radius: 8px; } .rvsum { background: var(--wl-panel, #1b1f23) !important; }
+.rvrow .mcard, .rvrow > * { animation: mo-deal 420ms var(--mo-out) both; animation-delay: calc(var(--i, 0) * 45ms); } @keyframes mo-deal { from { opacity: 0; transform: translateY(26px) scale(.94); } }
+
+@media (prefers-reduced-motion: reduce) { html.mo-nav::view-transition-old(*), html.mo-nav::view-transition-new(*), .rvrow > *, .rvrow .mcard { animation: none !important; } #front.fm .mo-tile, #moring { transition: none; } }

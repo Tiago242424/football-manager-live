@@ -21,7 +21,7 @@ async def main():
             await A.screenshot(path=f"{SH}/01-hub.png")
             beam = await A.evaluate("()=>{const e=document.querySelector('#front.fm .mnnext, #front.fm .fdnext'); return e? getComputedStyle(e,'::after').animationName : 'none'}")
             ok("next-match card carries the border beam", beam == "u27-beam", beam)
-            ok("Go to hint visible on desktop", await A.locator(".u27-khint").is_visible())
+            ok("no floating Go to label over the page (the search box in the bar does it)", not await A.locator(".u27-khint").is_visible())
             await A.keyboard.press("Control+k"); await A.wait_for_timeout(300)
             ok("Ctrl+K opens the palette with focus in the input", await A.evaluate("()=>document.activeElement.classList.contains('u27-cin')"))
             await A.keyboard.type("train"); await A.wait_for_timeout(150); await A.screenshot(path=f"{SH}/02-palette.png")

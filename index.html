@@ -13528,7 +13528,7 @@ window.XRay = XRay;
     // ================= feel (round 4): every menu page is a place in the club =================
     // one .fmscene per page (photo or drawn stadium, graded, blurred, 8px parallax) that cross-fades on navigation, tinted by the
     // real local clock, the next match's weather, matchday and the last result. All of it from S.matches; nothing is invented.
-    const FEEL_SC = { overview: "home", squad: "dressing", sheet: "training", market: "scouting", club: "boardroom", lobby: "stadium", inbox: "office", mkacad: "academy", calendar: "calendar", cup: "cup", ctcup: "conti", stats: "stats", mkmsg: "messages", fllobby: "lounge" };
+    const FEEL_SC = { overview: "home", squad: "dressing", sheet: "training", market: "scouting", club: "boardroom", lobby: "stadium", training: "training", skills: "boardroom", world: "stadium", inbox: "office", mkacad: "academy", calendar: "calendar", cup: "cup", ctcup: "conti", stats: "stats", mkmsg: "messages", fllobby: "lounge" };
     // scenes with their own picture (tools/comfy/32-feature-images.json makes the new ones): a scene is used only once its file has loaded, until then the screen keeps its plain glass look
     const FEEL_NEW = { academy: "art/room-academy.webp", calendar: "art/feel-calendar.webp", cup: "art/feel-cup.webp", conti: "art/feel-continental.webp", stats: "art/feel-stats.webp", messages: "art/feel-messages.webp", lounge: "art/feel-lounge.webp" }, feelHave = {};
     const feelOk = (k, again) => { if (!FEEL_NEW[k]) return true; if (feelHave[k] != null) return feelHave[k]; feelHave[k] = false; const im = new Image(); im.onload = () => { feelHave[k] = true; if (again) again(); }; im.onerror = () => {}; im.src = FEEL_NEW[k]; return false; };
@@ -13574,7 +13574,7 @@ window.XRay = XRay;
       DUST.raf = requestAnimationFrame(step); }
     // crowd murmur on matchday: filtered brown noise through Web Audio, only when UI sound is on, never before a user gesture
     const MUR = { ac: null, g: null, want: false };
-    const murOn = () => { try { return localStorage.getItem("fml-uisnd") === "1"; } catch (x) { return false; } };
+    const murOn = () => { try { return localStorage.getItem("fml-uisnd") !== "0"; } catch (x) { return false; } };
     function murmur(want) { MUR.want = want && murOn() && !document.hidden; if (!MUR.ac) return; const t = MUR.ac.currentTime; MUR.g.gain.cancelScheduledValues(t); MUR.g.gain.setTargetAtTime(MUR.want ? 0.018 : 0, t, 0.8); if (MUR.want && MUR.ac.state === "suspended") MUR.ac.resume(); }
     function murStart() { if (MUR.ac || !MUR.want) return; try { const ac = new (window.AudioContext || window.webkitAudioContext)(), n = ac.sampleRate * 3, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let l = 0; const r = Sim.rng(0xc40d);
         for (let i = 0; i < n; i++) { l = (l + 0.02 * (r() * 2 - 1)) / 1.02; d[i] = l * 3.5; }
@@ -14476,9 +14476,9 @@ window.XRay = XRay;
       // --- menu tabs morph with the View Transitions API; without it the new tab's light fades in ---
       function morph(run) { if (!document.startViewTransition || rm()) { const p = run(); frontEl.querySelector(".fmtop nav button.on")?.classList.add("vtf"); if (!rm()) { frontEl.classList.remove("vtin"); void frontEl.offsetWidth; frontEl.classList.add("vtin"); setTimeout(() => frontEl.classList.remove("vtin"), 450); } return p; } let p; const vt = document.startViewTransition(() => { p = run(); return p; }); const kill = setTimeout(() => { try { vt.skipTransition(); } catch (x) {} }, 360); const q = () => {}; vt.ready.catch(q); vt.updateCallbackDone.catch(q); vt.finished.catch(q).finally(() => clearTimeout(kill)); return p; }
       // --- sounds: off by default, soft clicks and a chime, all synthesised with Web Audio ---
-      let ac = null; const on = () => { try { return localStorage.getItem("fml-uisnd") === "1"; } catch (x) { return false; } };
+      let ac = null; const on = () => { try { return localStorage.getItem("fml-uisnd") !== "0"; } catch (x) { return false; } };
       function tone(f, d, v, type) { if (!on()) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.7, t + d); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + 0.008); gn.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + 0.02); } catch (x) {} }
-      const sfx = { tap: () => tone(880, 0.06, 0.035, "triangle"), whoosh: () => tone(320, 0.25, 0.03, "sine"), chime: () => { tone(660, 0.35, 0.05); setTimeout(() => tone(990, 0.4, 0.04), 110); } };
+      const sfx = { tap: () => { if (!window.MO || innerWidth <= 760) tone(880, 0.06, 0.035, "triangle"); }, whoosh: () => tone(320, 0.25, 0.03, "sine"), chime: () => { tone(660, 0.35, 0.05); setTimeout(() => tone(990, 0.4, 0.04), 110); } };
       frontEl.addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (b && !b.disabled) sfx.tap(); }, { passive: true });
       // --- training impact: snapshot the econ before and after a session and play the diff on the training photo ---
       function snap(club) { const E = econ(now()), ids = E.squads[club].slice(); return { ids, f: Object.fromEntries(ids.map(id => [id, E.form(id).slice(0, 2)])), g: Object.fromEntries(ids.map(id => [id, E.prog[id] || 0])), p: Object.assign({}, E.prep(club)), n: Object.fromEntries(ids.map(id => [id, [E.players[id].name, E.players[id].pos]])), done: E.trainedToday(club) }; }
@@ -15899,7 +15899,7 @@ window.XRay = XRay;
 </script>
 <script src="wlfmatch.js"></script>
 <script src="js/immerse.js"></script>
-<link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css"><link rel="stylesheet" href="css/start.css">
-<script src="vendor/anime.min.js" defer></script><script src="vendor/shifty.js" defer></script><script src="vendor/ola.min.js" defer></script><script src="vendor/motion-mini.js" defer></script><script src="js/polish.js" defer></script><script src="js/ui27.js" defer></script><script src="js/buttons.js" defer></script><script src="js/ui30.js" defer></script><script src="js/round.js" defer></script>
+<link rel="stylesheet" href="css/polish.css"><link rel="stylesheet" href="css/ui27.css"><link rel="stylesheet" href="css/buttons.css"><link rel="stylesheet" href="css/ui30.css"><link rel="stylesheet" href="css/round.css"><link rel="stylesheet" href="css/start.css"><link rel="stylesheet" href="css/motion.css">
+<script src="vendor/anime.min.js" defer></script><script src="vendor/shifty.js" defer></script><script src="vendor/ola.min.js" defer></script><script src="vendor/motion-mini.js" defer></script><script src="js/polish.js" defer></script><script src="js/ui27.js" defer></script><script src="js/buttons.js" defer></script><script src="js/ui30.js" defer></script><script src="js/round.js" defer></script><script src="js/motion.js" defer></script>
 </body>
 </html>

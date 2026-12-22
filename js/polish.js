@@ -148,7 +148,8 @@
   let lastScreen = "";
   function screenIn(root) {
     const f = root.matches && root.matches(".front") ? root : root.querySelector && root.querySelector(".front"); if (!f || calm() || !window.MotionMini) return;
-    const key = (f.className || "") + (f.firstElementChild && f.firstElementChild.className); if (key === lastScreen) return; lastScreen = key;
+    const key = (f.className || "") + (f.firstElementChild && f.firstElementChild.className); if (key === lastScreen) return; lastScreen = key; if (window.MO && MO.busy) return;   // motion.js is already moving the page
+   
     MotionMini.animate(f, { opacity: [0, 1], scale: [.985, 1] }, { duration: .26, ease: [.23, 1, .32, 1] }).then(() => clr(f));
   }
 
@@ -157,8 +158,8 @@
   const VT_SEL = ".fpsecs button, .fmsub button, .rail button, .nav button, [data-o=player], [data-o=match], [data-o=prematch]";
   let vtBusy = false;
   document.addEventListener("click", e => {
-    if (!document.startViewTransition || calm() || vtBusy || e.__pl) return;
-    const b = e.target.closest && e.target.closest(VT_SEL); if (!b || b.disabled || b.closest("[role=dialog]")) return;
+    if (window.MO || !e.isTrusted || !document.startViewTransition || calm() || vtBusy || e.__pl) return;   // js/motion.js moves the pages now; a scripted click on a throw-away button must never be delayed
+    const b = e.target.closest && e.target.closest(VT_SEL); if (!b || b.disabled || b.closest("[role=dialog]:not(#front)")) return;
     e.stopImmediatePropagation(); e.preventDefault();
     const shared = b.matches("[data-o=player], [data-o=match], [data-o=prematch]") ? (b.querySelector(".tn, .name, b, strong") || b) : null;
     if (shared) shared.style.viewTransitionName = "pl-hero";
@@ -185,7 +186,7 @@
       MotionMini.animate(ind, { x: [prev.x, r.left], scaleX: [prev.w / 100, r.width / 100] }, { type: MotionMini.spring, stiffness: 520, damping: 40 }).then(() =>
         MotionMini.animate(ind, { opacity: 0 }, { duration: .15 }).then(() => ind.remove()));
       const main = document.querySelector(".mnmain, .mnbody, #hub"); const dir = Math.sign(idx - prev.idx) || 1;
-      if (main && k === "fmsub") MotionMini.animate(main, { opacity: [0, 1], x: [dir * 18, 0] }, { duration: .26, ease: [.23, 1, .32, 1] }).then(() => clr(main));
+      if (main && k === "fmsub" && !(window.MO && MO.busy)) MotionMini.animate(main, { opacity: [0, 1], x: [dir * 18, 0] }, { duration: .26, ease: [.23, 1, .32, 1] }).then(() => clr(main));
     });
   }
 
@@ -278,6 +279,8 @@
   const seen = new WeakSet();
   function enter(root) {
     if (!root.querySelectorAll) return; if (calm() || !window.anime) { root.querySelectorAll(COUNT_SEL).forEach(watchNumbers); extras(root); return; }
+    const scr = (document.getElementById("front") || { dataset: {} }).dataset.scr, again = window.MO && innerWidth > 760 && MO.seen.has(scr); if (window.MO && scr) setTimeout(() => MO.seen.add(scr), 600);   // a page introduces itself once; after that it is simply there
+    if (again) { root.querySelectorAll(COUNT_SEL).forEach(watchNumbers); extras(root); return; }
     root.querySelectorAll(".olist, .tbl tbody, .mnpan .stack, .menu").forEach(list => {
       if (seen.has(list)) return; seen.add(list);
       const rows = [...list.children].slice(0, 14); if (rows.length < 3) return;

@@ -37,3 +37,8 @@ Ported to vanilla HTML/CSS/JS via the game-ui-polish skill's game kit (no framew
 - HyperUI (MIT, Mark Mead): leaderboard table, button groups, badges, empty state.
 - Flowbite (MIT, Themesberg): coach-mark popover positioning.
 - NES.css (MIT, B.C.Rikko): segmented stock pips.
+
+## Menu motion and sound (22 Dec 2026)
+css/motion.css and js/motion.js are our own code. Timings and distances start from transitions.dev's shared scale (Jakub Antalik, Transitions.dev License: free use in projects, no redistribution as a library).
+Read for ideas, nothing copied: codrops PageTransitions, ImageTilesMenu, RepeatingImageTransition, OnScrollViewSwitch (MIT), swup (MIT), barba (MIT), GoogleChromeLabs view-transitions-toolkit (Apache 2.0),
+mdn dom-examples (CC0), Emil Kowalski's skill (MIT), websfx, uisfx and spanda (MIT). Not used because of their licences: animate.css (Hippocratic), Hover.css (paid for commercial use).
