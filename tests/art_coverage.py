@@ -42,11 +42,7 @@ async def main():
             # pre-season: camp cards, season plan, pre-season inbox
             for k in ["camp", "plan", "inbox"]:
                 await A.evaluate(GO, ["wsgo", k]); await check(A, ALL, "pre-season " + k)
-            # stadium levels 2-5: the art hook reads "level N" from the stadium page
-            await A.evaluate(GO, ["fpstad", None]); await A.wait_for_timeout(800)
-            for n in range(2, 6):
-                await A.evaluate("n=>{const s=document.querySelector('.fpstad');const sec=s.closest('section')||s;sec.querySelectorAll('.pl-heroimg').forEach(e=>e.remove());sec.removeAttribute('data-pl-art');let t=s.querySelector('.rc-lvl');if(!t){t=document.createElement('span');t.className='rc-lvl';t.hidden=true;s.prepend(t)}t.textContent=' level '+n;const c=s.cloneNode(true);c.dataset.lvl=n;c.removeAttribute('data-pl-art');c.querySelectorAll('.pl-heroimg').forEach(e=>e.remove());const w=document.createElement('div');s.replaceWith(w);w.append(c)}", n)
-                await check(A, [f"stadium-l{n}"], f"stadium level {n}")
+            # stadium levels: the stadium page is a live 3D scene now (tests/grounds_test.py); its old header pictures stay with the stadium room
             # match overlays: show the team-talk and full-time layers the way match day does
             for el, txt, ids in [("talk", "Team talk", ["prematch-tunnel"]), ("talk", "Half time team talk", ["halftime-dressing"]), ("ft", "Full time", ["fulltime-pitch"])]:
                 await A.evaluate("([id,t])=>{let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id}document.body.append(e);e.removeAttribute('data-pl-art');e.classList.remove('pl-artbg');e.hidden=false;e.style.cssText='display:block;position:absolute;left:10%;top:10%;width:80%;height:80%;z-index:90';e.textContent=t;['talk','ft'].filter(x=>x!==id).forEach(x=>{const o=document.getElementById(x);o&&(o.style.display='none')})}", [el, txt])

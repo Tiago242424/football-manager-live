@@ -1,4 +1,4 @@
-# Immersion textures: the 22 tiles in art/3d/tex/src on the 3D materials (Tex3D). Props, stadium view, campus, match stadium.
+# Immersion textures: the 22 tiles in art/3d/tex/src on the 3D materials (Tex3D). Props, stadium view, match stadium.
 # NOTEX=1 runs the same scenes with Tex3D off (window.__noTex3D) for the "before" screenshots. Shots: /tmp/tex3d/<before|after>-*.png
 import asyncio, subprocess, time, sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -44,16 +44,7 @@ async def main():
                 for k in ["x:none"]: ok(f"textured {k}", k in st["by"] or k == "x:none")
                 ok("textures are shared: few canvases, not one per mesh", st["made"] <= 20 and st["made"] < st["d"], f'{st["made"]} textures for {st["d"]} materials')
             await A.evaluate("()=>{const d=document.getElementById('texsheet'); d.querySelectorAll('.m3d').forEach(e=>{try{Model3D.hide(e)}catch(x){}}); d.remove()}")
-            # 2. campus
-            for _ in range(4):
-                await A.click("[data-o=club] >> visible=true"); await A.wait_for_timeout(1200)
-                if await A.locator("[data-o=grounds] >> visible=true").count(): break
-            await A.click("[data-o=grounds] >> visible=true")
-            await A.wait_for_function("()=>{const e=document.querySelector('.gr3d'); return e && e.dataset.shown && e.dataset.shown.split(',').length===5 && e.dataset.crest==='1'}", timeout=120000); await A.wait_for_timeout(2500)
-            await A.evaluate("()=>{const e=document.querySelector('.gr3d'); const h=e.__gr3d||e; }")
-            await (await A.query_selector(".grmap")).screenshot(path=f"{SHOTS}/{TAG}-campus.png")
-            if not NOTEX:
-                st = await A.evaluate("()=>Tex3D.stat.by"); ok("campus grass, walls and steel are textured", all(any(k.startswith("campus:" + m) for k in st) for m in ["grass_a", "wall", "steel"]), str({k: v for k, v in st.items() if k.startswith("campus")}))
+            # 2. the training complex moved to js/grounds*.js (three.js 0.170, its own surfaces): tests/grounds_test.py
             # 2b. the stadium view (Club > Stadium): level GLB in the model viewer
             await A.evaluate("()=>{const f=document.getElementById('front'),t=document.createElement('button'); t.dataset.o='finances'; f.prepend(t); t.click()}"); await A.wait_for_selector(".stad3d .m3d[data-state=ready]", timeout=120000); await A.wait_for_timeout(3000)
             await (await A.query_selector(".stad3d")).screenshot(path=f"{SHOTS}/{TAG}-stadium-view.png")

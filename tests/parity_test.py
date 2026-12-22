@@ -47,7 +47,7 @@ async def main():
             await go("fpstad"); await A.wait_for_timeout(700); await A.click("[data-o=fptab][data-k=tix]"); await A.wait_for_timeout(500)
             a0 = await A.inner_text("#fpfc"); await A.evaluate("()=>{const m=document.getElementById('fpm'); m.value=2; m.dispatchEvent(new Event('input',{bubbles:true}))}"); await A.wait_for_timeout(200)
             ok("slider forecast updates live", a0 != await A.inner_text("#fpfc")); await A.screenshot(path=f"{SHOTS}/parity-stadium-tickets.png")
-            await A.click("[data-o=fptab][data-k=seats]"); await A.wait_for_timeout(400); ok("stadium preview with lettering", await A.locator(".fpstadsvg .fplet").count() == 1); await A.screenshot(path=f"{SHOTS}/parity-stadium.png")
+            await A.click("[data-o=fptab][data-k=seats]"); await A.wait_for_timeout(400); ok("stadium lettering in the editor, with a swatch for every seat pattern", await A.input_value("#fptext") == "RIBEIRA" and await A.locator(".gwed .pat svg").count() == 5); await A.screenshot(path=f"{SHOTS}/parity-stadium.png")
             await go("fpfin"); await A.wait_for_timeout(700); ok("finances KPI strip with the 70% rule", await A.locator(".fpstrip .fpk").count() == 5 and "70%" in await A.inner_text(".fpfin")); await A.screenshot(path=f"{SHOTS}/parity-finances.png")
             pid = await A.evaluate(f"()=>{{{E} return E.squads[c][0]}}")
             await A.evaluate(f"()=>{{const x=document.createElement('button');x.dataset.o='fpprof';x.dataset.pid='{pid}';document.getElementById('front').appendChild(x);x.click()}}"); await A.wait_for_timeout(800)
