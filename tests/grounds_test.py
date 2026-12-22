@@ -1,6 +1,7 @@
-# Club > Facilities: the club's grounds. A 3D campus from the Blender kit (art/3d/campus), glass labels with the real levels,
-# the facility list and side panel, upgrades paid from the bank or by a board loan repaid daily (replayed `econ` / `academy` events,
-# forged events ignored), preview of the next level, day/night, labels, zoom presets, the boardroom door, determinism, no page errors.
+# The club's grounds. Club > Facilities: the training complex in 3D (js/grounds*.js), signposts with the real levels, the docked board with now/next numbers,
+# upgrades paid from the bank or by a board loan repaid daily (replayed `econ` / `academy` events, forged events ignored), preview of any level, time of day, rain,
+# zoom, labels, the building site while the real timer runs, budgets for triangles and draw calls, and everything freed on leaving.
+# Club > Stadium: seat pattern, colours, lettering, net, mowing, prices and expansion on your own ground, a seat of your own, the picture without WebGL.
 # Clock starts 16 Dec 13:00 UTC (after GROUNDS_T). Screenshots: /tmp/grounds/
 import asyncio, subprocess, time, sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -8,24 +9,18 @@ MOCK = open(os.path.join(HERE, 'full_online_test.py')).read().split('MOCK = r"""
 PIN = open(os.path.join(HERE, 'fair_test.py')).read().split('PIN = "')[1].split('"\n')[0]
 SHIFT = "(()=>{const d=Date.now,b=d(),T=Date.UTC(2026,11,16,13,0); window.__adv=0; Date.now=()=>T+(d()-b)+window.__adv;})();"
 SHOTS = os.environ.get("SHOTS", "/tmp/grounds")
-def vendor():    # three.js r128 + GLTFLoader (the Model3D viewer and Grounds3D), as in asset3d_test
-    V = os.environ.get("THREE_DIR", os.path.join(HERE, ".vendor", "three-0.128.0")); core = os.path.join(V, "node_modules/three/build/three.min.js")
-    if not os.path.exists(core): subprocess.run(["npm", "install", "--prefix", V, "--silent", "three@0.128.0"], check=True)
-    return core, os.path.join(V, "node_modules/three/examples/js/loaders/GLTFLoader.js")
 from playwright.async_api import async_playwright
 import _settle
 R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x, flush=True)
 DAY = 864e5
 async def main():
-    port = sys.argv[1] if len(sys.argv) > 1 else "8989"; os.makedirs(SHOTS, exist_ok=True); core, loader = vendor()
+    port = sys.argv[1] if len(sys.argv) > 1 else "8989"; os.makedirs(SHOTS, exist_ok=True)
     srv = subprocess.Popen(["python3", "-m", "http.server", port, "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:
         async with async_playwright() as p:
             b = await p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]); ctx = await b.new_context(viewport={"width": 1440, "height": 1000}); errs = []
-            async def old(route): await route.fulfill(path=loader if "GLTFLoader" in route.request.url else core, content_type="application/javascript")
-            await ctx.route("**/three.min.js", old); await ctx.route("**/GLTFLoader.js", old)
-            await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN); await ctx.add_init_script(SHIFT)
+            await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN); await ctx.add_init_script(SHIFT); await ctx.add_init_script("localStorage.setItem('fm-st3q','low')")
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(120000)
             await A.goto(f"http://localhost:{port}/index.html"); await A.click("[data-o=open] >> visible=true"); await A.fill("#oname", "Tiago"); await A.click("[data-o=play] >> visible=true"); await A.wait_for_timeout(2500)
             await A.fill("#lbcname", "Atlético Ribeira"); await A.click("[data-o=mkclub]"); await A.wait_for_timeout(2500)
@@ -63,72 +58,65 @@ async def main():
             ok("after their build days the coaching staff, medical centre and academy have opened", r[0]["coaching"] == 1 and r[0]["medical"] == 1 and r[0]["youth"] == 2, str(r[0]) + str(r[3]))
             r = await A.evaluate(f"()=>{{{E} return [G.fx, G.upkeep, G.repay]}}")
             ok("effects come from econ: recovery 6.5%/h, lay-offs -6%, growth +0.006, academy intake +0.6; upkeep 10k and 26k repayments a day", r[0]["recov"] == 6.5 and r[0]["injCut"] == 6 and abs(r[0]["grow"] - 0.006) < 1e-9 and r[0]["acadQ"] == 0.6 and r[1] == 10000 and r[2] == 26000, str(r))
-            # the screen
-            for _ in range(4):   # Club, then its Facilities tab (retry: the nav can be busy on a loaded machine)
-                await A.click("[data-o=club] >> visible=true"); await A.wait_for_timeout(1200)
-                if await A.locator("[data-o=grounds] >> visible=true").count(): break
-                await A.screenshot(path=f"{SHOTS}/club-wait.png")
-            await A.click("[data-o=grounds] >> visible=true")
-            await A.wait_for_function("()=>{const e=document.querySelector('.gr3d'); return e && /ready|fallback/.test(e.dataset.state||'')}", timeout=90000)
-            await A.wait_for_function("()=>{const e=document.querySelector('.gr3d'); return e && e.dataset.shown && e.dataset.shown.split(',').length===5 && e.dataset.crest==='1'}", timeout=90000); await A.wait_for_timeout(1500)
-            st = await A.evaluate("()=>{const e=document.querySelector('.gr3d'); return [e.dataset.state, e.dataset.shown, [...document.querySelectorAll('.grlab')].map(x=>x.textContent.trim().replace(/\\s+/g,' '))]}")
-            lv = (await A.evaluate(f"()=>{{{E} return G.lv}}"))
-            want = [f"Training centre {lv['training']}", f"Coaching staff {lv['coaching']}", f"Medical centre {lv['medical']}", f"Scouting network {lv['scouting']}", f"Youth academy {lv['youth']}"]
-            ok("the grounds view mounts in 3D with all five facilities at their levels", st[0] == "ready" and st[1] == f"training-0,coaching-1,medical-1,scouting-0,youth-2", str(st[:2]))
-            ok("the floating labels show the real levels", st[2] == want, str(st[2]))
-            vis = await A.evaluate("()=>{const r=document.querySelector('.gr3d').getBoundingClientRect(); return [...document.querySelectorAll('.grlab')].map(b=>{const q=b.getBoundingClientRect(); return q.left>=r.left-2&&q.right<=r.right+2&&q.top>=r.top-2&&q.bottom<=r.bottom+2})}")
-            ok("every label sits inside the map", all(vis), str(vis))
-            rows = await A.evaluate("()=>[...document.querySelectorAll('.grrow')].map(x=>[x.querySelector('b').textContent, x.querySelector('.grn').textContent, x.querySelectorAll('.grpips i.on').length])")
-            ok("the facility list shows n/5 with matching pips", [r_[1] for r_ in rows] == [f"{lv[k]}/5" for k in ("training", "coaching", "medical", "scouting", "youth")] and all(int(r_[1][0]) == r_[2] for r_ in rows), str(rows))
-            await A.screenshot(path=f"{SHOTS}/grounds-day.png")
-            await (await A.query_selector(".grmap")).screenshot(path=f"{SHOTS}/map-day.png")
-            # side panel: real numbers
-            await A.click(".grrow[data-k=medical]"); await A.wait_for_timeout(600)
-            side = await A.evaluate("()=>document.querySelector('.grside').innerText")
-            ok("side panel: medical effects, this season, the next level's cost and build time, what is added", "6.5% an hour" in side and "−6%" in side and "Injuries" in side and "300" in side and "3 days" in side and "second floor" in side.lower() and "Board loan" in side, side[:400].replace("\n", " | "))
-            # preview the next level
-            await A.click("[data-o=grprev]")
-            try: await A.wait_for_function("()=>{const e=document.querySelector('.gr3d'); return e && (e.dataset.shown||'').includes('medical-2')}", timeout=60000)
-            except Exception: await A.screenshot(path=f"{SHOTS}/debug.png"); print("DEBUG", await A.evaluate("()=>[document.querySelector('.front')?.dataset.scr, document.title, location.hash]"), await A.evaluate("()=>{const e=document.querySelectorAll('.gr3d'); return [e.length, [...e].map(x=>JSON.stringify(x.dataset)), !!(e[0]&&e[0].__g3d), document.querySelector('[data-o=grprev]')?.outerHTML]}"), errs); raise
-            await A.wait_for_timeout(1200)
-            r = await A.evaluate("()=>[document.querySelector('.gr3d').dataset.shown, document.querySelector('.grlab.pv')?.textContent, document.querySelector('[data-o=grprev]').textContent]")
-            ok("Preview next level shows medical level 2 in the 3D view, with a preview label", "medical-2" in r[0] and r[1] and "2" in r[1] and "Back to level 1" in r[2], str(r))
-            await A.click("[data-o=grzoom][data-m=closer]"); await A.wait_for_timeout(2200)
-            await A.screenshot(path=f"{SHOTS}/preview-medical-2.png")
-            await A.click("[data-o=grprev]"); await A.wait_for_function("()=>(document.querySelector('.gr3d').dataset.shown||'').includes('medical-1')", timeout=30000)
-            ok("leaving the preview returns to the built level", True)
-            # zoom presets, night, labels
-            for m in ("further", "all", "closer"):
-                await A.click(f"[data-o=grzoom][data-m={m}]"); await A.wait_for_timeout(900)
-                ok(f"zoom preset {m}", await A.evaluate(f"()=>document.querySelector('.gr3d').dataset.zoom==='{m}'"))
-            await A.screenshot(path=f"{SHOTS}/closer.png")
-            await A.click("[data-o=grzoom][data-m=all]"); await A.click("[data-o=grnight]"); await A.wait_for_timeout(1800)
-            ok("night toggle lights the campus", await A.evaluate("()=>document.querySelector('.gr3d').dataset.night==='1' && document.querySelector('.gr3d').classList.contains('night')"))
-            await (await A.query_selector(".grmap")).screenshot(path=f"{SHOTS}/map-night.png")
-            await A.click("[data-o=grnight]"); await A.click("[data-o=grlabels]"); await A.wait_for_timeout(500)
-            ok("labels toggle hides the labels", await A.evaluate("()=>document.querySelector('.grlabs').classList.contains('off') && getComputedStyle(document.querySelector('.grlabs')).opacity==='0'"))
-            await A.click("[data-o=grlabels]")
-            # drag orbits slightly
-            bx = await (await A.query_selector(".gr3d")).bounding_box(); cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
-            l0 = await A.evaluate("()=>document.querySelector('.grlab').style.transform")
-            await A.mouse.move(cx, cy); await A.mouse.down(); await A.mouse.move(cx - 160, cy + 40, steps=8); await A.mouse.up(); await A.wait_for_timeout(500)
-            ok("dragging orbits the camera (labels follow)", l0 != await A.evaluate("()=>document.querySelector('.grlab').style.transform"))
-            # showcase for review: the campus fully built (level 5 everywhere), day and night; then back to the club's levels
-            await A.evaluate("()=>Grounds3D.set(document.querySelector('.gr3d'), {lv:{training:5,coaching:5,medical:5,scouting:5,youth:5}, preview:null})")
-            await A.wait_for_function("()=>document.querySelector('.gr3d').dataset.shown==='training-5,coaching-5,medical-5,scouting-5,youth-5'", timeout=60000); await A.wait_for_timeout(1500)
-            await (await A.query_selector(".grmap")).screenshot(path=f"{SHOTS}/showcase-level5-day.png")
-            await A.evaluate("()=>Grounds3D.set(document.querySelector('.gr3d'), {night:true})"); await A.wait_for_timeout(1500)
-            await (await A.query_selector(".grmap")).screenshot(path=f"{SHOTS}/showcase-level5-night.png")
-            ok("every level-5 piece loads (contact sheet)", True)
-            await A.click("[data-o=grnight]"); await A.wait_for_timeout(300); await A.click("[data-o=grnight]"); await A.wait_for_timeout(800)   # a redraw from econ: the club's own levels again
-            # pay from the bank in the panel
-            await A.click(".grrow[data-k=scouting]"); await A.wait_for_timeout(500)
-            c0 = await A.evaluate(f"()=>{{{E} return E.cash[c]}}")
-            loanDis = await A.evaluate("()=>document.querySelector('[data-o=grbuy][data-fund=loan]').disabled")
-            await A.click("[data-o=grbuy][data-fund=bank]"); await A.wait_for_timeout(1500)
-            r = await A.evaluate(f"()=>{{{E} return [E.cash[c], G.q.scouting && G.q.scouting.lvl, document.querySelector('.grrow[data-k=scouting] small').textContent]}}")
-            ok("Pay from the bank in the panel: the scouting network starts, the bank pays 120k; the loan button is off with two loans running", r[0] == c0 - 120000 and r[1] == 1 and "Building level 1" in r[2] and loanDis, str(r) + str(loanDis))
-            await A.screenshot(path=f"{SHOTS}/after-buy.png")
+            # ---- the training complex
+            GO = "([o,d])=>{const t=document.createElement('button');t.dataset.o=o;Object.assign(t.dataset,d||{});t.hidden=true;document.getElementById('front').prepend(t);t.click();t.remove()}"
+            async def go(o, **d): await A.evaluate(GO, [o, d])
+            async def ready(): await A.wait_for_function("()=>{const e=document.querySelector('.gwview'); return e && /ready|fallback/.test(e.dataset.state||'')}", timeout=110000); await A.wait_for_timeout(900)
+            DS = "()=>({...document.querySelector('.gwview').dataset})"
+            await A.evaluate("()=>document.querySelectorAll('.gp-cm,.gp-cm-ring,#fmlonb,#fmlring').forEach(e=>e.remove())")
+            await go("grounds"); await ready(); d = await A.evaluate(DS); lv = await A.evaluate(f"()=>{{{E} return G.lv}}")
+            ok("the complex opens in 3D with all five facilities at their levels", d["state"] == "ready" and d["shown"] == "training-0,coaching-1,medical-1,scouting-0,youth-2", str(d))
+            SG = "()=>[...document.querySelectorAll('.gwsign')].map(b=>{const r=b.getBoundingClientRect(); return [b.dataset.k, b.querySelectorAll('.gwpips i.on').length, r.left, r.top, r.right, r.bottom, getComputedStyle(b).visibility]})"
+            sg = await A.evaluate(SG); by = {x[0]: x for x in sg}
+            ok("a signpost for every facility and the stadium, with the real level", all(by[k][1] == lv[k] for k in lv) and "stadium" in by, str([(x[0], x[1]) for x in sg]))
+            vis = [x for x in sg if x[6] == "visible"]; ov = [(a[0], b[0]) for i, a in enumerate(vis) for b in vis[i + 1:] if a[2] < b[4] and b[2] < a[4] and a[3] < b[5] and b[3] < a[5]]
+            ok("signposts never overlap and stay on the screen", len(vis) >= 5 and not ov and all(x[2] >= 0 and x[4] <= 1440 and x[3] >= 0 and x[5] <= 1000 for x in vis), str(ov) + str(len(vis)))
+            ok("the place fills the screen, edge to edge, and the page does not scroll", await A.evaluate("()=>{const r=document.querySelector('.gwview').getBoundingClientRect(); return r.left<=0&&r.top<=0&&r.width>=innerWidth&&r.height>=innerHeight&&getComputedStyle(document.getElementById('front')).overflowY==='hidden'}"))
+            ok("inside the budget: at most 600k triangles and 120 draw calls", 5000 < int(d["tris"]) <= 600000 and int(d["calls"]) <= 120, d["tris"] + " / " + d["calls"])
+            await A.screenshot(path=f"{SHOTS}/complex.png")
+            await A.click(".gwsign[data-k=medical]"); await A.wait_for_timeout(1500); side = await A.evaluate("()=>document.querySelector('.gwpan').innerText")
+            ok("the board: what it does, now and next, price, build time, what is built, both ways to pay", all(x in side for x in ("6.5% an hour", "8.0% an hour", "\u22126%", "\u221212%", "300k", "3 days", "second floor", "Board loan", "Level 1 of 5")), side[:500].replace("\n", " | "))
+            ok("exactly one build button", await A.locator(".gwpan .gwgo").count() == 1)
+            await A.click(".gwpan [data-o=grlv][data-lvl='4']"); await A.wait_for_function("()=>(document.querySelector('.gwview').dataset.shown||'').includes('medical-4')", timeout=60000)
+            ok("looking at level 4 puts it on the ground and says so on the signpost", "Preview of level 4" in await A.evaluate("()=>document.querySelector('.gwsign[data-k=medical]').textContent")); await A.wait_for_timeout(800); await A.screenshot(path=f"{SHOTS}/preview.png")
+            await A.click(".gwpan [data-o=grlv][data-lvl='1']"); await A.wait_for_function("()=>(document.querySelector('.gwview').dataset.shown||'').includes('medical-1')", timeout=60000); ok("back to the built level", True)
+            cv = await A.evaluate("()=>{const c=document.querySelector('.gwview canvas'); c.__same=1; return true}")
+            for o, sel, key, want in (("grnight", "[data-o=grnight]", "time", "night"), ("grtime", "[data-t=dusk]", "time", "dusk"), ("grrain", "[data-o=grrain]", "rain", "1"), ("grzoom", "[data-m=closer]", "zoom", "closer"), ("grzoom", "[data-m=all]", "zoom", "all")):
+                await A.click(".gwbar " + sel); await A.wait_for_timeout(700); d = await A.evaluate(DS); ok(f"{o} {want}", d.get(key) == want, str(d.get(key)))
+            await A.click(".gwbar [data-o=grrain]"); await A.click(".gwbar [data-t=day]"); await A.click(".gwbar [data-o=grlabels]"); await A.wait_for_timeout(500)
+            ok("signposts can be put away", await A.evaluate("()=>getComputedStyle(document.querySelector('.gwsigns')).visibility==='hidden'")); await A.click(".gwbar [data-o=grlabels]"); await A.wait_for_timeout(400)
+            ok("one live view through every redraw", await A.evaluate("()=>document.querySelector('.gwview canvas').__same===1 && document.querySelectorAll('.gwview canvas').length===1"))
+            P = "()=>document.querySelector('.gwsign[data-k=training]').style.transform"; t0_ = await A.evaluate(P); await A.mouse.move(500, 560); await A.mouse.down(); await A.mouse.move(330, 590, steps=6); await A.mouse.up(); await A.wait_for_timeout(1200)
+            ok("dragging turns the camera, signposts follow", t0_ != await A.evaluate(P))
+            # click a building: the camera goes there
+            await A.keyboard.press("Escape"); await A.wait_for_timeout(1500); ok("Escape closes the board", await A.locator(".gwpan").count() == 0)
+            await A.click(".gwbar [data-m=all]"); await A.wait_for_timeout(1200)
+            xy = await A.evaluate("()=>{const H=GroundsUI.live().H,b=H.bounds.coaching,p=H.world.toScreen((b.min.x+b.max.x)/2,3,(b.min.z+b.max.z)/2),r=document.querySelector('.gwview').getBoundingClientRect(); return [p[0]+r.left,p[1]+r.top]}"); await A.mouse.click(*xy); await A.wait_for_timeout(1500)
+            ok("clicking the coaching building on the ground opens it", await A.evaluate("()=>(document.querySelector('.gwpan h2')||{}).textContent") == "Coaching staff")
+            # pay
+            await A.click(".gwsign[data-k=scouting]") if await A.evaluate("()=>getComputedStyle(document.querySelector('.gwsign[data-k=scouting]')).visibility==='visible'") else await go("grsel", k="scouting"); await A.wait_for_timeout(900)
+            c0 = await A.evaluate(f"()=>{{{E} return E.cash[c]}}"); loanDis = await A.evaluate("()=>document.querySelector('[data-gf=loan]').disabled"); await A.click("[data-o=grbuy]"); await A.wait_for_timeout(2500)
+            r = await A.evaluate(f"()=>{{{E} return [E.cash[c], G.q.scouting && G.q.scouting.lvl, document.querySelector('.gwpan').innerText, document.querySelector('.gwview').dataset.build]}}")
+            ok("one press starts the scouting network: the bank pays 120k, the board shows the timer, the loan is refused with two running", r[0] == c0 - 120000 and r[1] == 1 and "Level 1 is going up" in r[2] and loanDis, str(r)[:300])
+            ok("the building site stands on the ground (scaffolding, crane) from the real timer", r[3] == "scouting", r[3]); await A.wait_for_timeout(900); await A.screenshot(path=f"{SHOTS}/site.png")
+            # ---- the stadium page
+            await go("fpstad"); await ready(); d = await A.evaluate(DS); ok("the stadium page shows your ground at its level", d["state"] == "ready" and d["shown"] == "level-1", str(d)); await A.screenshot(path=f"{SHOTS}/stadium.png")
+            gated = await A.evaluate("()=>document.querySelector('[data-o=fplook]').disabled")   # looks and prices open later in December: move the clock
+            if gated: await A.evaluate("()=>{window.__adv+=6*864e5}"); await go("fpstad"); await A.wait_for_timeout(1200)
+            px = "()=>{const u=GroundsUI.live().H.G.userData,g=u.canvas.getContext('2d'),d=g.getImageData(0,0,1024,64).data,s=new Set(); for(let i=0;i<d.length;i+=4) s.add(d[i]+','+d[i+1]+','+d[i+2]); return s.size}"
+            n1 = await A.evaluate(px); await A.click("[data-o=fplook][data-v=checks]"); await A.wait_for_timeout(1500); n2 = await A.evaluate(px); lk = await A.evaluate(f"()=>{{{E} return E.par.look(c)}}")
+            ok("a new seat pattern is saved and painted on the seats at once", n1 == 1 and n2 >= 2 and lk["seat"] == "checks", str([n1, n2, lk]))
+            await A.fill("#fptext", "RIBEIRA"); await A.click("[data-o=fplook][data-k=text]"); await A.wait_for_timeout(1200); lk = await A.evaluate(f"()=>{{{E} return E.par.look(c)}}"); ok("stand lettering is saved", lk["text"] == "RIBEIRA", str(lk))
+            await A.click("[data-o=fptab][data-k=net]"); await A.wait_for_timeout(900); await A.click("[data-o=fplook][data-v=hex]"); await A.wait_for_timeout(1500); ok("the net tab goes to the goal and the net changes", await A.evaluate("()=>document.querySelector('.gwview').dataset.view") == "goal" and (await A.evaluate(f"()=>{{{E} return E.par.look(c).net}}")) == "hex")
+            await A.click("[data-o=fptab][data-k=tix]"); await A.wait_for_timeout(900); a0 = await A.evaluate("()=>document.getElementById('fpfc').textContent"); await A.evaluate("()=>{const e=document.getElementById('fpm'); e.value=1.6; e.dispatchEvent(new Event('input',{bubbles:true}))}"); await A.wait_for_timeout(300)
+            ok("ticket prices forecast the crowd and the gate as you move them", a0 != await A.evaluate("()=>document.getElementById('fpfc').textContent"))
+            await A.click("[data-o=fptab][data-k=expand]"); await A.wait_for_timeout(900); tx = await A.evaluate("()=>document.querySelector('.gwpan').innerText"); ok("expansion: seats before and after, price and build time", all(x in tx for x in ("4,000", "12,000", "400k", "2 days")), tx[:300].replace("\n", " | "))
+            await A.click("[data-gv=next]"); await A.wait_for_function("()=>document.querySelector('.gwview').dataset.shown==='level-2'", timeout=60000); ok("the next level can be seen on the ground", True); await A.wait_for_timeout(700); await A.screenshot(path=f"{SHOTS}/next-level.png"); await A.click("[data-gv=now]")
+            await A.click(".gwviews [data-gv=seat]"); await A.wait_for_timeout(1200); st = await A.evaluate("()=>[document.querySelector('.gwview').dataset.view, document.querySelector('.gwseat').textContent, document.querySelector('.gwseat').hidden]"); ok("take a seat: your row and seat number", st[0] == "seat" and "ow" in st[1] and "seat" in st[1] and not st[2], str(st)); await A.screenshot(path=f"{SHOTS}/seat.png")
+            await go("club"); await A.wait_for_timeout(2500); ok("leaving frees the 3D", await A.evaluate("()=>!GroundsUI.live() && !document.querySelector('.gwview') && !document.documentElement.classList.contains('gw-on')"))
+            # without WebGL: a picture of the same place, the same signposts and board
+            await A.evaluate("()=>GroundsUI.noGL(true)"); await go("grounds"); await A.wait_for_timeout(2500)
+            f = await A.evaluate("()=>{const v=document.querySelector('.gwview'),i=document.querySelector('.gwstill'); return [v.dataset.state, !!i&&i.complete&&i.naturalWidth, [...document.querySelectorAll('.gwsign')].filter(b=>getComputedStyle(b).visibility==='visible'&&b.style.transform).length]}"); ok("without WebGL: a still picture 1920 wide with the signposts on it", f[0] == "fallback" and f[1] == 1920 and f[2] >= 5, str(f)); await A.screenshot(path=f"{SHOTS}/still.png"); await A.evaluate("()=>GroundsUI.noGL(false)")
             # determinism: a second browser replays the same log to the same grounds and bank
             snap = await A.evaluate(f"()=>{{const O=window.__online,t=Date.now()+60000,X=O.econ(t),c=O._world().clubs.map(x=>x.name).indexOf('Atlético Ribeira'); return JSON.stringify([X.grounds(c).lv, X.grounds(c).q, X.grounds(c).loans, X.cash[c]])}}")
             B = await ctx.new_page(); B.on("pageerror", lambda e: errs.append(str(e))); await B.goto(f"http://localhost:{port}/index.html"); await B.wait_for_timeout(3000)
@@ -145,7 +133,7 @@ async def main():
             await A.click(".fmtop [data-o=office]"); await A.mouse.move(800, 450); await A.wait_for_timeout(400)
             await A.mouse.move(760, 970); await A.wait_for_timeout(400); await A.click(".ofcdoors button[data-k=boardroom]"); await A.mouse.move(800, 450); await A.wait_for_timeout(2600)
             await A.click(".ofcspot[data-o=grounds]", force=True)
-            await A.wait_for_function("()=>{const e=document.querySelector('.grnd .gr3d'); return e && e.dataset.state==='ready'}", timeout=60000)
+            await ready()
             ok("the boardroom's site plans open Club > Facilities", True)
             errs2 = [e for e in errs if "track is not a function" not in e]; ok("no page errors", not errs2, "; ".join(errs2[:3]))
             await b.close()
