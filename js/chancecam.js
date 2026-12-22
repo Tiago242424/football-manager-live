@@ -61,7 +61,7 @@
   function camera() { return { x: 0, y: 0, l: 0, vx: 0, vy: 0, vl: 0, z: 1, init: false }; }   // l: log of the zoom, so leaning in and out feel the same
   function move(c, tgt, W, H, dt) {                  // tgt: { x, y, z } or null (the whole pitch)
     const t = tgt || { x: W / 2, y: H / 2, z: 1 }; if (!c.init) { c.x = W / 2; c.y = H / 2; c.init = true; } if (!tgt && c.l < 0.004 && Math.abs(c.vl) < 0.01) { c.x = W / 2; c.y = H / 2; c.l = c.vl = c.vx = c.vy = 0; c.z = 1; return c; }
-    for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) { const h = dt / n; damp(c, "x", t.x, 0.5, W * 0.6, h); damp(c, "y", t.y, 0.5, W * 0.6, h); damp(c, "l", Math.log(t.z), tgt ? 0.62 : 0.8, 1.3, h); }
+    for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) { const h = dt / n; const vm = W * 0.7 / Math.exp(c.l); damp(c, "x", t.x, 0.5, vm, h); damp(c, "y", t.y, 0.5, vm, h); damp(c, "l", Math.log(t.z), tgt ? 0.62 : 0.8, 1.3, h); }
     c.z = Math.exp(Math.max(0, c.l)); return c; }
   // the window that is shown: never past the edge of the picture, and as it closes in, no further past the pitch than a little (E: the pitch's edges on screen, [x0, y0, x1, y1])
   function view(c, W, H, E) { const w = W / c.z, h = H / c.z, k = clamp((c.z - 1) / 0.45, 0, 1), u = k * k * (3 - 2 * k), fit = (v, a, b, s) => b - a <= s ? (a + b) / 2 : clamp(v, a + s / 2, b - s / 2), e = E || [0, 0, W, H], L = (a, b) => a + (b - a) * u;

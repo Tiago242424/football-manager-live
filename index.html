@@ -6169,8 +6169,8 @@ window.XRay = XRay;
   function visReset(f) { VS.p = f.pl.map(q => ({ o: [0, 0, 0, 0], tx: q[0], ty: q[1] })); VS.b = { o: [0, 0, 0, 0], tx: f.b[0], ty: f.b[1] }; VS.r = { o: [0, 0, 0, 0], tx: f.ref[0], ty: f.ref[1] }; VS.bt = []; VS.at = { id: -1, o: [0, 0, 0, 0], dx: 1, dy: 0, ph: 0, lx: null, ly: null }; VS.kp = null; }
   function smoothFrame(f, dt) {
     if (VS.m !== m) { VS.m = m; VS.tick = m.tick; VS.fxEv = m.events.length; VS.fx = []; VS.own = -1; VS.lt = m.lastTouch; VS.conv = null; visReset(f); return f; }
-    const jump = m.tick - VS.tick, far = f.pl.reduce((n, q, i) => n + (VS.p[i] && !q[6] && Math.hypot(q[0] - VS.p[i].tx, q[1] - VS.p[i].ty) > 5 ? 1 : 0), 0);
-    if (jump > 150 || jump > 0 && far >= 8) { czSkip(m.time - VS.tm); VS.tick = m.tick; VS.tm = m.time; visReset(f); return f; }   // a jump in time (quiet play skipped, a restart that puts everyone back): dissolve to the new picture, nobody slides across the pitch
+    const jump = m.tick - VS.tick, far = f.pl.reduce((n, q, i) => n + (VS.p[i] && !q[6] && Math.hypot(q[0] - VS.p[i].tx, q[1] - VS.p[i].ty) > 5 + jump * 0.24 ? 1 : 0), 0);
+    if ((jump > 700 || jump > 0 && far >= 8) && f.t - (VS.cutAt || -1e9) > 1500) { VS.cutAt = f.t; czSkip(m.time - VS.tm); VS.tick = m.tick; VS.tm = m.time; visReset(f); return f; }   // a jump in time (quiet play skipped, a restart that puts everyone back): dissolve to the new picture, nobody slides across the pitch
     VS.tick = m.tick; VS.tm = m.time; const ffNow = jump > 5;
     VS.ff += ((ffNow ? 1 : 0) - VS.ff) * (1 - Math.exp(-dt * (ffNow ? 14 : 4)));
     if (jump < 0 || jump > 4000 || VS.p.length !== f.pl.length) { visReset(f); return f; }
