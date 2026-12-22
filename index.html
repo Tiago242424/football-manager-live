@@ -15352,7 +15352,8 @@ window.XRay = XRay;
 
   // ---------- the chance camera (js/chancecam.js decides when and where; both flat views move here: 2D classic and the 3D stadium's overhead) ----------
   // Off with the setting, with reduced motion, and whenever play runs too fast to follow. Reads only; the match never knows.
-  var CZ = { S: ChanceCam.create(), c2: ChanceCam.camera(), c3: ChanceCam.camera(), aim: null, V: null, V3: null, pace: 1, tk: -1, t: 0, m: null, ready: false, user: true, clip: null, inset: { l: 0, r: 0 }, vg: 0, vgE: null, struck: 0 };
+  const NOCAM = !window.ChanceCam || !ChanceCam.create;   // the server replays the economy with this same script and no other file: nothing here may need one while it loads
+  var CZ = { S: NOCAM ? {} : ChanceCam.create(), c2: NOCAM ? {} : ChanceCam.camera(), c3: NOCAM ? {} : ChanceCam.camera(), aim: null, V: null, V3: null, pace: 1, tk: -1, t: 0, m: null, ready: false, user: true, clip: null, inset: { l: 0, r: 0 }, vg: 0, vgE: null, struck: 0 };
   CZ.style = "push"; try { CZ.user = localStorage.getItem("fm-zoom") !== "0"; const st = localStorage.getItem("fm-zoomstyle"); if (/^(push|soft|cut|track)$/.test(st || "")) CZ.style = st; } catch (e) {} window.__zoomOff = !CZ.user;
   function czLive() { return CZ.user && !rm && document.body.classList.contains("inmatch") && (!bcOnline() || !!Online.zoom || Online.level === "full" || !Online.canHold) && CZ.pace < 4.7; }
   function czFrame(f, rp, nowT) {                    // once a frame: what is the camera looking at?
