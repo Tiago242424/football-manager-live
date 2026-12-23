@@ -27,10 +27,10 @@
 
   /* ---------- the navigation: crest, six sections, the open section's pages joined to it, and the tools ---------- */
   const SEC = [["overview", "Home", ["overview", "inbox", "calendar", "wspre"]], ["office", "My office", ["office", "cpmap", "mkmsg", "fllobby", "pro"]], ["squad", "Team", ["squad", "sheet", "training", "skills", "mkacad", "stats"]], ["lobby", "World", ["lobby", "cup", "ctcup", "world"]], ["market", "Transfers", ["market"]], ["club", "Club", ["club"]]];
-  const ALIAS = { bzspons: "fpspons", kits: "kits", grounds: "grounds", lvtraits: "skills", ctdraw: "ctcup", cupdraw: "cup", mkthread: "mkmsg", mkpick: "mkmsg", mkoffer: "mkmsg", mkaith: "mkmsg", medrep: "squad", player: "", mreport: "calendar" };
+  const ALIAS = { "ff-journey": "ff-journey", bzspons: "fpspons", kits: "kits", grounds: "grounds", lvtraits: "skills", ctdraw: "ctcup", cupdraw: "cup", mkthread: "mkmsg", mkpick: "mkmsg", mkoffer: "mkmsg", mkaith: "mkmsg", medrep: "squad", player: "", mreport: "calendar" };
   function pages(k, mine) {
     const un = mine >= 0 ? X.unread() : 0, mb = mine >= 0 ? X.FMMk.badge() : 0, lb = mine >= 0 ? X.FMSoc.badge() : 0;
-    if (k === "overview") return [["overview", "Home"], ["inbox", "Inbox", un], ["calendar", "Calendar"]].concat(X.preOpen() ? [["wsgo", "Pre-season", 0, { k: "plan" }]] : []);
+    if (k === "overview") return [["overview", "Home"], ["inbox", "Inbox", un], ["calendar", "Calendar"], ["ff-journey", "Journey"]].concat(X.preOpen() ? [["wsgo", "Pre-season", 0, { k: "plan" }]] : []);
     if (k === "office") return [["office", "Office"], ["cpmap", "Campus"], ["mkmsg", "Messages", mb], ["fllobby", "Lobby", lb], ["pro", "Pro mode"]];
     if (k === "squad") return [["squad", "Squad"], ["dynamics", "Dynamics"], ["sheet", "Tactics"], ["training", "Training"], ["skills", "Manager skills"], ["mkacad", "Academy"], ["stats", "Stats"]];
     if (k === "lobby") return [["lobby", "League"], ["cup", "Cup"], ["ctcup", "Continental"], ["world", "World map"]];

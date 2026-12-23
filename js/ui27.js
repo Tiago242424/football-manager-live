@@ -8,7 +8,7 @@
 
   /* ---------- Command palette (shadcn Command / cmdk), Ctrl/Cmd+K or "/" ---------- */
   const SCREENS = [
-    ["Overview", "overview", "Home"], ["Squad", "squad", "Team"], ["Training", "training", "Team"], ["Player stats", "stats", "Team"],
+    ["Overview", "overview", "Home"], ["Journey", "ff-journey", "Home"], ["Stadium", "fpstad", "Club"], ["Squad", "squad", "Team"], ["Training", "training", "Team"], ["Player stats", "stats", "Team"],
     ["Dynamics", "dynamics", "Team"], ["Medical", "medact", "Team"], ["Transfer market", "market", "Club"], ["Academy", "mkacad", "Club"],
     ["Finances", "finances", "Club"], ["Club", "club", "Club"], ["Grounds & facilities", "grounds", "Club"], ["Kits & crest", "kits", "Club"],
     ["Calendar & fixtures", "calendar", "Season"], ["Inbox", "inbox", "Season"], ["Manager skills", "skills", "Manager"], ["League lobby", "lobby", "League"], ["Mods", "mods", "Game"]];
@@ -25,7 +25,7 @@
   }
   function draw() {
     const q = pal.querySelector("input").value.toLowerCase().trim(), ul = pal.querySelector("ul");
-    shown = items().filter(i => !q || (i[0] + " " + i[2]).toLowerCase().includes(q)).slice(0, 40); sel = Math.min(sel, Math.max(0, shown.length - 1));
+    const all = items(), order = q && window.MV && MV.rank(all.map(i => i[0] + " " + i[2]), q); shown = (order ? order.map(k => all[k]) : all.filter(i => !q || (i[0] + " " + i[2]).toLowerCase().includes(q))).slice(0, 40); sel = Math.min(sel, Math.max(0, shown.length - 1));
     ul.innerHTML = shown.length ? shown.map((i, k) => `<li role="option" id="u27o${k}" data-k="${k}" aria-selected="${k === sel}"><span></span><small>${i[2]}</small></li>`).join("") : '<li aria-disabled="true">No matches</li>';
     ul.querySelectorAll("li[data-k] span").forEach((s, k) => s.textContent = shown[k][0]);
     pal.querySelector("input").setAttribute("aria-activedescendant", shown.length ? "u27o" + sel : "");

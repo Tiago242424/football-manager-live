@@ -1,0 +1,7 @@
+// Bundles what the game takes from GitHub for motion (moves/*.js) into vendor/moves/. Nothing is fetched while the game runs.
+//   npm i (see moves/package.json), then: node tools/build_moves.mjs <folder with node_modules>
+import { createRequire } from "module"; import path from "path"; import { fileURLToPath } from "url"; import fs from "fs";
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, ".."), lib = process.argv[2] || path.join(root, "moves"), esbuild = createRequire(path.join(lib, "x.js"))("esbuild");
+for (const n of ["three", "ui"]) { const f = path.join(root, "moves", n + ".js"); if (!fs.existsSync(f)) continue;
+  const r = await esbuild.build({ entryPoints: [f], outfile: path.join(root, "vendor/moves", n + ".js"), bundle: true, minify: true, format: "esm", target: "es2022", external: ["three"], nodePaths: [path.join(lib, "node_modules")], legalComments: "none", metafile: true, loader: { ".glsl": "text", ".css": "text" }, logLevel: "warning" });
+  const used = [...new Set(Object.values(r.metafile.outputs)[0].inputs ? Object.keys(Object.values(r.metafile.outputs)[0].inputs).filter(k => Object.values(r.metafile.outputs)[0].inputs[k].bytesInOutput > 0).map(k => (k.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/) || [])[1]).filter(Boolean) : [])]; console.log(n, (fs.statSync(path.join(root, "vendor/moves", n + ".js")).size / 1024).toFixed(0) + " KB", used.join(" ")); }
