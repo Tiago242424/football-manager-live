@@ -1,0 +1,38 @@
+/* lineup.js: the line-ups as television shows them. Eleven small number cards stand in formation; line by line they turn over, grow and come to the front,
+   with the name of the line running up a panel in the club's colour; at the end the whole team stands together with its substitutes.
+   LineUp.build(el, data)  draws it;  LineUp.at(el, seconds)  puts it at a moment (it loops until kick-off);  LineUp.pic(p) one player's picture.
+   Presentation only: it reads the team sheets and never touches the match. Faces come from the mod; without it a player is shown by his shirt.
+   Timing after broadcast practice: 140 ms between cards, 720 ms a turn (docs/credits/lineup.md). */
+(() => {
+  "use strict";
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), $$ = (s, r) => [...r.querySelectorAll(s)];
+  const LINES = [["Goalkeeper", r => r === "GK"], ["Defence", r => /B$/.test(r)], ["Midfield", r => /^(DM|CM|LM|RM)$/.test(r)], ["Attacking midfield", r => r === "AM"], ["Attack", r => /^(LW|RW|ST|CF)$/.test(r)]];
+  const OPEN = 4.6, HOLD = n => 1.5 + n * .42, ALL = 5.2;   // seconds: the match card, a line of n men, the whole team
+  const lum = h => { const n = parseInt(String(h || "#444").slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
+  const mix = (h, k) => { const n = parseInt(String(h || "#444").slice(1), 16), t = k < 0 ? 0 : 255, a = Math.abs(k); return "#" + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (t - v) * a).toString(16).padStart(2, "0")).join(""); };
+  // the club's colour as a background that white type can stand on, whatever the colour is; a white club uses its second colour
+  const paint = k => { let c = k.a; if (lum(c) > .62 && lum(k.b) < .45) c = k.b; let d = c, i = 0; while (lum(d) > .2 && i++ < 14) d = mix(d, -.1); while (lum(d) < .012 && i++ < 20) d = mix(d, .05); return { c, d, dd: mix(d, -.42), hi: mix(d, .22), edge: lum(k.b) > .3 ? k.b : lum(c) > .3 ? c : "#e9edf0" }; };
+  const slotOf = r => LINES.findIndex(L => L[1](r));
+  /* one picture: the mod's photograph, or the invented portrait in the club's shirt, or the shirt itself */
+  const pic = p => p.photo ? `<img class="lu-ph" src="${esc(p.photo)}" alt="" draggable="false">` : p.person ? `<span class="lu-pe" style="--s:url(${esc(new URL(p.person + "s.webp", document.baseURI).href)});--sh:${esc(p.shirt || "#fff")}"><img src="${esc(p.person)}.webp" alt="" draggable="false"><i></i></span>` : `<span class="lu-sh">${p.token || ""}</span>`;
+  const card = (p, i) => `<article class="lu-c${p.photo || p.person ? "" : " noface"}" data-i="${i}" data-l="${slotOf(p.role)}"><div class="lu-n" aria-hidden="true"><b>${esc(p.num)}</b></div><div class="lu-f"><b class="lu-no">${esc(p.num)}</b>${pic(p)}${p.flag ? `<span class="lu-fl">${p.flag}</span>` : ""}<footer><small>${esc(p.first || p.role)}</small><strong style="--len:${Math.max(7, String(p.last).length)}">${esc(p.last)}</strong></footer></div></article>`;
+  function team(T, side) { const K = paint(T.kit), L = LINES.map((l, k) => T.players.filter(p => slotOf(p.role) === k).length);
+    return `<section class="lu-team" data-side="${side}" aria-label="${esc(T.name)} line-up" style="--c:${K.c};--d:${K.d};--dd:${K.dd};--hi:${K.hi};--edge:${K.edge}"><div class="lu-side"><span class="lu-crest">${T.crest}</span><div class="lu-word">${LINES.map((l, k) => L[k] ? `<b data-l="${k}">${l[0]}</b>` : "").join("")}<b data-l="9">Starting eleven</b></div></div>
+      <header class="lu-hd"><b>${esc(T.name)}</b><span>${esc(T.formation)}</span>${T.manager ? `<em>${esc(T.manager)}</em>` : ""}</header><div class="lu-field">${T.players.map(card).join("")}</div>
+      <aside class="lu-subs"><h3>Substitutes</h3><ol>${T.bench.map(b => `<li><i>${esc(b.num)}</i><b>${esc(b.last)}</b><span>${esc(b.role)}</span></li>`).join("")}</ol></aside></section>`; }
+  function build(el, D) { const A = D.teams.map(T => Object.assign({}, T, { players: T.players.slice().sort((a, b) => slotOf(a.role) - slotOf(b.role) || a.x - b.x) })), P = D.teams.map(T => paint(T.kit)), S = [{ k: "open", t: OPEN }];
+    A.forEach((T, s) => { LINES.forEach((l, k) => { const n = T.players.filter(p => slotOf(p.role) === k).length; if (n) S.push({ k: "line", side: s, l: k, t: HOLD(n) }); }); S.push({ k: "all", side: s, l: 9, t: ALL }); });
+    el.innerHTML = `<div class="lu" data-now=""><div class="lu-open">${A.map((T, s) => `<div class="lu-half s${s}" style="--d:${P[s].d};--dd:${P[s].dd};--hi:${P[s].hi}"><span class="lu-big">${T.crest}</span><b>${esc(T.name)}</b><small>${esc(T.place || "")}</small></div>`).join("")}<div class="lu-comp"><b>${esc(D.comp)}</b><span>${esc(D.round)}</span></div><div class="lu-where"><b>${esc(D.time)}</b><span>${esc(D.ground)}</span></div></div>${A.map(team).join("")}<button class="lu-skip iskip" type="button">Skip</button></div>`;
+    el._lu = { S, A, total: S.reduce((t, x) => t + x.t, 0), now: -1 }; place(el); if (!build.r) { build.r = 1; addEventListener("resize", () => { const i = document.getElementById("intro"); if (i && i._lu) { place(i); const n = i._lu.now; i._lu.now = -1; if (n >= 0) show(i, n); } }); } }
+  /* where every card stands: small in formation, big in a row */
+  function place(el) { const q = el._lu; $$(".lu-team", el).forEach((sec, s) => { const f = sec.querySelector(".lu-field"), W = f.clientWidth || innerWidth * .86, H = f.clientHeight || innerHeight * .8, C = $$(".lu-c", sec), P = q.A[s].players, cw = 236, ch = 330;
+      const depths = [...new Set(P.map(p => Math.round(p.y * 14)))].sort((a, b) => a - b), rows = depths.map(d => P.map((p, i) => i).filter(i => Math.round(P[i].y * 14) === d)), n = rows.length, wide = Math.max(...rows.map(r => r.length));
+      const bigIn = (H - 60) / (ch + 20), subs = Math.min(300, W * .24), aw = W - subs - 36, sm = Math.min(.6, (H - 20) / n / (ch + 26), aw / (wide * (cw + 26)));
+      C.forEach((c, i) => { const r = rows.findIndex(R => R.includes(i)), R = rows[r], k = R.indexOf(i), fan = Math.min(aw / R.length, (cw * sm) * 1.75), x = aw / 2 + (k - (R.length - 1) / 2) * fan, y = H - (r + .5) * (H / n);
+        const M = P.map((p, j) => j).filter(j => slotOf(P[j].role) === slotOf(P[i].role)), m = M.indexOf(i), big = Math.min(M.length > 2 ? 1.34 : 1.5, bigIn, (W - 20) / (M.length * (cw + 24))), bx = W / 2 + (m - (M.length - 1) / 2) * (cw + 24) * big;
+        c.style.cssText = `--x:${(x - cw / 2).toFixed(1)}px;--y:${(y - ch / 2).toFixed(1)}px;--z:${sm.toFixed(3)};--bx:${(bx - cw / 2).toFixed(1)}px;--by:${(H / 2 - ch / 2 + 14).toFixed(1)}px;--bz:${big.toFixed(3)};--o:${m};--k:${i}`; }); }); }
+  function show(el, i) { const q = el._lu, X = q.S[i], root = el.firstElementChild; if (!X || q.now === i) return; q.now = i; root.dataset.now = X.k; $$(".lu-team", root).forEach((sec, s) => { const on = X.side === s; sec.classList.toggle("on", on); sec.dataset.l = on ? X.l : ""; sec.classList.toggle("all", on && X.k === "all");
+      $$(".lu-c", sec).forEach(c => { const l = +c.dataset.l; c.classList.toggle("up", on && l === X.l); c.classList.toggle("done", on && (l < X.l)); }); $$(".lu-word b", sec).forEach(b => { const l = +b.dataset.l; b.className = !on || l > X.l ? "next" : l < X.l ? "gone" : "cur"; }); }); }
+  function at(el, sec) { const q = el._lu; if (!q) return; let x = sec % q.total, i = 0; while (i < q.S.length - 1 && x >= q.S[i].t) x -= q.S[i++].t; show(el, i); }
+  window.LineUp = { build, at, show, pic, paint, LINES, slotOf };
+})();

@@ -1,0 +1,50 @@
+/* lineup.css: the television line-ups (js/lineup.js). Club colours only; no glass, no spaced capitals. */
+#intro.lu-on { background: #07090c; }
+.lu { position: absolute; inset: 0; overflow: hidden; color: #fff; font-family: Barlow, system-ui, sans-serif; pointer-events: none; }
+.lu::before { content: ""; position: absolute; inset: 0; background: url(../art/stadium-l5.webp) center 58%/cover; opacity: .34; filter: saturate(.7) contrast(1.08); transform: scale(1.06); animation: lu-drift 46s linear infinite alternate; }
+.lu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,10,.72), rgba(5,7,10,.3) 40%, rgba(5,7,10,.88)); }
+@keyframes lu-drift { to { transform: scale(1.16) translateX(-1.6%); } }
+.lu > * { z-index: 1; }
+/* the two clubs */
+.lu-open { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; opacity: 0; transition: opacity 0s .7s; }   /* opacity, not visibility: the crests in the side panels borrow their clip shapes from here */
+.lu[data-now=open] .lu-open { opacity: 1; transition-delay: 0s; }
+.lu-half { position: relative; display: grid; align-content: center; justify-items: center; gap: 18px; background: linear-gradient(180deg, var(--hi), var(--d) 45%, var(--dd)); transition: transform .7s cubic-bezier(.76,0,.24,1); }
+.lu-half.s0 { transform: translateX(-101%); clip-path: polygon(0 0, 100% 0, calc(100% - 8vh) 100%, 0 100%); margin-right: -4vh; } .lu-half.s1 { transform: translateX(101%); clip-path: polygon(8vh 0, 100% 0, 100% 100%, 0 100%); margin-left: -4vh; }
+.lu[data-now=open] .lu-half { transform: none; }
+.lu-big :is(svg, img) { width: clamp(150px, 25vh, 290px) !important; height: auto !important; filter: drop-shadow(0 18px 26px rgba(0,0,0,.45)); }
+.lu-half b { max-width: 88%; text-align: center; text-wrap: balance; font: 800 clamp(34px, 5.4vw, 84px)/.92 "Barlow Condensed", system-ui; } .lu-half small { font: 600 clamp(16px, 1.5vw, 22px)/1.2 Barlow, system-ui; opacity: .86; }
+.lu-comp, .lu-where { position: absolute; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; padding: 14px 30px 16px; background: #0a0d11; text-align: center; white-space: nowrap; opacity: 0; transition: opacity .3s; }
+.lu-comp { top: 0; } .lu-where { bottom: 0; } .lu[data-now=open] :is(.lu-comp, .lu-where) { opacity: 1; transition-delay: .35s; }
+:is(.lu-comp, .lu-where) b { font: 800 clamp(24px, 2.3vw, 36px)/1 "Barlow Condensed", system-ui; } :is(.lu-comp, .lu-where) span { font: 500 16px/1.3 Barlow, system-ui; color: #c6cdd3; }
+/* one team */
+.lu-team { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; } .lu-team.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.lu-side { position: absolute; left: 0; top: 0; bottom: 0; width: clamp(96px, 9.4vw, 168px); background: linear-gradient(180deg, var(--hi), var(--d) 38%, var(--dd)); transform: translateY(100%); transition: transform .62s cubic-bezier(.22,1,.36,1); box-shadow: inset -5px 0 0 var(--edge); }
+.lu-team.on .lu-side { transform: none; }
+.lu-crest { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); } .lu-crest :is(svg, img) { width: clamp(60px, 6vw, 104px) !important; height: auto !important; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+.lu-word { position: absolute; inset: 170px 0 34px; overflow: hidden; } .lu-word b { position: absolute; left: 50%; bottom: 0; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); white-space: nowrap; font: 800 clamp(48px, min(6vw, 10.6vh), 104px)/.86 "Barlow Condensed", system-ui; transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .3s; }
+.lu-word b.next { transform: translate(-50%, 110%) rotate(180deg); opacity: 0; } .lu-word b.gone { transform: translate(-50%, -110%) rotate(180deg); opacity: 0; }
+.lu-hd { position: absolute; left: calc(clamp(96px, 9.4vw, 168px) + 34px); right: 34px; top: 26px; display: flex; align-items: baseline; gap: 22px; } .lu-hd b { font: 800 clamp(30px, 3vw, 48px)/1 "Barlow Condensed", system-ui; } .lu-hd span { font: 700 clamp(22px, 2vw, 32px)/1 "Barlow Condensed", system-ui; color: #d5dbe0; } .lu-hd em { margin-left: auto; font: 500 17px/1 Barlow, system-ui; color: #c6cdd3; }
+.lu-field { position: absolute; left: calc(clamp(96px, 9.4vw, 168px) + 30px); right: 30px; top: 92px; bottom: 74px; perspective: 1900px; }
+/* a card: the number on one side, the man on the other */
+.lu-c { position: absolute; left: 0; top: 0; width: 236px; height: 330px; transform-style: preserve-3d; transform: translate(var(--x), var(--y)) scale(var(--z)) rotateY(0deg); transition: transform .72s cubic-bezier(.3,.9,.25,1) calc(var(--o) * .14s), opacity .4s; opacity: .9; will-change: transform; }
+.lu-c.up { transform: translate(var(--bx), var(--by)) scale(var(--bz)) rotateY(180deg); z-index: 3; opacity: 1; }
+.lu-team.on:not(.all) .lu-c:not(.up) { opacity: 0; } .lu-team.all .lu-c { transform: translate(var(--x), var(--y)) scale(var(--z)) rotateY(180deg); transition-delay: calc(var(--k) * .035s); opacity: 1; }
+.lu-n, .lu-f { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(168deg, var(--hi), var(--d) 46%, var(--dd)); }
+.lu-n { display: grid; place-items: center; box-shadow: inset 0 0 0 5px var(--edge); } .lu-n b { font: 800 190px/1 "Barlow Condensed", system-ui; }
+.lu-f { transform: rotateY(180deg); box-shadow: 0 26px 40px -16px rgba(0,0,0,.75); }
+.lu-no { position: absolute; left: 12px; top: 6px; font: 800 104px/.9 "Barlow Condensed", system-ui; color: transparent; -webkit-text-stroke: 2.5px color-mix(in srgb, var(--edge) 78%, transparent); }
+/* the picture breaks the top edge */
+.lu-ph, .lu-pe { position: absolute; left: 50%; bottom: 74px; width: 252px; height: 288px; transform: translateX(-50%); object-fit: contain; object-position: bottom; } .lu-pe { height: 252px; } .lu-pe img { width: 100%; height: 100%; display: block; }
+.lu-pe i { position: absolute; inset: 0; background: var(--sh); mix-blend-mode: multiply; -webkit-mask: var(--s) 0 0/100% 100% no-repeat; mask: var(--s) 0 0/100% 100% no-repeat; } .lu-pe { isolation: isolate; }
+.lu-sh { position: absolute; left: 0; right: 0; bottom: 82px; height: 220px; display: grid; place-items: center; } .lu-sh > i { display: block; width: 210px; height: 210px; } .lu-sh :is(svg, img, canvas) { width: 100% !important; height: 100% !important; object-fit: contain; } .lu-c.noface .lu-no { left: auto; right: 14px; top: 8px; font-size: 62px; -webkit-text-stroke: 0; color: #fff; }
+.lu-fl { position: absolute; left: -9px; bottom: 92px; width: 40px; box-shadow: 0 3px 8px rgba(0,0,0,.5); line-height: 0; } .lu-fl svg { width: 100%; height: auto; }
+.lu-f footer { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; padding: 8px 14px 0; background: #f1f3f2; color: #10151a; border-top: 5px solid var(--edge); overflow: hidden; }
+.lu-f footer small { display: block; font: 600 17px/1.1 Barlow, system-ui; color: #45505a; white-space: nowrap; } .lu-f footer strong { display: block; font: 800 min(40px, calc(400px / var(--len)))/1.02 "Barlow Condensed", system-ui; white-space: nowrap; }
+/* the light that runs over a card as it turns */
+.lu-c::after { content: ""; position: absolute; inset: -4px; transform: rotateY(180deg) translateZ(2px); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(112deg, transparent 32%, rgba(255,255,255,.95) 48%, rgba(255,255,255,.55) 54%, transparent 70%); background-size: 320% 100%; background-position: 130% 0; opacity: 0; }
+.lu-c.up::after { animation: lu-sheen .8s cubic-bezier(.3,.6,.3,1) calc(var(--o) * .14s + .16s) both; } @keyframes lu-sheen { 0% { opacity: 0; background-position: 130% 0; } 18% { opacity: 1; } 100% { opacity: 0; background-position: -60% 0; } }
+.lu-subs { position: absolute; right: 34px; top: 104px; bottom: 74px; width: min(300px, 22vw); opacity: 0; transform: translateX(26px); transition: opacity .3s, transform .5s cubic-bezier(.22,1,.36,1); } .lu-team.all .lu-subs { opacity: 1; transform: none; transition-delay: .5s; }
+.lu-subs h3 { margin: 0 0 10px; font: 800 28px/1 "Barlow Condensed", system-ui; } .lu-subs ol { list-style: none; margin: 0; padding: 0; } .lu-subs li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 9px 12px; background: rgba(8,11,15,.72); border-bottom: 1px solid rgba(255,255,255,.12); font: 600 18px/1.2 Barlow, system-ui; } .lu-subs i { font: 800 22px/1 "Barlow Condensed", system-ui; color: var(--edge); } .lu-subs b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lu-subs span { color: #aab3ba; font-size: 15px; }
+#intro .lu-skip { position: absolute; right: 30px; left: auto; bottom: 18px; top: auto; transform: none; pointer-events: auto; min-height: 44px; padding: 0 22px; border: 0; border-radius: 6px; background: rgba(8,11,15,.82); color: #fff; font: 700 17px/1 Barlow, system-ui; cursor: pointer; } #intro .lu-skip:hover { background: #1b2229; } #intro .lu-skip:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 1100px) { .lu-hd em { display: none; } .lu-subs { width: 200px; } }
+@media (prefers-reduced-motion: reduce) { .lu *, .lu::before { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; } }
