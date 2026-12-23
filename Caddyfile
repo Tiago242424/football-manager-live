@@ -13,9 +13,12 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
-	@static path /art/* /fonts/* /stadium/* /vendor/* /echarts.min.js /icon-*.png /apple-touch-icon.png
+	@static {
+		path /art/* /fonts/* /stadium/* /vendor/* /echarts.min.js /icon-*.png /apple-touch-icon.png
+		not path /vendor/moves/*
+	}
 	header @static Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
-	@page path / /index.html /config.js /build.js /build.json /launch.js /wlfmatch.js /manifest.webmanifest
+	@page path / /index.html /js/* /css/* /vendor/moves/* /config.js /build.js /build.json /launch.js /wlfmatch.js /manifest.webmanifest
 	header @page Cache-Control "no-cache"
 	@hidden path /.git/* /.env* /steam/* /tests/* /tools/* /docs/*
 	respond @hidden 404
