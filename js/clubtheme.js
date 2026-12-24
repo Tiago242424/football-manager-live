@@ -22,12 +22,12 @@
   const lum = h => { const v = parseInt(h.slice(1), 16); return .2126 * toL((v >> 16 & 255) / 255) + .7152 * toL((v >> 8 & 255) / 255) + .0722 * toL((v & 255) / 255); };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   // the greys of css/frame.css: floodlit concrete. RAISED is the lightest surface text sits on, so passing there passes everywhere
-  const FLOOR = "#151713", PANEL = "#1e211c", RAISED = "#2b2f28", INK = "#f3f3ec", DARK = "#0f110d", MIN = 4.6;
+  const FLOOR = "#0a0e17", PANEL = "#111725", RAISED = "#212b3f", INK = "#f5f7fc", DARK = "#060911", MIN = 4.6;
   const isHex = h => /^#[0-9a-f]{6}$/i.test(h || "");
   function readable(q, on, min) { let k = { l: q.l, c: q.c, h: q.h }; for (let i = 0; i < 90 && contrast(hex(k), on) < min; i++) k.l = Math.min(.97, k.l + .008); return k; }   // lighter until it reads: hue stays the club's, chroma only gives way to the screen's limits
   function mix(a, b, t) { const A = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((x, i) => Math.round(x * (1 - t) + B[i] * t).toString(16).padStart(2, "0")).join(""); }
   function make(a, b) {
-    const none = !isHex(a); a = isHex(a) ? a.toLowerCase() : "#e6e5da"; b = isHex(b) ? b.toLowerCase() : "#f3f3ec"; const A = hexOklch(a), B = hexOklch(b), grey = q => q.c < .045 || q.l < .16;
+    const none = !isHex(a); a = isHex(a) ? a.toLowerCase() : "#e6e5da"; b = isHex(b) ? b.toLowerCase() : "#f5f7fc"; const A = hexOklch(a), B = hexOklch(b), grey = q => q.c < .045 || q.l < .16;
     const main = grey(A) && !grey(B) ? B : A, other = main === A ? B : A;   // a white, black or grey first colour hands the accent to the second one
     const acc = readable(grey(main) ? { l: Math.max(.9, main.l), c: Math.min(main.c, .012), h: main.h } : { l: Math.max(.6, Math.min(.88, main.l)), c: Math.max(.09, main.c), h: main.h }, RAISED, MIN), color = hex(acc);
     let two = grey(other) ? { l: .93, c: .01, h: 1.75 } : readable({ l: Math.max(.6, Math.min(.88, other.l)), c: other.c, h: other.h }, RAISED, MIN); if (Math.abs(two.l - acc.l) < .1 && Math.hypot(two.c * Math.cos(two.h) - acc.c * Math.cos(acc.h), two.c * Math.sin(two.h) - acc.c * Math.sin(acc.h)) < .06) two = { l: .93, c: .01, h: 1.75 };

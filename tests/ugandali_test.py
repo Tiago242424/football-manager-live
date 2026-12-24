@@ -59,7 +59,7 @@ async def main():
             ok("player card shows the mod's face", await A.evaluate("()=>!!document.querySelector('.mcard-svg image[href^=\"data:image\"], .mcard image[href^=\"data:image\"]')"))
             ok("player card shows the strength he plays with", await A.evaluate("id=>{const p=window.__online._world().players[id]; return document.querySelector('.mcard').textContent.includes(String(fmOVR(p)))}", pid))
             ok("credits line beside the card", CREDITS["name"] in await A.evaluate("()=>[...document.querySelectorAll('.ugline')].map(e=>e.textContent).join()"))
-            ok("club crest from the mod", await A.evaluate("()=>document.querySelectorAll('img.ugcrest').length") > 0); await A.screenshot(path="/tmp/ugandali_player.png")
+            ok("club badges stay the game's own", await A.evaluate("()=>document.querySelectorAll('img.ugcrest').length") == 0); await A.screenshot(path="/tmp/ugandali_player.png")
             # ---- over it, a mod of ours; then off, and gone ----
             r = await A.evaluate("""async()=>{await FMods.open(); await new Promise(r=>setTimeout(r,900)); document.querySelector('.mdrack [data-id=retro-1978]').click(); await new Promise(r=>setTimeout(r,200)); document.querySelector('.mdgo').click(); await new Promise(r=>setTimeout(r,300)); return [FMods.state.on, __online._world().clubs[1].name, document.querySelector('.mdclash').textContent]}""")
             ok("both on: Ugandali keeps the names, ours the shirts, and the shelf says who wins", set(r[0]) == {"ugandali", "retro-1978"} and r[1] in names and "wins" in r[2], str(r))

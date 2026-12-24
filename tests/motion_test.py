@@ -25,7 +25,7 @@ async def main():
             ok("the squad reveal hands over to the club", await A.evaluate(SCR) == "overview", await A.evaluate(SCR))
             s = await go(A, "market"); v = await A.evaluate(L); ok("a section change runs a transition, to the right", s == "market" and v and v.get("ready") and v["dx"] == "34px", v)
             s = await go(A, "squad"); v = await A.evaluate(L); ok("going back along the menu runs to the left", s == "squad" and v["dx"] == "-34px", v)
-            n = await A.evaluate("()=>window.__vt.length"); await A.click("#front :is(.mnpage, .frx) tr[data-o=player]"); await A.wait_for_timeout(900); v = await A.evaluate(L); ok("opening a player goes deeper", v["mo"] == "deep" and await A.evaluate("()=>window.__vt.length") == n + 1, v)
+            n = await A.evaluate("()=>window.__vt.length"); await A.click("#front :is(.mnpage, .frx) tr[data-o=player]"); await A.wait_for_timeout(900); v = await A.evaluate(L); ok("a player opens on the click itself", await A.evaluate("()=>window.__vt.length") == n and await A.locator(".wphead").count() == 1)
             X = []
             for o in ("overview", "office", "squad", "lobby", "market", "club"): await go(A, o, 700); X.append(await A.evaluate("()=>{const r=document.querySelector('#front .fmtop').getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width)]}"))
             ok("the top bar keeps one place on every section", all(x == X[0] for x in X), X)

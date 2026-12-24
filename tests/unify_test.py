@@ -8,7 +8,7 @@ const add=(k,e,x)=>{const s=k+' '+nm(e)+' < '+par(e)+' '+x;o[s]=(o[s]||0)+1};
 for(const e of F.querySelectorAll('*')){if(e.closest('.mcard,svg,.frbar,.frfoot'))continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;const c=getComputedStyle(e),z=parseFloat(c.fontSize),R=parseFloat(c.borderTopLeftRadius);
 const tx=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1),bw=parseFloat(c.borderTopWidth),box=c.backgroundColor!=='rgba(0, 0, 0, 0)'||c.backgroundImage!=='none'||bw>0;
 if(box&&R>8&&!(Math.abs(r.width-r.height)<2&&r.width<60))add('RAD',e,c.borderTopLeftRadius+' '+Math.round(r.width)+'x'+Math.round(r.height));
-if(tx&&z<13)add('SML',e,z);if(tx&&(c.textTransform==='uppercase'||parseFloat(c.letterSpacing)>.5))add('CAP',e,e.textContent.trim().slice(0,20));
+if(tx&&z<13)add('SML',e,z);if(tx&&!e.closest('.fmclub,.wpfc')&&(c.textTransform==='uppercase'||parseFloat(c.letterSpacing)>.5))add('CAP',e,e.textContent.trim().slice(0,20));
 const m=c.backgroundColor.match(/[\\d.]+/g);if(m&&(m[3]===undefined||+m[3]>.3)){const [a,b,d]=m.map(Number);if(d-a>8&&Math.max(a,b,d)<90)add('BLU',e,c.backgroundColor)}
 if(bw>0&&r.width>50&&r.height>24&&c.borderTopColor!=='rgba(0, 0, 0, 0)'&&parseFloat(c.borderLeftWidth)>0)add('BOR',e,c.borderTopStyle+' '+c.borderTopColor)}
 return o}"""

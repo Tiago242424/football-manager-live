@@ -6,7 +6,7 @@ R = []
 def ok(n, c, x=''): R.append(bool(c)); print(('PASS' if c else 'FAIL'), n, x if not c else '', flush=True)
 PAIRS = [("#1f5fbf","#ffffff"),("#c8102e","#ffffff"),("#ffffff","#c8102e"),("#111111","#ffffff"),("#ffffff","#111111"),("#000000","#000000"),("#ffffff","#ffffff"),("#0b1f4b","#f5c542"),("#ffd200","#0b1f4b"),("#0a7d3b","#ffffff"),
   ("#5b1a8b","#ffffff"),("#7a0c2e","#8fc7e8"),("#ff6a00","#111111"),("#f59e0b","#1a1a1a"),("#888888","#777777"),("#76b7e5","#ffffff"),("#ff5fa2","#222222"),("#1abc9c","#111111"),("#7ac943","#111111"),("#3a0a0a","#c0a060"),
-  ("#00ff00","#ff00ff"),("#0000ff","#ffff00"),("#ff0000","#00ffff"),("#2b2f28","#1e211c"),("#b5651d","#f5deb3"),("#4b0082","#ffa500"),("#808000","#ffffff"),("#004d40","#ffab40"),("#e0e0e0","#9e9e9e"),("#123456","#654321")]
+  ("#00ff00","#ff00ff"),("#0000ff","#ffff00"),("#ff0000","#00ffff"),("#212b3f","#111725"),("#b5651d","#f5deb3"),("#4b0082","#ffa500"),("#808000","#ffffff"),("#004d40","#ffab40"),("#e0e0e0","#9e9e9e"),("#123456","#654321")]
 # every page a manager could open before, with the button that must still exist for it somewhere in the bar
 PAGES = ["overview","inbox","calendar","office","cpmap","mkmsg","fllobby","pro","squad","dynamics","sheet","training","skills","mkacad","stats","lobby","cup","ctcup","world","finances","fpfin","fpspons","fpstad","grounds","kits","snhist","bzworld"]
 COL = """L=>{const T=ClubTheme,S=T.surfaces,d=(a,b)=>{const p=T.hexOklch(a),q=T.hexOklch(b);return Math.hypot(p.l-q.l,p.c*Math.cos(p.h)-q.c*Math.cos(q.h),p.c*Math.sin(p.h)-q.c*Math.sin(q.h))},bad=[],near=[];

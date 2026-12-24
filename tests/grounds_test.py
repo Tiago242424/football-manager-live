@@ -7,7 +7,7 @@ import asyncio, subprocess, time, sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 MOCK = open(os.path.join(HERE, 'full_online_test.py')).read().split('MOCK = r"""')[1].split('"""')[0]
 PIN = open(os.path.join(HERE, 'fair_test.py')).read().split('PIN = "')[1].split('"\n')[0]
-SHIFT = "(()=>{const d=Date.now,b=d(),T=Date.UTC(2026,11,16,13,0); window.__adv=0; Date.now=()=>T+(d()-b)+window.__adv;})();"
+SHIFT = "(()=>{const d=Date.now,b=d(),T=Date.UTC(2026,11,16,13,0); window.__stRand=()=>0; window.__adv=0; Date.now=()=>T+(d()-b)+window.__adv;})();"
 SHOTS = os.environ.get("SHOTS", "/tmp/grounds")
 from playwright.async_api import async_playwright
 import _settle

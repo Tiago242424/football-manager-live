@@ -4,7 +4,7 @@ import asyncio, subprocess, time, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 MOCK = open(os.path.join(HERE, 'full_online_test.py')).read().split('MOCK = r"""')[1].split('"""')[0]
 PIN = open(os.path.join(HERE, 'fair_test.py')).read().split('PIN = "')[1].split('"\n')[0]
-SHIFT = "(()=>{const d=Date.now,k=Date.UTC(2026,11,17,13,0)-%d; window.__adv=0; Date.now=()=>d()+k+window.__adv;})();" % int(time.time() * 1000)
+SHIFT = "(()=>{const d=Date.now,k=Date.UTC(2026,11,17,13,0)-%d; window.__stRand=()=>0; window.__adv=0; Date.now=()=>d()+k+window.__adv;})();" % int(time.time() * 1000)
 SHOTS = "--shots" in sys.argv; OUT = "/tmp/chatdeal"
 from playwright.async_api import async_playwright
 R = []

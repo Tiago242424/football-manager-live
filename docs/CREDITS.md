@@ -46,3 +46,5 @@ mdn dom-examples (CC0), Emil Kowalski's skill (MIT), websfx, uisfx and spanda (M
 ## Desktop build and options (22 Dec 2026)
 Shipped: three.js 0.170 and 0.128 with GLTFLoader (MIT), supabase-js 2.121.0 (MIT), Barlow, Barlow Condensed and Bitter (OFL 1.1) are now served from our own files. The Steam build adds Electron (MIT) with Chromium (BSD and others, texts in the build) and steamworks.js 0.4.0 (MIT).
 js/desk.js, css/desk.css and steam/ are our own code. Read for ideas, nothing copied: tinykeys, joypad.js, stats-gl (MIT), web-vitals (Apache 2.0).
+
+- People in the 3D rooms (dressing room, press room, physio room, scouting, training, the directors): Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT. Details: [credits/people3d.md](credits/people3d.md)

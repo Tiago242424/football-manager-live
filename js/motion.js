@@ -78,7 +78,7 @@
     const b = e.target.closest && e.target.closest("[data-o]"); if (!b || b.disabled || b.dataset.vt || b.closest("[role=dialog]:not(#front)")) return;   // #front itself is a dialog over the pitch: the old test for one stopped every menu transition from running
    
     if (BIG.has(b.dataset.o) && !document.body.classList.contains("inmatch")) { e.stopImmediatePropagation(); e.preventDefault(); const c = document.querySelector("#front .fmlogo svg"), duel = window.Frame && Frame.duel && Frame.duel(b.dataset.mid), open = duel ? f => doors(duel, f) : f => wipe({ title: "Match day", sub: b.title || "", crest: c }, f); open(() => { const ev = new MouseEvent("click", { bubbles: true, cancelable: true, view: window }); ev.__mo = ev.__pl = 1; (b.isConnected ? b : document.querySelector(`#front [data-o=enter][data-mid="${b.dataset.mid}"]`) || b).dispatchEvent(ev); }); return; }
-    if (!b.matches(NAV)) return; if (b.classList.contains("on") && !b.matches(".fmsub button")) return; const k = kind(b); sound(k);
+    if (!b.matches(NAV)) return; if (b.classList.contains("on") && !b.matches(".fmsub button")) return; const k = kind(b); sound(k); if (b.dataset.o === "player" && b.closest(".frx, .mnpage")) return;   /* a player opens on the click itself, with nothing played in front of him */
     if (calm() || !document.startViewTransition || slow >= 3) return;   // a machine that cannot keep up gets instant pages instead of a slow slide
     if (vt) try { vt.skipTransition(); } catch (x) {}
     e.stopImmediatePropagation(); e.preventDefault(); go(b, e, k); }, true);

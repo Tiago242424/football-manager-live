@@ -50,7 +50,7 @@ async def main():
             n = await A.evaluate("()=>{const so=window.__online.state.soc; so.cache=null; return so.ev.filter(e=>e.act==='kit'||e.act==='crest').length}")
             r = await A.evaluate("()=>{const e=window.__online.state.soc.ev.find(e=>e.act==='kit'), base=Object.keys(Kit.clean({})).sort().join(), own=Object.keys(e.kit).sort().join();return [base===own, JSON.stringify(Kit.clean(e.kit))===JSON.stringify(Object.assign({},Kit.clean(e.kit),e.kit))]}")
             ok("the saved kit holds the same fields as before, nothing added", r == [True, True], str(r))
-            ok("the kit and crest are stored as league events (what every device replays; the first is the shirt chosen when the club was made)", n == 3, str(n))
+            ok("the kit and crest are stored as league events (what every device replays; the first is the shirt chosen when the club was made)", n == 4, str(n))
             await A.evaluate("()=>{const t=document.createElement('button');t.dataset.o='finances';t.hidden=true;document.getElementById('front').prepend(t);t.click();t.remove()}"); await A.wait_for_timeout(400); await A.evaluate("()=>{const t=document.createElement('button');t.dataset.o='kits';t.hidden=true;document.getElementById('front').prepend(t);t.click();t.remove()}"); await A.wait_for_timeout(600)
             await A.click("[data-o=ksel][data-k=home]"); await A.wait_for_timeout(300)
             r = await A.evaluate("()=>{const t=document.querySelector('.kbig').innerHTML;return [t.includes('#aa2233'), t.includes('M72 24 L100 58')]}")

@@ -1,7 +1,7 @@
 /* pics.css: a manager's own pictures in the kit designer */
 .picf { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule, rgba(255,255,255,.1)); }
 .picf:first-of-type { border-top: 0; }
-.picth { display: grid; place-items: center; width: 88px; height: 64px; border-radius: 4px; color: var(--ink-3, #9aa6b2); background: repeating-conic-gradient(#4a4f4a 0 25%, #3b403b 0 50%) 0 0 / 16px 16px; }
+.picth { display: grid; place-items: center; width: 88px; height: 64px; border-radius: 4px; color: var(--ink-3, #9aa6b2); background: repeating-conic-gradient(#4a4f4a 0 25%, #303b53 0 50%) 0 0 / 16px 16px; }
 .picth.none { background: none; border: 1px dashed var(--rule, rgba(255,255,255,.25)); }
 .picth img { max-width: 80px; max-height: 56px; object-fit: contain; }
 .picb { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -12,9 +12,9 @@
 .ctname { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; } .ctname input { min-height: 44px; min-width: 260px; } .ctname small { flex-basis: 100%; }
 /* ---- the shirt designer on the create-a-club page ---- */
 .stkd { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 6px; } .stkd > span { font: 500 16px/1.4 Barlow, sans-serif; color: #cdc8b8; }
-.stpats { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; } .stw .stpats button { display: grid; place-items: center; min-width: 0; min-height: 48px; padding: 2px; border: 1px solid transparent; border-radius: 6px; background: #262a20; cursor: pointer; } .stpats svg { width: 38px; height: 38px; max-width: 100%; }
-.stw .stpats button[aria-pressed=true], .stw .stkd.two button[aria-pressed=true] { border-color: #f3f0e4; background: #3a3f33; }
-.stkd.two > div { display: flex; flex-wrap: wrap; gap: 6px; } .stw .stkd.two :is(button, select) { min-height: 44px; padding: 0 14px; border: 1px solid #45493d; border-radius: 6px; background: #262a20; color: #f3f0e4; font: 600 16px/1.1 Barlow, sans-serif; cursor: pointer; } .stkd.two select { flex: 1 1 150px; min-width: 0; }
+.stpats { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; } .stw .stpats button { display: grid; place-items: center; min-width: 0; min-height: 48px; padding: 2px; border: 1px solid transparent; border-radius: 6px; background: #1a2234; cursor: pointer; } .stpats svg { width: 38px; height: 38px; max-width: 100%; }
+.stw .stpats button[aria-pressed=true], .stw .stkd.two button[aria-pressed=true] { border-color: #f3f0e4; background: #2f3a52; }
+.stkd.two > div { display: flex; flex-wrap: wrap; gap: 6px; } .stw .stkd.two :is(button, select) { min-height: 44px; padding: 0 14px; border: 1px solid #3c4860; border-radius: 6px; background: #1a2234; color: #f3f0e4; font: 600 16px/1.1 Barlow, sans-serif; cursor: pointer; } .stkd.two select { flex: 1 1 150px; min-width: 0; }
 .stw :is(.stpats, .stkd.two) :is(button, select):focus-visible { outline: 2px solid #f3f0e4; outline-offset: 2px; }
 @media (min-width: 701px) { .stw .stkit { display: grid; justify-items: center; gap: 4px; } .stw .stkit .stbig .k3p { width: clamp(230px, 21vw, 380px); aspect-ratio: 380 / 410; } .stmini { display: flex; gap: 14px; } .stmini > span { display: grid; justify-items: center; gap: 2px; } .stw .stmini .k3p { width: 104px; aspect-ratio: 120 / 130; } .stmini i { font: 500 15px/1.2 Barlow, sans-serif; color: #fff; } }
 @media (max-width: 700px) { .stkd { display: none; } }

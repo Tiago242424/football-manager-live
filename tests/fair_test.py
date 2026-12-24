@@ -4,7 +4,7 @@ import asyncio, subprocess, time, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 src = open(os.path.join(HERE, 'full_online_test.py')).read(); MOCK = src.split('MOCK = r"""')[1].split('"""')[0]
 PIN = "(()=>{let v={url:'mock',key:'k',tabIdentity:true}; Object.defineProperty(window,'FML_CONFIG',{get(){return v},set(x){v=Object.assign({},x,{url:'mock',key:'k',tabIdentity:true})},configurable:true});})();"
-SHIFT = "(()=>{const T=Date.UTC(2026,11,10,16,0), d=Date.now, k=T-Date.UTC(2026,11,10,10,0); Date.now=()=>d()+k;})();"
+SHIFT = "(()=>{const T=Date.UTC(2026,11,10,16,0), d=Date.now, k=T-Date.UTC(2026,11,10,10,0); window.__stRand=()=>0; Date.now=()=>d()+k;})();"
 from playwright.async_api import async_playwright
 import _settle
 R = []

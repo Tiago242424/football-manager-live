@@ -5,12 +5,12 @@
   html #front.front.fm .fw .dr-r header h2 { font: 700 56px/.96 var(--f-head) !important; margin: 0 !important; }
   html #front.front.fm .fw .dr-ctl > button:not(.go) { min-height: 40px !important; padding: 0 14px !important; border: 0 !important; background: var(--raised) !important; color: var(--ink-1) !important; font: 500 15px/1.15 var(--f-text) !important; }
   html #front.front.fm .fw .dr-ctl .go, html #front.front.fm .fw .dr-a .go { min-height: 44px !important; min-width: 128px; padding: 0 20px !important; border: 0 !important; background: var(--club-fill) !important; color: var(--club-fill-ink) !important; font: 600 16px/1 var(--f-text) !important; }
-  html #front.front.fm .fw .dr-a button:not(.go) { min-height: 44px !important; padding: 0 16px !important; border: 0 !important; background: rgba(15,17,13,.72) !important; color: #f3f3ec !important; font: 500 16px/1 var(--f-text) !important; }
+  html #front.front.fm .fw .dr-a button:not(.go) { min-height: 44px !important; padding: 0 16px !important; border: 0 !important; background: rgba(15,17,13,.72) !important; color: #f5f7fc !important; font: 500 16px/1 var(--f-text) !important; }
 }
 .dr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 24vw); grid-template-rows: auto auto; gap: 0 20px; max-width: calc((100vh - var(--bar-h) - var(--sub-h) - var(--foot-h) - 152px) * 1.7778 + 24vw + 20px); }
 .dr-film { position: relative; background: #0a0b09; line-height: 0; overflow: hidden; border-radius: 4px 4px 0 0; }
 .dr-cv { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; }
-.dr-cap { position: absolute; left: 0; bottom: 0; max-width: 78%; margin: 0; padding: 13px 26px 14px 22px; background: rgba(12,13,10,.9); color: #f3f3ec; font: 600 24px/1.15 var(--f-head); text-wrap: balance; }
+.dr-cap { position: absolute; left: 0; bottom: 0; max-width: 78%; margin: 0; padding: 13px 26px 14px 22px; background: rgba(12,13,10,.9); color: #f5f7fc; font: 600 24px/1.15 var(--f-head); text-wrap: balance; }
 .dr-cap.mine { background: var(--club-fill); color: var(--club-fill-ink); }
 .dr-ctl { grid-column: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--panel); border-radius: 0 0 4px 4px; } .dr-no { margin-left: auto; color: var(--ink-2); font: 500 15px/1 var(--f-text); }
 .dr-side { grid-row: 1 / 3; grid-column: 2; position: relative; overflow: auto; max-height: calc((100vw - 24vw - 68px) * .5625 + 66px); height: 0; min-height: 100%; background: var(--panel); border-radius: 4px; padding: 0 16px 18px; scrollbar-width: thin; }
@@ -22,7 +22,7 @@
 .dr-n { color: var(--ink-3); font: 400 15px/1.5 var(--f-text); }
 .dr-side .dr-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; } .dr-side .dr-g h3 { margin: 12px 0 4px; font-size: 17px; } .dr-side .dr-g .dr-t { gap: 6px; grid-template-columns: 17px minmax(0, 1fr); min-height: 25px; } .dr-side .dr-g .dr-t :is(svg, img) { width: 17px; height: 17px; } .dr-side .dr-g .dr-t.wait { padding-left: 23px; }
 /* afterwards: the draw to read */
-.dr-r > header { position: relative; display: grid; align-content: end; gap: 22px; min-height: 330px; padding: 34px 36px 28px; border-radius: 4px; color: #f3f3ec; background: linear-gradient(90deg, #0d0b08 38%, rgba(13,11,8,.72) 56%, rgba(13,11,8,.05) 80%), url(../media/place/draw-open.webp) right -150px top -176px / 1120px auto no-repeat #0d0b08; }
+.dr-r > header { position: relative; display: grid; align-content: end; gap: 22px; min-height: 330px; padding: 34px 36px 28px; border-radius: 4px; color: #f5f7fc; background: linear-gradient(90deg, #0d0b08 38%, rgba(13,11,8,.72) 56%, rgba(13,11,8,.05) 80%), url(../media/place/draw-open.webp) right -150px top -176px / 1120px auto no-repeat #0d0b08; }
 .dr-r.ct > header { background: linear-gradient(90deg, #0a0806 calc(100% - 640px), rgba(10,8,6,.35) calc(100% - 520px), rgba(10,8,6,0) calc(100% - 380px)), url(../media/place/trophy.webp) right 0 top -44px / 640px auto no-repeat #0a0806; }
 .dr-h p { margin: 0 0 14px; font: 500 20px/1.35 var(--f-text); color: #dedfd6; } .dr-h h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; } .dr-h h2 > :is(svg, img) { width: 92px; height: 92px; object-fit: contain; } .dr-h h2 > span { max-width: 9em; } .dr-h h2 > i { font-style: normal; font-weight: 500; font-size: 36px; opacity: .7; }
 .dr-h h2.four { align-items: start; gap: 18px 34px; } .dr-h h2.four > span { display: grid; justify-items: start; gap: 8px; width: 178px; } .dr-h h2.four :is(svg, img) { width: 76px; height: 76px; object-fit: contain; } .dr-h h2.four b { font: 700 27px/1.02 var(--f-head); } .dr-h h2.four small { font: 500 15px/1.2 var(--f-text); color: #c9cbc0; }
