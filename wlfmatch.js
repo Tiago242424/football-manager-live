@@ -455,7 +455,7 @@
       case "pulse": popClose(); return showPulse();
       case "mc": popClose(); return mcOpen();
       case "mcx": return mcOpen(false);
-      case "data": case "htdata": case "ftdata": if (w === "ftdata" || w === "data") { const x = $("anb"); if (x && w !== "data") return x.click(); } if (w === "htdata") { closeHT(false); } return mcOpen(true, 0);
+      case "data": case "htdata": case "ftdata": if (window.MatchWall && innerWidth > 1100 && MatchWall.open()) return; if (w === "ftdata" || w === "data") { const x = $("anb"); if (x && w !== "data") return x.click(); } if (w === "htdata") { closeHT(false); } return mcOpen(true, 0);
       case "xray": { const x = $("xrb"); if (x) x.click(); } return;
       case "cam": { const x = $("cam"); if (x) x.click(); } return;
       case "xs": xrSub = +v; return mcRender(true);
@@ -495,6 +495,6 @@
     if (T.ovK === "ht" && T.htOpen && (m.tick % 25 === 0)) { /* keep content steady while open */ }
     const ft = $("ft"); if (ft && ft.classList.contains("on") && m.phase === "full" && !T.ftOpen) { T.ft = true; showFT(m); } else if (T.ftOpen && ft && !ft.classList.contains("on")) closeFT();
   }
-  window.WLFM = { get T() { return T; }, showPre: () => F() && F().m && showPre(F().m), showHT: () => { if (T) { T.ht = false; showHT(F().m); } }, pulse: () => showPulse(), mc: (t, sub) => { if (sub != null) xrSub = sub; mcOpen(true, t); }, suggest: ask => { const m = F().m; const s = suggest(m, ask); asShow(s, true); return s; }, statRows: mm => statRows(mm || F().m), tip: s2 => asShow(s2) };
+  window.WLFM = { get T() { return T; }, showPre: () => F() && F().m && showPre(F().m), showHT: () => { if (T) { T.ht = false; showHT(F().m); } }, pulse: () => showPulse(), mc: (t, sub) => { if (sub != null) xrSub = sub; mcOpen(true, t); }, ask: () => F() && F().m && T ? suggest(F().m, true) : null, suggest: ask => { const m = F().m; const s = suggest(m, ask); asShow(s, true); return s; }, statRows: mm => statRows(mm || F().m), tip: s2 => asShow(s2) };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(loop)); else requestAnimationFrame(loop);
 })();

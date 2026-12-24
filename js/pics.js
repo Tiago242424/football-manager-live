@@ -7,7 +7,7 @@
   const cv = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const hash = s => { let a = 2166136261, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
   const reg = new Map(), valid = (d, slot) => typeof d === "string" && !!CAP[slot] && d.length <= CAP[slot] && OK.test(d);
-  const is = t => typeof t === "string" && t.startsWith(T0), tok = d => { if (!d) return ""; const t = T0 + hash(d); if (!reg.has(t)) reg.set(t, { d }); return t; }, url = t => (reg.get(t) || {}).d || "";
+  const is = t => typeof t === "string" && t.startsWith(T0), tok = (d, brand) => { if (!d) return ""; const t = T0 + hash(d); if (!reg.has(t)) reg.set(t, { d, brand: brand || "" }); return t; }, label = t => (reg.get(t) || {}).brand || "", url = t => (reg.get(t) || {}).d || "";
   const load = t => { const R = reg.get(t); if (!R) return Promise.resolve(null); return R.p || (R.p = new Promise(ok => { const i = new Image(); i.onload = () => { R.i = i; ok(i); }; i.onerror = () => ok(null); i.src = R.d; })); }, img = t => (reg.get(t) || {}).i || null;
   const crestSvg = (d, s) => `<svg class="crest upic" viewBox="0 0 100 120" width="${s}" height="${Math.round(s * 1.2)}" role="img" aria-label="Club badge" xmlns="http://www.w3.org/2000/svg"><image href="${d}" x="0" y="0" width="100" height="120" preserveAspectRatio="xMidYMid meet"/></svg>`;
 
@@ -28,8 +28,10 @@
     for (; size >= 40; size *= .84) { let s = t.c; while (Math.max(s.width, s.height) > size * 2) { const h = cv(s.width / 2, s.height / 2), g = h.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(s, 0, 0, h.width, h.height); s = h; } const k = size / Math.max(s.width, s.height), o = cv(s.width * k, s.height * k), g = o.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(s, 0, 0, o.width, o.height); for (const q of types[0] === "image/png" ? [1] : [.9, .8, .7, .6]) { const u = o.toDataURL(types[0], q); if (u.length <= CAP[slot]) return u; } }
     throw new Error("That picture could not be made small enough. Try a simpler one."); }
 
+  // a brand's mark: its average colour, and whether it is a shape (it can be printed in one colour, as shirts do) or a filled panel
+  function tone(t) { const R = reg.get(t), i = R && R.i; if (!i) return null; if (R.tone) return R.tone; const c = cv(64, 64), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(i, 0, 0, 64, 64); let d; try { d = g.getImageData(0, 0, 64, 64).data; } catch (e) { return null; } const s = [0, 0, 0], px = []; let a = 0; for (let k = 0; k < d.length; k += 4) { const w = d[k + 3] / 255; a += w; if (w > .6) px.push([d[k], d[k + 1], d[k + 2]]); for (let j = 0; j < 3; j++) s[j] += d[k + j] * w; } return (R.tone = { hex: "#" + s.map(v => Math.round(v / Math.max(1, a)).toString(16).padStart(2, "0")).join(""), full: a / 4096, px }); }
   // the picture printed on cloth, in the same frame as a lettered sponsor (kits3d.js)
-  function print(t, box) { const i = img(t); if (!i) return null; const W = 1536, H = 640, c = cv(W, H), g = c.getContext("2d"), k = Math.min(W * .8 / i.width, H * .84 / i.height), w = i.width * k, h = i.height * k; g.imageSmoothingQuality = "high"; if (box) { g.fillStyle = box; g.beginPath(); g.roundRect((W - w) / 2 - 44, Math.max(0, (H - h) / 2 - 34), w + 88, Math.min(H, h + 68), 18); g.fill(); } g.drawImage(i, (W - w) / 2, (H - h) / 2, w, h); return { c, w: W, h: H, fill: "", plate: box || null, cm: w / W, rows: 1 }; }
+  function print(t, box, one) { const i = img(t); if (!i) return null; const W = 1536, H = 640, c = cv(W, H), g = c.getContext("2d"), k = Math.min(W * .8 / i.width, H * .84 / i.height), w = i.width * k, h = i.height * k; g.imageSmoothingQuality = "high"; if (box) { g.fillStyle = box; g.beginPath(); g.roundRect((W - w) / 2 - 44, Math.max(0, (H - h) / 2 - 34), w + 88, Math.min(H, h + 68), 18); g.fill(); } if (one) { const o = cv(w, h), q = o.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(i, 0, 0, o.width, o.height); q.globalCompositeOperation = "source-in"; q.fillStyle = one; q.fillRect(0, 0, o.width, o.height); g.drawImage(o, (W - w) / 2, (H - h) / 2); } else g.drawImage(i, (W - w) / 2, (H - h) / 2, w, h); return { c, w: W, h: H, fill: "", plate: box || null, cm: w / W, rows: 1 }; }
 
   const NAME = { crest: "Club badge", chest: "Front of the shirt", back: "Back of the shirt", sleeve: "Sleeve" }, src = {};
   // one picture place in the kit designer
@@ -43,5 +45,5 @@
   // drop a file on its row
   for (const ev of ["dragover", "drop"]) document.addEventListener(ev, e => { const r = e.target.closest && e.target.closest(".picf"); if (!r) return; e.preventDefault(); if (ev === "drop") { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) take(r.dataset.slot, f); } });
 
-  window.ClubPics = { CAP, valid, is, tok, url, load, img, crestSvg, read, backdrop, cutOut, make, print, field, NOTE, take, forget: () => { for (const k in src) delete src[k]; } };
+  window.ClubPics = { CAP, valid, is, tok, label, tone, url, load, img, crestSvg, read, backdrop, cutOut, make, print, field, NOTE, take, forget: () => { for (const k in src) delete src[k]; } };
 })();

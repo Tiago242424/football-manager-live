@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-wall="1">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Match data</title>
+<!-- The match wall in a window of its own (js/matchwall.js). It holds no league and no sign-in: the match page sends it what it shows, over a BroadcastChannel, and it sends back "Do it". -->
+<style>
+@font-face { font-family: "Barlow Condensed"; font-weight: 500; font-display: swap; src: url(fonts/ui-barlow-condensed-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url(fonts/ui-barlow-condensed-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(fonts/ui-barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url(fonts/ui-barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400 500; font-display: swap; src: url(fonts/ui-barlow-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(fonts/ui-barlow-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url(fonts/ui-barlow-latin-700-normal.woff2) format("woff2"); }
+html, body { margin: 0; height: 100%; background: #151713; color: #f3f3ec; font: 400 18px/1.5 Barlow, "Segoe UI", system-ui, sans-serif; }
+#wall:not(.mw) { display: grid; place-content: center; height: 100%; text-align: center; } #wall h1 { font: 700 54px/1 "Barlow Condensed", sans-serif; margin: 0 0 10px; } #wall:not(.mw) p { margin: 0; color: #b7baae; }
+</style>
+<link rel="stylesheet" href="css/matchwall.css">
+</head>
+<body><div id="wall"><div><h1>Waiting for a match</h1><p>Open a match in the game and press Match data. It appears here.</p></div></div><script src="js/matchwall.js"></script></body>
+</html>

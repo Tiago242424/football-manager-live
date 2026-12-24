@@ -7,5 +7,22 @@
 .picb { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .picb .kbtn { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; position: relative; }
 .front.fm .kroom.cst .k3dock .ktabs { display: flex; flex-wrap: nowrap; }
-.front.fm .kroom.cst .k3dock .ktabs button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; }
+.front.fm .k3dock.kctl { grid-template-columns: minmax(0, 1fr); } .front.fm .kroom.cst .k3dock .ktabs button { flex: 1 1 auto; min-width: 0; padding-left: 3px !important; padding-right: 3px !important; font-size: 14px !important; } .front.fm .kroom.cst .k3dock .kseg { flex-wrap: wrap; }
 .stw .stkit .k3p { display: grid; place-items: center; width: clamp(200px, 19vw, 300px); aspect-ratio: 300 / 330; } .stw .stkit .k3p > * { grid-area: 1 / 1; } .stw .stkit .k3p img { width: 100%; height: 100%; object-fit: contain; }
+.ctname { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; } .ctname input { min-height: 44px; min-width: 260px; } .ctname small { flex-basis: 100%; }
+/* ---- the shirt designer on the create-a-club page ---- */
+.stkd { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 6px; } .stkd > span { font: 500 16px/1.4 Barlow, sans-serif; color: #cdc8b8; }
+.stpats { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; } .stw .stpats button { display: grid; place-items: center; min-width: 0; min-height: 48px; padding: 2px; border: 1px solid transparent; border-radius: 6px; background: #262a20; cursor: pointer; } .stpats svg { width: 38px; height: 38px; max-width: 100%; }
+.stw .stpats button[aria-pressed=true], .stw .stkd.two button[aria-pressed=true] { border-color: #f3f0e4; background: #3a3f33; }
+.stkd.two > div { display: flex; flex-wrap: wrap; gap: 6px; } .stw .stkd.two :is(button, select) { min-height: 44px; padding: 0 14px; border: 1px solid #45493d; border-radius: 6px; background: #262a20; color: #f3f0e4; font: 600 16px/1.1 Barlow, sans-serif; cursor: pointer; } .stkd.two select { flex: 1 1 150px; min-width: 0; }
+.stw :is(.stpats, .stkd.two) :is(button, select):focus-visible { outline: 2px solid #f3f0e4; outline-offset: 2px; }
+@media (min-width: 701px) { .stw .stkit { display: grid; justify-items: center; gap: 4px; } .stw .stkit .stbig .k3p { width: clamp(230px, 21vw, 380px); aspect-ratio: 380 / 410; } .stmini { display: flex; gap: 14px; } .stmini > span { display: grid; justify-items: center; gap: 2px; } .stw .stmini .k3p { width: 104px; aspect-ratio: 120 / 130; } .stmini i { font: 500 15px/1.2 Barlow, sans-serif; color: #fff; } }
+@media (max-width: 700px) { .stkd { display: none; } }
+/* ---- competitions ---- */
+.cmark { vertical-align: -.25em; margin-right: 8px; } .ctnight { display: flex; align-items: center; gap: 28px; min-height: 128px; padding: 16px 28px; margin-bottom: 14px; border-radius: 4px; color: #eef1ff; background: linear-gradient(100deg, #060b30, #0f1c6b 55%, #0a1246); overflow: hidden; } .ctnight img { height: 96px; width: auto; max-width: 46%; object-fit: contain; } .ctnight b { font: 800 44px/1 "Barlow Condensed", sans-serif; } .ctnight span { font: 500 17px/1.4 Barlow, sans-serif; color: #cfd8ff; }
+.lu.night .lu-open { background-color: #0a1246; } .lu .lu-comp .cmark { display: block; margin: 0 auto 14px; }
+@media (min-width: 900px) and (max-height: 1000px) { html #front.front:not(.fm) .stw.st1 .stmain { gap: 11px !important; } html #front.front:not(.fm) .stw.st1 .stft { padding-bottom: 28px !important; } }
+@media (min-width: 900px) and (max-height: 860px) { html #front.front:not(.fm) .stw.st1 .stmain { justify-content: flex-start !important; overflow: hidden auto !important; padding: 4px 6px 4px 4px !important; margin-top: 10px !important; } }
+/* the solid badge beside the stitched one in the crest studio */
+.front.fm .kroom.cst .cstpin { position: absolute; z-index: 3; right: calc(var(--k3-dock, 396px) + 22px); bottom: 24px; width: 190px; height: 228px; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .4)); } .front.fm .kroom.cst .cstpin svg { width: 190px; height: 228px; }
+@media (max-width: 1250px) { .front.fm .kroom.cst .cstpin { bottom: 130px; } } @media (max-width: 1000px) { .front.fm .kroom.cst .cstpin { display: none; } }
