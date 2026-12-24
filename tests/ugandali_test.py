@@ -23,7 +23,7 @@ async def main():
         ok("real-name build tools removed", not any(os.path.exists(os.path.join(ROOT, "tools", f)) for f in ["build_realmod.py", "build_mod_pack.py"]))
         async with async_playwright() as p:
             b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": 1470, "height": 950}); errs = []
-            await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN)
+            await ctx.add_init_script("localStorage.setItem('fml-mods-all','1')"); await ctx.add_init_script(MOCK); await ctx.add_init_script(PIN)
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e))); A.set_default_timeout(120000); url = f"http://localhost:{port}/index.html"
             await A.goto(url); await A.wait_for_function("()=>window.FMods"); await A.evaluate("()=>localStorage.setItem('fml-modpack',JSON.stringify({format:'fml-mod',id:'liga-portugal',clubs:[],players:[]}))"); await A.reload(); await A.wait_for_function("()=>window.FMods")
             ok("a stored non-Ugandali pack is not used", await A.evaluate("()=>FMMod.pack()===null && FMMod.fetchPack('liga-portugal').then(m=>m==='Unknown mod.')"))
@@ -56,7 +56,7 @@ async def main():
             pid = await A.evaluate("()=>{const W=window.__online._world(); const p=Object.values(W.players).find(p=>p.real&&FMUg.hasFace(p.real.id)&&p.club<20&&!W.clubs[p.club].custom); return p&&p.id}")
             await A.evaluate("()=>document.querySelectorAll('#rvl,.gp-cm,.gp-cm-ring,#fmlonb,#fmlring').forEach(e=>e.remove())"); await A.evaluate("id=>{const b=document.createElement('button');b.id='tp';b.dataset.o='player';b.dataset.tab='stats';b.dataset.pid=id;b.hidden=true;document.querySelector('#front').prepend(b);b.click()}", pid); await A.wait_for_timeout(2000)
             ok("player card shows the mod's face", await A.evaluate("()=>!!document.querySelector('.mcard-svg image[href^=\"data:image\"], .mcard image[href^=\"data:image\"]')"))
-            ok("player card shows the mod's ratings", await A.evaluate("id=>{const p=window.__online._world().players[id], r=FMUg.row(p.real.id); return !!r && document.querySelector('.mcard').textContent.includes(String(r.ovr))}", pid))
+            ok("player card shows the strength he plays with", await A.evaluate("id=>{const p=window.__online._world().players[id]; return document.querySelector('.mcard').textContent.includes(String(fmOVR(p)))}", pid))
             ok("credits line beside the card", CREDITS["name"] in await A.evaluate("()=>[...document.querySelectorAll('.ugline')].map(e=>e.textContent).join()"))
             ok("club crest from the mod", await A.evaluate("()=>document.querySelectorAll('img.ugcrest').length") > 0); await A.screenshot(path="/tmp/ugandali_player.png")
             # ---- over it, a mod of ours; then off, and gone ----

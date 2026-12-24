@@ -13,7 +13,10 @@ ADD = "async ([n,b])=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0)); awai
 LEAGUE = """()=>{const O=__online,E=O._econ(Date.now()),W=O._world(),h=s=>{let x=5381;for(let i=0;i<s.length;i++)x=(x*33^s.charCodeAt(i))>>>0;return x}, P=W.players, sq=c=>({players:W.clubs[c].squad.slice(0,11).map(id=>({num:P[id].num||1,name:P[id].gname||P[id].name,a:Object.assign({},P[id].a)})),bench:[]});
   const m=Sim.createMatch(99,[],{squads:{0:sq(1),1:sq(2)}});let n=0;while(m.phase!=='full'&&n++<400000)m.step(); return [h(JSON.stringify([E.cash,E.squads,E.rep,E.skills])),h(JSON.stringify(Object.values(P).map(p=>[p.id,p.a,p.pos,p.age,p.club]))),h(JSON.stringify(W.fixtures)),W.clubs.length,Sim.hash(m)+' '+m.score.join('-')].join('|')}"""
 async def main():
-    async with game() as g:
+    async with game() as g:   # as everybody sees it: one mod
+        await g.A.evaluate("()=>FMods.open()"); await g.A.wait_for_timeout(1200); t = await g.A.evaluate("()=>[[...document.querySelectorAll('.mdrack [data-id]')].map(b=>b.dataset.id),document.body.innerText]")
+        ok("one mod: only Ugandali's is shown, with his name, and nothing about sets or making your own", t[0] == ["ugandali"] and "by Ugandali" in t[1] and "Saved sets" not in t[1] and "Make your own" not in t[1], t[0]); await g.shot("/tmp/k/onemod.png")
+    async with game(init=["localStorage.setItem('fml-mods-all','1')"]) as g:   # the closed shelf still works
         A = g.A; sel = lambda k: A.evaluate("k=>document.querySelector(`.mdrack [data-id=\"${k}\"]`).click()", k)
         async def shot(n):
             if SHOT: await A.wait_for_timeout(700); await g.shot(f"{SHOT}/{n}.png")

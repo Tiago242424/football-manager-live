@@ -5,7 +5,7 @@
   "use strict";
   const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), $ = (s, r = document) => r.querySelector(s);
   const UI = { view: "shape", phase: "in" }, SNAP = new WeakMap(), SHAPES = ["4-3-3", "4-4-2", "4-2-3-1", "3-4-3", "3-5-2"], cl = (v, a, b) => Math.max(a, Math.min(b, v));
-  const IN = [["passing", "Passing", [0, 1, 2], ["Short", "Mixed", "Long"]], ["tempo", "Tempo", [0, 1, 2], ["Patient", "Normal", "Fast"]], ["width", "Width", [0, 1, 2], ["Narrow", "Normal", "Wide"]], ["focus", "Play through", [0, 1, 2, 3, 4], ["Anywhere", "Flanks", "Middle", "Left", "Right"]], ["counter", "Counter-attack", [0, 1], ["Keep shape", "Break fast"]]];
+  const IN = [["passing", "Passing", [0, 1, 2], ["Short", "Mixed", "Long"]], ["tempo", "Tempo", [0, 1, 2], ["Patient", "Normal", "Fast"]], ["width", "Width", [0, 1, 2], ["Narrow", "Normal", "Wide"]], ["focus", "Play through", [0, 1, 2, 3, 4], ["Mixed", "Flanks", "Middle", "Left", "Right"]], ["counter", "Counter-attack", [0, 1], ["Keep shape", "Break fast"]]];
   const OUT = [["press", "Pressing", [0, 1, 2], ["Low", "Medium", "High"]], ["line", "Defensive line", [0, 1, 2], ["Deep", "Normal", "High"]], ["marking", "Marking", [0, 1], ["Zones", "Man to man"]], ["tackling", "Tackling", [0, 1, 2], ["Careful", "Normal", "Hard"]]];
   const MEN = [[-2, "Hard defensive"], [-1, "Defensive"], [0, "Balanced"], [1, "Attacking"], [2, "All out"]];
   // the same view as the Squad page: the far end is a little smaller
