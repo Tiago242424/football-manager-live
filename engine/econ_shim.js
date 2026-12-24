@@ -36,7 +36,8 @@ export async function boot(rows, clock, code) {
   const G = new Proxy(own, { has: (o, k) => typeof k === "string" && (k in o || !(k in globalThis)), get: (o, k) => k === "window" || k === "self" || k === "globalThis" || k === "top" || k === "parent" ? G : k in o ? o[k] : k in globalThis ? globalThis[k] : undefined,
     set: (o, k, v) => { o[k] = v; return true; } });
   own.window = G;
-  new Function("G", "with (G) {\n" + MAIN + "\n}")(G);
+  const NEAR = "Math,Number,Object,Array,Set,Map,WeakMap,String,Boolean,JSON,RegExp,Symbol,Promise,parseFloat,parseInt,isNaN,isFinite,Infinity,NaN,undefined";   // the language's own names sit next to the code: looked up through the sandbox they cost more than the whole league (2.5 million times "Math")
+  new Function("G", NEAR.replace(",undefined", ""), "with (G) { (function (" + NEAR + ") {\n" + MAIN + "\n}).call(G, " + NEAR.replace(",undefined", "") + "); }")(G, Math, Number, Object, Array, Set, Map, WeakMap, String, Boolean, JSON, RegExp, Symbol, Promise, parseFloat, parseInt, isNaN, isFinite, Infinity, NaN);
   if (!hook) { for (let i = 0; i < 200 && !done; i++) await new Promise(r => globalThis.setTimeout(r, 0)); for (let i = 0; i < 20; i++) await new Promise(r => globalThis.setTimeout(r, 0)); }
   return { G, hook };
 }

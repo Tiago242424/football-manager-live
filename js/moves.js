@@ -94,7 +94,7 @@
   let asked = ""; function opening() { const G = window.GroundsUI && GroundsUI.live(); if (!G || G.kind !== "stadium" || !G.H || F || !X()) return; const D = G.D, k = "fm-stadseen-" + X().code(), was = +get(k, 0); if (!was) return set(k, D.lvl); if (D.lvl > was && asked !== k + D.lvl) { asked = k + D.lvl; set(k, D.lvl); film({ from: D.lvl - 1, to: D.lvl, why: "open" }); } }
 
   // ---- pictures you can look at properly (medium-zoom): the paper's photographs, the news, the plans
-  let mz = null; function zoomable() { const I = $$(".front .frart img, .front .prsnp img, .front .jrland img, .front .frphoto img").filter(i => !i.dataset.mz && !i.closest("button,a")); if (!I.length) return; if (!mz) mz = use("medium-zoom").mediumZoom({ margin: 48, background: "rgba(12,14,10,.92)" }); I.forEach(i => { i.dataset.mz = 1; }); mz.attach(...I); }
+  let mz = null; function zoomable() { const I = $$(".front .frart img, .front .prsnp img, .front .jrland img, .front .frphoto img").filter(i => !i.dataset.mz && !i.closest("button,a")); if (!I.length) return; if (!mz) mz = use("medium-zoom").mediumZoom({ margin: 48, background: "rgba(5,8,15,.92)" }); I.forEach(i => { i.dataset.mz = 1; }); mz.attach(...I); }
 
   // ================================================================ keys (tinykeys), search (uFuzzy) and a walk round (driver.js)
   const GO = { h: ["overview", "Home"], i: ["inbox", "Inbox"], s: ["squad", "Squad"], t: ["sheet", "Tactics"], m: ["market", "Transfers"], l: ["lobby", "League"], o: ["office", "My office"], f: ["finances", "Finances"], g: ["fpstad", "Stadium"], j: ["ff-journey", "Journey"] };
