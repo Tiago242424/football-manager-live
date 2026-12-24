@@ -1,0 +1,11 @@
+/* pics.css: a manager's own pictures in the kit designer */
+.picf { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule, rgba(255,255,255,.1)); }
+.picf:first-of-type { border-top: 0; }
+.picth { display: grid; place-items: center; width: 88px; height: 64px; border-radius: 4px; color: var(--ink-3, #9aa6b2); background: repeating-conic-gradient(#4a4f4a 0 25%, #3b403b 0 50%) 0 0 / 16px 16px; }
+.picth.none { background: none; border: 1px dashed var(--rule, rgba(255,255,255,.25)); }
+.picth img { max-width: 80px; max-height: 56px; object-fit: contain; }
+.picb { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.picb .kbtn { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; position: relative; }
+.front.fm .kroom.cst .k3dock .ktabs { display: flex; flex-wrap: nowrap; }
+.front.fm .kroom.cst .k3dock .ktabs button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; }
+.stw .stkit .k3p { display: grid; place-items: center; width: clamp(200px, 19vw, 300px); aspect-ratio: 300 / 330; } .stw .stkit .k3p > * { grid-area: 1 / 1; } .stw .stkit .k3p img { width: 100%; height: 100%; object-fit: contain; }

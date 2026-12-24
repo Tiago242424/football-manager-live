@@ -46,14 +46,14 @@ async def new_user(p, url, w, h, tag):
     ok(f"{tag}: landing promises the wizard", "three steps" in (await A.inner_text("[data-o=open] >> visible=true")))
     await A.tapx("[data-o=open] >> visible=true"); await A.wait_for_timeout(500); f = await A.evaluate(FIT); await A.screenshot(path=f"{OUT}/{tag}-1-manager.png")
     ok(f"{tag}: first tap opens the wizard on the manager name", f.get("wiz") and f["step"] == 0 and await A.evaluate("()=>document.activeElement&&document.activeElement.id==='oname'"), str(f))
-    ok(f"{tag}: no world to choose, the world is named as flavour only", await A.locator(".stw .worlds, .stw .wcard, .stw select, .stw [data-o=create], .stw [data-o=join], .stw #ocode").count() == 0 and "joining atlântico" in (await A.inner_text(".stw")).lower())
+    ok(f"{tag}: no world to choose, and none is named", await A.locator(".stw .worlds, .stw .wcard, .stw select, .stw [data-o=create], .stw [data-o=join], .stw #ocode").count() == 0 and not __import__("re").search("atlântico|world|tejo", (await A.inner_text(".stw")).lower()))
     ok(f"{tag}: step 1 fits, button reachable, no small targets", f["noScroll"] and f["btnIn"] and f["btnHit"] and f["inpIn"] and not f["cut"] and not f["small"], str(f))
     ok(f"{tag}: nothing written before the user asks", await A.evaluate("()=>JSON.parse(localStorage.getItem('mockdb')||'[]').length") == 0)
     await A.tapx("[data-o=play]"); await A.wait_for_timeout(300); f = await A.evaluate(FIT)
     ok(f"{tag}: an empty manager name is refused with a message", f["step"] == 0 and "name" in f["msg"].lower(), str(f)); A.taps -= 1
     await A.fill("#oname", "Tiago"); await A.tapx("[data-o=play]"); await A.wait_for_timeout(1200); f = await A.evaluate(FIT); await A.screenshot(path=f"{OUT}/{tag}-2-club.png")
     ok(f"{tag}: step 2 is the club with a live preview", f["step"] == 1 and await A.locator("#ststage svg").count() >= 2 and await A.locator(".stdots li").count() == 3, str(f))
-    ok(f"{tag}: club step has no world picker either", await A.locator(".stw .worlds, .stw .wcard, .stw select, .stw [data-o=create], .stw #ocode").count() == 0 and "joining Atlântico" in await A.inner_text(".stgo"))
+    ok(f"{tag}: club step has no world picker either", await A.locator(".stw .worlds, .stw .wcard, .stw select, .stw [data-o=create], .stw #ocode").count() == 0 and "league of 20" in await A.inner_text(".stgo"))
     ok(f"{tag}: step 2 fits, button reachable, no small targets", f["noScroll"] and f["btnIn"] and f["btnHit"] and f["inpIn"] and not f["cut"] and not f["small"], str(f))
     await A.tapx("[data-o=mkclub]"); await A.wait_for_timeout(300); f = await A.evaluate(FIT); A.taps -= 1
     ok(f"{tag}: a short club name is refused with a message", f["step"] == 1 and "three letters" in f["msg"], str(f))
@@ -134,8 +134,8 @@ async def errors(p, url):
     rows = world_rows(now, now + 5 * 3600 * 1000) + [row(3 + i, {"id": f"m{i}-j", "uid": f"mgr{i:04d}", "type": "join", "name": f"M{i}"}, now - 8e6 + i) for i in range(100)]
     A = await page(p, 1470, 900, seed_js(rows) + "localStorage.setItem('fml-last','MUNDO1');localStorage.setItem('fml-name','Tiago');"); await A.goto(url); await A.wait_for_timeout(700); await A.tapx("[data-o=open] >> visible=true"); await A.wait_for_timeout(1500)
     ok("world full: a member-less device with a name lands on the club step", (await A.evaluate(FIT)).get("step") == 1); await A.fill("#lbcname", "Atlético Ribeira"); await A.tapx("[data-o=mkclub]")
-    await A.wait_for_function("()=>/world is full/i.test(document.body.innerText)", timeout=40000)
-    ok("world full (one world): the manager is told and no other world is opened", await A.evaluate("()=>!/Tejo|Douro|Minho|Algarve/.test(document.body.innerText) && !(window.__online.scan.myClub()>=0)")); await A.screenshot(path=f"{OUT}/err-world-full.png"); await A.b.close()
+    await A.wait_for_function("()=>window.__online.scan.myClub()>=0&&!document.querySelector('.stw')", timeout=60000)
+    ok("world full: the next one is made by itself and he has his club, without being asked", await A.evaluate("()=>window.__online._code()") == "MUNDO2" and (await A.evaluate(STATE))["name"] == "Atlético Ribeira", str(await A.evaluate("()=>window.__online._code()"))); await A.screenshot(path=f"{OUT}/err-world-full.png"); await A.b.close()
     # 3b. all five worlds full: said clearly, nothing half-made
     def fnv(t):
         h = 2166136261
@@ -147,7 +147,7 @@ async def errors(p, url):
         for r in world_rows(now, now + 5 * 3600 * 1000, w, fnv("world|" + w)) + [row(0, {"_w": w, "id": f"w{k}m{i}-j", "uid": f"w{k}m{i:04d}", "type": "join", "name": f"M{i}"}, now - 8e6 + i) for i in range(100)]:
             r["id"] = len(rows) + 1; r["data"]["id"] = f"w{k}-" + r["data"]["id"]; rows.append(r)
     A = await page(p, 390, 844, seed_js(rows)); await to_club(A, url); await A.tapx("[data-o=mkclub]"); await A.wait_for_function("()=>{const m=document.querySelector('.stmsg');return m&&m.textContent&&document.querySelector('.stw.st1')}", timeout=60000); g = await A.evaluate(FIT); await A.screenshot(path=f"{OUT}/err-all-full.png")
-    ok("all worlds full: says so clearly and keeps the form", "The world is full" in g["msg"] and g["btnIn"] and await A.input_value("#lbcname") == "Atlético Ribeira", str(g)); ok("all worlds full: no club", (await A.evaluate(STATE))["club"] < 0); await A.b.close()
+    ok("all worlds full: says so clearly and keeps the form", "Every league is full" in g["msg"] and g["btnIn"] and await A.input_value("#lbcname") == "Atlético Ribeira", str(g)); ok("all worlds full: no club", (await A.evaluate(STATE))["club"] < 0); await A.b.close()
     # 4. every club is playing (19:00-19:25): says when it opens, no dead button, no silence
     rows = world_rows(now, now - 5 * 60000)
     A = await page(p, 390, 844, seed_js(rows)); await to_club(A, url); await A.tapx("[data-o=mkclub]"); await A.wait_for_function("()=>{const m=document.querySelector('.stmsg');return m&&m.textContent&&document.querySelector('.stw.st1')}", timeout=30000); g = await A.evaluate(FIT); await A.screenshot(path=f"{OUT}/err-matches-on.png")
