@@ -24,3 +24,7 @@ After a result, one more thing: promise to win the next league match (+8% / -8% 
 
 ## Engine 19
 Home edge follows how full the ground is (0.05 + 0.7 x fill, was a fixed 0.35); wider pace differences; flair decides who tries to beat a man and helps him do it; a lower bar to shoot, more efforts from range; crosses blocked behind for corners; own instructions for one player (`orders`): shooting, dribbling, runs, passing, pressing.
+
+### What a plan costs (added 25 Dec)
+How much a side risks = 0.5 x line + 0.3 x press + 0.35 x mentality (each from its middle setting; about -1.15 to 1.15). Brave: more runs and through balls against it, its men are caught up the pitch for five seconds after losing the ball, its tackles miss more often, high pressing costs more legs. Deep: more shots blocked, harder to pass through, better tackling, a forward left up, and it breaks quickly when it wins the ball. Slow tempo passes more cleanly, high tempo less. The balanced plan plays exactly as before.
+Equal sides, 24 matches each, chances for / against a balanced opponent (expected goals): balanced 0.94 / 0.97, everything forward 1.47 / 1.26, everything back 0.67 / 1.06. Before: everything forward +1.06 net, everything back -0.65 net (16 matches, chances only).

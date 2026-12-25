@@ -1,0 +1,16 @@
+/* readplay.js: makes a passage easy to follow. A thin line shows where a pass is going and who it is for; the ball leaves a short trail when it is struck hard, longer and in the shooter's colour for a shot.
+   Drawing only, on the flat pitch picture that lies on the grass. ReadPlay.draw(g, X, Y, m, f, { r, cols, live, off }) */
+(() => {
+  "use strict";
+  let hist = [], M = null, pass = null; const rgba = (c, a) => { const h = String(c || "#ffffff").replace("#", ""), v = h.length === 3 ? h.replace(/./g, "$&$&") : h; return /^[0-9a-f]{6}/i.test(v) ? `rgba(${parseInt(v.slice(0, 2), 16)},${parseInt(v.slice(2, 4), 16)},${parseInt(v.slice(4, 6), 16)},${a})` : `rgba(255,255,255,${a})`; };
+  const light = c => { const h = String(c || "").replace("#", ""); if (!/^[0-9a-f]{6}/i.test(h)) return "#ffffff"; const [a, b, d] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return .3 * a + .59 * b + .11 * d < 95 ? "#ffffff" : c; };
+  function draw(g, X, Y, m, b, o) { if (!m || !b) return; const now = performance.now(), sh = m.shot && m.shot.live ? m.shot : null, held = m.owner || m.held, v = Math.hypot(m.ball.vx || 0, m.ball.vy || 0);
+    const q = hist.at(-1); if (M !== m || q && (Math.hypot(b[0] - q[1], b[1] - q[2]) > 9 || now - q[0] > 400)) { hist = []; pass = null; M = m; }
+    if (!o.live) { hist = []; pass = null; return; }
+    if (held || v < 7) { if (hist.length) hist.splice(0, Math.max(1, hist.length >> 2)); } else { hist.push([now, b[0], b[1], sh ? sh.team : -1]); } while (hist.length && now - hist[0][0] > (sh ? 520 : 300)) hist.shift();
+    // the pass: from the ball to the man it is meant for, fading as it arrives
+    const p = !held && !sh && m.phase === "play" && m.pending && m.players[m.pending.to] && !m.players[m.pending.to].off ? m.pending : null; if (p && (!pass || pass.p !== p)) pass = { p, t: now }; if (!p && pass && !pass.end) pass.end = now;
+    if (pass) { const a = Math.min(1, (now - pass.t) / 120) * (pass.end ? Math.max(0, 1 - (now - pass.end) / 220) : 1), t = m.players[pass.p.to]; if (!t || pass.end && a <= 0) pass = null; else if (!pass.end) { const x0 = X(b[0], b[1]), y0 = Y(b[0], b[1]), q1 = o.pl && o.pl[pass.p.to] || [t.x, t.y], x1 = X(q1[0], q1[1]), y1 = Y(q1[0], q1[1]), L = Math.hypot(x1 - x0, y1 - y0), k = Math.max(0, 1 - o.r * 1.5 / (L || 1)); if (L > o.r * 3) { const c = light(o.cols[pass.p.team]); g.save(); g.strokeStyle = rgba(c, (.5 * a).toFixed(3)); g.lineWidth = Math.max(1.2, o.r * .16); g.setLineDash([o.r * .5, o.r * .55]); g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); g.stroke(); g.setLineDash([]); g.strokeStyle = rgba(c, (.7 * a).toFixed(3)); g.beginPath(); g.arc(x1, y1, o.r * 1.42, 0, 7); g.stroke(); g.restore(); } } }
+    if (hist.length > 2) { g.save(); g.lineCap = "round"; for (let i = 1; i < hist.length; i++) { const h0 = hist[i - 1], h = hist[i], u = i / hist.length, c = h[3] >= 0 ? light(o.cols[h[3]]) : "#ffffff"; g.strokeStyle = rgba(c, ((h[3] >= 0 ? .62 : .34) * u).toFixed(3)); g.lineWidth = Math.max(1.2, o.r * (h[3] >= 0 ? .72 : .42) * u); g.beginPath(); g.moveTo(X(h0[1], h0[2]), Y(h0[1], h0[2])); g.lineTo(X(h[1], h[2]), Y(h[1], h[2])); g.stroke(); } g.restore(); } }
+  window.ReadPlay = { draw };
+})();

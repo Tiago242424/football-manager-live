@@ -1,0 +1,30 @@
+/* why a match ended as it did (js/whyline.js), one decision a day (js/today.js), and the match screen for someone who is only watching */
+.why { margin: 0 0 14px; padding: 14px 16px; border-radius: 6px; background: rgba(255,255,255,.06); text-align: left; }
+.why h3 { margin: 0 0 4px; font-size: 20px; line-height: 1.2; font-weight: 700; color: #fff; text-wrap: balance; }
+.why p { margin: 0; font-size: 15px; line-height: 1.45; color: #d5dbe6; max-width: 70ch; }
+.why .why-also { margin-top: 8px; color: #aab4c4; } .why-also b { color: #d5dbe6; font-weight: 600; }
+.why-tip { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 10px; font-size: 15px; color: #fff; }
+.why-tip button, .td-l button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 4px; background: #232b3b; color: #fff; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
+.why-ft:empty { display: none; } .why-ft { border-bottom: 1px solid rgba(255,255,255,.1); background: #121a29; } .why-ft .why { margin: 0; padding: 16px 24px 18px; border-radius: 0; background: none; } .why-ft .why h3 { font-size: 26px; } .why-ft .why p { font-size: 17px; } .why-ft .why .why-also { font-size: 15px; margin-top: 4px; }
+.why-w { margin: 12px 24px; color: #aab4c4; font-size: 15px; }
+.mgrep .why { grid-column: 1 / -1; } .mgrep .why-ft:empty { display: none; } .why-ft { border-bottom: 1px solid rgba(255,255,255,.1); background: #121a29; } .why-ft .why { margin: 0; padding: 16px 24px 18px; border-radius: 0; background: none; } .why-ft .why h3 { font-size: 26px; } .why-ft .why p { font-size: 17px; } .why-ft .why .why-also { font-size: 15px; margin-top: 4px; }
+.why-w { margin: 0 0 14px; }
+.tdx { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid rgba(255,255,255,.1); background: #10151f; }
+.tdx.two { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.tdx > div { padding: 18px 24px 20px; } .tdx.two .td-w { border-left: 1px solid rgba(255,255,255,.1); }
+#front .tdx h2 { margin: 0 0 6px; font-size: 15px !important; font-weight: 600; color: #aab4c4; } #front .tdx h3 { margin: 0 0 4px; font-size: 24px !important; line-height: 1.15; font-weight: 700; color: #fff; text-wrap: balance; }
+.tdx p { margin: 0; font-size: 16px; line-height: 1.45; color: #d5dbe6; max-width: 75ch; } .tdx small { display: block; margin-top: 6px; font-size: 14px; color: #aab4c4; }
+.td-o { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.td-o button { flex: 1 1 200px; max-width: 340px; min-height: 64px; padding: 10px 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 6px; background: #1a2130; color: #fff; text-align: left; font-family: inherit; cursor: pointer; transition: background-color .14s ease-out, border-color .14s ease-out, scale .12s ease-out; }
+.td-o button:first-child { background: var(--ct-a, #1f5fbf); border-color: transparent; color: var(--ct-on, #fff); }
+.td-o b { display: block; font-size: 16px; font-weight: 700; } .td-o span { display: block; margin-top: 3px; font-size: 14px; line-height: 1.35; opacity: .88; }
+.td-o button:active { scale: .98; } .td-o button:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) { .td-o button:not(:first-child):hover { background: #222b3d; border-color: rgba(255,255,255,.26); } .td-o button:first-child:hover { filter: brightness(1.1); } }
+.td-o button:focus-visible, .td-l button:focus-visible, .why-tip button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.td-l { display: flex; gap: 8px; margin-top: 12px; }
+@media (max-width: 900px) { .tdx.two { grid-template-columns: 1fr; } .tdx.two .td-w { border-left: 0; border-top: 1px solid rgba(255,255,255,.1); } }
+/* watching other clubs: nothing to manage, so no manager's buttons (in the first layer, so it wins over the bar's own rules) */
+@layer onelook { html body.watching.watching :is(#st, #readyb, #tob, #prot, #talkb, #shb, #twkb, #e7p, #qtac, #coach, #advb, #wlac, #wlbar > :is([data-w=tac], [data-w=ment], [data-w=shout], [data-w=ready], [data-w=talk])) { display: none !important; }
+  html body #wlbar > button[hidden] { display: none !important; } }   /* Ready and Team talk only when they can be used */
+/* cup nights: the score bar carries the cup's mark and both badges, so the chances bar starts further right */
+@media (min-width: 900px) { html body.wlfm.cupnight.cnmark .bcbar { left: 424px !important; } }
