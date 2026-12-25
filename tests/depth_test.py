@@ -9,6 +9,10 @@ async def main():
         for t in ("^Skip$", "^Go to my office"): await a.evaluate("r=>{const b=[...document.querySelectorAll('button')].filter(e=>e.offsetParent).find(e=>new RegExp(r).test(e.textContent.trim())); b&&b.click()}", t); await a.wait_for_timeout(1500)
         E = "const X=FMFeatX,E=X.econ(X.now()),c=X.myClub();"
         async def ev(js, arg=None): return await a.evaluate("(p)=>{" + E + js + "}", arg)
+        async def until(f, n=60):
+            for _ in range(n):
+                if await f(): return
+                await a.wait_for_timeout(250)
         async def later(ms): await a.evaluate("ms=>{const d=Date.now;Date.now=()=>d.call(Date)+ms}", ms); await a.wait_for_timeout(900)
         async def setv(k, v): await a.evaluate("([k,v])=>{const i=document.querySelector(`#trm [data-t=${k}]`);i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))}", [k, v]); await a.wait_for_timeout(120)
         # talks
@@ -31,7 +35,7 @@ async def main():
         await later(864e5 * 1.3); await a.evaluate("()=>FMFeatX.emit('econ',{act:'build',fac:'scouting',fund:'loan'})"); await later(864e5 * 2.2)
         ok("he improves a little every day", (await ev("return E.players[p].a[E.prog1(c)[p].a]", q0[0])) > q0[1], str(q0)); await g.go("training", 1500); await a.evaluate("()=>document.querySelector('.dpprog').scrollIntoView({block:'center'})"); await g.shot(OUT + "/D6.png")
         await g.go("grounds", 3000); await g.go("grsel", 1500, k="scouting"); n = await a.locator("[data-o=dpspec]").count(); ok("a level 2 building offers two specialities", n == 2, str(n) + " level " + str(await ev("return E.fac[c].scouting"))); await a.evaluate("()=>{const e=document.querySelector('.dpspec');e&&e.scrollIntoView({block:'center'})}"); await g.shot(OUT + "/D7.png")
-        if n: a0 = await ev("const id=Object.keys(E.players).map(Number).find(id=>E.owner[id]>=0&&E.owner[id]!==c);return [id,E.mk.ask2(id,c).ask]"); await a.click("[data-o=dpspec][data-v=deal]"); await a.wait_for_timeout(900); ok("negotiators bring the price down", (await ev("return E.mk.ask2(p,c).ask", a0[0])) < a0[1])
+        if n: a0 = await ev("const id=Object.keys(E.players).map(Number).find(id=>E.owner[id]>=0&&E.owner[id]!==c);return [id,E.mk.ask2(id,c).ask]"); await a.click("[data-o=dpspec][data-v=deal]"); await until(lambda: ev("return E.mk.ask2(p[0],c).ask<p[1]", a0)); ok("negotiators bring the price down", (await ev("return E.mk.ask2(p,c).ask", a0[0])) < a0[1])
         # bids
         nb = await ev("return Object.values(E.mk.bids).filter(b=>b.club===c&&b.status==='open'&&b.exp>X.now()).length"); await g.go("mtab", 1500, k="talks"); await g.shot(OUT + "/D8.png"); ok("bids are on the table", nb > 0, nb)
         if nb: cash = await ev("return E.cash[c]"); await a.locator("[data-o=trmbid][data-k=yes]").first.click(); await a.wait_for_timeout(900); ok("one click sells him", (await ev("return E.cash[c]")) > cash)

@@ -64,8 +64,8 @@
     for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) { const h = dt / n; const vm = W * 0.7 / Math.exp(c.l); damp(c, "x", t.x, 0.5, vm, h); damp(c, "y", t.y, 0.5, vm, h); damp(c, "l", Math.log(t.z), tgt ? 0.62 : 0.8, 1.3, h); }
     c.z = Math.exp(Math.max(0, c.l)); return c; }
   // the window that is shown: never past the edge of the picture, and as it closes in, no further past the pitch than a little (E: the pitch's edges on screen, [x0, y0, x1, y1])
-  function view(c, W, H, E) { const w = W / c.z, h = H / c.z, k = clamp((c.z - 1) / 0.45, 0, 1), u = k * k * (3 - 2 * k), fit = (v, a, b, s) => b - a <= s ? (a + b) / 2 : clamp(v, a + s / 2, b - s / 2), e = E || [0, 0, W, H], L = (a, b) => a + (b - a) * u;
-    return { z: c.z, x: fit(c.x, L(0, Math.max(0, e[0])), L(W, Math.min(W, e[2])), w), y: fit(c.y, L(0, Math.max(0, e[1])), L(H, Math.min(H, e[3])), h) }; }
+  function view(c, W, H, E, free) { const w = W / c.z, h = H / c.z, k = clamp((c.z - 1) / 0.45, 0, 1), u = k * k * (3 - 2 * k), fit = (v, a, b, s) => b - a <= s ? (a + b) / 2 : clamp(v, a + s / 2, b - s / 2), e = E || [0, 0, W, H], L = (a, b) => a + (b - a) * u;
+    return { z: c.z, x: fit(c.x, L(0, free ? e[0] : Math.max(0, e[0])), L(W, free ? e[2] : Math.min(W, e[2])), w), y: fit(c.y, L(0, free ? e[1] : Math.max(0, e[1])), L(H, free ? e[3] : Math.min(H, e[3])), h) }; }
   // ---- the clean move: one straight line in, one straight line out ----
   // The window shrinks toward a single fixed point (a homothety), so every spot on the pitch travels in a straight line on screen and one number, how close we are, drives
   // zoom and slide together: they can never drift apart. The window is always inside the whole picture, so nothing has to be clamped on the way.

@@ -103,5 +103,7 @@ html :is(.gn, #gn-host > *) { border-radius: var(--r-surface) !important; backgr
 @media (min-width: 900px) {
   html body .comptag { transition: opacity .2s ease-out; }
   html body.idle.calmq .comptag { opacity: 0 !important; }
+  html body #wlev { margin-top: -44px !important; }   /* the label floats above the ball, never on it */
+  html body.classic .bcflash { top: calc(var(--cl-st, 61px) + 8px) !important; }
   html body.inmatch .duelcap { top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px) !important; }
 }
