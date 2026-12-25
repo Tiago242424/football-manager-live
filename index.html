@@ -6570,7 +6570,7 @@ window.XRay = XRay;
     if (toastT && performance.now() > toastT) { toast.classList.remove("on"); toastT = 0; }
     const t = Math.floor(m.time), rs = m.restart ? m.restart.type : "", s = m.score[0] + "–" + m.score[1] + "|" + t + "|" + m.phase;
     if (s === lastHud) return; lastHud = s;
-    for (const id of ["n0", "n1"]) { const el = document.getElementById(id), w = el.textContent.trim().split(/\s+/).filter(x => !/^(de|da|do|dos|das|fc|cf|sc|cd)$/i.test(x)); el.dataset.s = (w.length > 1 ? w[0][0] + w[w.length - 1].slice(0, 2) : (w[0] || "").slice(0, 3)).toUpperCase(); }
+    for (const id of ["n0", "n1"]) { const el = document.getElementById(id), w0 = el.textContent.trim().split(/\s+/).filter(x => !/^(de|da|do|dos|das|fc|cf|sc|cd)$/i.test(x)), w1 = w0.filter(x => !/[.\d]/.test(x)), w = w1.length ? w1 : w0; el.dataset.s = (w.length > 1 ? w[0][0] + w[w.length - 1].slice(0, 2) : (w[0] || "").slice(0, 3)).toUpperCase(); }
     { const sv = flip ? m.score[1] + "–" + m.score[0] : m.score[0] + "–" + m.score[1]; if (scEl.textContent !== sv) { scEl.textContent = sv; if (classic && sv !== "0–0") { scEl.classList.remove("bump"); void scEl.offsetWidth; scEl.classList.add("bump"); } } }
     clk.textContent = m.phase === "full" ? "FT" : clock(m.time, m.half);
     if (sheet.classList.contains("on") && tab !== "corners" && tab !== "tactics") render();
