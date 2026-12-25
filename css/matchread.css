@@ -24,7 +24,16 @@
 .td-l { display: flex; gap: 8px; margin-top: 12px; }
 @media (max-width: 900px) { .tdx.two { grid-template-columns: 1fr; } .tdx.two .td-w { border-left: 0; border-top: 1px solid rgba(255,255,255,.1); } }
 /* watching other clubs: nothing to manage, so no manager's buttons (in the first layer, so it wins over the bar's own rules) */
-@layer onelook { html body.watching.watching :is(#st, #readyb, #tob, #prot, #talkb, #shb, #twkb, #e7p, #qtac, #coach, #advb, #wlac, #wlbar > :is([data-w=tac], [data-w=ment], [data-w=shout], [data-w=ready], [data-w=talk])) { display: none !important; }
+@layer onelook { html body.watching.watching :is(#st, #readyb, #tob, #prot, #talkb, #shb, #twkb, #e7p, #qtac, #coach, #advb, .wlas, #wlac, #wlbar > :is([data-w=tac], [data-w=ment], [data-w=shout], [data-w=ready], [data-w=talk])) { display: none !important; }
   html body #wlbar > button[hidden] { display: none !important; } }   /* Ready and Team talk only when they can be used */
 /* cup nights: the score bar carries the cup's mark and both badges, so the chances bar starts further right */
 @media (min-width: 900px) { html body.wlfm.cupnight.cnmark .bcbar { left: 424px !important; } }
+/* tension (js/tension.js): the edges of the picture close in as a chance builds; the clock turns amber when a late goal still changes everything */
+#tnv { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 52%, transparent 42%, rgba(4,6,12,.5) 78%, rgba(4,6,12,.86) 100%); }
+body.endgame.wlfm .wlsb .ck:not(.ht) { background: #ffb020 !important; color: #14100a !important; }
+@media (prefers-reduced-motion: no-preference) { body.endgame.wlfm .wlsb .ck:not(.ht) { animation: tnck 1.6s ease-in-out infinite; } } @keyframes tnck { 50% { filter: brightness(1.16); } }
+/* whose attack it is: the club colour is a stripe beside the words, so white and dark kits both read */
+body .reelbar .rc.rk, body #reelbar .rc.rk { background: #0d1220 !important; color: #fff !important; box-shadow: inset 5px 0 0 var(--rk); padding-left: 14px !important; }
+@media (min-width: 900px) { html body.wlfm.cupnight.cnmark #reelbar { left: 424px !important; } }
+body.endgame.wlfm.cupnight #wlsb .ck:not(.ht) { background: #ffb020 !important; color: #14100a !important; }
+html body:has(#impulse.l.on) .cstrip { opacity: 0 !important; }   /* the scorer card has that corner to itself */

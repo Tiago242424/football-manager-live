@@ -1,0 +1,11 @@
+// The late-match line, the last minute and the near misses: what they say must be what the table and the ball say.
+const win = {}; global.window = win; global.matchMedia = () => ({ matches: false }); global.document = { body: { classList: { contains: () => false } }, getElementById: () => null, createElement: () => ({}), querySelectorAll: () => [] }; global.requestAnimationFrame = () => {};
+const { createRequire } = await import("node:module"); createRequire(import.meta.url)("../js/tension.js"); const T = win.Tension; let n = 0, bad = 0; const ok = (t, c, x = "") => { n++; if (!c) bad++; console.log(c ? "PASS" : "FAIL", t, x); };
+const rows = [["A", 20, 8, 30], ["R", 18, 5, 25], ["B", 18, 5, 24], ["C", 17, 2, 20], ["D", 12, -3, 15]].map(([name, pts, gd, gf], i) => ({ name, pts, gd, gf, i, p: 10, me: i === 1 ? 0 : i === 4 ? 1 : -1 })), m = (s, t) => ({ score: s, time: t * 60 });
+ok("winning side falls when it concedes", T.after(rows, 0, m([1, 0], 80), 1) === 4 && T.after(rows, 0, m([1, 0], 80), -1) === 2); ok("the table given is left alone", rows[1].pts === 18);
+ok("nothing before the hour", T.stake(m([0, 0], 40), ["R", "D"], () => ({ rows }), 0) === null); ok("nothing when it is decided", T.stake(m([3, 0], 88), ["R", "D"], () => ({ rows }), 0) === null);
+{ const s = T.stake(m([1, 0], 82), ["R", "D"], () => ({ rows }), 0); ok("late line names both places", /2nd/.test(s.text) && /4th/.test(s.text) && /8 minutes/.test(s.text), s.text); }
+ok("last minute only when close", !!T.last({ phase: "full", score: [1, 0], tick: 280000 }) && !T.last({ phase: "full", score: [2, 0], tick: 280000 }) && !T.last({ phase: "play", score: [1, 0], tick: 280000 }));
+ok("near misses in centimetres", T.near({ res: "wide", line: { y: 38, z: 1 } }).t === "35 cm wide" && T.near({ res: "over", line: { y: 34, z: 2.6 } }).t === "15 cm over the bar" && !T.near({ res: "wide", line: { y: 41, z: 1 } }));
+{ const r = { v: 2, shots: [1000] }, g = { v: 3, shots: [1000] }; const run = q => { let o = []; for (let k = 960; k < 1040; k += 2) o.push(T.pace(q, { tick: k, shot: { live: k < 1030 } }, .04, 0).toFixed(3)); for (let k = 0; k < 60; k++) T.pace(null, { tick: 0 }, .04, 0); return o.join(); }; ok("slow motion never gives the goal away", run(r) === run(g)); }
+console.log(`${n - bad} / ${n}`); process.exit(bad ? 1 : 0);
