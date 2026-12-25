@@ -87,6 +87,6 @@
     if (style === "cut") { if (t && !c.T) { c.T = 1; c.l = c.lt - 0.09; } else if (t) c.l = Math.min(c.lt, c.l + dt * 0.03); else { c.T = 0; c.l = 0; } c.vl = 0; }
     else for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) damp(c, "l", t ? c.lt : 0, t ? 0.62 : 0.95, 2.2, dt / n);
     if (!t && c.l < 0.002) { c.l = c.vl = 0; c.want = null; c.F = null; } c.z = Math.exp(Math.max(0, c.l)); const F = c.F || [hw, hh]; c.x = F[0] + (hw - F[0]) / c.z; c.y = F[1] + (hh - F[1]) / c.z; return c; }
-  const api = { read, create, step, frame, camera, move, view, atk, LV, shot2, pushCam, push };
+  const api = { damp, read, create, step, frame, camera, move, view, atk, LV, shot2, pushCam, push };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ChanceCam = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -99,3 +99,9 @@ html .wlpop .seg button.on { background: var(--ink-1) !important; color: var(--f
 html .u27-cbox { border: 0 !important; border-radius: var(--r-surface) !important; background: var(--panel) !important; } html .u27-cin { font: 400 18px/1.3 var(--f-text) !important; padding: 18px 20px !important; } html .u27-clist li { border-radius: var(--r-surface) !important; font: 500 16px/1.2 var(--f-text) !important; } html .u27-clist li small { font: 400 14px/1 var(--f-text) !important; text-transform: none !important; letter-spacing: 0 !important; } html .u27-cfoot { font: 400 13px/1.4 var(--f-text) !important; }
 html :is(.gn, #gn-host > *) { border-radius: var(--r-surface) !important; background: var(--panel-2) !important; border: 0 !important; box-shadow: 0 14px 40px rgba(0,0,0,.5) !important; font-family: var(--f-text) !important; }
 }
+/* match overlays: one line at a time under the score, and the duel line in its own place above the bar */
+@media (min-width: 900px) {
+  html body .comptag { transition: opacity .2s ease-out; }
+  html body.idle.calmq .comptag { opacity: 0 !important; }
+  html body.inmatch .duelcap { top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px) !important; }
+}
