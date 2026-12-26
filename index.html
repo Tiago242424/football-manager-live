@@ -5606,13 +5606,13 @@ const Stadium = (() => {
     const pre = !!(m && m.half === 1 && (m.time < 0.5 || st.intro > 0)); K.update(dt, tS, { pre, danger, lead: m && m.score ? m.score[0] - m.score[1] : 0, minute: m ? m.time / 60 + (m.half === 2 && m.time < 2700 ? 45 : 0) : 0, players: st.wo ? [] : f.pl.filter(q => !q[6]) });
     if (!st.fit || st.fit.w !== innerWidth || st.fit.h !== innerHeight) fitOverhead();
     const V = ctx.zoom && !(st.intro > 0) && !(st.intro < 0) ? ctx.zoom(flat, st.fit.w, st.fit.h) : null; st.zoom = V ? V.z : 1;
-    dotsLayer(ctx); if (st.men && st.men.group.visible) { const I = window.__dots.info; if (I && I.solid) { st.men.group.visible = !st.wo && st.dots.visible && st.dots.material.opacity > .5; st.men.update({ pl: I.solid.pl, look: window.__dotLook, ball: I.solid.b, ref: I.solid.ref, ar: I.solid.ar, holder: I.holder, tilt: OV.tilt * Math.PI / 180, fade: I.solid.cut }, dt); } }
+    dotsLayer(ctx); if (st.men && st.men.group.visible) { const I = window.__dots.info; if (I && I.solid) { st.men.group.visible = !st.wo && st.dots.visible && st.dots.material.opacity > .5; st.men.update({ pl: I.solid.pl, look: window.__dotLook, ball: I.solid.b, ref: I.solid.ref, ar: I.solid.ar, holder: I.holder, q: cam.quaternion.clone(), px: st.fit.ppm, zoom: st.zoom || 1, dip: I.solid.dip || 0, small: Math.min(st.fit.w, st.fit.h) < 600, fade: I.solid.cut }, dt); } }
     // camera: before kick-off a short flight from the street over the roof lands on the overhead view; then it holds still, like a tactical camera in the roof. A replay leans the zoomed view down a little
     if (st.party) st.party.update(tS, dt); if (st.wo) { cutaway(0); walkStep(dt); if (window.__st3d) window.__st3d.mode = st.mode; return; } if (!st.wdone && !st.wbusy && m && m.half === 1 && m.time < 0.5 && look && look.walkInfo && !st.wtry && !(window.__talkWait && window.__talkWait(look.walkInfo))) { st.wtry = 1; walkMake(st, f); }
     if (st.intro < 0 && !document.body.classList.contains("wlpreon")) { st.intro = m && m.half === 1 && m.time < 1.5 && !reduceM && (canHold() || waiting()) ? INTRO : 0; if (st.intro) skipBtn(true); }
     if (st.intro > 0) { st.intro = Math.max(0, st.intro - dt * (!canHold() && !waiting() ? 3 : 1)); const e = 1 - st.intro / INTRO, F = st.fit, end = F.pos, s = e * e * (3 - 2 * e), s2 = s * s * (3 - 2 * s), L = Kit3.flight(K.plan, e, s, end); applyOverhead(s2); cam.position.set(L[0], L[1], L[2]); cam.fov = L[6]; cam.updateProjectionMatrix(); cam.up.set(0, 1, 0); cam.lookAt(L[3], L[4], L[5]); cam.updateMatrixWorld(); st.dots.material.opacity = Math.max(0, (e - 0.72) / 0.28); st.mode = "intro"; if (!st.intro) { skipBtn(false); st.dots.material.opacity = 1; } }
     else if (st.free) { st.dots.material.opacity = 1; freeStep(dt); st.mode = "free"; }
-    else { st.dots.material.opacity = 1; const want = ctx.replay && V && V.z > 1.15 && !reduceM ? Math.min(1, (V.z - 1.15) / 0.6) : 0; st.rp += (want - st.rp) * (1 - Math.exp(-dt * (want > st.rp ? 2.6 : 5))); if (st.rp < 0.004 && !want) st.rp = 0; applyOverhead(1, V, st.rp); st.mode = "overhead"; }
+    else { st.dots.material.opacity = 1; const want = V && V.z > 1.02 && !reduceM ? (ctx.replay ? Math.max(0, Math.min(1, (V.z - 1.15) / 0.6)) : Math.min(.8, (V.z - 1.02) / 1.1)) : 0; st.rp += (want - st.rp) * (1 - Math.exp(-dt * (want > st.rp ? 2.6 : 5))); if (st.rp < 0.004 && !want) st.rp = 0; applyOverhead(1, V, st.rp); st.mode = "overhead"; }
     { const on = camK !== "roof" && !st.fit.portrait && st.mode !== "free", e = !on ? 0 : st.mode === "intro" ? Math.max(0, Math.min(1, (1 - st.intro / INTRO - .15) / .6)) : 1; cutaway(e); }
     if (window.__st3d) window.__st3d.mode = st.mode;
   }
@@ -6201,7 +6201,7 @@ window.XRay = XRay;
     const sv = VS.fx.find(x => x.k === "save" && x.id === i); if (sv && !rm) { const a = Math.min(1, (nowT - sv.t0) / 650); px += sv.side * rs * 0.6 * Math.sin(Math.PI * Math.min(1, a * 1.4)); }
     if (Math.hypot(q[2], q[3]) > 0.6) { const th = scrDir(q[0], q[1], q[2], q[3]), old = VS.face[i]; VS.face[i] = old == null || rm ? th : old + Math.atan2(Math.sin(th - old), Math.cos(th - old)) * 0.25; }
     const fa = VS.face[i];
-    g.fillStyle = "rgba(0,0,0,.3)"; if (L3.solid) { const on = i === L3.hold; if (on) { g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = Math.max(1.5, rs * .13); g.beginPath(); g.ellipse(px, py, rs * 1.5, rs * 1.05, 0, 0, 7); g.stroke(); } return py - rs * 1.06; } g.beginPath(); g.arc(px + rs * 0.16, py + rs * 0.24, rs * 1.03, 0, 7); g.fill();
+    g.fillStyle = "rgba(0,0,0,.3)"; if (L3.solid) return py; g.beginPath(); g.arc(px + rs * 0.16, py + rs * 0.24, rs * 1.03, 0, 7); g.fill();
     if (false && fa != null) { const ca = Math.cos(fa), sa = Math.sin(fa); g.lineCap = "round"; g.strokeStyle = "#0b120e";   // no facing tick: Tiago found it read as an arm g.lineWidth = Math.max(2.6, rs * 0.36); g.beginPath(); g.moveTo(px + ca * rs * 0.8, py + sa * rs * 0.8); g.lineTo(px + ca * rs * 1.5, py + sa * rs * 1.5); g.stroke();
       g.strokeStyle = "#f4f7f5"; g.lineWidth = Math.max(1.1, rs * 0.15); g.beginPath(); g.moveTo(px + ca * rs, py + sa * rs); g.lineTo(px + ca * rs * 1.47, py + sa * rs * 1.47); g.stroke(); }
     g.fillStyle = fill; g.beginPath(); g.arc(px, py, rs, 0, 7); g.fill(); g.strokeStyle = "#0b120e"; g.lineWidth = Math.max(1.1, rs * 0.14); g.stroke();
@@ -6288,7 +6288,7 @@ window.XRay = XRay;
   const L3 = { cv: null, g: null, vs: { cl: [], ch: null, lp: -1, lpT: 0 }, info: null };
   if (typeof window !== "undefined") window.__dotLook = q => { const gk = q[7] === "GK", s = q[4] ? "away" : "home", fill = gk ? col[s + "-gk"] || (q[4] ? "#ff3d8b" : "#35c8f0") : ckit().f[q[4] ? 1 : 0]; return { fill, ink: numCol(q, fill, lumOf(fill) > 165 ? "#0b0f14" : "#ffffff"), rim: gk ? "#0b120e" : col[s + "-ring"] || "#0b120e", r: L3.info ? L3.info.r / L3.info.ppm : 1.3 }; };   // a dot of the match for the walk-out
   function layer3d(o) {                             // o: { ppm: pixels per metre, mg: margin round the pitch (m), rot: upright phone, small: phone-sized discs, fs: label font px }
-    const f = (replay && lastF) || liveF || lastF; if (!f || !m) return null;   // a replay plays on the 3D pitch too (live play waits behind it)
+    const f = czGlide((replay && lastF) || liveF || lastF, o); if (!f || !m) return null;   // a replay plays on the 3D pitch too (live play waits behind it)
     const pw = (o.rot ? PITCH.h : PITCH.w) + o.mg * 2, ph = (o.rot ? PITCH.w : PITCH.h) + o.mg * 2, w = Math.round(pw * o.ppm), h = Math.round(ph * o.ppm);
     if (!L3.cv) { L3.cv = document.createElement("canvas"); L3.g = L3.cv.getContext("2d"); }
     if (L3.cv.width !== w || L3.cv.height !== h) { L3.cv.width = w; L3.cv.height = h; }
@@ -6304,10 +6304,10 @@ window.XRay = XRay;
       if (window.ReadPlay && !rm) try { ReadPlay.draw(g, X, Y, m, L3.bp, { r, pl: f.pl, cols: [col.home, col.away], live: live && !replay }); } catch (e) {}   // where the pass is going, and the trail of a struck ball (js/readplay.js)
       for (const i of order) cdisc(f.pl[i], i, r, nowT, 1);
       if (typeof XRay !== "undefined") try { XRay.offLine(g, f, X, Y, m, !!replay); } catch (e) {}   // offside check lines, drawn flat so the 3D view shows them too
-      cBall(bx, by, bz, r); clabels(f, holder, nowT, r, bx, by);
+      if (!L3.solid) { cBall(bx, by, bz, r); clabels(f, holder, nowT, r, bx, by); }   // with flat dots the ball and the names belong to them (js/pieces.js)
       if (cut > 0) { g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0," + cut.toFixed(3) + ")"; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "lighter"; g.globalAlpha = cut; g.drawImage(L3.cut, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; } }   // a jump in time: the old picture dissolves into the new one
     finally { L3.vs = { cl: VS.cl, ch: VS.ch, lp: VS.lp, lpT: VS.lpT }; [g, W, H, rot, sc, ox, oy, pr, hg, classic, camZ, VS.bt, VS.cl, VS.ch, VS.lp, VS.lpT, VS.lfs] = sv; L3.solid = false; }
-    L3.info = { solid: o.solid ? { pl: f.pl, b: L3.bp, ref: f.ref, ar: VS.ar, cut } : null, w, h, ppm: o.ppm, mg: o.mg, rot: !!o.rot, r, holder, pl: f.pl.map(q => [q[0], q[1], q[4], q[6] ? 1 : 0, q[7]]), b: f.b.slice(), same: f === (liveF || lastF) }; return L3.cv; }
+    L3.info = { solid: o.solid ? { pl: f.pl, b: L3.bp, ref: f.ref, ar: VS.ar, cut, dip: L3.dip || 0 } : null, w, h, ppm: o.ppm, mg: o.mg, rot: !!o.rot, r, holder, pl: f.pl.map(q => [q[0], q[1], q[4], q[6] ? 1 : 0, q[7]]), b: f.b.slice(), same: f === (liveF || lastF) }; return L3.cv; }
   window.__dots = L3;
   function frameSnap(alpha) { const lerp = (a, b) => a + (b - a) * alpha;
     return { t: performance.now(), pl: m.players.map((p, i) => [lerp(prev.p[i][0], p.x), lerp(prev.p[i][1], p.y), p.vx || 0, p.vy || 0, p.team, p.num, p.off, p.role, p.yellow, p.name || ""]),
@@ -6577,7 +6577,7 @@ window.XRay = XRay;
     if (s === lastHud) return; lastHud = s;
     for (const id of ["n0", "n1"]) { const el = document.getElementById(id), w0 = el.textContent.trim().split(/\s+/).filter(x => !/^(de|da|do|dos|das|fc|cf|sc|cd)$/i.test(x)), w1 = w0.filter(x => !/[.\d]/.test(x)), w = w1.length ? w1 : w0; el.dataset.s = (w.length > 1 ? w[0][0] + w[w.length - 1].slice(0, 2) : (w[0] || "").slice(0, 3)).toUpperCase(); }
     { const sv = flip ? m.score[1] + "–" + m.score[0] : m.score[0] + "–" + m.score[1]; if (scEl.textContent !== sv) { scEl.textContent = sv; if (classic && sv !== "0–0") { scEl.classList.remove("bump"); void scEl.offsetWidth; scEl.classList.add("bump"); } } }
-    clk.textContent = m.phase === "full" ? "FT" : clock(m.time, m.half);
+    clk.textContent = m.phase === "full" ? "FT" : clock(L3.go && L3.go.m === m && L3.go.e != null ? L3.go.s0 + (m.time - L3.go.s0) * L3.go.e : m.time, m.half);
     if (sheet.classList.contains("on") && tab !== "corners" && tab !== "tactics") render();
   }
   // mid-match weather change: presentational only (2D streaks, 3D stadium, a line of commentary); the Sim keeps its kick-off weather, so results never change
@@ -15221,7 +15221,7 @@ window.XRay = XRay;
   // Off with the setting, with reduced motion, and whenever play runs too fast to follow. Reads only; the match never knows.
   const NOCAM = !window.ChanceCam || !ChanceCam.create;   // the server replays the economy with this same script and no other file: nothing here may need one while it loads
   var CZ = { S: NOCAM ? {} : ChanceCam.create(), c2: NOCAM ? {} : ChanceCam.camera(), c3: NOCAM ? {} : ChanceCam.camera(), aim: null, V: null, V3: null, pace: 1, tk: -1, t: 0, m: null, ready: false, user: true, clip: null, inset: { l: 0, r: 0 }, vg: 0, vgE: null, struck: 0 };
-  CZ.style = "follow"; CZ.fol = { c2: null, c3: null }; try { CZ.user = localStorage.getItem("fm-zoom") !== "0"; const st = localStorage.getItem("fm-zoomstyle"); if (/^(follow|push|soft|cut|track)$/.test(st || "")) CZ.style = st; } catch (e) {} window.__zoomOff = !CZ.user;
+  CZ.style = "wide"; CZ.fol = { c2: null, c3: null }; try { if (localStorage.getItem("fm-camv") !== "2") { localStorage.setItem("fm-camv", "2"); localStorage.setItem("fm-zoom", "1"); localStorage.setItem("fm-zoomstyle", "wide"); }   /* 26 Dec: everyone starts on the wide view with a zoom for chances; the options still change it */ CZ.user = localStorage.getItem("fm-zoom") !== "0"; const st = localStorage.getItem("fm-zoomstyle"); if (/^(wide|follow|push|soft|cut|track)$/.test(st || "")) CZ.style = st; } catch (e) {} window.__zoomOff = !CZ.user;
   function czLive() { return CZ.user && !rm && document.body.classList.contains("inmatch") && (!bcOnline() || !!Online.zoom || Online.level === "full" || !Online.canHold) && CZ.pace < 4.7; }
   function czFrame(f, rp, nowT) {                    // once a frame: what is the camera looking at?
     const dt = Math.min(0.25, (nowT - (CZ.t || nowT)) / 1000); CZ.t = nowT; CZ.dt = dt; CZ.f = f; if (CZ.m !== m) { CZ.m = m; CZ.tk = m.tick; CZ.pace = 1; CZ.clip = null; CZ.S = ChanceCam.create(); CZ.S.m = m; }
@@ -15233,6 +15233,7 @@ window.XRay = XRay;
     else if (live && GF) aim = { v: 1, f, gx: BC.goalX, by: -1 };                                                                       // the ball in the net
     else if (S.on && live) aim = { v: S.v, f, gx: null, by: S.by };
     if (!aim && CZ.style === "follow" && CZ.user && !rm && document.body.classList.contains("inmatch") && m.phase !== "full") aim = { v: 0.2, f, gx: null, by: -1, play: true };   // open play: the same camera, a little further back
+    if (CZ.style === "wide") { const K = CZ.keep; if (aim && rp == null) { if (!K || K.m !== m) CZ.keep = { m, t: nowT, aim }; else K.aim = aim; } else if (rp != null || held && !aim) CZ.keep = null; else if (K) { if (K.m === m && nowT - K.t < 2600 && CZ.pace < 4.7 && !L3.go) aim = Object.assign({}, K.aim, { f }); else CZ.keep = null; } }   // once the camera has moved in it stays a moment: never in and straight out
     CZ.aim = aim; const close = !!aim && !aim.play; if (close !== CZ.cls) { CZ.cls = close; document.body.classList.toggle("czon", CZ.cls); }
     if (aim && aim.play) { CZ.vg += (0 - CZ.vg) * (1 - Math.exp(-dt * 2.2)); }
     // the edges darken a little on the big ones: a penalty, one on one with the keeper
@@ -15259,8 +15260,8 @@ window.XRay = XRay;
     const sn = k === "c3" ? "snap3" : "snap2", sn0 = CZ[sn]; if (CZ[sn]) { CZ[sn] = false; const u = t || { x: w / 2, y: h / 2, z: 1 }; Object.assign(c, { x: u.x, y: u.y, l: Math.log(u.z), z: u.z, vx: 0, vy: 0, vl: 0, init: true }); }
     if (CZ.style !== "track") {                       // the clean move (push) or the television cut (cut)
       const o = CZ[k + "p"] || (CZ[k + "p"] = ChanceCam.pushCam()), gx = A ? (A.gx != null ? A.gx : ChanceCam.atk(m, CZ.S.team)) : null, turn = A && o.side != null && o.side !== gx && o.l > 0.02;   // a break to the other end: finish pulling out first
-      const q = A && !turn ? ChanceCam.shot2(o, map, w, h, { h: CZ.style === "soft" ? 66 : A.v >= 0.8 ? 46 : 52, min: 1.3, max: CZ.style === "soft" ? 1.65 : ph ? 2.1 : 2.4, u: unit, gx, ball: [Math.max(0, Math.min(PITCH.w, A.f.b[0])), A.f.b[1]], l: 14, r: 14, t: ph && up ? 124 : 56, b: ph && up ? 120 : 64 }) : null;
-      if (sn0) { o.l = q ? Math.log(q.z) : 0; o.vl = 0; if (!q) { o.want = null; o.F = null; } }
+      const q = A && !turn ? ChanceCam.shot2(o, map, w, h, { h: CZ.style === "soft" ? 66 : CZ.style === "wide" ? (A.v >= 0.95 ? 33 : A.v >= 0.8 ? 36 : 41) : A.v >= 0.8 ? 46 : 52, min: 1.3, max: CZ.style === "soft" ? 1.65 : ph ? 2.1 : CZ.style === "wide" ? 2.6 : 2.4, u: unit, gx, ball: [Math.max(0, Math.min(PITCH.w, A.f.b[0])), A.f.b[1]], l: 14, r: 14, t: ph && up ? 124 : 56, b: ph && up ? 120 : 64 }) : null;
+      if (sn0) { o.l = o.gl = q ? Math.log(q.z) : 0; o.vl = 0; if (!q) { o.want = null; o.F = null; } }
       if (CZ.style === "cut" && !sn0 && !!q !== !!o.T) (k === "c3" ? L3 : VS).want = true;
       if (CZ.dt > 0 || sn0) ChanceCam.push(o, q, w, h, CZ.dt || 0.001, CZ.style); return { z: o.z, x: o.x || w / 2, y: o.y || h / 2 }; }
     if (CZ.dt > 0) ChanceCam.move(c, t, w, h, CZ.dt); const mg = (k === "c3" ? 9 : 5.2), p = map(-mg, -mg), q = map(PITCH.w + mg, PITCH.h + mg), z = c.z; return ChanceCam.view(c, w, h, [Math.min(p[0], q[0]), Math.min(p[1], q[1]) - (ph && up ? 116 : 46) / z, Math.max(p[0], q[0]), Math.max(p[1], q[1]) + (ph && up ? 160 : 66) / z]); }
@@ -15271,7 +15272,14 @@ window.XRay = XRay;
       const c = document.createElement("canvas"); c.width = Math.round(W * dpr * k); c.height = Math.round(H * dpr * k); const real = g, q = c.getContext("2d"); q.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); g = q; try { cPitch(snowy, wet); b.z = c; } finally { g = real; } };
     setTimeout(go, 1200); }
   // ---- a jump in time dissolves (0.32 s) and says where the match has got to ----
-  function czSkip(sec) { CZ.cutN = (CZ.cutN || 0) + 1; if (!document.body.classList.contains("inmatch")) return; L3.want = VS.want = true; if (sec > 45 && window.Immerse && !paused) Immerse.skipped(m); }
+  function czSkip(sec) { CZ.cutN = (CZ.cutN || 0) + 1; if (!document.body.classList.contains("inmatch")) return; if (!czGo(sec)) L3.want = VS.want = true; if (sec > 45 && window.Immerse && !paused) Immerse.skipped(m); }
+  // In the 3D ground nobody vanishes: the dots draw in a little, glide together to where they are by then and open out again, while the clock runs on to the new minute. About a second, never on top of a replay
+  const GLIDE = 1050;
+  function czGo(sec) { const k = L3.seen; if (rm || replay || !document.body.classList.contains("st3d") || !k || k.m !== m || k.half !== m.half || performance.now() - k.at > 400) return false; L3.go = { t0: performance.now(), pl: k.pl, b: k.b, ref: k.ref, m, s0: Math.max(0, m.time - Math.max(0, sec)), half: m.half }; return true; }
+  function czGlide(f, o) { L3.dip = 0; if (!f || !m || !o) return f; const now = performance.now(); let G = L3.go, r = f; if (G && (G.m !== m || G.half !== m.half || replay || G.pl.length !== f.pl.length || now - G.t0 >= GLIDE)) G = L3.go = null;
+    if (G) { const a = (now - G.t0) / GLIDE, ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); }; L3.dip = Math.min(1, Math.sin(Math.PI * a) * 1.25); const mix = (p, q, e) => p + (q - p) * e;
+      r = Object.assign({}, f, { pl: f.pl.map((q, i) => { const p = G.pl[i]; if (!p || p[2] || q[6]) return q; const e = ease(a * 1.18 - (i * 7 % 11) * .016), c = q.slice(); c[0] = mix(p[0], q[0], e); c[1] = mix(p[1], q[1], e); c[2] = c[3] = 0; return c; }), b: [mix(G.b[0], f.b[0], ease(a)), mix(G.b[1], f.b[1], ease(a)), 0], ref: [mix(G.ref[0], f.ref[0], ease(a)), mix(G.ref[1], f.ref[1], ease(a))].concat(f.ref.slice(2)) }); G.e = ease(a); }
+    L3.seen = { m, half: m.half, at: now, pl: r.pl.map(q => [q[0], q[1], q[6] ? 1 : 0]), b: r.b.slice(), ref: r.ref.slice() }; return r; }
   function czCut(o, src) {                           // keeps the last picture when a cut is asked for; returns how much of it still shows
     if (o.want) { o.want = false; if (src && src.width) { if (!o.cut) o.cut = document.createElement("canvas"); if (o.cut.width !== src.width || o.cut.height !== src.height) { o.cut.width = src.width; o.cut.height = src.height; } const k = o.cut.getContext("2d"); k.clearRect(0, 0, o.cut.width, o.cut.height); k.drawImage(src, 0, 0); o.cutT = performance.now(); } }
     if (!o.cutT) return 0; const a = (performance.now() - o.cutT) / 320; if (a >= 1 || o.cut.width !== src.width || o.cut.height !== src.height) { o.cutT = 0; return 0; } return (1 - a) * (1 - a) * (1 + 2 * a); }

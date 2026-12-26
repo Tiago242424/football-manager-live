@@ -1,25 +1,44 @@
-/* pieces.js: the players of the tilted match view. Each one is the dot he is from above, made solid: a disc that stands on the grass, faces the camera, leans into his run and carries his number; and a ball that leaves the ground.
-   make(T, { night }) -> { group, update(view, dt), dispose }.  pair() is the same with a second set that fades out where the players were when the match jumps forward.
-   view: { pl: [[x, y, vx, vy, away, num, off, role, yellow, name]], look: q => ({ fill, ink, rim, r }), ball: [x, y, z], ref: [x, y], ar: [xa, xb], holder, tilt, fade, small }. Reads the match only. */
-export function make(T, o) {
-  const G = new T.Group(), junk = [], keep = x => (junk.push(x), x), dim = o.night ? .95 : 1;
-  const P = [[1, .05], [1, -.05], [.985, -.1], [.93, -.16], [0, -.16]], pts = [[.0, .16], [.9, .16], [.95, .13], [.985, .1]].concat(P).map(q => new T.Vector2(q[0], q[1])), body = keep(new T.LatheGeometry(pts, 36)); body.rotateX(Math.PI / 2);
-  { const p = body.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const l = Math.min(1.2, .62 + .42 * p.getY(i) + (p.getZ(i) > .09 && p.getZ(i) < .15 ? .3 : 0)); c.set([l, l, l], i * 3); } body.setAttribute("color", new T.BufferAttribute(c, 3)); }
-  const cap = keep(new T.CircleGeometry(.93, 40)), cardG = keep(new T.PlaneGeometry(.42, .6)), cardM = keep(new T.MeshBasicMaterial({ color: "#ffd21f", toneMapped: false })), faces = {}, rims = {}, F = 160;
-  const face = (k, L, num, gk, role) => { if (faces[k]) return faces[k]; const c = document.createElement("canvas"); c.width = c.height = F; const g = c.getContext("2d"), h = F / 2; g.fillStyle = L.fill; g.fillRect(0, 0, F, F); const q = g.createLinearGradient(0, 0, 0, F); q.addColorStop(0, "rgba(255,255,255,.2)"); q.addColorStop(.45, "rgba(255,255,255,0)"); q.addColorStop(1, "rgba(0,0,0,.2)"); g.fillStyle = q; g.fillRect(0, 0, F, F); g.lineWidth = 7; g.strokeStyle = role || "rgba(8,12,18,.85)"; g.beginPath(); g.arc(h, h, h - 4, 0, 7); g.stroke(); if (gk) { g.lineWidth = 5; g.strokeStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(h, h, h - 15, 0, 7); g.stroke(); }
-    if (num !== "" && num != null) { g.fillStyle = L.ink; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${String(num).length > 1 ? 92 : 104}px "Barlow Condensed", Barlow, sans-serif`; g.fillText(num, h, h + 6); } const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const m = keep(new T.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true })); m.color.setScalar(dim); return faces[k] = m; };
-  const rim = c => rims[c] || (rims[c] = keep(new T.MeshBasicMaterial({ color: c, vertexColors: true, toneMapped: false, transparent: true })));
-  const one = () => { const g = new T.Group(), b = new T.Mesh(body, rim("#888888")), f = new T.Mesh(cap, undefined), y = new T.Mesh(cardG, cardM); f.position.z = .165; y.position.set(.95, .95, .17); y.visible = false; g.add(b, f, y); g.traverse(m => { m.frustumCulled = false; m.renderOrder = 3; }); G.add(g); return { g, b, f, y, k: "", lean: 0, ph: Math.random() * 6 }; }, men = [];
-  /* the ball: white with dark patches, bigger than life so it is never lost */
-  const bc = document.createElement("canvas"); bc.width = 128; bc.height = 64; { const g = bc.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 128, 64); g.fillStyle = "#1b222c"; for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(k * 25.6 + (r % 2 ? 12.8 : 0) + 6, 12 + r * 20, 5.4, 0, 7); g.fill(); } } const bt = keep(new T.CanvasTexture(bc)); bt.colorSpace = T.SRGBColorSpace;
-  const ball = new T.Mesh(keep(new T.SphereGeometry(.46, 20, 14)), keep(new T.MeshBasicMaterial({ map: bt, toneMapped: false }))), edge = new T.Mesh(keep(new T.SphereGeometry(.56, 20, 14)), keep(new T.MeshBasicMaterial({ color: "#0b120e", side: T.BackSide, toneMapped: false }))); for (const m of [ball, edge]) { m.frustumCulled = false; m.renderOrder = 4; G.add(m); } let last = null; const ax = new T.Vector3();
+/* pieces.js: the players of the match view, as flat two-dimensional dots: a clean circle with an outline and a number, always round and square to the screen, whatever the camera does.
+   The stadium round them stays three-dimensional. Names stand over the man on the ball and the man who passed to him, in the same flat, sharp lettering.
+   make(T) -> { group, update(view, dt), dispose }.  pair() is the same with a second set that fades out where the players were when the picture changes (into and out of a replay).
+   view: { pl, look(q) -> { fill, ink, rim }, ball: [x, y, h], ref, ar, holder, q: the camera's direction, px: screen pixels per metre, zoom, dip: 0..1 while time is skipping, fade: 0..1 }
+   Presentation only: reads positions, never writes to the match. */
+export function make(T) {
+  const G = new T.Group(), junk = [], keep = x => (junk.push(x), x), F = 256, disc = keep(new T.PlaneGeometry(2, 2)), faces = {}, tags = {}, men = [], UP = new T.Vector3(), RT = new T.Vector3(), P = new T.Vector3();
+  const mat = c => { const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return keep(new T.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true, depthTest: false, depthWrite: false })); };
+  const art = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d")); return mat(c); };
+  const dot = (g, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(F / 2, F / 2, r, 0, 7); g.fill(); };
+  // one dot: a thin dark edge that holds on any grass, the club's ring, the shirt colour, the number
+  const face = (k, L, num, gk) => faces[k] || (faces[k] = art(F, F, g => { const h = F / 2; dot(g, h - 4, "#0b120e"); dot(g, h - 10, gk ? "#ffffff" : L.rim === "#0b120e" ? L.fill : L.rim); dot(g, h - (gk ? 20 : 23), L.fill);
+    if (num !== "" && num != null) { g.fillStyle = L.ink; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${String(num).length > 1 ? 142 : 158}px "Barlow Condensed", Barlow, sans-serif`; g.fillText(num, h, h + 9); } }));
+  const name = s => tags[s] || (tags[s] = (() => { const f = '700 46px "Barlow Condensed", Barlow, sans-serif', q = document.createElement("canvas").getContext("2d"); q.font = f; const w = Math.ceil(q.measureText(s).width) + 40, m = art(w, 64, g => { g.fillStyle = "rgba(9,14,22,.82)"; g.beginPath(); g.roundRect(0, 4, w, 56, 10); g.fill(); g.font = f; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s, w / 2, 34); }); m.userData.w = w / 64; return m; })());
+  const plane = m => { const x = new T.Mesh(disc, m); x.frustumCulled = false; x.visible = false; G.add(x); return x; };
   const OFF = { fill: "#14191d", ink: "#f2d23c", rim: "#f2d23c" };
-  function put(i, x, z, r, L, num, gk, vx, yellow, v, dt, lit) { const M = men[i] || (men[i] = one()), k = L.fill + L.ink + num + (gk ? "g" : ""); if (M.k !== k) { M.k = k; M.f.material = face(k, L, num, gk, L === OFF ? "#f2d23c" : 0); M.b.material = rim(L.rim); }
-    M.lean += (Math.max(-.26, Math.min(.26, -vx * .036)) - M.lean) * Math.min(1, dt * 7); M.g.visible = true; M.g.position.set(x, r * 1.02, z); M.g.rotation.set(-v.tilt * .62, 0, M.lean, "XYZ"); M.g.scale.setScalar(r * (lit ? 1.1 : 1)); M.y.visible = !!yellow; }
-  return { group: G, update(v, dt) { let n = 0; const r = v.small ? 1.5 : 1.3; for (let i = 0; i < v.pl.length; i++) { const q = v.pl[i]; if (q[6]) { if (men[i]) men[i].g.visible = false; continue; } put(i, q[0] - 52.5, q[1] - 34, r, v.look(q), q[5], q[7] === "GK", q[2] || 0, q[8], v, dt, i === v.holder); } n = v.pl.length;
-      put(n, v.ref[0] - 52.5, v.ref[1] - 34, r * .74, OFF, "", false, 0, 0, v, dt); for (const k of [0, 1]) if (v.ar && v.ar[k] != null) put(n + 1 + k, v.ar[k] - 52.5, k ? 35.4 : -35.4, r * .68, OFF, "", false, 0, 0, v, dt);
-      const a = 1 - (v.fade || 0); for (const k in faces) faces[k].opacity = a; for (const k in rims) rims[k].opacity = a;
-      const p = [v.ball[0] - 52.5, Math.max(0, v.ball[2]) + .5, v.ball[1] - 34]; if (last) { const dx = p[0] - last[0], dz = p[2] - last[2], d = Math.hypot(dx, dz); if (d > .002 && d < 4) { ax.set(dz / d, 0, -dx / d); ball.rotateOnWorldAxis(ax, d / .8); } } last = p; ball.position.set(...p); edge.position.set(...p); }, dispose() { G.removeFromParent(); junk.forEach(x => x.dispose()); } };
+  const ringM = art(F, F, g => { g.strokeStyle = "#fff"; g.lineWidth = 15; g.beginPath(); g.arc(F / 2, F / 2, F / 2 - 10, 0, 7); g.stroke(); }), ring = plane(ringM);
+  const cardM = art(48, 64, g => { g.fillStyle = "#0b120e"; g.fillRect(0, 0, 48, 64); g.fillStyle = "#ffd21f"; g.fillRect(5, 5, 38, 54); });
+  const shM = art(F, F, g => dot(g, F / 2 - 6, "rgba(0,0,0,.42)")), sh = plane(shM);
+  const ball = plane(art(F, F, g => { dot(g, F / 2 - 4, "#0b120e"); dot(g, F / 2 - 30, "#ffffff"); }));
+  const lab = [0, 1].map(() => ({ m: plane(cardM), i: -1, s: "", a: 0 })); let last = -1, prev = -1, pt = 0, rk = 0;
+  const say = q => { const n = q && q[9] ? String(q[9]).trim().split(/\s+/).pop() : ""; return n.length > 13 ? n.slice(0, 12) + "…" : n; };
+  function put(i, x, z, r, L, num, gk, yellow, v) { const M = men[i] || (men[i] = { d: plane(cardM), c: plane(cardM), k: "" }), k = L.fill + L.ink + L.rim + num + (gk ? "g" : ""); if (M.k !== k) { M.k = k; M.d.material = face(k, L, num, gk); }
+    M.d.visible = true; M.d.position.set(x, .2, z); M.d.quaternion.copy(v.q); M.d.scale.setScalar(r); M.d.renderOrder = 100 + z; M.c.visible = !!yellow; if (yellow) { M.c.position.copy(M.d.position).addScaledVector(RT, r * .86).addScaledVector(UP, r * .86); M.c.quaternion.copy(v.q); M.c.scale.set(r * .26, r * .35, 1); M.c.renderOrder = 100.5 + z; } }
+  return { group: G, update(v, dt) {
+    UP.set(0, 1, 0).applyQuaternion(v.q); RT.set(1, 0, 0).applyQuaternion(v.q); const dip = v.dip || 0, a = (1 - (v.fade || 0)) * (1 - .3 * dip), px = v.px * v.zoom;
+    // the same size to the eye in every ground: about 16 px on the wide picture, growing less than the picture does as the camera comes in
+    const want = Math.max(17, Math.min(23, innerHeight / 44)), r = (v.small ? 1.2 : 1) * Math.max(1.05, want * Math.pow(v.zoom, .62) / px) * (1 - .14 * dip);
+    let n = v.pl.length; for (let i = 0; i < n; i++) { const q = v.pl[i]; if (q[6]) { if (men[i]) men[i].d.visible = men[i].c.visible = false; continue; } put(i, q[0] - 52.5, q[1] - 34, r * (i === v.holder ? 1.1 : 1), v.look(q), q[5], q[7] === "GK", q[8], v); }
+    put(n, v.ref[0] - 52.5, v.ref[1] - 34, r * .7, OFF, "", false, 0, v); for (const k of [0, 1]) if (v.ar && v.ar[k] != null) put(n + 1 + k, v.ar[k] - 52.5, k ? 35.4 : -35.4, r * .62, OFF, "", false, 0, v);
+    for (const k in faces) faces[k].opacity = a; cardM.opacity = a;
+    // the man on the ball: a ring that settles round him
+    const H = v.holder >= 0 && v.pl[v.holder] && !v.pl[v.holder][6] ? v.pl[v.holder] : null; if (v.holder >= 0 && v.holder !== last) { prev = last; pt = 0; last = v.holder; rk = 0; } pt += dt; rk = Math.min(1, rk + dt / .22);
+    ring.visible = !!H && dip < .3; if (H) { const e = 1 - Math.pow(1 - rk, 3); ring.position.set(H[0] - 52.5, .2, H[1] - 34); ring.quaternion.copy(v.q); ring.scale.setScalar(r * (1.75 - .32 * e)); ring.renderOrder = 60; ringM.opacity = a * e * .95; }
+    // the ball: flat too. In the air it rises off its mark on the grass and grows a little
+    const h = Math.max(0, v.ball[2] || 0), br = r * .44 * (1 + Math.min(.6, h * .07)), bx = v.ball[0] - 52.5, bz = v.ball[1] - 34; ball.visible = true; ball.position.set(bx, .2 + h, bz); if (H && h < .4) ball.position.addScaledVector(UP, -r * .72).addScaledVector(RT, (H[0] <= v.ball[0] ? 1 : -1) * r * .5); ball.quaternion.copy(v.q); ball.scale.setScalar(br); ball.renderOrder = 900; ball.material.opacity = (1 - (v.fade || 0)) * (1 - dip);
+    sh.visible = h > .5; if (sh.visible) { sh.position.set(bx, .2, bz); sh.quaternion.copy(v.q); sh.scale.setScalar(br * .8); sh.renderOrder = 50; shM.opacity = a * Math.max(.35, 1 - h * .05); }
+    // names: he who has the ball, and for a moment he who gave it to him
+    [[lab[0], last, 1], [lab[1], pt < 2.2 && prev >= 0 && v.pl[prev] && last >= 0 && v.pl[last] && v.pl[prev][4] === v.pl[last][4] ? prev : -1, .7]].forEach(([L, i, full]) => { const q = i >= 0 ? v.pl[i] : null, s = q && !q[6] ? say(q) : ""; if (s && s !== L.s && L.a < .15) { L.s = s; L.i = i; } const on = s && s === L.s && dip < .2; if (on) L.i = i; L.a += ((on ? full : 0) - L.a) * (1 - Math.exp(-dt * (on ? 11 : 16)));
+      const w = L.i >= 0 && v.pl[L.i]; L.m.visible = !!(L.s && w && !w[6] && L.a > .02); if (!L.m.visible) return; const m = name(L.s), hh = 9.5 / px; L.m.material = m; m.opacity = L.a * (1 - (v.fade || 0)); P.set(w[0] - 52.5, .2, w[1] - 34).addScaledVector(UP, r * 1.45 + hh * 1.15); L.m.position.copy(P); L.m.quaternion.copy(v.q); L.m.scale.set(hh * m.userData.w, hh, 1); L.m.renderOrder = 800 + full; });
+  }, dispose() { G.removeFromParent(); junk.forEach(x => x.dispose()); } };
 }
 
 export function pair(T, o) {

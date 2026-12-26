@@ -85,8 +85,8 @@
     const hw = W / 2, hh = H / 2;
     if (t) { const w = W / t.z, h = H / t.z, tx = clamp(t.x, w / 2, W - w / 2), ty = clamp(t.y, h / 2, H - h / 2), k = 1 - 1 / t.z; c.F = [(tx - hw / t.z) / k, (ty - hh / t.z) / k]; c.lt = Math.log(t.z); if (c.want != null) damp(c, "lean", c.want, 0.7, 260, dt); }
     if (style === "cut") { if (t && !c.T) { c.T = 1; c.l = c.lt - 0.09; } else if (t) c.l = Math.min(c.lt, c.l + dt * 0.03); else { c.T = 0; c.l = 0; } c.vl = 0; }
-    else for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) damp(c, "l", t ? c.lt : 0, t ? 0.62 : 0.95, 2.2, dt / n);
-    if (!t && c.l < 0.002) { c.l = c.vl = 0; c.want = null; c.F = null; } c.z = Math.exp(Math.max(0, c.l)); const F = c.F || [hw, hh]; c.x = F[0] + (hw - F[0]) / c.z; c.y = F[1] + (hh - F[1]) / c.z; return c; }
+    else for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) { if (style !== "wide") { damp(c, "l", t ? c.lt : 0, t ? 0.62 : 0.95, 2.2, dt / n); continue; } const g = t ? c.lt : 0; c.gl = c.gl == null ? g : c.gl + (g - c.gl) * (1 - Math.exp(-dt / n * (t ? 7 : 4.5))); damp(c, "l", c.gl, t ? 0.7 : 1.05, 1.7, dt / n); }   // wide: the wish itself eases, so the camera starts as gently as it stops
+    if (!t && c.l < 0.002) { c.l = c.vl = 0; c.gl = null; c.want = null; c.F = null; } c.z = Math.exp(Math.max(0, c.l)); const F = c.F || [hw, hh]; c.x = F[0] + (hw - F[0]) / c.z; c.y = F[1] + (hh - F[1]) / c.z; return c; }
   const api = { damp, read, create, step, frame, camera, move, view, atk, LV, shot2, pushCam, push };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ChanceCam = api;
 })(typeof window !== "undefined" ? window : globalThis);
