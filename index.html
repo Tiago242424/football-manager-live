@@ -15227,10 +15227,11 @@ window.XRay = XRay;
     const dt = Math.min(0.25, (nowT - (CZ.t || nowT)) / 1000); CZ.t = nowT; CZ.dt = dt; CZ.f = f; if (CZ.m !== m) { CZ.m = m; CZ.tk = m.tick; CZ.pace = 1; CZ.clip = null; CZ.S = ChanceCam.create(); CZ.S.m = m; }
     const dk = m.tick - CZ.tk; CZ.tk = m.tick; const held = paused || bcHold(); if (dt > 0 && !held) CZ.pace += (Math.min(60, Math.max(0, dk) / 50 / dt) - CZ.pace) * (1 - Math.exp(-dt * 6));
     const live = czLive(); if (!held) { if (live) ChanceCam.step(CZ.S, m, dt); else if (CZ.S.on) { CZ.S.on = false; CZ.S.off = CZ.S.t; } }
+    if (GF && !replay && rp == null && nowT > GF.until + 9000) GF = null;   // a goal whose replay could not be shown (slow machine, window in the background) must not hold the camera
     const S = CZ.S, sinceG = BC.goalT ? nowT - BC.goalT : 1e9; let aim = null;
     if (!CZ.user || rm) aim = null;
     else if (rp != null) aim = { v: 1, f, gx: replay && replay.gx != null ? replay.gx : goalSide(f.b[0]), by: -1 };                                             // a replay: the same close view
-    else if (live && GF) aim = { v: 1, f, gx: BC.goalX, by: -1 };                                                                       // the ball in the net
+    else if (live && GF && nowT < GF.until + 900 && Math.abs(BC.goalX - f.b[0]) < 60) aim = { v: 1, f, gx: BC.goalX, by: -1 };                                                                       // the ball in the net
     else if (S.on && live) aim = { v: S.v, f, gx: null, by: S.by };
     if (!aim && CZ.style === "follow" && CZ.user && !rm && document.body.classList.contains("inmatch") && m.phase !== "full") aim = { v: 0.2, f, gx: null, by: -1, play: true };   // open play: the same camera, a little further back
     // the wide view moves in as a chance builds: one of the moments the match stops for, with the ball in the last 36 metres. Every kind of chance gets it, so it never gives the ending away
