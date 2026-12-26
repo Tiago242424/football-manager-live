@@ -1,9 +1,9 @@
 {
   "name": "football-game-desktop",
-  "productName": "Working Title",
+  "productName": "Matchday",
   "version": "0.9.0",
   "private": true,
-  "description": "Desktop (Steam) build of the game. See README.md in this folder.",
+  "description": "Desktop build of the game. See README.md in this folder.",
   "author": "Tiago Moura Pereira",
   "main": "main.js",
   "scripts": {
@@ -11,7 +11,7 @@
     "start": "node stage.mjs && electron .",
     "pack:linux": "node stage.mjs && electron-builder --linux dir --publish never",
     "pack:win": "node stage.mjs && electron-builder --win dir --publish never",
-    "pack:mac": "node stage.mjs && electron-builder --mac dir --publish never",
+    "pack:mac": "bash ../tools/build_desktop.sh mac",
     "release": "node stage.mjs --release"
   },
   "dependencies": {
@@ -22,7 +22,7 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "game.workingtitle.desktop",
+    "appId": "game.friendsleague.desktop",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -51,17 +51,17 @@
       "pt_BR"
     ],
     "win": {
-      "icon": "build/icon.png",
+      "icon": "build/app-icon.png",
       "signExecutable": false
     },
     "mac": {
-      "icon": "build/icon.png",
+      "icon": "build/app-icon.png",
       "category": "public.app-category.sports-games",
       "hardenedRuntime": true,
       "identity": null
     },
     "linux": {
-      "icon": "build/icon.png",
+      "icon": "build/app-icon.png",
       "category": "Game",
       "executableName": "game"
     }

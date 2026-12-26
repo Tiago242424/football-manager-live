@@ -37,13 +37,14 @@ async def attach(p, port):
         L = [x for x in b.contexts[0].pages if x.url.startswith("app://")]
         if L: return b, L[0]
         await asyncio.sleep(.25)
+CALM = "(()=>{const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return /^fml-(tut$|reveal:|mods-all$)/.test(k)?'1':g.call(this,k)}})();"   # the first-day squad scene and tips count as seen, so nothing lies over what the test clicks; the shelf for many mods is open (closed for players since 23 Dec)
 async def main():
     async with async_playwright() as p:
         t0 = time.time(); ap = start(9791, False)
         try:
             b, A = await attach(p, 9791); await A.wait_for_function("()=>window.DK && document.querySelector('#front [data-o=open]')"); print("window to start screen, s", round(time.time() - t0, 1)); A.set_default_timeout(30000)
             errs = []; con = []; A.on("pageerror", lambda e: errs.append(str(e))); A.on("console", lambda m: con.append(m.text) if "Content Security" in m.text or "Refused" in m.text else None)
-            for s in (MOCK, PIN, PAD): await A.add_init_script(s)
+            for s in (CALM, MOCK, PIN, PAD): await A.add_init_script(s)
             await A.evaluate("()=>localStorage.setItem('kept','1')"); await enter(A, "app://game/index.html")
             ok("the game runs from its own files", (await A.evaluate("()=>location.href")).startswith("app://game/")); ok("saves stay between page loads", await A.evaluate("()=>localStorage.getItem('kept')") == "1")
             ok("the page has no Node and no Electron", await A.evaluate("()=>typeof require==='undefined'&&typeof process==='undefined'&&typeof module==='undefined'")); ok("the page only sees the short list", sorted(await A.evaluate("()=>Object.keys(__fmlApp)")) == sorted("start fullscreen zoom quit copy achieve keyboard modLook modFiles modOpen modGet modPick modPut modRemove modPublish on".split()))

@@ -1,5 +1,6 @@
 game/
 dist/
 node_modules/
-build/
+build/*
+!build/icon.png
 steam_appid.txt

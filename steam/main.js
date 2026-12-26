@@ -1,10 +1,10 @@
 // Desktop shell. The game is the same index.html as the website, read from this folder over app://game, so it opens at once and without a browser around it.
 // The page has no access to the computer: it can only ask for the few things in preload.js, and each request is checked here.
 "use strict";
-const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, net, protocol, shell, screen } = require("electron");
+const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, net, protocol, session, shell, screen } = require("electron");
 const fs = require("fs"), fsp = fs.promises, path = require("path"), { pathToFileURL } = require("url");
 const ROOT = path.join(__dirname, "game"), HOME = "app://game/index.html", BUILD = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "build.json"), "utf8")); } catch (e) { return { version: app.getVersion(), rules: 0 }; } })();
-if (process.env.FML_USERDATA) app.setPath("userData", process.env.FML_USERDATA);   // tests keep their own profile
+{ const d = process.env.FML_USERDATA || path.join(app.getPath("appData"), "friends-league-game"); try { fs.mkdirSync(d, { recursive: true }); } catch (e) {} app.setPath("userData", d); }   // tests keep their own profile; the folder does not carry the game's name, so a new name never loses the sign-in
 const U = app.getPath("userData"), PREFS = path.join(U, "window.json"), MODS = path.join(U, "mods"), LOG = path.join(U, "log.txt");
 const log = t => { try { if (fs.existsSync(LOG) && fs.statSync(LOG).size > 5e5) fs.renameSync(LOG, LOG + ".old"); fs.mkdirSync(U, { recursive: true }); fs.appendFileSync(LOG, new Date().toISOString() + " " + t + "\n"); } catch (e) {} };
 const steam = require("./steamlink").connect(log);
@@ -52,12 +52,13 @@ async function serve(req) {
 }
 
 // ---------- is this copy too old for the league? The website carries the rules number that the server plays by. ----------
-async function checkRules() { const src = process.env.FML_RULES_URL || (BUILD.live ? BUILD.live.replace(/\/$/, "") + "/build.json" : ""); if (!src || !win) return; try { const r = await net.fetch(src, { cache: "no-store", signal: AbortSignal.timeout(8000) }); if (!r.ok) return; const j = await r.json(); if (Number.isInteger(j.rules) && j.rules > BUILD.rules && win) { log(`rules ${BUILD.rules}, league ${j.rules}`); win.webContents.send("dk:stale", { mine: BUILD.rules, live: j.rules }); } } catch (e) { log("rules check: " + e.message); } }
+async function checkRules() { const src = process.env.FML_RULES_URL || (BUILD.live ? BUILD.live.replace(/\/$/, "") + "/build.json" : ""); if (!src || !win) return; try { const r = await net.fetch(src, { cache: "no-store", signal: AbortSignal.timeout(8000) }); if (!r.ok) return; const j = await r.json(); if (Number.isInteger(j.rules) && j.rules > BUILD.rules && win) { log(`rules ${BUILD.rules}, league ${j.rules}`); win.webContents.send("dk:stale", { mine: BUILD.rules, live: j.rules }); } } catch (e) { log("rules check: " + e.message); } }   // website down or not answering with its number: play on, ask again in 15 minutes
 
+const MAC = process.platform === "darwin";   // a Mac window goes full screen after it is shown, not while it is hidden
 function open() {
-  const d = screen.getPrimaryDisplay().workAreaSize; win = new BrowserWindow({ width: Math.min(prefs.w, d.width), height: Math.min(prefs.h, d.height), minWidth: 1024, minHeight: 640, fullscreen: !!prefs.full, show: false, backgroundColor: "#0b0f12", title: require("./package.json").productName, icon: path.join(ROOT, "icon-512.png"), autoHideMenuBar: true,
+  const d = screen.getPrimaryDisplay().workAreaSize; win = new BrowserWindow({ width: Math.min(prefs.w, d.width), height: Math.min(prefs.h, d.height), minWidth: 1024, minHeight: 640, fullscreen: !!prefs.full && !MAC, show: false, backgroundColor: "#0b0f12", title: require("./package.json").productName, icon: path.join(ROOT, "icon-512.png"), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false, spellcheck: false, additionalArguments: ["--fml=" + Buffer.from(JSON.stringify({ platform: process.platform, steam: steam.on, name: steam.name, zoom: prefs.zoom, fullscreen: !!prefs.full, version: BUILD.version })).toString("base64")] } });
-  const W = win.webContents; win.once("ready-to-show", () => { win.show(); W.setZoomFactor(prefs.zoom || 1); });
+  const W = win.webContents; const show = () => { if (!win || win.isVisible()) return; const full = !!prefs.full; win.show(); W.setZoomFactor(prefs.zoom || 1); if (MAC && full) win.setFullScreen(true); }; win.once("ready-to-show", show); setTimeout(show, 8000);
   W.on("did-finish-load", () => { W.setZoomFactor(prefs.zoom || 1); checkRules(); }); W.setVisualZoomLevelLimits(1, 1).catch(() => {});
   W.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: "deny" }; });
   for (const ev of ["will-navigate", "will-redirect"]) W.on(ev, (e, u) => { if (!String(u || e.url).startsWith("app://game/")) e.preventDefault(); });
@@ -75,4 +76,4 @@ on("mods.get", async () => { const w = "steam://url/CommunityFilePage/" + finder
 on("mods.pick", zip => modPick(!!zip)); on("mods.put", b => b instanceof Uint8Array && b.length < 5e8 ? modIn(t => zipin.fromBytes(b, t, { files: 6000, total: 4e8, one: 4e7 }), "mod") : { error: "The zip is too big." }); on("mods.remove", modRemove); on("mods.publish", modPublish);
 
 process.on("uncaughtException", e => log("main: " + (e.stack || e))); app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } }); app.on("window-all-closed", () => app.quit()); app.on("web-contents-created", (_, c) => c.on("will-attach-webview", e => e.preventDefault()));
-app.whenReady().then(() => { if (process.platform === "darwin") Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }, { role: "windowMenu" }])); else Menu.setApplicationMenu(null); protocol.handle("app", serve); open(); setInterval(checkRules, 15 * 60000); });
+app.whenReady().then(() => { if (process.platform === "darwin") Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }, { role: "windowMenu" }])); else Menu.setApplicationMenu(null); session.defaultSession.setSpellCheckerEnabled(false); if (!MAC) session.defaultSession.setSpellCheckerLanguages([]);   /* else Chromium fetches a dictionary from Google */ protocol.handle("app", serve); open(); setInterval(checkRules, 15 * 60000); });
