@@ -74,7 +74,7 @@
   function shot2(c, map, W, H, o) {
     const g = map(o.gx, CY), e = map(o.gx - (o.gx ? 10 : -10), CY), L = Math.hypot(e[0] - g[0], e[1] - g[1]) || 1, n = [(e[0] - g[0]) / L, (e[1] - g[1]) / L], a = [-n[1], n[0]];   // n: from the goal into the pitch; a: along the goal line
     const long = Math.abs(n[0]) > 0.5, z = clamp((long ? H : W) / (o.h * o.u), o.min, o.max), w = W / z, h = H / z, half = (Math.abs(n[0]) * w + Math.abs(n[1]) * h) / 2, side = (Math.abs(a[0]) * w + Math.abs(a[1]) * h) / 2;
-    const edge = long ? (n[0] < 0 ? o.r : o.l) : (n[1] < 0 ? o.b : o.t), m = 4 * o.u + edge / z, b = map(o.ball[0], o.ball[1]), off = (b[0] - g[0]) * a[0] + (b[1] - g[1]) * a[1];
+    const edge = long ? (n[0] < 0 ? o.r : o.l) : (n[1] < 0 ? o.b : o.t), m = (o.back || 4) * o.u + edge / z, b = map(o.ball[0], o.ball[1]), off = (b[0] - g[0]) * a[0] + (b[1] - g[1]) * a[1];
     const room = Math.max(0, side - (long ? Math.max(o.t, o.b) : 14) / z - 6 * o.u), dz = side * 0.3;    // the goal always stays in; inside the dead zone the picture does not move at all
     if (c.side !== o.gx || c.want == null) { c.side = o.gx; c.want = clamp(off * 0.5, -room, room); c.lean = c.want; c.vlean = 0; }
     else if (Math.abs(off - c.want) > side - dz) c.want = clamp(off - Math.sign(off - c.want) * (side - dz), -room, room);
@@ -83,7 +83,7 @@
   // t: the framing from shot2 or null (whole pitch); style "push" glides, "cut" is already there and creeps
   function push(c, t, W, H, dt, style) {
     const hw = W / 2, hh = H / 2;
-    if (t) { const w = W / t.z, h = H / t.z, tx = clamp(t.x, w / 2, W - w / 2), ty = clamp(t.y, h / 2, H - h / 2), k = 1 - 1 / t.z; c.F = [(tx - hw / t.z) / k, (ty - hh / t.z) / k]; c.lt = Math.log(t.z); if (c.want != null) damp(c, "lean", c.want, 0.7, 260, dt); }
+    if (t) { const w = W / t.z, h = H / t.z, tx = clamp(t.x, w / 2, W - w / 2), ty = clamp(t.y, h / 2, H - h / 2), k = 1 - 1 / t.z; const nf = [(tx - hw / t.z) / k, (ty - hh / t.z) / k], e = style === "wide" && c.F && c.l > 0.02 ? 1 - Math.exp(-dt * 4) : 1; c.F = c.F ? [c.F[0] + (nf[0] - c.F[0]) * e, c.F[1] + (nf[1] - c.F[1]) * e] : nf; c.lt = Math.log(t.z); if (c.want != null) damp(c, "lean", c.want, 0.7, 260, dt); }
     if (style === "cut") { if (t && !c.T) { c.T = 1; c.l = c.lt - 0.09; } else if (t) c.l = Math.min(c.lt, c.l + dt * 0.03); else { c.T = 0; c.l = 0; } c.vl = 0; }
     else for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) { if (style !== "wide") { damp(c, "l", t ? c.lt : 0, t ? 0.62 : 0.95, 2.2, dt / n); continue; } const g = t ? c.lt : 0; c.gl = c.gl == null ? g : c.gl + (g - c.gl) * (1 - Math.exp(-dt / n * (t ? 7 : 4.5))); damp(c, "l", c.gl, t ? 0.7 : 1.05, 1.7, dt / n); }   // wide: the wish itself eases, so the camera starts as gently as it stops
     if (!t && c.l < 0.002) { c.l = c.vl = 0; c.gl = null; c.want = null; c.F = null; } c.z = Math.exp(Math.max(0, c.l)); const F = c.F || [hw, hh]; c.x = F[0] + (hw - F[0]) / c.z; c.y = F[1] + (hh - F[1]) / c.z; return c; }

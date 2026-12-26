@@ -13,7 +13,7 @@ export function make(T) {
     if (num !== "" && num != null) { g.fillStyle = L.ink; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${String(num).length > 1 ? 142 : 158}px "Barlow Condensed", Barlow, sans-serif`; g.fillText(num, h, h + 9); } }));
   const name = s => tags[s] || (tags[s] = (() => { const f = '700 46px "Barlow Condensed", Barlow, sans-serif', q = document.createElement("canvas").getContext("2d"); q.font = f; const w = Math.ceil(q.measureText(s).width) + 40, m = art(w, 64, g => { g.fillStyle = "rgba(9,14,22,.82)"; g.beginPath(); g.roundRect(0, 4, w, 56, 10); g.fill(); g.font = f; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s, w / 2, 34); }); m.userData.w = w / 64; return m; })());
   const plane = m => { const x = new T.Mesh(disc, m); x.frustumCulled = false; x.visible = false; G.add(x); return x; };
-  const OFF = { fill: "#14191d", ink: "#f2d23c", rim: "#f2d23c" };
+  const OFF = { fill: "#ffd43a", ink: "#0b120e", rim: "#0b120e" };   // the officials in yellow: nobody on the pitch is a black spot
   const ringM = art(F, F, g => { g.strokeStyle = "#fff"; g.lineWidth = 15; g.beginPath(); g.arc(F / 2, F / 2, F / 2 - 10, 0, 7); g.stroke(); }), ring = plane(ringM);
   const cardM = art(48, 64, g => { g.fillStyle = "#0b120e"; g.fillRect(0, 0, 48, 64); g.fillStyle = "#ffd21f"; g.fillRect(5, 5, 38, 54); });
   const shM = art(F, F, g => dot(g, F / 2 - 6, "rgba(0,0,0,.42)")), sh = plane(shM);
@@ -37,7 +37,7 @@ export function make(T) {
     sh.visible = h > .5; if (sh.visible) { sh.position.set(bx, .2, bz); sh.quaternion.copy(v.q); sh.scale.setScalar(br * .8); sh.renderOrder = 50; shM.opacity = a * Math.max(.35, 1 - h * .05); }
     // names: he who has the ball, and for a moment he who gave it to him
     [[lab[0], last, 1], [lab[1], pt < 2.2 && prev >= 0 && v.pl[prev] && last >= 0 && v.pl[last] && v.pl[prev][4] === v.pl[last][4] ? prev : -1, .7]].forEach(([L, i, full]) => { const q = i >= 0 ? v.pl[i] : null, s = q && !q[6] ? say(q) : ""; if (s && s !== L.s && L.a < .15) { L.s = s; L.i = i; } const on = s && s === L.s && dip < .2; if (on) L.i = i; L.a += ((on ? full : 0) - L.a) * (1 - Math.exp(-dt * (on ? 11 : 16)));
-      const w = L.i >= 0 && v.pl[L.i]; L.m.visible = !!(L.s && w && !w[6] && L.a > .02); if (!L.m.visible) return; const m = name(L.s), hh = 9.5 / px; L.m.material = m; m.opacity = L.a * (1 - (v.fade || 0)); P.set(w[0] - 52.5, .2, w[1] - 34).addScaledVector(UP, r * 1.45 + hh * 1.15); L.m.position.copy(P); L.m.quaternion.copy(v.q); L.m.scale.set(hh * m.userData.w, hh, 1); L.m.renderOrder = 800 + full; });
+      const w = L.i >= 0 && v.pl[L.i]; L.m.visible = !!(L.s && w && !w[6] && L.a > .02); if (!L.m.visible) return; const m = name(L.s), hh = Math.max(11, innerHeight / 74) / px; L.m.material = m; m.opacity = L.a * (1 - (v.fade || 0)); P.set(w[0] - 52.5, .2, w[1] - 34).addScaledVector(UP, r * 1.45 + hh * 1.15); L.m.position.copy(P); L.m.quaternion.copy(v.q); L.m.scale.set(hh * m.userData.w, hh, 1); L.m.renderOrder = 800 + full; });
   }, dispose() { G.removeFromParent(); junk.forEach(x => x.dispose()); } };
 }
 
