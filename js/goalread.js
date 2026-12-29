@@ -33,6 +33,7 @@
     else if (z0 >= 0.6 && d < 24) shape = "volley";
     else if (d >= 23) shape = "long";
     else if (d >= 12 && Math.abs(y - CY) >= 5 && sh && sh.yg != null && Math.sign(sh.yg - CY) !== Math.sign(y - CY) && Math.abs(sh.yg - CY) >= 1.4) shape = "curl";
+    if (sh && sh.bend != null && (shape === "curl" || shape === "strike" || shape === "long")) { if (sh.bend > 0.33 && d >= 12) shape = "curl"; else if (shape === "curl") shape = "strike"; }   // engine 21: the ball really bends, so only a ball that did is called a curler
     return { e, team: e.team, out0: e.out, t: e.t, by: by ? by.name || "" : e.name || "", x, y, gx, d, st: stt, head, z0, gk: gk ? { x: gk.x, y: gk.y, id: gk.id, off: gkOff } : null, between, one, shape,
       dive: stt === "pen" ? (hsh(e.t, e.team, e.num, "pen") % 2 ? 1 : -1) : gk && sh && sh.yg != null ? Math.sign(sh.yg - gk.y) || 1 : 0,   // the side the keeper goes: the engine's dive once it has one, a coin for a penalty, else the aim
       yg: sh ? sh.yg : null, zg: sh ? sh.zg : null, xg: e.xg, big: !!e.big, apex: b.z || 0, res: null, line: null };
@@ -128,6 +129,7 @@
   // drawn flourish (presentation): the ball bends or loops on its way and lands where the engine put it. Returns [dx, dy, dz] for the ball now.
   function flourish(m) { const S = m && W.get(m); const C = S && S.cur; if (!C || C.res || m.owner || m.held || m.phase !== "play") return null;
     const b = m.ball, tx = C.gx, ty = C.yg != null ? C.yg : CY, Lx = tx - C.x, Ly = ty - C.y, L = Math.hypot(Lx, Ly) || 1, u = Math.max(0, Math.min(1, ((b.x - C.x) * Lx + (b.y - C.y) * Ly) / (L * L))), s = Math.sin(Math.PI * u);
+    if ((C.shape === "curl" || C.shape === "fk") && m.shot && m.shot.bend != null) return null;   // engine 21 bends it for real
     if (C.shape === "curl" || C.shape === "fk") { let nx = -Ly / L, ny = Lx / L; const mx = C.x + Lx / 2, my = C.y + Ly / 2; if ((mx + nx - tx) ** 2 + (my + ny - CY) ** 2 < (mx - nx - tx) ** 2 + (my - ny - CY) ** 2) { nx = -nx; ny = -ny; } const a = Math.min(2.2, 0.07 * L) * s; return [nx * a, ny * a, 0]; }
     if (C.shape === "chip") return [0, 0, 1.4 * s];
     if (C.shape === "long") return [0, 0, 0.7 * s];
