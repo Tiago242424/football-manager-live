@@ -23,3 +23,6 @@ Six matches for 21, twelve for 20.
 
 ## Known weak points
 Crosses are too few (9 a match). Sitting deep creates too little (0.5 expected goals against 1.5). Teams spend too little time in their own third. Attackers do not stay on the last line in the build-up.
+
+## Keeper dives (29 Dec)
+Watched in another football game (one full match, close replays of three dives; observed only, nothing copied): the keeper's disc goes long and flat towards the ball, his arms reach out, he lands, rolls and is up again in about a second. Ours, drawn only: a push-off when the ball is 0.4 s away, full stretch along the goal line, gloves on the ball for a save and half a metre short when beaten, legs behind, a shadow while he is off the ground, then he gets up. Code: `bcKeeper` in index.html (what), `dive` in js/pieces.js (how it looks).
