@@ -6620,7 +6620,8 @@ window.XRay = XRay;
     // ball spin and trail (screen space, for drawing only)
     { const bx = f.b[0], by = f.b[1], lb = VS.lastBS; if (lb && rp == null) { const d = Math.hypot(bx - lb[0], by - lb[1]); if (d > 0.01 && d < 6) { VS.bspin += d / 0.35; VS.bdir = scrDir(bx, by, bx - lb[0], by - lb[1]); } }
       VS.lastBS = [bx, by]; const bsp = rp == null ? Math.hypot(m.ball.vx || 0, m.ball.vy || 0) : 0, up = pr ? f.b[2] * sc * S(bx, by) : 0, br = Math.max(3.2, sc * .95) * (.46 + f.b[2] * .035) * S(bx, by);
-      if (bsp > 17 && !rm && VS.ff < 0.3) VS.bt.push([X(bx, by), Y(bx, by) - up - (pr ? br * 0.9 : 0), nowT]); VS.bt = VS.bt.filter(p => nowT - p[2] < 170); if (bsp <= 17 && VS.bt.length) VS.bt.shift(); }
+      const bent = live && m.shot && m.shot.bend > 0.33 && bsp > 8, py = (x, y, z) => Y(x, y) - (pr ? z * sc * S(x, y) + br * 0.9 : 0);   // a bent shot leaves its whole curve behind it, pinned to the pitch
+      if ((bsp > 17 || bent) && !rm && VS.ff < 0.3) VS.bt.push([0, 0, nowT, bx, by, f.b[2]]); VS.bt = VS.bt.filter(p => nowT - p[2] < (bent ? 1100 : 170)); if (bsp <= 17 && !bent && VS.bt.length) VS.bt.shift(); for (const p of VS.bt) { p[0] = X(p[3], p[4]); p[1] = py(p[3], p[4], p[5]); } }
     // camera: a critically damped follow that leads the play; zooms in gently on attacks in the final third and on set pieces; holds on the scorer after a goal
     const goalZoom = pr && !follow && (celeb || rp != null), oz = typeof Online !== "undefined" && !rm ? Online.zoom : 0, rs0 = m.restart, setP = !rp && rs0 && /corner|freekick|penalty/.test(rs0.type) && Math.abs(goalSide(f.b[0]) - f.b[0]) < 34;
     const third = Math.abs(goalSide(f.b[0]) - f.b[0]) < 35, followZ = (rot ? 1.55 : 1.7) * (rp != null ? 1.12 : 1) + (rm ? 0 : (setP ? 0.22 : third ? 0.12 : 0));
