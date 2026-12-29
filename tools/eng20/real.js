@@ -1,0 +1,5 @@
+const fs=require("fs"),rl=require("readline"),mk=require("./measure");const id=process.argv[2];const m=JSON.parse(fs.readFileSync(`/tmp/ref/SkillCorner_opendata/data/matches/${id}/${id}_match.json`));
+const P={};for(const p of m.players)P[p.id]=[p.team_id===m.home_team.id?0:1,p.player_role.acronym==="GK"];const R=mk(),sx=105/m.pitch_length,sy=68/m.pitch_width;let k=0,t=0;
+rl.createInterface({input:fs.createReadStream(`/tmp/ref/trk_${id}.jsonl`)}).on("line",l=>{const f=JSON.parse(l);if(!f.period||f.player_data.length<18)return;const s=m.home_team_side[f.period-1]==="left_to_right"?1:-1;const T=[[],[]];for(const p of f.player_data){const i=P[p.player_id];if(i)T[i[0]].push([p.player_id,p.x*s*sx,p.y*s*sy,i[1]])}
+ const own=f.possession.group==="home team"?0:f.possession.group==="away team"?1:-1,b=f.ball_data;const play=b.x!=null&&Math.abs(b.x)<=m.pitch_length/2+.3&&Math.abs(b.y)<=m.pitch_width/2+.3;
+ R.feed({t:f.frame/10,half:f.period,play:play&&own>=0,b:[(b.x||0)*s*sx,(b.y||0)*s*sy,b.z||0],own,h:f.possession.player_id,T})}).on("close",()=>console.log(JSON.stringify(R.done())));

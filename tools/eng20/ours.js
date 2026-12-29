@@ -1,0 +1,7 @@
+const S=require(process.env.SIM||"/tmp/e22/s.js"),F=S.FMA,mk=require("./measure");const i=+process.argv[2],eng=+(process.argv[3]||19),X=JSON.parse(process.argv[4]||"{}");
+const POS=["GK","LB","CB","CB","RB","CM","DM","CM","LW","ST","RW"];
+const sq=(t)=>({players:POS.map((p,k)=>{const P=F.make(t+k,p,124,26,k%3);return{num:k+1,name:t+k,role:p,fm:P.a,a:F.engine(P.a,p)}}),bench:["GK","CB","CM","LW","ST"].map((p,k)=>{const P=F.make(t+"b"+k,p,118,25,k%3);return{num:12+k,name:t+"b"+k,role:p,fm:P.a,a:F.engine(P.a,p)}})});
+const m=S.createMatch(5000+i*91,[],{engine:eng,crowd:.8,neutral:1,ai:[false,false],home:0,squads:[sq("H"+i),sq("A"+i)],...X});const R=mk();const t0=Date.now();let tk=0,lt=-1;
+while(m.phase!=="full"&&tk<400000){m.step();tk++;if(tk%5)continue;const s=m.half===1?1:-1;let own=-1,h=null;if(m.phase==="play"){if(m.owner){h=m.owner.id;own=m.players[h].team}else own=m.lastTeam}
+ const T=[[],[]];for(const p of m.players)if(!p.off)T[p.team].push([p.id,(p.x-52.5)*s,(p.y-34)*s,p.role==="GK"]);R.feed({t:tk/50,half:m.half,play:m.phase==="play"&&own>=0,b:[(m.ball.x-52.5)*s,(m.ball.y-34)*s,m.ball.z],own,h,T})}
+const o=R.done(),st=m.stats;o.goals=m.score[0]+m.score[1];for(const k of["shots","onTarget","xg","passesOk","fouls","corners","offsides","dribbles","crosses"])o["S_"+k]=st[k][0]+st[k][1];o.S_acc=(st.passesOk[0]+st.passesOk[1])/(st.passes[0]+st.passes[1]);o.S_hw=m.score[0]>m.score[1]?1:0;o.S_d=m.score[0]===m.score[1]?1:0;o.ms=Date.now()-t0;console.log(JSON.stringify(o));
