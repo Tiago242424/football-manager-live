@@ -26,3 +26,12 @@ Crosses are too few (9 a match). Sitting deep creates too little (0.5 expected g
 
 ## Keeper dives (29 Dec)
 Watched in another football game (one full match, close replays of three dives; observed only, nothing copied): the keeper's disc goes long and flat towards the ball, his arms reach out, he lands, rolls and is up again in about a second. Ours, drawn only: a push-off when the ball is 0.4 s away, full stretch along the goal line, gloves on the ball for a save and half a metre short when beaten, legs behind, a shadow while he is off the ground, then he gets up. Code: `bcKeeper` in index.html (what), `dive` in js/pieces.js (how it looks).
+
+## Second round, 29 Dec (tools/eng20/p24.py)
+- **Combinations depend on the game** (`link21`): passing style, tempo, the two players' touch, teamwork and vision, how tightly the man is marked, the score late on, and whether the last ones came off. One-twos per match in a small sample (4 each): both sides short passing 68-101, both sides direct 28-32.
+- **Crosses**: 22 a match (14 matches), before 9 to 16. A side with a big man in the middle crosses earlier and gets the ball wide more.
+- **The big man** (`air21`): heading, leap, strength and height. Same side, one striker swapped, 6 matches: 195 cm with heading 18 was the target of 11.8 crosses a match, 172 cm with heading 6 of 3.2.
+- **Duel in the air** (`jump21`): before, any defender in the way headed a cross clear without a contest (2 of 64 reached the striker). Now everyone near it jumps, the defender has the inside position, and the best leap wins. Crosses are no longer aimed at men standing offside.
+- **Keeper**: wrong side on 2 of 32 goals (28 right, 2 did not move enough to tell); a penalty is still a guess (35% wrong).
+- Balance over 14 matches: 2.6 goals, 25 shots, 10.5 on target, 9 corners, accuracy 76%. Engines 9, 12, 16, 19 and 20 play out exactly as before.
+- Still open: very defensive tactics too weak, too much sprinting, few offsides (0.9 before the last small change).
